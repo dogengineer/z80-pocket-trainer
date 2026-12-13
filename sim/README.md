@@ -7,7 +7,8 @@ averlo ancora in mano. Nessuno di questi file serve a JLCPCB: sono solo per noi.
 |---|---|---|
 | `verifica_netlist.py` | Legge la netlist dallo schema e controlla, chip per chip, che ogni piedino vada al segnale giusto; ricava la mappa di memoria e I/O, la tastiera e il display | Python 3 e KiCad 9 (usa `kicad-cli`) |
 | `emulatore/index.html` | La scheda emulata: display, tasti, LED HALT, registri, memoria | Solo un browser (doppio clic sul file) |
-| `emulatore/prova.js` | Prove automatiche dell'emulatore (19 verifiche) | Node.js 18 o più |
+| `emulatore/prova.js` | Prove automatiche dell'emulatore (33 verifiche) | Node.js 18 o più |
+| `firmware/monitor.asm` | Firmware monitor: guardi e scrivi la memoria, vedi i registri, esegui i programmi un'istruzione alla volta | `z80asm` per riassemblarlo |
 | `firmware/test_scheda.asm` | Firmware di collaudo: prova la RAM, scrive sul display, legge i tasti. Va bene anche sulla scheda vera | `z80asm` per riassemblarlo |
 | `spice/` | Simulazione elettrica di oscillatore a quarzo e circuito di reset | ngspice (già incluso in KiCad 9) |
 
@@ -50,6 +51,7 @@ in `emulatore/scheda.js`.
 sudo apt install z80asm
 cd sim/firmware
 z80asm -i test_scheda.asm -o test_scheda.bin
+z80asm -i monitor.asm -o monitor.bin
 python3 crea_js.py        # aggiorna la copia usata dalla pagina web
 ```
 
@@ -58,7 +60,30 @@ programmatore, a partire dall'indirizzo 0000. All'accensione deve comparire
 `PASS` (scritto `PA55` dai 7 segmenti), poi `000000`; ogni tasto 0-F entra da
 destra. Se la RAM ha un guasto compare `Er` + l'indirizzo e si accende il LED HALT.
 
-## 4. SPICE
+## 4. Firmware monitor
+
+È il programma che resterà nella EEPROM. Il display mostra `AAAA DD`
+(indirizzo e contenuto); il punto decimale indica cosa stai modificando.
+
+| Tasto | In modo memoria | In modo registri |
+|---|---|---|
+| ADDR | scrivi l'indirizzo con 0-F | torna alla memoria, sul PC |
+| DATA | scrivi il byte con 0-F | torna alla memoria, sul PC |
+| NEXT | cella successiva | registro successivo (PC AF bC dE HL SP) |
+| RUN | esegue **una** istruzione dall'indirizzo mostrato e mostra i registri | un altro passo |
+| RUN tenuto 1 s | esegue il programma a piena velocità | continua a piena velocità |
+
+Esempio: `DATA 3E NEXT 42 NEXT 32 NEXT 00 NEXT 90 NEXT FF`, poi `ADDR 8000` e
+`RUN` tre volte. I programmi vanno in RAM (da 8000h) e finiscono con `FF`
+(RST 38h) invece di `76` (HALT): così il monitor riprende il controllo e mostra
+i registri. Il RESET non cancella la RAM.
+
+Il passo-passo mette un `FF` temporaneo dopo l'istruzione (e sulla
+destinazione di un salto), esegue, poi rimette i byte originali. Per questo
+funziona solo in RAM; le CALL a routine in EEPROM vengono eseguite in un passo
+solo; `JR $` (salto su se stesso) non si può fare passo-passo.
+
+## 5. SPICE
 
 ```
 cd sim/spice

@@ -87,11 +87,18 @@ pre{font:13px/1.45 "Red Hat Mono",monospace;margin:8px 0 0;overflow-x:auto;backg
     <h2>Programma in EEPROM</h2>
     <label for="prog">Scegli cosa caricare all'indirizzo 0000</label>
     <select id="prog">
+      <option value="mon">Monitor (memoria, registri, passo-passo)</option>
       <option value="fw">Firmware di collaudo (prova RAM, display, tasti)</option>
       <option value="es">Esempio della guida: 3E 42 32 00 90 76</option>
       <option value="hex">Byte scritti da me (esadecimale)</option>
       <option value="bin">File .bin dal computer</option>
     </select>
+    <div id="monBox" class="hint">
+      <b>Monitor.</b> Display: indirizzo e contenuto, il punto indica cosa stai scrivendo.
+      ADDR = scrivi l'indirizzo · DATA = scrivi il byte · NEXT = cella successiva (o registro successivo) ·
+      RUN = esegue una istruzione e mostra i registri · RUN tenuto 1 secondo = esegue tutto.
+      Finisci i programmi con FF (non 76) per tornare al monitor.
+    </div>
     <div id="hexBox" hidden style="margin-top:10px">
       <label for="hex">Byte in esadecimale, separati da spazi</label>
       <textarea id="hex">3E 42 32 00 90 76</textarea>
@@ -151,7 +158,7 @@ const SEG = { a:"M14 6h32l-5 6H19z", b:"M48 8v32l-6-4V13z", c:"M48 44v32l-6-5V48
   e:"M12 44v32l6-5V48z", f:"M12 8v32l6-4V13z", g:"M15 42l4-4h22l4 4-4 4H19z" };
 const ORD = ["a","b","c","d","e","f","g"];  // bit 6..0
 $("disp").innerHTML = Array.from({length:6}, (_, i) =>
-  `<svg viewBox="0 0 64 86" aria-label="cifra ${i+1}">${ORD.map(k=>`<path id="s${i}${k}" d="${SEG[k]}" fill="#2a0d0d"/>`).join("")}<circle id="s${i}p" cx="56" cy="78" r="4" fill="#2a0d0d"/></svg>`).join("");
+  `<svg viewBox="0 0 64 86" aria-label="cifra ${i+1}">${ORD.map(k=>`<path id="s${i}${k}" d="${SEG[k]}" fill="#1e0a0a"/>`).join("")}<circle id="s${i}p" cx="56" cy="78" r="4" fill="#1e0a0a"/></svg>`).join("");
 
 // --- tastiera: righe come sulla PCB
 const FUN = {ADDR:"Z", DATA:"X", NEXT:"N", RUN:"R"};
@@ -196,14 +203,17 @@ $("kReset").addEventListener("click", () => s.reset());
 // --- programma
 $("prog").addEventListener("change", () => {
   $("hexBox").hidden = $("prog").value !== "hex";
+  $("monBox").hidden = $("prog").value !== "mon";
   $("binBox").hidden = $("prog").value !== "bin";
 });
+$("prog").dispatchEvent(new Event("change"));
 $("bin").addEventListener("change", async () => {
   const f = $("bin").files[0]; binFile = f ? new Uint8Array(await f.arrayBuffer()) : null;
 });
 function programma() {
   const v = $("prog").value;
   if (v === "fw") return FIRMWARE_COLLAUDO;
+  if (v === "mon") return FIRMWARE_MONITOR;
   if (v === "es") return ESEMPIO;
   if (v === "bin") return binFile || [];
   return $("hex").value.trim().split(/[\s,]+/).filter(Boolean).map(x => parseInt(x, 16) & 0xFF);
@@ -223,8 +233,8 @@ $("passo").addEventListener("click", () => { inPausa = true; $("pausa").textCont
 function disegna() {
   for (let i = 0; i < 6; i++) {
     const v = s.max.segmenti(i);
-    ORD.forEach((k, j) => $(`s${i}${k}`).setAttribute("fill", (v >> (6-j)) & 1 ? "var(--seg)" : "#2a0d0d"));
-    $(`s${i}p`).setAttribute("fill", v & 0x80 ? "var(--seg)" : "#2a0d0d");
+    ORD.forEach((k, j) => $(`s${i}${k}`).setAttribute("fill", (v >> (6-j)) & 1 ? "var(--seg)" : "#1e0a0a"));
+    $(`s${i}p`).setAttribute("fill", v & 0x80 ? "var(--seg)" : "#1e0a0a");
   }
   $("ledHalt").classList.toggle("on", s.haltAcceso);
   $("buio").hidden = !s.max.shutdown;

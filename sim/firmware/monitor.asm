@@ -1,0 +1,722 @@
+; ===========================================================================
+; monitor.asm - firmware monitor dello Z80 Pocket Trainer rev. A
+;
+; Assemblare (Ubuntu: sudo apt install z80asm):
+;     z80asm -i monitor.asm -o monitor.bin
+;
+; USO
+;   Display in modo MEMORIA:   AAAA DD   (indirizzo, contenuto)
+;     ADDR        -> si scrive l'indirizzo con i tasti 0-F (punto sulla 4a cifra)
+;     DATA        -> si scrive il byte con i tasti 0-F (punto sulla 6a cifra)
+;     NEXT        -> cella successiva (resta in ADDR o DATA)
+;     RUN         -> esegue UNA istruzione dall'indirizzo mostrato (passo-passo)
+;     RUN tenuto premuto 1 secondo -> "run": esegue il programma a piena velocita'
+;
+;   Display in modo REGISTRI:  nome + valore, es.  PC.8002   AF.4200
+;     NEXT        -> registro successivo: PC AF bC dE HL SP
+;     RUN         -> un altro passo dal PC
+;     RUN tenuto  -> continua a piena velocita' dal PC
+;     ADDR o DATA -> torna alla memoria, all'indirizzo del PC
+;
+;   Fine di un programma: invece di 76 (HALT) scrivere FF (RST 38h).
+;   Il monitor riprende il controllo, salva tutti i registri e li mostra.
+;   Con HALT invece la CPU si ferma (LED rosso) e serve il tasto RESET.
+;
+; MEMORIA
+;   8000-FDFF  libera per i programmi (lo stack del programma parte da FE00)
+;   FE00-FFFF  riservata al monitor
+;   Il RESET non cancella la RAM: il programma resta dov'e'.
+;
+; LIMITI DEL PASSO-PASSO (tecnica a "breakpoint": il monitor mette un FF
+; temporaneo dopo l'istruzione e sull'eventuale destinazione del salto)
+;   - funziona solo con programmi in RAM (da 8000h);
+;   - le CALL a routine in EEPROM vengono eseguite tutte in un passo;
+;   - JP o JR verso se stessi (JR $) e i RST diversi da FF non si possono
+;     eseguire passo-passo: il display mostra "Err".
+; ===========================================================================
+
+PORTA:   equ 0x00
+RIGHE:   equ 0x1F
+DIN:     equ 0x20
+CLK:     equ 0x40
+LOAD:    equ 0x80
+
+USER_SP: equ 0xFE00
+MON_SP:  equ 0xFF00
+DISP:    equ 0xFF00      ; 6 byte di segmenti
+INDIR:   equ 0xFF08      ; indirizzo mostrato (2 byte)
+MODO:    equ 0xFF0A      ; 0 = memoria/indirizzo, 1 = memoria/dato, 2 = registri
+REGN:    equ 0xFF0B      ; registro mostrato (0-5)
+PASSO:   equ 0xFF0C      ; 1 = breakpoint piazzati
+BP1:     equ 0xFF0D      ; indirizzo breakpoint 1 (0 = nessuno)
+BP1V:    equ 0xFF0F      ; byte originale
+BP2:     equ 0xFF10
+BP2V:    equ 0xFF12
+LUNG:    equ 0xFF13      ; lunghezza istruzione
+TASTO:   equ 0xFF14
+; registri salvati del programma
+S_PC:    equ 0xFF20
+S_AF:    equ 0xFF22
+S_BC:    equ 0xFF24
+S_DE:    equ 0xFF26
+S_HL:    equ 0xFF28
+S_SP:    equ 0xFF2A
+S_IX:    equ 0xFF2C
+S_IY:    equ 0xFF2E
+
+         org 0x0000
+         di
+         jp avvio
+
+; ---------------------------------------------------------------------------
+; RST 38h (byte FF): fine programma o breakpoint del passo-passo
+; ---------------------------------------------------------------------------
+         defs 0x38-$, 0x00        ; riempimento fino a 0038h (z80asm non lo fa con org)
+rientro:
+         ld (S_HL),hl
+         pop hl                  ; indirizzo dopo l'FF
+         dec hl                  ; = indirizzo dell'FF = nuovo PC
+         ld (S_PC),hl
+         ld (S_SP),sp
+         ld sp,MON_SP
+         push af
+         pop hl
+         ld (S_AF),hl
+         ld (S_BC),bc
+         ld (S_DE),de
+         ld (S_IX),ix
+         ld (S_IY),iy
+         ld a,(PASSO)            ; togli i breakpoint, rimetti i byte veri
+         or a
+         jr z,rientro_reg
+         xor a
+         ld (PASSO),a
+         ld hl,(BP2)
+         ld a,h
+         or l
+         jr z,rientro_b1
+         ld a,(BP2V)
+         ld (hl),a
+rientro_b1:
+         ld hl,(BP1)
+         ld a,h
+         or l
+         jr z,rientro_reg
+         ld a,(BP1V)
+         ld (hl),a
+rientro_reg:
+         ld a,RIGHE
+         out (PORTA),a
+         ld a,2
+         ld (MODO),a
+         xor a
+         ld (REGN),a
+         jp principale
+
+; ---------------------------------------------------------------------------
+avvio:
+         ld sp,MON_SP
+         ld a,RIGHE
+         out (PORTA),a
+         ld hl,DISP              ; azzera le variabili del monitor
+         ld b,0x40
+av_zero: ld (hl),0
+         inc hl
+         djnz av_zero
+         ld hl,0x8000
+         ld (INDIR),hl
+         ld (S_PC),hl
+         ld hl,USER_SP
+         ld (S_SP),hl
+         call max_init
+
+principale:
+         ld sp,MON_SP
+         call aggiorna
+pr_tasto:
+         call attendi_tasto      ; A = codice tasto (RUN lungo = 20)
+         cp 16
+         jr c,cifra
+         jr z,t_addr
+         cp 17
+         jr z,t_data
+         cp 18
+         jr z,t_next
+         cp 19
+         jp z,t_passo
+         jp t_run
+
+; --- tasti 0-F
+cifra:   ld c,a
+         ld a,(MODO)
+         or a
+         jr z,cifra_ind
+         dec a
+         jr nz,principale        ; in modo registri le cifre non fanno nulla
+         ld hl,(INDIR)           ; modo dato: (INDIR) = (INDIR)*16 + cifra
+         ld a,(hl)
+         add a,a
+         add a,a
+         add a,a
+         add a,a
+         or c
+         ld (hl),a               ; in EEPROM la scrittura viene ignorata
+         jr principale
+cifra_ind:
+         ld hl,(INDIR)           ; INDIR = INDIR*16 + cifra
+         add hl,hl
+         add hl,hl
+         add hl,hl
+         add hl,hl
+         ld a,l
+         or c
+         ld l,a
+         ld (INDIR),hl
+         jr principale
+
+t_addr:  ld b,0
+         jr t_modo
+t_data:  ld b,1
+t_modo:  ld a,(MODO)
+         cp 2
+         jr nz,t_modo2
+         ld hl,(S_PC)            ; dai registri: torna alla memoria sul PC
+         ld (INDIR),hl
+t_modo2: ld a,b
+         ld (MODO),a
+         jr principale
+
+t_next:  ld a,(MODO)
+         cp 2
+         jr z,next_reg
+         ld hl,(INDIR)
+         inc hl
+         ld (INDIR),hl
+         jr principale
+next_reg:
+         ld a,(REGN)
+         inc a
+         cp 6
+         jr c,next_r2
+         xor a
+next_r2: ld (REGN),a
+         jr principale
+
+; --- RUN tenuto premuto: esecuzione a piena velocita'
+t_run:   call pc_da_memoria
+         jp riprendi
+
+; --- RUN: un passo
+t_passo: call pc_da_memoria
+         ld hl,(S_PC)
+         ld a,(hl)
+         cp 0x76                 ; HALT: lo mostriamo senza eseguirlo
+         jr nz,passo_2
+         ld hl,txt_halt
+         call testo
+         jp pr_tasto
+passo_2: ld a,h
+         and 0x80
+         jr z,errore             ; programma in EEPROM: niente passo-passo
+         call analizza           ; B = lunghezza, C = 1 se c'e' un salto, DE = destinazione
+         ld a,b
+         ld (LUNG),a
+         ld hl,0
+         ld (BP1),hl
+         ld (BP2),hl
+         push de
+         ; breakpoint 1: istruzione successiva
+         ld hl,(S_PC)
+         ld e,b
+         ld d,0
+         add hl,de
+         call ammesso
+         jr nc,passo_3
+         ld (BP1),hl
+passo_3: pop de
+         ld a,c
+         or a
+         jr z,passo_4
+         ex de,hl                ; breakpoint 2: destinazione del salto
+         call ammesso
+         jr nc,passo_4
+         ld de,(BP1)             ; uguale al primo? allora basta il primo
+         or a
+         sbc hl,de
+         add hl,de
+         jr z,passo_4
+         ld (BP2),hl
+passo_4: ld hl,(BP1)             ; almeno un breakpoint, altrimenti errore
+         ld de,(BP2)
+         ld a,h
+         or l
+         or d
+         or e
+         jr z,errore
+         ld hl,(BP1)             ; piazza gli FF salvando i byte originali
+         ld a,h
+         or l
+         jr z,passo_5
+         ld a,(hl)
+         ld (BP1V),a
+         ld (hl),0xFF
+passo_5: ld hl,(BP2)
+         ld a,h
+         or l
+         jr z,passo_6
+         ld a,(hl)
+         ld (BP2V),a
+         ld (hl),0xFF
+passo_6: ld a,1
+         ld (PASSO),a
+         jp riprendi
+
+errore:  ld hl,txt_err
+         call testo
+         jp pr_tasto
+
+; In modo memoria il programma parte dall'indirizzo mostrato
+pc_da_memoria:
+         ld a,(MODO)
+         cp 2
+         ret z
+         ld hl,(INDIR)
+         ld (S_PC),hl
+         ret
+
+; ammesso: CY=1 se HL e' in RAM (>= 8000h) e fuori dall'istruzione corrente
+ammesso: bit 7,h
+         jr nz,amm_ram
+         or a                    ; in EEPROM: CY=0
+         ret
+amm_ram: push de
+         ld de,(S_PC)
+         or a
+         sbc hl,de               ; HL - PC
+         jr c,amm_si             ; prima del PC: va bene
+         ld a,h
+         or a
+         jr nz,amm_si2
+         ld a,(LUNG)
+         dec a
+         cp l                    ; L <= lunghezza-1 -> dentro l'istruzione
+         jr nc,amm_no
+amm_si2: add hl,de
+         pop de
+         scf
+         ret
+amm_si:  add hl,de
+         pop de
+         scf
+         ret
+amm_no:  add hl,de
+         pop de
+         or a
+         ret
+
+; ---------------------------------------------------------------------------
+; riprendi: rimette i registri salvati e salta al PC del programma
+; ---------------------------------------------------------------------------
+riprendi:
+         ld a,RIGHE
+         out (PORTA),a
+         ld sp,(S_SP)
+         ld hl,(S_PC)
+         push hl
+         ld hl,(S_AF)
+         push hl
+         pop af
+         ld bc,(S_BC)
+         ld de,(S_DE)
+         ld ix,(S_IX)
+         ld iy,(S_IY)
+         ld hl,(S_HL)
+         ret
+
+; ---------------------------------------------------------------------------
+; analizza: HL = indirizzo istruzione.
+;   B = lunghezza; C = 1 se puo' saltare altrove, con DE = destinazione
+; ---------------------------------------------------------------------------
+analizza:
+         ld c,0
+         ld a,(hl)
+         cp 0xED
+         jr z,an_ed
+         cp 0xDD
+         jr z,an_ix
+         cp 0xFD
+         jr z,an_iy
+         push hl
+         call lung_base
+         pop hl
+         and 3
+         ld b,a
+         ld a,(hl)
+         cp 0xC3                 ; JP nn
+         jr z,an_nn
+         cp 0xCD                 ; CALL nn
+         jr z,an_nn
+         cp 0xC9                 ; RET
+         jr z,an_ret
+         cp 0xE9                 ; JP (HL)
+         jr z,an_jphl
+         cp 0x18                 ; JR e
+         jr z,an_jr
+         cp 0x10                 ; DJNZ e
+         jr z,an_jr
+         ld d,a
+         and 0xE7
+         cp 0x20                 ; JR NZ/Z/NC/C
+         jr z,an_jr
+         ld a,d
+         and 0xC7
+         cp 0xC2                 ; JP cc,nn
+         jr z,an_nn
+         cp 0xC4                 ; CALL cc,nn
+         jr z,an_nn
+         cp 0xC0                 ; RET cc
+         jr z,an_ret
+         cp 0xC7                 ; RST p
+         ret nz
+         ld a,d
+         and 0x38
+         ld e,a
+         ld d,0
+         ld c,1
+         ret
+an_nn:   inc hl
+         ld e,(hl)
+         inc hl
+         ld d,(hl)
+         ld c,1
+         ret
+an_ret:  ld hl,(S_SP)
+         ld e,(hl)
+         inc hl
+         ld d,(hl)
+         ld c,1
+         ret
+an_jphl: ld de,(S_HL)
+         ld c,1
+         ret
+an_jr:   inc hl
+         ld a,(hl)               ; spostamento con segno
+         inc hl                  ; HL = indirizzo dopo l'istruzione
+         ld e,a
+         rla
+         sbc a,a                 ; D = 00 o FF
+         ld d,a
+         add hl,de
+         ex de,hl
+         ld c,1
+         ret
+an_ed:   inc hl
+         ld a,(hl)
+         ld b,2
+         ld d,a
+         and 0xC7
+         cp 0x43                 ; LD (nn),rr / LD rr,(nn): 4 byte
+         jr nz,an_ed2
+         ld b,4
+         ret
+an_ed2:  cp 0x45                 ; RETN / RETI
+         ret nz
+         jr an_ret
+an_ix:   ld de,(S_IX)
+         jr an_idx
+an_iy:   ld de,(S_IY)
+an_idx:  inc hl
+         ld a,(hl)
+         cp 0xCB                 ; DD CB d op
+         jr nz,an_idx2
+         ld b,4
+         ret
+an_idx2: cp 0xE9                 ; JP (IX) / JP (IY)
+         jr nz,an_idx3
+         ld b,2
+         ld c,1
+         ret
+an_idx3: call lung_base
+         ld b,a
+         and 3
+         inc a                   ; + il prefisso
+         bit 2,b                 ; usa (HL)? allora c'e' lo spostamento d
+         jr z,an_idx4
+         inc a
+an_idx4: ld b,a
+         ret
+
+; lung_base: A = codice operativo -> A = voce della tabella
+lung_base:
+         ld hl,tab_lung
+         add a,l
+         ld l,a
+         ld a,0
+         adc a,h
+         ld h,a
+         ld a,(hl)
+         ret
+
+; ---------------------------------------------------------------------------
+; aggiorna: prepara il display secondo il modo e lo invia al MAX7219
+; ---------------------------------------------------------------------------
+aggiorna:
+         ld a,(MODO)
+         cp 2
+         jr z,ag_reg
+         ld de,DISP
+         ld hl,(INDIR)
+         ld a,h
+         call byte_hex
+         ld a,l
+         call byte_hex
+         ld a,(hl)
+         call byte_hex
+         ld a,(MODO)             ; punto decimale sulla cifra che si modifica
+         or a
+         ld hl,DISP+3
+         jr z,ag_punto
+         ld hl,DISP+5
+ag_punto:
+         set 7,(hl)
+         jp mostra
+ag_reg:  ld a,(REGN)
+         ld l,a
+         ld h,0
+         add hl,hl
+         add hl,hl               ; 4 byte per voce: 2 segmenti + indirizzo
+         ld de,tab_reg
+         add hl,de
+         ld a,(hl)
+         ld (DISP+0),a
+         inc hl
+         ld a,(hl)
+         or 0x80                 ; punto dopo il nome
+         ld (DISP+1),a
+         inc hl
+         ld e,(hl)
+         inc hl
+         ld d,(hl)
+         ex de,hl                ; HL = dove e' salvato il registro
+         ld e,(hl)
+         inc hl
+         ld d,(hl)               ; DE = valore
+         push de
+         ld de,DISP+2
+         pop hl
+         ld a,h
+         call byte_hex
+         ld a,l
+         call byte_hex
+         jp mostra
+
+; nome (2 caratteri in segmenti) e indirizzo del valore salvato
+tab_reg: defb 0x67,0x4E
+         defw S_PC               ; PC
+         defb 0x77,0x47
+         defw S_AF               ; AF
+         defb 0x1F,0x4E
+         defw S_BC               ; bC
+         defb 0x3D,0x4F
+         defw S_DE               ; dE
+         defb 0x37,0x0E
+         defw S_HL               ; HL
+         defb 0x5B,0x67
+         defw S_SP               ; SP
+
+; ---------------------------------------------------------------------------
+; attendi_tasto: aspetta un tasto e il suo rilascio. A = codice (0-19),
+; oppure 20 se RUN e' stato tenuto premuto almeno 1 secondo.
+; ---------------------------------------------------------------------------
+attendi_tasto:
+         call leggi_tasto
+         cp 0xFF
+         jr z,attendi_tasto
+         ld (TASTO),a
+         call pausa10
+         ld b,100                ; conta quanto resta premuto (100 x 10 ms)
+at_tieni:
+         push bc
+         call leggi_tasto
+         pop bc
+         cp 0xFF
+         jr z,at_lasciato
+         call pausa10
+         djnz at_tieni
+         ld a,(TASTO)            ; tenuto 1 s
+         cp 19
+         jr nz,at_rilascio
+         ld hl,txt_run           ; RUN lungo: scrive "run" e aspetta il rilascio
+         call testo
+         ld a,20
+         ld (TASTO),a
+at_rilascio:
+         call leggi_tasto
+         cp 0xFF
+         jr nz,at_rilascio
+at_lasciato:
+         call pausa10
+         ld a,(TASTO)
+         ret
+
+; leggi_tasto: A = codice (riga*4 + colonna) o 0xFF
+leggi_tasto:
+         ld c,0
+         ld b,0xFE
+lt_riga: ld a,b
+         and RIGHE
+         out (PORTA),a
+         in a,(PORTA)
+         and 0x0F
+         cp 0x0F
+         jr nz,lt_trovato
+         rlc b
+         inc c
+         ld a,c
+         cp 5
+         jr nz,lt_riga
+         ld a,RIGHE
+         out (PORTA),a
+         ld a,0xFF
+         ret
+lt_trovato:
+         ld d,0
+lt_col:  rrca
+         jr nc,lt_fine
+         inc d
+         jr lt_col
+lt_fine: ld a,RIGHE
+         out (PORTA),a
+         ld a,c
+         add a,a
+         add a,a
+         add a,d
+         ret
+
+; ---------------------------------------------------------------------------
+; MAX7219 (vedi test_scheda.asm per i dettagli)
+; ---------------------------------------------------------------------------
+max_init:
+         ld bc,0x0F00
+         call max_scrivi
+         ld bc,0x0900
+         call max_scrivi
+         ld bc,0x0B05
+         call max_scrivi
+         ld bc,0x0A08
+         call max_scrivi
+         ld bc,0x0C01
+         jp max_scrivi
+
+max_scrivi:
+         push de
+         ld a,b
+         call max_8bit
+         ld a,c
+         call max_8bit
+         ld a,RIGHE|LOAD
+         out (PORTA),a
+         ld a,RIGHE
+         out (PORTA),a
+         pop de
+         ret
+
+max_8bit:
+         ld e,a
+         ld d,8
+m8_bit:  ld a,RIGHE
+         sla e
+         jr nc,m8_zero
+         or DIN
+m8_zero: out (PORTA),a
+         or CLK
+         out (PORTA),a
+         and 0xFF-CLK
+         out (PORTA),a
+         dec d
+         jr nz,m8_bit
+         ret
+
+mostra:  ld hl,DISP
+         ld b,1
+mo_cifra:
+         ld c,(hl)
+         push hl
+         push bc
+         call max_scrivi
+         pop bc
+         pop hl
+         inc hl
+         inc b
+         ld a,b
+         cp 7
+         jr nz,mo_cifra
+         ret
+
+testo:   ld de,DISP
+         ld bc,6
+         ldir
+         jr mostra
+
+byte_hex:
+         push af
+         rrca
+         rrca
+         rrca
+         rrca
+         call cifra_seg
+         ld (de),a
+         inc de
+         pop af
+         call cifra_seg
+         ld (de),a
+         inc de
+         ret
+
+cifra_seg:
+         push hl
+         and 0x0F
+         ld hl,font
+         add a,l
+         ld l,a
+         ld a,0
+         adc a,h
+         ld h,a
+         ld a,(hl)
+         pop hl
+         ret
+
+pausa10: push bc
+         ld bc,1540
+p10:     dec bc
+         ld a,b
+         or c
+         jr nz,p10
+         pop bc
+         ret
+
+font:    defb 0x7E,0x30,0x6D,0x79,0x33,0x5B,0x5F,0x70
+         defb 0x7F,0x7B,0x77,0x1F,0x4E,0x3D,0x4F,0x47
+txt_run:  defb 0x00,0x05,0x1C,0x15,0x00,0x00     ; " run  "
+txt_err:  defb 0x4F,0x05,0x05,0x00,0x00,0x00     ; "Err   "
+txt_halt: defb 0x37,0x77,0x0E,0x0F,0x00,0x00     ; "HALt  "
+
+; Lunghezza delle istruzioni senza prefisso (bit 0-1) e bit 2 = usa (HL),
+; che con i prefissi DD/FD diventa (IX+d)/(IY+d) con un byte in piu'.
+tab_lung:
+         defb 1,3,1,1,1,1,2,1,1,1,1,1,1,1,2,1   ; 00-0F
+         defb 2,3,1,1,1,1,2,1,2,1,1,1,1,1,2,1   ; 10-1F
+         defb 2,3,3,1,1,1,2,1,2,1,3,1,1,1,2,1   ; 20-2F
+         defb 2,3,3,1,5,5,6,1,2,1,3,1,1,1,2,1   ; 30-3F
+         defb 1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1   ; 40-4F
+         defb 1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1   ; 50-5F
+         defb 1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1   ; 60-6F
+         defb 5,5,5,5,5,5,1,5,1,1,1,1,1,1,5,1   ; 70-7F
+         defb 1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1   ; 80-8F
+         defb 1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1   ; 90-9F
+         defb 1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1   ; A0-AF
+         defb 1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1   ; B0-BF
+         defb 1,1,3,3,3,1,2,1,1,1,3,2,3,3,2,1   ; C0-CF
+         defb 1,1,3,2,3,1,2,1,1,1,3,2,3,1,2,1   ; D0-DF
+         defb 1,1,3,1,3,1,2,1,1,1,3,1,3,2,2,1   ; E0-EF
+         defb 1,1,3,1,3,1,2,1,1,1,3,1,3,1,2,1   ; F0-FF
