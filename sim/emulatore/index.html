@@ -168,20 +168,28 @@ $("disp").innerHTML = Array.from({length:6}, (_, i) =>
 const FUN = {ADDR:"Z", DATA:"X", NEXT:"N", RUN:"R"};
 $("keys").innerHTML = TASTI.map(r => r.map(t =>
   `<button class="key${t.length>1?" f":""}" data-k="${t}" title="${FUN[t] ? "tasto "+FUN[t] : t}">${t}</button>`).join("")).join("");
-// Un clic del mouse dura pochi millisecondi: il firmware non farebbe in tempo
-// a vederlo (controlla i tasti con un antirimbalzo di 10 ms). Allora ogni tasto
-// resta premuto almeno 40 ms di "tempo scheda" e 120 ms di tempo reale.
-const inAttesa = new Map();   // tasto -> {t: tempo scheda, r: tempo reale}
+// Un clic del mouse dura pochi millisecondi e i clic veloci si sovrappongono:
+// il firmware invece legge un tasto alla volta, con antirimbalzo e attesa del
+// rilascio. Allora i tasti passano da una coda: ognuno resta premuto almeno
+// 40 ms di "tempo scheda" (e 100 ms reali), poi c'e' una pausa prima del successivo.
+const coda = [];
+let attivo = null, pausaFino = {t: 0, r: 0};
 const mostraTasto = (t, giu) => { const el = document.querySelector(`[data-k="${t}"]`); if (el) el.classList.toggle("down", giu); };
 const premi = (t, giu) => {
-  if (giu) { s.premuti.add(t); inAttesa.delete(t); mostraTasto(t, true); s._giu = s._giu || {}; s._giu[t] = {t: s.secondi, r: performance.now()}; }
-  else inAttesa.set(t, (s._giu && s._giu[t]) || {t: 0, r: 0});
+  if (giu) { coda.push({k: t, su: false}); mostraTasto(t, true); return; }
+  const c = [attivo, ...coda].filter(x => x && x.k === t && !x.su);
+  if (c.length) c[c.length - 1].su = true;
 };
 function rilasci(ora) {
-  for (const [t, g] of inAttesa) {
-    if ((s.secondi - g.t >= 0.04 && ora - g.r >= 120) || ora - g.r > 10000 || s.secondi < g.t) {
-      s.premuti.delete(t); inAttesa.delete(t); mostraTasto(t, false);
-    }
+  if (attivo && s.secondi < attivo.t) attivo.t = s.secondi;    // scheda riaccesa
+  if (attivo && attivo.su && s.secondi - attivo.t >= 0.04 && ora - attivo.r >= 100) {
+    s.premuti.delete(attivo.k); mostraTasto(attivo.k, false);
+    attivo = null; pausaFino = {t: s.secondi + 0.03, r: ora + 60};
+  }
+  if (s.secondi < pausaFino.t - 1) pausaFino.t = 0;
+  if (!attivo && coda.length && s.secondi >= pausaFino.t && ora >= pausaFino.r) {
+    attivo = coda.shift(); attivo.t = s.secondi; attivo.r = ora;
+    s.premuti.add(attivo.k);
   }
 }
 for (const el of document.querySelectorAll("#keys .key")) {
@@ -265,11 +273,11 @@ function disegna() {
 function giro(ora) {
   const dt = Math.min(ora - ultimo, 50) / 1000; ultimo = ora;
   const v = $("vel").value;
+  rilasci(ora);
   if (!inPausa && v[0] === "i") {          // modalità lenta: istruzioni intere
     credito += dt * Number(v.slice(1));
     while (credito >= 1) { s.cpu.step(); credito--; }
   } else if (!inPausa) s.esegui(dt * Number(v));
-  rilasci(ora);
   disegna();
   requestAnimationFrame(giro);
 }
