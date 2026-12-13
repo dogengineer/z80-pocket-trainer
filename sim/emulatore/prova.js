@@ -121,7 +121,7 @@ console.log("\nProva 4: firmware monitor (monitor.bin)");
   };
   const scrivi = (testo) => { for (const c of testo.replace(/\s/g, "")) premi(c.toUpperCase()); };
   const reg = (nome) => {           // legge un registro dal display del monitor
-    for (let i = 0; i < 6; i++) { if (d().startsWith(nome + ".")) return d().slice(nome.length + 1); premi("NEXT"); }
+    for (let i = 0; i < 13; i++) { if (d().startsWith(nome + ".")) return d().slice(nome.length + 1); premi("NEXT"); }
     return "?";
   };
   verifica(/^8000\.[0-9A-Fb-d]{2}$/i.test(d()), `all'accensione mostra l'indirizzo 8000: "${d()}"`);
@@ -165,6 +165,20 @@ console.log("\nProva 4: firmware monitor (monitor.bin)");
   verifica(pcs.join(" ") === attesi, `PC passo per passo: ${pcs.join(" ")}`);
   verifica(reg("AF").startsWith("04"), `A alla fine = ${reg("AF").slice(0, 2)} (atteso 04)`);
   verifica(s.sram[0x105] === 0x10 && s.sram[0x200] === 0x3C, "programma intatto dopo 13 passi");
+
+  // IX, IY e registri ombra
+  // 8400: LD IX,1234 / LD IY,5678 / LD A,99 / EX AF,AF' / LD BC,ABCD / EXX / LD A,11 / LD BC,2222 / FF
+  const ombra = [0xDD,0x21,0x34,0x12, 0xFD,0x21,0x78,0x56, 0x3E,0x99, 0x08, 0x01,0xCD,0xAB, 0xD9, 0x3E,0x11, 0x01,0x22,0x22, 0xFF];
+  for (const modo of ["tutto", "passi"]) {
+    ombra.forEach((b, i) => s.sram[0x400 + i] = b);
+    premi("ADDR"); scrivi("8400");
+    if (modo === "tutto") premi("RUN", 1.3);
+    else for (let i = 0; i < 9; i++) premi("RUN");
+    const r = ["PC", "IH", "IY", "A.F", "b.C", "AF", "bC"].map(n => n + "=" + reg(n)).join(" ");
+    const ok = reg("PC") === "8414" && reg("IH") === "1234" && reg("IY") === "5678" &&
+      reg("A.F").startsWith("99") && reg("b.C") === "AbCd" && reg("AF").startsWith("11") && reg("bC") === "2222";
+    verifica(ok, `IX, IY e registri ombra (${modo === "tutto" ? "RUN tenuto" : "9 passi"}): ${r}`);
+  }
 
   // Programma in EEPROM: niente passo-passo
   premi("ADDR"); scrivi("0000"); premi("RUN");

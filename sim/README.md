@@ -7,7 +7,7 @@ averlo ancora in mano. Nessuno di questi file serve a JLCPCB: sono solo per noi.
 |---|---|---|
 | `verifica_netlist.py` | Legge la netlist dallo schema e controlla, chip per chip, che ogni piedino vada al segnale giusto; ricava la mappa di memoria e I/O, la tastiera e il display | Python 3 e KiCad 9 (usa `kicad-cli`) |
 | `emulatore/index.html` | La scheda emulata: display, tasti, LED HALT, registri, memoria | Solo un browser (doppio clic sul file) |
-| `emulatore/prova.js` | Prove automatiche dell'emulatore (33 verifiche) | Node.js 18 o più |
+| `emulatore/prova.js` | Prove automatiche dell'emulatore (35 verifiche) | Node.js 18 o più |
 | `firmware/monitor.asm` | Firmware monitor: guardi e scrivi la memoria, vedi i registri, esegui i programmi un'istruzione alla volta | `z80asm` per riassemblarlo |
 | `firmware/test_scheda.asm` | Firmware di collaudo: prova la RAM, scrive sul display, legge i tasti. Va bene anche sulla scheda vera | `z80asm` per riassemblarlo |
 | `spice/` | Simulazione elettrica di oscillatore a quarzo e circuito di reset | ngspice (già incluso in KiCad 9) |
@@ -69,7 +69,7 @@ destra. Se la RAM ha un guasto compare `Er` + l'indirizzo e si accende il LED HA
 |---|---|---|
 | ADDR | scrivi l'indirizzo con 0-F | torna alla memoria, sul PC |
 | DATA | scrivi il byte con 0-F | torna alla memoria, sul PC |
-| NEXT | cella successiva | registro successivo (PC AF bC dE HL SP) |
+| NEXT | cella successiva | registro successivo: PC AF bC dE HL SP, `IH` = IX, `IY`, poi i registri ombra con due punti `A.F.` `b.C.` `d.E.` `H.L.` |
 | RUN | esegue **una** istruzione dall'indirizzo mostrato e mostra i registri | un altro passo |
 | RUN tenuto 1 s | esegue il programma a piena velocità | continua a piena velocità |
 
