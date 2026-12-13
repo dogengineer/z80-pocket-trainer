@@ -1,7 +1,15 @@
 ;;titolo Divisione con resto (sottrazioni ripetute)
 ;;dati 9000=64 9001=07
 ;;cosa Divide 9000 per 9001. Scrive il quoziente in 9002 e il resto in 9003. Se provi a dividere per zero scrive EE in entrambe le celle, come segnale di errore.
-;;prova Premi «Carica nella RAM». In 9000 c'è 64 (100) e in 9001 c'è 07. | Premi ADDR e scrivi 8 0 0 0. | Tieni premuto RUN finché compare «run», poi lascialo. Vedi PC.801A: finito. | Premi ADDR e scrivi 9 0 0 2. Vedi 9002.0E: il quoziente è 14. | Premi NEXT. Vedi 9003.02: il resto è 2. Infatti 100 = 7 × 14 + 2. | Ora prova a dividere per zero. Premi ADDR, scrivi 9 0 0 1, premi DATA e scrivi 0 0 (vedi 900100.). | Premi ADDR, scrivi 8 0 0 0 e tieni premuto RUN. Vedi PC.8023: il programma è uscito dall'altra parte, quella dell'errore. | Premi ADDR e scrivi 9 0 0 2: vedi 9002.EE. Anche 9003 vale EE.
+;;passo ADDR 8000 ~ 8000.3A ~ Premi ADDR, poi scrivi 8 0 0 0. ~ ADDR dice al monitor che stai per scrivere un indirizzo. 8000 è la prima cella della RAM, dove il pulsante ha messo il programma: il display mostra l'indirizzo e, dopo il punto, il byte che contiene (3A, la prima istruzione).
+;;passo RUN ~ PC.801A ~ Tieni premuto RUN finché sul display compare «run», poi lascialo. ~ Il programma toglie 07 da 64 finché ci sta, contando le volte, e torna al monitor sul byte FF in 801A.
+;;passo ADDR 9002 ~ 9002.0E ~ Premi ADDR e scrivi 9 0 0 2. ~ Il quoziente: 0E = 14. Il 7 «ci sta» 14 volte nel 100.
+;;passo NEXT ~ 9003.02 ~ Premi NEXT. ~ Il resto: 02. Infatti 7 × 14 + 2 = 100.
+;;passo ADDR 9001 ~ 9001.07 ~ Ora proviamo a dividere per zero. Premi ADDR e scrivi 9 0 0 1. ~ In 9001 c'è il divisore, 07.
+;;passo DATA 00 ~ 900100. ~ Premi DATA e scrivi 0 0. ~ Togliere 0 non fa mai scendere il numero: senza un controllo il ciclo non finirebbe più.
+;;passo ADDR 8000 ~ 8000.3A ~ Premi ADDR e scrivi 8 0 0 0.  ~ Di nuovo all'inizio.
+;;passo RUN ~ PC.8023 ~ Tieni premuto RUN finché sul display compare «run», poi lascialo. ~ Il PC ora è 8023, non 801A: il programma ha visto lo zero (OR A accende il flag Z) ed è saltato alla parte «errore».
+;;passo ADDR 9002 ~ 9002.EE ~ Premi ADDR e scrivi 9 0 0 2. ~ EE è il segnale d'errore scelto da noi: anche 9003 vale EE. Esempio finito!
 ;;mate Dividere vuol dire "quante volte ci sta?". Il programma toglie 7 da 100 finché può: 100, 93, 86 … 9, 2. Ogni sottrazione è un +1 al quoziente. Quando restano meno di 7 (qui 2), quello è il resto. CP B confronta A con B senza cambiare A: il flag C si accende se A < B, ed è il segnale per fermarsi. Dividere per zero non finirebbe mai (togliere 0 non fa scendere il numero), per questo il programma lo controlla prima.
 ;;pratica Anche qui lo Z80 non ha un'istruzione per dividere. Questa versione è lenta con numeri grandi e divisori piccoli (100 / 1 = 100 giri), ma è esatta. Le routine "vere" lavorano bit per bit, come la divisione in colonna in binario.
          org 0x8000

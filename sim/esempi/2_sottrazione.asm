@@ -1,7 +1,17 @@
 ;;titolo Sottrazione e numeri negativi
 ;;dati 9000=05 9001=07
 ;;cosa Calcola 9000 − 9001 e mette il risultato in 9002. Se il secondo numero è più grande del primo, il risultato è "negativo": in 9003 scrive 01 per dire che c'è stato un prestito.
-;;prova Premi «Carica nella RAM». In 9000 c'è 05 e in 9001 c'è 07: il programma calcola 05 − 07. | Premi ADDR e scrivi 8 0 0 0 (vedi 8000.3A). | Tieni premuto RUN finché compare «run», poi lascialo. Vedi PC.8012: finito. | Premi ADDR e scrivi 9 0 0 2. Vedi 9002.FE: è −2 scritto in complemento a due. | Premi NEXT. Vedi 9003.01: c'è stato il prestito, cioè il risultato è negativo. | Ora prova 30 − 12. Premi ADDR, scrivi 9 0 0 0, premi DATA e scrivi 3 0. Premi NEXT e scrivi 1 2. | Premi ADDR, scrivi 8 0 0 0 e tieni premuto RUN finché compare «run». | Premi ADDR e scrivi 9 0 0 2: vedi 9002.1E (48 − 18 = 30). Premi NEXT: vedi 9003.00, nessun prestito.
+;;passo ADDR 8000 ~ 8000.3A ~ Premi ADDR, poi scrivi 8 0 0 0. ~ ADDR dice al monitor che stai per scrivere un indirizzo. 8000 è la prima cella della RAM, dove il pulsante ha messo il programma: il display mostra l'indirizzo e, dopo il punto, il byte che contiene (3A, la prima istruzione).
+;;passo RUN ~ PC.8012 ~ Tieni premuto RUN finché sul display compare «run», poi lascialo. ~ Il programma calcola 9000 − 9001, cioè 05 − 07, e torna al monitor sul byte FF in 8012.
+;;passo ADDR 9002 ~ 9002.FE ~ Premi ADDR e scrivi 9 0 0 2. ~ 5 − 7 = −2, ma un byte non ha il segno meno. Lo Z80 conta «all'indietro» oltre lo zero: 00 − 1 = FF, 00 − 2 = FE. È il complemento a due: −2 si scrive 256 − 2 = 254 = FE.
+;;passo NEXT ~ 9003.01 ~ Premi NEXT. ~ 01 = c'è stato un prestito (flag C acceso): il secondo numero era più grande, quindi FE va letto come numero negativo.
+;;passo ADDR 9000 ~ 9000.** ~ Ora proviamo 30 − 12. Premi ADDR e scrivi 9 0 0 0. ~ Torni sul primo numero.
+;;passo DATA 30 ~ 900030. ~ Premi DATA e scrivi 3 0. ~ 30 esadecimale = 48.
+;;passo NEXT 12 ~ 900112. ~ Premi NEXT e scrivi 1 2. ~ 12 esadecimale = 18.
+;;passo ADDR 8000 ~ 8000.3A ~ Premi ADDR e scrivi 8 0 0 0. ~ Di nuovo all'inizio del programma.
+;;passo RUN ~ PC.8012 ~ Tieni premuto RUN finché sul display compare «run», poi lascialo. ~ Esegui con i nuovi numeri.
+;;passo ADDR 9002 ~ 9002.1E ~ Premi ADDR e scrivi 9 0 0 2. ~ 30 − 12 = 1E, in decimale 48 − 18 = 30 (1×16 + 14).
+;;passo NEXT ~ 9003.00 ~ Premi NEXT. ~ 00: nessun prestito, il risultato è positivo. Esempio finito!
 ;;mate 5 − 7 = −2. Ma un byte non ha il segno meno! Lo Z80 conta "girando la ruota" all'indietro: 00 − 1 = FF, 00 − 2 = FE. È il complemento a 2: FE si legge come −2 se decidi che i numeri da 80 a FF sono negativi (da −128 a −1). Per trovare il valore: 100 − FE = 02, quindi −2. Il flag C (qui vuol dire "prestito") si accende quando il secondo numero è più grande del primo.
 ;;pratica Con lo stesso byte puoi intendere due cose: da 0 a 255 (senza segno) oppure da −128 a +127 (con segno). È il programma a deciderlo; la CPU fa sempre la stessa operazione. Il flag C serve per i numeri senza segno, il flag S (bit 7) dice se il risultato "con segno" è negativo.
          org 0x8000

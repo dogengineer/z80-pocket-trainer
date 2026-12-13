@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Assembla gli esempi sim/esempi/*.asm con z80asm e li copia dentro
 sim/emulatore/index.html (tra <!--ESEMPI--> e <!--/ESEMPI-->), con le
-spiegazioni (righe ;;titolo ;;dati ;;cosa ;;prova ;;mate ;;pratica) e il
+spiegazioni (righe ;;titolo ;;dati ;;cosa ;;mate ;;pratica, e ;;passo per la guida) e il
 listato riga per riga.
 Uso: python3 sim/esempi/crea_esempi.py"""
 import glob, json, os, re, subprocess, sys
@@ -14,10 +14,20 @@ for asm in sorted(glob.glob(os.path.join(qui, "*.asm"))):
     r = subprocess.run(["z80asm", "-l", "-o", binario, asm], capture_output=True, text=True)
     if r.returncode or re.search(r": error: ", r.stderr):
         sys.exit(f"{nome}: errore di assemblaggio\n{r.stderr}")
-    es = {"id": nome, "bin": list(open(binario, "rb").read()), "righe": []}
+    es = {"id": nome, "bin": list(open(binario, "rb").read()), "righe": [], "passi": []}
     for riga in open(asm, encoding="utf-8"):
         m = re.match(r";;(\w+)\s+(.*)", riga)
-        if m:
+        if m and m[1] == "passo":
+            # ;;passo TASTI ~ DISPLAY ~ COSA FARE ~ PERCHE'
+            tasti, disp, fai, perche = (x.strip() for x in m[2].split("~"))
+            seq = []
+            for t in ([] if tasti == "-" else tasti.split()):
+                seq += [t] if t in ("ADDR", "DATA", "NEXT", "RUN") else list(t.upper())
+            if len(disp.replace(".", "")) != 6 or " " in disp:
+                sys.exit(f"{nome}: display di 6 cifre atteso, non {disp!r}")
+            disp = disp.replace("_", " ")   # _ = cifra spenta, * = qualsiasi
+            es["passi"].append({"tasti": seq, "display": disp, "fai": fai, "perche": perche})
+        elif m:
             es[m[1]] = m[2].strip()
     es["dati"] = [[int(a, 16), int(v, 16)] for a, v in
                   (x.split("=") for x in es.get("dati", "").split())]
@@ -37,9 +47,11 @@ for asm in sorted(glob.glob(os.path.join(qui, "*.asm"))):
         byte = " ".join(parti[1:]).upper()
         es["righe"].append([parti[0].upper() if byte else "", byte, etichetta,
                             " ".join(codice.split()), commento.strip()])
-    for k in ("titolo", "cosa", "prova", "mate", "pratica"):
+    for k in ("titolo", "cosa", "mate", "pratica"):
         if k not in es:
             sys.exit(f"{nome}: manca la riga ;;{k}")
+    if not es["passi"]:
+        sys.exit(f"{nome}: mancano le righe ;;passo")
     esempi.append(es)
     print(f"{nome}: {len(es['bin'])} byte")
 
