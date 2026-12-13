@@ -1,7 +1,7 @@
 ;;titolo Divisione con resto (sottrazioni ripetute)
 ;;dati 9000=64 9001=07
 ;;cosa Divide 9000 per 9001. Scrive il quoziente in 9002 e il resto in 9003. Se provi a dividere per zero scrive EE in entrambe le celle, come segnale di errore.
-;;prova Il pulsante mette 64 (100) e 07. ADDR 8000, RUN tenuto premuto. ADDR 9002 → 0E (14), NEXT → 02. Infatti 100 = 7 × 14 + 2. Prova a mettere 00 in 9001: ottieni EE.
+;;prova Premi «Carica nella RAM». In 9000 c'è 64 (100) e in 9001 c'è 07. | Premi ADDR e scrivi 8 0 0 0. | Tieni premuto RUN finché compare «run», poi lascialo. Vedi PC.801A: finito. | Premi ADDR e scrivi 9 0 0 2. Vedi 9002.0E: il quoziente è 14. | Premi NEXT. Vedi 9003.02: il resto è 2. Infatti 100 = 7 × 14 + 2. | Ora prova a dividere per zero. Premi ADDR, scrivi 9 0 0 1, premi DATA e scrivi 0 0 (vedi 900100.). | Premi ADDR, scrivi 8 0 0 0 e tieni premuto RUN. Vedi PC.8023: il programma è uscito dall'altra parte, quella dell'errore. | Premi ADDR e scrivi 9 0 0 2: vedi 9002.EE. Anche 9003 vale EE.
 ;;mate Dividere vuol dire "quante volte ci sta?". Il programma toglie 7 da 100 finché può: 100, 93, 86 … 9, 2. Ogni sottrazione è un +1 al quoziente. Quando restano meno di 7 (qui 2), quello è il resto. CP B confronta A con B senza cambiare A: il flag C si accende se A < B, ed è il segnale per fermarsi. Dividere per zero non finirebbe mai (togliere 0 non fa scendere il numero), per questo il programma lo controlla prima.
 ;;pratica Anche qui lo Z80 non ha un'istruzione per dividere. Questa versione è lenta con numeri grandi e divisori piccoli (100 / 1 = 100 giri), ma è esatta. Le routine "vere" lavorano bit per bit, come la divisione in colonna in binario.
          org 0x8000
