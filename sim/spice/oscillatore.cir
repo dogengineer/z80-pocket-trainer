@@ -2,7 +2,7 @@
 * Modello semplificato: il 74HCU04 e' un amplificatore invertente con guadagno
 * GAIN, uscita limitata tra 0 e 5 V e resistenza d'uscita ROUT.
 * Il quarzo e' il suo circuito equivalente (Lm, Cm, Rm in serie, C0 in parallelo).
-* Parametri modificabili da riga di comando con:  .param ...
+* Per provare altri casi cambia la riga .param qui sotto.
 .param GAIN=15 ROUT=200 RM=60
 * caso peggiore provato: GAIN=5 ROUT=400 RM=150 (quarzo con ESR massima)
 .param CM=15f LM={1/((2*3.14159265*4e6)**2*CM)} C0=5p
