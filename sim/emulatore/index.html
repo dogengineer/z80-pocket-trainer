@@ -153,14 +153,9 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
   </div>
   <div class="card">
     <h2 id="portaTit">Porta di uscita (74HCT273)</h2>
+    <p class="regsnota" id="portaNota" hidden></p>
     <div class="bits" id="bits"></div>
     <p class="hint" id="max"></p>
-  </div>
-  <div class="card">
-    <h2>Memoria</h2>
-    <label for="addr">Indirizzo (esadecimale)</label>
-    <input id="addr" value="9000" maxlength="4">
-    <pre id="mem"></pre>
   </div>
   </section>
 <section class="centro">
@@ -182,6 +177,12 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
     </div>
   </div>
   <p class="hint">Tastiera del computer: 0-9 e A-F, Z = ADDR, X = DATA, N = NEXT, R = RUN, Esc = RESET. Col mouse tieni premuto il tasto come sulla scheda vera.</p>
+  <div class="card">
+    <h2>Memoria</h2>
+    <label for="addr">Indirizzo (esadecimale)</label>
+    <input id="addr" value="9000" maxlength="4">
+    <pre id="mem"></pre>
+  </div>
 </section>
 <section class="side">
   <details class="card tendina" id="tProg">
@@ -380,7 +381,7 @@ function disegna() {
   // in modalità didattica si vedono i registri del programma dell'esempio, non quelli del monitor
   const fase = did.on && $("didFasi").checked ? did.fase : null;
   const live = did.on && !fase && utente(s.cpu.regs.pc) && !did.servizio;
-  const INIZIO = {a:0,f:0,bc:0,de:0,hl:0,ix:0,iy:0,sp:0xFE00,pc:0x8000};   // come li prepara il monitor prima di RUN
+  const INIZIO = {a:0,f:0,bc:0,de:0,hl:0,ix:0,iy:0,sp:0xFE00,pc:0x8000,latch:null,max:""};   // come li prepara il monitor prima di RUN
   const r = fase ? fase.regs : !did.on || live ? s.cpu.regs : did.vista || INIZIO;
   $("regsNota").hidden = !did.on;
   $("regsNota").textContent = !did.on ? "" : fase ? "Registri del tuo programma, fase per fase: in giallo quello che questa fase ha cambiato." : live ? "Registri del tuo programma: lo Z80 è fermo sulla prossima istruzione."
@@ -395,9 +396,16 @@ function disegna() {
   const pc = r.pc;
   $("pc").textContent = `PC ${hx(pc,4)}: ` + Array.from({length:8}, (_, i) => hx(s.readMemory(pc+i))).join(" ");
   }
+  // in modalità didattica anche la porta segue il programma: ferma quando lavora il monitor
+  const vivo = !did.on || live, lat = vivo ? s.latch : r.latch;
   $("bits").innerHTML = ["LOAD","CLK","DIN","Q4","Q3","Q2","Q1","Q0"].map((n,i) =>
-    `<span class="${(s.latch>>(7-i))&1 ? "h" : ""}">${n}</span>`).join("");
-  $("max").textContent = `MAX7219: ${s.max.shutdown ? "spento (shutdown)" : "acceso"}, cifre ${s.max.scanLimit+1}, luminosità ${s.max.intensita}/15, comandi ricevuti ${s.max.comandi}`;
+    `<span class="${lat != null && (lat>>(7-i))&1 ? "h" : ""}">${n}</span>`).join("");
+  $("max").textContent = vivo ? testoMax() : r.max;
+  $("portaNota").hidden = !did.on;
+  if (did.on) $("portaNota").textContent = lat == null
+    ? "Ferma: il tuo programma non è ancora partito. Il monitor usa la porta di continuo (righe della tastiera e dati per il MAX7219), qui non lo mostro."
+    : vivo ? "Valore della porta adesso: lo Z80 è fermo sul tuo programma."
+    : "Valore della porta all'ultimo passo del tuo programma. Intanto il monitor continua a usarla, ma qui non lo mostro.";
   const a = parseInt($("addr").value, 16) & 0xFFF0 || 0;
   let t = "";
   for (let l = 0; l < 8; l++) {
@@ -438,7 +446,8 @@ const utente = pc => pc >= 0x8000 && pc < 0xFE00;
 const FLAG = [["S",0x80,"segno: 1 = negativo"],["Z",0x40,"zero: 1 = il risultato è 0"],["H",0x10,"mezzo riporto, tra il bit 3 e il bit 4"],
   ["P/V",0x04,"parità o overflow"],["N",0x02,"1 = l'ultima operazione era una sottrazione"],["C",0x01,"riporto o prestito"]];
 const REG8 = ["a","b","c","d","e","h","l"];
-function fotografia() { const r = s.cpu.regs; const o = {}; for (const k of [...REG8, "f","sp","ix","iy","pc","bc","de","hl","af"]) o[k] = r[k]; return o; }
+function testoMax() { return `MAX7219: ${s.max.shutdown ? "spento (shutdown)" : "acceso"}, cifre ${s.max.scanLimit+1}, luminosità ${s.max.intensita}/15, comandi ricevuti ${s.max.comandi}`; }
+function fotografia() { const r = s.cpu.regs; const o = {latch: s.latch, max: testoMax()}; for (const k of [...REG8, "f","sp","ix","iy","pc","bc","de","hl","af"]) o[k] = r[k]; return o; }
 function rigaListato(a) { const e = guida.es; if (!e) return null; return e.righe.find(x => x[0] && parseInt(x[0], 16) === a) || null; }
 // il byte in memoria è ancora quello del listato? (il passo-passo del monitor mette FF temporanei)
 const originale = a => { const r = rigaListato(a); return r && parseInt(r[1].split(" ")[0], 16) === s.readMemory(a) ? r : null; };
