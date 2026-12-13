@@ -130,7 +130,8 @@ Pulsanti: i kit "10 altezze x 20 pezzi" non bastano (servono 21 pulsanti uguali)
 
 **Dove comprare:**
 
-- [Amazon kit 66 zoccoli da 6 a 28 pin (Jenor)](https://www.amazon.it/dp/B07HYPVLFB), circa 8-10 EUR: copre DIP-14, 16, 20 e di solito anche DIP-24 stretto e DIP-28. Nella foto controlla quali DIP-24 e DIP-28 sono stretti o larghi: per la EEPROM e la RAM servono i DIP-28 **larghi**.
+- **Mouser** (insieme al resto del carrello A): zoccoli Mill-Max a tulipano serie 110-43, già nelle righe del riepilogo Mouser. 40 pin largo 110-43-640-41-001000, 28 pin largo 110-43-628-41-001000 (x2), 24 pin stretto 110-43-324-41-001000, 20 pin 110-43-320-41-001000 (x2), 16 pin 110-43-316-41-001000, 14 pin 110-43-314-41-001000 (x2). Ottima qualità, in tutto circa 25-30 EUR.
+- Alternativa economica: [Amazon kit 66 zoccoli da 6 a 28 pin (Jenor)](https://www.amazon.it/dp/B07HYPVLFB), circa 8-10 EUR: copre DIP-14, 16, 20 e di solito anche DIP-24 stretto e DIP-28. Nella foto controlla quali DIP-24 e DIP-28 sono stretti o larghi: per la EEPROM e la RAM servono i DIP-28 **larghi**.
 - Lo zoccolo DIP-40 nei kit non c'è: [ricerca Amazon zoccolo 40 pin](https://www.amazon.it/s?k=zoccolo+DIP+40+pin), 2-5 EUR (molte CPU su eBay arrivano già con zoccolo).
 - Se nel kit mancano i DIP-28 larghi: [ricerca Amazon zoccolo DIP 28 largo](https://www.amazon.it/s?k=zoccolo+DIP+28+pin+600mil).
 
@@ -169,6 +170,12 @@ SN74HCT244N,1
 SN74HCU04N,1
 USB4085-GF-A,1
 MF-RHT050-0,1
+110-43-640-41-001000,1
+110-43-628-41-001000,2
+110-43-324-41-001000,1
+110-43-320-41-001000,2
+110-43-316-41-001000,1
+110-43-314-41-001000,2
 ```
 
 Contenuto: 6 display, MAX7219, 2 EEPROM (la seconda è il ricambio e porta il totale sopra i 75 EUR della spedizione gratuita), SRAM, i cinque integrati 74HCT/HCU, presa USB-C, fusibile PTC.
