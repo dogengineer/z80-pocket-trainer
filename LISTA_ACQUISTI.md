@@ -1,14 +1,14 @@
 # Lista componenti da acquistare - Z80 Pocket Trainer rev. A
 
 Quantità esatte per una scheda, con i negozi dove comprarli (link controllati il 13/12/2026).
-Prezzi indicativi IVA inclusa: i prezzi Farnell sono letti dal sito; quelli Amazon ed eBay
+Prezzi indicativi IVA inclusa: i prezzi degli integrati sono letti dal sito Farnell (su Mouser sono simili); quelli Amazon ed eBay
 cambiano spesso e vanno controllati prima di ordinare.
 
 ## Come conviene ordinare (3 carrelli)
 
 | Carrello | Cosa ci metti | Totale indicativo |
 | --- | --- | --- |
-| **A. Farnell Italia** (it.farnell.com) | Integrati originali, display, connettore USB-C, fusibile PTC | circa 80 EUR, spedizione gratuita sopra 50 EUR IVA esclusa |
+| **A. Mouser Italia** (mouser.it) | Integrati originali (compreso il 74HCT139), display, connettore USB-C, fusibile PTC | circa 80-95 EUR, spedizione gratuita sopra 75 EUR; dazi e IVA già compresi |
 | **B. Amazon.it** | Kit di resistenze, condensatori, zoccoli, pulsanti, LED, diodi, distanziali, strip di pin | circa 70-85 EUR (restano tanti pezzi per i prossimi progetti) |
 | **C. eBay** | CPU Z80 (non si trova più dai distributori) e il 74HCT139 | circa 15-25 EUR |
 | PCB JLCPCB | 5 schede 120 x 100 mm | circa 15-25 EUR con spedizione economica |
@@ -18,7 +18,9 @@ restano per altri progetti. Il programmatore T48, il quarzo e i 1N5819 li hai gi
 
 Perché non tutto su Amazon/eBay: integrati come la EEPROM, la SRAM, il MAX7219 e i 74HCT su
 Amazon/eBay sono spesso rimarcati o di provenienza incerta, e il display Kingbright con questa
-piedinatura non si trova. Su Farnell sono originali e arrivano in 1-2 giorni.
+piedinatura non si trova. Dai distributori sono originali e arrivano in pochi giorni.
+
+Farnell Italia vende solo ad aziende con partita IVA: i codici Farnell nelle tabelle servono solo come riferimento. Per un privato il carrello A va fatto su **Mouser** (in alternativa DigiKey, che accetta gli stessi codici costruttore).
 
 ## Novità importanti emerse dalla ricerca
 
@@ -33,8 +35,7 @@ piedinatura non si trova. Su Farnell sono originali e arrivano in 1-2 giorni.
    chip rimarcato di solito funziona a 4 MHz. Compra 2 pezzi, se uno è difettoso hai il ricambio.
 3. **MAX7219**: l'originale costa circa 24 EUR; i cloni su Amazon costano 3-4 EUR al pezzo e in
    genere funzionano. Visto che sta su zoccolo, puoi provare un clone e passare all'originale solo
-   se i display sfarfallano. Nel carrello A è indicato l'originale, che serve anche a superare i
-   50 EUR per la spedizione gratuita.
+   se i display sfarfallano. Nel carrello A è indicato l'originale, che aiuta anche a superare i 75 EUR per la spedizione gratuita.
 
 ## Integrati
 
@@ -152,20 +153,23 @@ Pulsanti: i kit "10 altezze x 20 pezzi" non bastano (servono 21 pulsanti uguali)
 | 1 | Programmatore EEPROM XGecu T48 | Ce l'hai già |
 | 1 | Alimentatore USB-C 5 V e cavo | Va bene un caricatore da telefono |
 
-## Riepilogo carrello Farnell (A)
+## Riepilogo carrello Mouser (A)
 
-| Codice Farnell | Pezzi | Componente |
-| --- | --- | --- |
-| 2080053 | 6 | Kingbright SC39-11SURKWA |
-| 2519433 | 1 | MAX7219CNG+ |
-| 1095782 | 1 | AT28C256-15PU |
-| 4260906 | 1 | AS6C62256-55PCN |
-| 3120502 | 1 | SN74HCT14N |
-| 3120049 | 1 | SN74HCT273N |
-| 1470754 | 1 | SN74HCT244N |
-| 3120512 | 1 | SN74HCU04N |
-| 2924867 | 1 | USB4085-GF-A |
-| 2671596 | 5 | MF-RHT050-0 |
+Su mouser.it apri **Strumento BOM** (oppure "Ordine rapido") e incolla queste righe: codice del costruttore, virgola, quantità. Mouser riconosce i codici del costruttore.
 
-Su Farnell puoi incollare questi codici nella pagina "Ordine rapido" (Quick Paste): codice, virgola, quantità, uno per riga.
-Totale circa 65 EUR IVA esclusa, circa 80 EUR IVA inclusa: sopra la soglia di 50 EUR per la spedizione gratuita.
+```
+SC39-11SURKWA,6
+MAX7219CNG+,1
+AT28C256-15PU,2
+AS6C62256-55PCN,1
+SN74HCT14N,1
+CD74HCT139E,1
+SN74HCT273N,1
+SN74HCT244N,1
+SN74HCU04N,1
+USB4085-GF-A,1
+MF-RHT050-0,1
+```
+
+Contenuto: 6 display, MAX7219, 2 EEPROM (la seconda è il ricambio e porta il totale sopra i 75 EUR della spedizione gratuita), SRAM, i cinque integrati 74HCT/HCU, presa USB-C, fusibile PTC.
+Totale circa 75-80 EUR IVA esclusa, circa 90-95 EUR con IVA. Prima di pagare controlla nel carrello che ogni riga sia "disponibile" e che i codici siano stati riconosciuti.

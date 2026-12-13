@@ -1,14 +1,14 @@
 Categoria,Riferimenti,Quantita,Descrizione,Codice costruttore,Negozio,Codice negozio,Link,Prezzo indicativo EUR IVA incl.,Note
 Integrati,U1,2,"CPU Z80 CMOS DIP-40 (1 + ricambio)",Zilog Z84C00xxPEC (xx=04..20),eBay,,https://www.ebay.it/itm/181421810117,12-25 per 2,"Fuori produzione; a 4 MHz va bene qualsiasi Z84C00. Alternative: https://www.ebay.it/sch/i.html?_nkw=Z84C00+PEC&LH_PrefLoc=3 , https://www.amazon.it/dp/B09TRYN6XN"
-Integrati,U2,1,"EEPROM 32K x 8, 150 ns, DIP-28",Microchip AT28C256-15PU,Farnell,1095782,https://it.farnell.com/microchip/at28c256-15pu/eeprom-parallelo-256kbit-dip-28/dp/1095782,15.70,
-Integrati,U3,1,"SRAM 32K x 8, 55 ns, DIP-28",Alliance AS6C62256-55PCN,Farnell,4260906,https://it.farnell.com/alliance-memory/as6c62256-55pcn/sram-256kbit-0-to-70deg-c-dip/dp/4260906,15.95,
-Integrati,U4,1,"6 inverter Schmitt trigger HCT, DIP-14",TI SN74HCT14N,Farnell,3120502,https://it.farnell.com/texas-instruments/sn74hct14n/hex-schmitt-trigger-inv-74hct14/dp/3120502,1.00,
-Integrati,U5,1,"Doppio decoder 2-4 HCT, DIP-16",TI CD74HCT139E,eBay o DigiKey,,https://www.ebay.it/sch/i.html?_nkw=74HCT139+DIP,1-4,"Farnell non ha la DIP; DigiKey: https://www.digikey.it/en/products/detail/texas-instruments/CD74HCT139E/38264"
-Integrati,U6,1,"Registro 8 bit con clear HCT, DIP-20",TI SN74HCT273N,Farnell,3120049,https://it.farnell.com/texas-instruments/sn74hct273n/octal-d-type-flip-flop-74hct273/dp/3120049,1.15,
-Integrati,U7,1,"Buffer 8 bit tre stati HCT, DIP-20",TI SN74HCT244N,Farnell,1470754,https://it.farnell.com/texas-instruments/sn74hct244n/ic-buffer-driver-receiver/dp/1470754,1.20,
-Integrati,U8,1,"Driver LED 8 cifre, DIP-24 stretto",Analog Devices MAX7219CNG+,Farnell,2519433,https://it.farnell.com/analog-devices/max7219cng/led-driver-8-digit-cc-7219-dip24/dp/2519433,24.35,"Clone economico: https://www.amazon.it/dp/B06XKVL4PH (2 pz, 6-8 EUR)"
-Integrati,U9,1,"6 inverter NON bufferizzati, DIP-14",TI SN74HCU04N,Farnell,3120512,https://it.farnell.com/texas-instruments/sn74hcu04n/ic-hex-inverter-pdip14-7v/dp/3120512,0.90,"Serve la versione U (unbuffered), non il 74HC04"
-Display e LED,DS1-DS6,6,"Display 7 segmenti 0,39"" rosso, catodo comune",Kingbright SC39-11SURKWA,Farnell,2080053,https://it.farnell.com/kingbright/sc39-11surkwa/display-0-39-cmn-cathode-red/dp/2080053,13.70,"Sostituisce SC39-11SRWA (fuori produzione), stessa impronta Sx39-1xxxxx"
+Integrati,U2,1,"EEPROM 32K x 8, 150 ns, DIP-28",Microchip AT28C256-15PU,Mouser (codice Farnell solo come riferimento),1095782,https://it.farnell.com/microchip/at28c256-15pu/eeprom-parallelo-256kbit-dip-28/dp/1095782,15.70,
+Integrati,U3,1,"SRAM 32K x 8, 55 ns, DIP-28",Alliance AS6C62256-55PCN,Mouser (codice Farnell solo come riferimento),4260906,https://it.farnell.com/alliance-memory/as6c62256-55pcn/sram-256kbit-0-to-70deg-c-dip/dp/4260906,15.95,
+Integrati,U4,1,"6 inverter Schmitt trigger HCT, DIP-14",TI SN74HCT14N,Mouser (codice Farnell solo come riferimento),3120502,https://it.farnell.com/texas-instruments/sn74hct14n/hex-schmitt-trigger-inv-74hct14/dp/3120502,1.00,
+Integrati,U5,1,"Doppio decoder 2-4 HCT, DIP-16",TI CD74HCT139E,Mouser,,https://www.ebay.it/sch/i.html?_nkw=74HCT139+DIP,1-4,"Farnell non ha la DIP; DigiKey: https://www.digikey.it/en/products/detail/texas-instruments/CD74HCT139E/38264"
+Integrati,U6,1,"Registro 8 bit con clear HCT, DIP-20",TI SN74HCT273N,Mouser (codice Farnell solo come riferimento),3120049,https://it.farnell.com/texas-instruments/sn74hct273n/octal-d-type-flip-flop-74hct273/dp/3120049,1.15,
+Integrati,U7,1,"Buffer 8 bit tre stati HCT, DIP-20",TI SN74HCT244N,Mouser (codice Farnell solo come riferimento),1470754,https://it.farnell.com/texas-instruments/sn74hct244n/ic-buffer-driver-receiver/dp/1470754,1.20,
+Integrati,U8,1,"Driver LED 8 cifre, DIP-24 stretto",Analog Devices MAX7219CNG+,Mouser (codice Farnell solo come riferimento),2519433,https://it.farnell.com/analog-devices/max7219cng/led-driver-8-digit-cc-7219-dip24/dp/2519433,24.35,"Clone economico: https://www.amazon.it/dp/B06XKVL4PH (2 pz, 6-8 EUR)"
+Integrati,U9,1,"6 inverter NON bufferizzati, DIP-14",TI SN74HCU04N,Mouser (codice Farnell solo come riferimento),3120512,https://it.farnell.com/texas-instruments/sn74hcu04n/ic-hex-inverter-pdip14-7v/dp/3120512,0.90,"Serve la versione U (unbuffered), non il 74HC04"
+Display e LED,DS1-DS6,6,"Display 7 segmenti 0,39"" rosso, catodo comune",Kingbright SC39-11SURKWA,Mouser (codice Farnell solo come riferimento),2080053,https://it.farnell.com/kingbright/sc39-11surkwa/display-0-39-cmn-cathode-red/dp/2080053,13.70,"Sostituisce SC39-11SRWA (fuori produzione), stessa impronta Sx39-1xxxxx"
 Display e LED,"L1, L2",2,"LED 3 mm verde e rosso",Generico,Amazon,B074RHJW4S,https://www.amazon.it/dp/B074RHJW4S,8-10,Kit 500 LED
 Diodi,D1-D5,5,"Diodo Schottky 1 A, DO-41",1N5819,,,,0,Li hai gia'
 Diodi,D6,1,"Diodo segnale, DO-35",1N4148,Amazon,B079KJ91JZ,https://www.amazon.it/dp/B079KJ91JZ,5-6,100 pz
@@ -17,9 +17,9 @@ Condensatori,"C1-C10, C12-C14",13,"Ceramici multistrato passo 5 mm: 100 nF x9, 1
 Condensatori,C11,1,"10 uF elettrolitico 16 V+, D5 mm passo 2 mm",Generico,Amazon,B07TC9GXNH,https://www.amazon.it/dp/B07TC9GXNH,7-9,Kit 100 pz
 Quarzo,Y1,1,"Quarzo 4 MHz, HC-49",Kit BOJACK,,,,0,Ce l'hai gia'
 Elettromeccanici,SW1-SW21,21,"Pulsante tattile 6 x 6 mm, THT 4 pin",Omron B3F-1000 o equivalente,Amazon,B08MTRP6QS,https://www.amazon.it/dp/B08MTRP6QS,6-8,100 pz stessa altezza
-Elettromeccanici,J1,1,"Connettore USB-C 2.0, THT, 16 pin",GCT USB4085-GF-A,Farnell,2924867,https://it.farnell.com/gct-global-connector-technology/usb4085-gf-a/usb-connector-2-0-type-c-rcpt/dp/2924865,1.15,
+Elettromeccanici,J1,1,"Connettore USB-C 2.0, THT, 16 pin",GCT USB4085-GF-A,Mouser (codice Farnell solo come riferimento),2924867,https://it.farnell.com/gct-global-connector-technology/usb4085-gf-a/usb-connector-2-0-type-c-rcpt/dp/2924865,1.15,
 Elettromeccanici,J2,1,"Pin header 1 x 8, passo 2,54 mm",Generico,Amazon,B01MQ5HJYQ,https://www.amazon.it/dp/B01MQ5HJYQ,6-8,Strip da 40 da tagliare
-Elettromeccanici,F1,1,"Fusibile PTC 500 mA, radiale, passo 5,1 mm",Bourns MF-RHT050-0,Farnell,2671596,https://it.farnell.com/bourns/mf-rht050-0/x/dp/2671596,3.95,Confezione minima 5 pz
+Elettromeccanici,F1,1,"Fusibile PTC 500 mA, radiale, passo 5,1 mm",Bourns MF-RHT050-0,Mouser (codice Farnell solo come riferimento),2671596,https://it.farnell.com/bourns/mf-rht050-0/x/dp/2671596,3.95,Confezione minima 5 pz
 Zoccoli,"U4, U5, U6, U7, U8, U9, U2, U3",8,"DIP-14 x2, DIP-16, DIP-20 x2, DIP-24 stretto, DIP-28 largo x2",Generico,Amazon,B07HYPVLFB,https://www.amazon.it/dp/B07HYPVLFB,8-10,"Kit 66 zoccoli; controlla che i DIP-28 siano larghi (600 mil)"
 Zoccoli,U1,1,"DIP-40 largo 600 mil",Generico,Amazon,,https://www.amazon.it/s?k=zoccolo+DIP+40+pin,2-5,Link di ricerca
 Meccanica,H1-H4,4,"Distanziali M2,5 M-F 8-10 mm + viti + dadi",Generico,Amazon,B08DN2T748,https://www.amazon.it/dp/B08DN2T748,9-12,Kit 180 pz
