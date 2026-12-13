@@ -13,7 +13,8 @@
 ;     RUN tenuto premuto 1 secondo -> "run": esegue il programma a piena velocita'
 ;
 ;   Display in modo REGISTRI:  nome + valore, es.  PC.8002   AF.4200
-;     NEXT        -> registro successivo: PC AF bC dE HL SP
+;     NEXT        -> registro successivo: PC AF bC dE HL SP IH(=IX) IY
+;                    e i registri ombra A.F. b.C. d.E. H.L. (due punti)
 ;     RUN         -> un altro passo dal PC
 ;     RUN tenuto  -> continua a piena velocita' dal PC
 ;     ADDR o DATA -> torna alla memoria, all'indirizzo del PC
@@ -63,6 +64,11 @@ S_HL:    equ 0xFF28
 S_SP:    equ 0xFF2A
 S_IX:    equ 0xFF2C
 S_IY:    equ 0xFF2E
+S_AF2:   equ 0xFF30          ; registri ombra AF' BC' DE' HL'
+S_BC2:   equ 0xFF32
+S_DE2:   equ 0xFF34
+S_HL2:   equ 0xFF36
+NREG:    equ 12              ; voci della tabella dei registri
 
          org 0x0000
          di
@@ -86,6 +92,16 @@ rientro:
          ld (S_DE),de
          ld (S_IX),ix
          ld (S_IY),iy
+         ex af,af'
+         push af
+         pop hl
+         ld (S_AF2),hl
+         ex af,af'
+         exx
+         ld (S_BC2),bc
+         ld (S_DE2),de
+         ld (S_HL2),hl
+         exx
          ld a,(PASSO)            ; togli i breakpoint, rimetti i byte veri
          or a
          jr z,rientro_reg
@@ -196,7 +212,7 @@ t_next:  ld a,(MODO)
 next_reg:
          ld a,(REGN)
          inc a
-         cp 6
+         cp NREG
          jr c,next_r2
          xor a
 next_r2: ld (REGN),a
@@ -320,6 +336,15 @@ amm_no:  add hl,de
 riprendi:
          ld a,RIGHE
          out (PORTA),a
+         ld hl,(S_AF2)           ; prima i registri ombra
+         push hl
+         pop af
+         ex af,af'
+         exx
+         ld bc,(S_BC2)
+         ld de,(S_DE2)
+         ld hl,(S_HL2)
+         exx
          ld sp,(S_SP)
          ld hl,(S_PC)
          push hl
@@ -523,6 +548,18 @@ tab_reg: defb 0x67,0x4E
          defw S_HL               ; HL
          defb 0x5B,0x67
          defw S_SP               ; SP
+         defb 0x06,0x37
+         defw S_IX               ; IX (scritto "IH": la X non si puo' fare)
+         defb 0x06,0x3B
+         defw S_IY               ; IY
+         defb 0xF7,0x47
+         defw S_AF2              ; A.F. = AF' (due punti = registri ombra)
+         defb 0x9F,0x4E
+         defw S_BC2              ; b.C. = BC'
+         defb 0xBD,0x4F
+         defw S_DE2              ; d.E. = DE'
+         defb 0xB7,0x0E
+         defw S_HL2              ; H.L. = HL'
 
 ; ---------------------------------------------------------------------------
 ; attendi_tasto: aspetta un tasto e il suo rilascio. A = codice (0-19),
