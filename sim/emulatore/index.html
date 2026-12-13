@@ -65,6 +65,7 @@ pre{font:13px/1.45 "Red Hat Mono",monospace;margin:8px 0 0;overflow-x:auto;backg
   <div class="pcb">
     <div class="silk" style="display:flex;justify-content:space-between;margin-bottom:8px"><span>DS1</span><span>DS6</span></div>
     <div class="disp" id="disp"></div>
+    <p class="silk" id="buio" hidden style="margin:8px 0 0">Display spento: il programma non ha ancora acceso il MAX7219. Con il firmware di collaudo e velocità reale si accende dopo circa 1 secondo; a velocità lenta ci mette molto di più.</p>
     <div class="leds">
       <span class="led g on silk" id="ledPwr"><i></i>PWR</span>
       <span class="led r silk" id="ledHalt"><i></i>HALT</span>
@@ -147,16 +148,28 @@ const SEG = { a:"M14 6h32l-5 6H19z", b:"M48 8v32l-6-4V13z", c:"M48 44v32l-6-5V48
   e:"M12 44v32l6-5V48z", f:"M12 8v32l6-4V13z", g:"M15 42l4-4h22l4 4-4 4H19z" };
 const ORD = ["a","b","c","d","e","f","g"];  // bit 6..0
 $("disp").innerHTML = Array.from({length:6}, (_, i) =>
-  `<svg viewBox="0 0 64 86" aria-label="cifra ${i+1}">${ORD.map(k=>`<path id="s${i}${k}" d="${SEG[k]}" fill="#3a1010"/>`).join("")}<circle id="s${i}p" cx="56" cy="78" r="4" fill="#3a1010"/></svg>`).join("");
+  `<svg viewBox="0 0 64 86" aria-label="cifra ${i+1}">${ORD.map(k=>`<path id="s${i}${k}" d="${SEG[k]}" fill="#2a0d0d"/>`).join("")}<circle id="s${i}p" cx="56" cy="78" r="4" fill="#2a0d0d"/></svg>`).join("");
 
 // --- tastiera: righe come sulla PCB
 const FUN = {ADDR:"Z", DATA:"X", NEXT:"N", RUN:"R"};
 $("keys").innerHTML = TASTI.map(r => r.map(t =>
   `<button class="key${t.length>1?" f":""}" data-k="${t}" title="${FUN[t] ? "tasto "+FUN[t] : t}">${t}</button>`).join("")).join("");
+// Un clic del mouse dura pochi millisecondi: il firmware non farebbe in tempo
+// a vederlo (controlla i tasti con un antirimbalzo di 10 ms). Allora ogni tasto
+// resta premuto almeno 40 ms di "tempo scheda" e 120 ms di tempo reale.
+const inAttesa = new Map();   // tasto -> {t: tempo scheda, r: tempo reale}
+const mostraTasto = (t, giu) => { const el = document.querySelector(`[data-k="${t}"]`); if (el) el.classList.toggle("down", giu); };
 const premi = (t, giu) => {
-  giu ? s.premuti.add(t) : s.premuti.delete(t);
-  const el = document.querySelector(`[data-k="${t}"]`); if (el) el.classList.toggle("down", giu);
+  if (giu) { s.premuti.add(t); inAttesa.delete(t); mostraTasto(t, true); s._giu = s._giu || {}; s._giu[t] = {t: s.secondi, r: performance.now()}; }
+  else inAttesa.set(t, (s._giu && s._giu[t]) || {t: 0, r: 0});
 };
+function rilasci(ora) {
+  for (const [t, g] of inAttesa) {
+    if ((s.secondi - g.t >= 0.04 && ora - g.r >= 120) || ora - g.r > 10000 || s.secondi < g.t) {
+      s.premuti.delete(t); inAttesa.delete(t); mostraTasto(t, false);
+    }
+  }
+}
 for (const el of document.querySelectorAll("#keys .key")) {
   el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); premi(el.dataset.k, true); });
   for (const ev of ["pointerup","pointercancel"]) el.addEventListener(ev, () => premi(el.dataset.k, false));
@@ -207,10 +220,11 @@ $("passo").addEventListener("click", () => { inPausa = true; $("pausa").textCont
 function disegna() {
   for (let i = 0; i < 6; i++) {
     const v = s.max.segmenti(i);
-    ORD.forEach((k, j) => $(`s${i}${k}`).setAttribute("fill", (v >> (6-j)) & 1 ? "var(--seg)" : "#3a1010"));
-    $(`s${i}p`).setAttribute("fill", v & 0x80 ? "var(--seg)" : "#3a1010");
+    ORD.forEach((k, j) => $(`s${i}${k}`).setAttribute("fill", (v >> (6-j)) & 1 ? "var(--seg)" : "#2a0d0d"));
+    $(`s${i}p`).setAttribute("fill", v & 0x80 ? "var(--seg)" : "#2a0d0d");
   }
   $("ledHalt").classList.toggle("on", s.haltAcceso);
+  $("buio").hidden = !s.max.shutdown;
   $("stato").textContent = `${s.secondi.toFixed(2)} s${inPausa ? " · in pausa" : ""}`;
   const r = s.cpu.regs;
   const R = [["A",r.a,2],["F",r.f,2],["BC",r.bc,4],["DE",r.de,4],["HL",r.hl,4],["IX",r.ix,4],["IY",r.iy,4],["SP",r.sp,4],["PC",r.pc,4]];
@@ -237,6 +251,7 @@ function giro(ora) {
     credito += dt * Number(v.slice(1));
     while (credito >= 1) { s.cpu.step(); credito--; }
   } else if (!inPausa) s.esegui(dt * Number(v));
+  rilasci(ora);
   disegna();
   requestAnimationFrame(giro);
 }
