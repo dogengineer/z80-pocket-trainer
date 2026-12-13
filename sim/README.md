@@ -52,7 +52,7 @@ sudo apt install z80asm
 cd sim/firmware
 z80asm -i test_scheda.asm -o test_scheda.bin
 z80asm -i monitor.asm -o monitor.bin
-python3 crea_js.py        # aggiorna la copia usata dalla pagina web
+python3 crea_js.py        # copia i .bin dentro emulatore/index.html
 ```
 
 Sulla scheda vera: si scrive `test_scheda.bin` nella EEPROM AT28C256 col
