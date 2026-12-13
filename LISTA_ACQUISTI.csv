@@ -1,0 +1,43 @@
+Categoria,Riferimenti,Quantita,Descrizione,Codice costruttore,Note
+Integrati,U1,1,"CPU Z80 CMOS 20 MHz, DIP-40",Zilog Z84C0020PEC,"Fuori produzione dal 2024: compra subito, meglio 2 pezzi"
+Integrati,U2,1,"EEPROM 32K x 8, 150 ns, DIP-28",Microchip AT28C256-15PU,Va programmata con un programmatore esterno
+Integrati,U3,1,"SRAM 32K x 8, 55 ns, DIP-28",Alliance AS6C62256-55PCN,
+Integrati,U4,1,"6 inverter Schmitt trigger HCT, DIP-14",TI SN74HCT14N,
+Integrati,U5,1,"Doppio decoder 2-4 HCT, DIP-16",TI CD74HCT139E,
+Integrati,U6,1,"Registro 8 bit con clear HCT, DIP-20",TI SN74HCT273N,
+Integrati,U7,1,"Buffer 8 bit tre stati HCT, DIP-20",TI SN74HCT244N,
+Integrati,U8,1,"Driver LED 8 cifre, DIP-24 stretto",Analog Devices MAX7219CNG+,Evita i cloni economici
+Integrati,U9,1,"6 inverter NON bufferizzati, DIP-14",TI SN74HCU04N,"Serve la versione U (unbuffered), non il 74HC04 normale"
+Display e LED,DS1-DS6,6,"Display 7 segmenti 0,39"" rosso, catodo comune",Kingbright SC39-11SRWA,Un altro modello solo se ha la stessa piedinatura
+Display e LED,L1,1,LED 3 mm verde,Generico,
+Display e LED,L2,1,LED 3 mm rosso,Generico,
+Diodi,D1-D5,5,"Diodo Schottky 1 A, DO-41",1N5819,Li hai gia'
+Diodi,D6,1,"Diodo segnale, DO-35",1N4148,
+Resistenze,R1-R8,8,"10 kohm, 1/4 W, film metallico 1%",Generico,"Corpo 6,3 mm, passo 7,62 mm"
+Resistenze,R9,1,"33 ohm, 1/4 W",Generico,
+Resistenze,R10,1,"100 kohm, 1/4 W",Generico,
+Resistenze,R11,1,"62 kohm, 1/4 W",Generico,Corrente segmenti MAX7219; prendi anche un 33k se i display sono poco luminosi
+Resistenze,R12-R13,2,"5,1 kohm, 1/4 W",Generico,Necessarie perche' il caricatore USB-C fornisca i 5 V
+Resistenze,"R14, R15, R17",3,"1 kohm, 1/4 W",Generico,R17 limita la potenza sul quarzo
+Resistenze,R16,1,"1 Mohm, 1/4 W",Generico,Polarizzazione dell'oscillatore
+Condensatori,C1-C9,9,"100 nF ceramico multistrato, 50 V, radiale passo 5 mm",Generico (X7R),
+Condensatori,"C10, C12",2,"1 uF ceramico multistrato, 50 V, radiale passo 5 mm",Generico (X7R),
+Condensatori,"C13, C14",2,"22 pF ceramico NP0 (C0G), 50 V, radiale passo 5 mm",Generico (NP0/C0G),"Condensatori del quarzo: NP0, non X7R"
+Condensatori,C11,1,"10 uF elettrolitico, 16 V o piu', diametro 5 mm, passo 2 mm",Generico,Rispetta la polarita'
+Quarzo,Y1,1,"Quarzo 4 MHz, HC-49 a 2 pin",Kit BOJACK,Ce l'hai gia'
+Elettromeccanici,SW1-SW21,21,"Pulsante tattile 6 x 6 mm, THT 4 pin",Omron B3F-1000 o equivalente,"Altezza a scelta; 16 esadecimali, 4 funzione, 1 RESET"
+Elettromeccanici,J1,1,"Connettore USB-C 2.0, THT, 16 pin",GCT USB4085-GF-A,
+Elettromeccanici,J2,1,"Pin header 1 x 8, passo 2,54 mm",Generico,Si ricava da una strip da 40
+Elettromeccanici,F1,1,"Fusibile PTC 500 mA hold, radiale",Bourns MF-RHT050,
+Zoccoli,U1,1,"Zoccolo DIP-40, 600 mil (15,24 mm)",Generico,Tulipano se vuoi qualita' migliore
+Zoccoli,"U2, U3",2,"Zoccolo DIP-28, 600 mil (15,24 mm)",Generico,Per U2 un tulipano regge meglio le estrazioni
+Zoccoli,U8,1,"Zoccolo DIP-24, 300 mil (7,62 mm, stretto)",Generico,"Attenzione: stretto, non 600 mil"
+Zoccoli,"U6, U7",2,"Zoccolo DIP-20, 300 mil",Generico,
+Zoccoli,U5,1,"Zoccolo DIP-16, 300 mil",Generico,
+Zoccoli,"U4, U9",2,"Zoccolo DIP-14, 300 mil",Generico,
+Meccanica,H1-H4,4,"Distanziale M2,5 maschio-femmina, 8-10 mm",Generico,Uno per foro
+Meccanica,H1-H4,4,"Vite M2,5 x 6 mm",Generico,
+Meccanica,H1-H4,4,"Dado M2,5 o piedino in gomma",Generico,
+PCB,,5,"PCB 120 x 100 mm, 2 strati, 1,6 mm",JLCPCB,"Minimo ordinabile 5 pezzi, Gerber nel progetto"
+Attrezzi,,1,Programmatore di EEPROM compatibile AT28C256,XGecu T48 (TL866-3G) o simile,Indispensabile per caricare il firmware
+Attrezzi,,1,Alimentatore USB-C 5 V (anche un caricatore da telefono) e cavo,Generico,
