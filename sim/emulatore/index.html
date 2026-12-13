@@ -17,12 +17,18 @@ header,main{max-width:1560px;margin:0 auto;padding-inline:max(16px,3vw)}
 header{padding-block:22px 10px}
 h1{font:700 clamp(28px,4vw,42px)/1.05 "Red Hat Display",system-ui,sans-serif;margin:0 0 6px}
 header p{margin:0;color:var(--mut);max-width:70ch}
-main{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.1fr) minmax(0,.8fr);grid-template-areas:"info centro side";gap:20px;padding-block:14px 40px;align-items:start}
+main{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"info centro side";gap:20px;padding-block:14px 40px;align-items:start}
 .info{grid-area:info;display:grid;gap:14px}.centro{grid-area:centro;display:grid;gap:14px}main>.side{grid-area:side}
-@media(max-width:1180px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"centro side" "centro info"}}
+@media(max-width:1180px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"centro side" "info side"}}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr);grid-template-areas:"centro" "side" "info"}}
 .centro>.hint{margin:0}
 .guida{border:2px solid var(--acc)}
+.tendina>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:32px;margin:0}
+.tendina>summary::-webkit-details-marker{display:none}
+.tendina>summary h2{margin:0}
+.tendina>summary::after{content:"▾";font-size:20px;color:var(--mut);transition:transform .2s}
+.tendina:not([open])>summary::after{transform:rotate(-90deg)}
+.tendina[open]>summary{margin-bottom:10px}
 .gtesta{display:flex;align-items:center;gap:10px;font:600 14px "Red Hat Mono",monospace;color:var(--mut)}
 .gbar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.gbar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
 .gfai{font:700 19px/1.35 "Red Hat Display",sans-serif;margin:10px 0 6px}
@@ -125,37 +131,10 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
     </div>
   </div>
   <p class="hint">Tastiera del computer: 0-9 e A-F, Z = ADDR, X = DATA, N = NEXT, R = RUN, Esc = RESET. Col mouse tieni premuto il tasto come sulla scheda vera.</p>
-  <div class="card guida" id="guida">
-    <h2 id="gTitolo">Guida passo passo</h2>
-    <p class="hint" id="gVuoto">Scegli un esempio nella colonna a destra e premi «Carica nella RAM»: qui comparirà, un passo alla volta, cosa premere e che cosa significa. La guida va avanti da sola quando fai il passo giusto.</p>
-    <div id="gPasso" hidden>
-      <div class="gtesta"><span id="gNum"></span><span class="gbar"><i id="gBar"></i></span></div>
-      <p class="gfai" id="gFai" aria-live="polite"></p>
-      <p class="gvedi">Sul display vedrai: <code id="gVedi"></code><span id="gOk" hidden>Fatto ✓</span></p>
-      <h3 class="gh">Che cosa significa</h3>
-      <p class="gperche" id="gPerche"></p>
-      <h3 class="gh">Cosa succede dentro la scheda</h3>
-      <p class="gperche gdentro" id="gDentro"></p>
-      <div class="row">
-        <button class="b" id="gInd">Indietro</button>
-        <button class="b" id="gAv">Avanti</button>
-        <button class="b" id="gRic">Ricomincia l'esempio</button>
-      </div>
-    </div>
-    <details id="esDet"><summary>Spiegazione completa e programma riga per riga</summary>
-<div class="corpo">
-    <h3>Cosa fa</h3><p id="esCosa"></p>
-    <h3>La matematica (e l'informatica)</h3><p id="esMate"></p>
-    <h3>In pratica</h3><p id="esPratica"></p>
-    <h3>Il programma riga per riga</h3>
-      <div style="overflow-x:auto"><table class="lst"><thead><tr><td>indirizzo</td><td>byte</td><td>istruzione</td><td>cosa fa</td></tr></thead><tbody id="esLst"></tbody></table></div>
-    </div>
-      </details>
-  </div>
 </section>
 <section class="side">
-  <div class="card">
-    <h2>Programma in EEPROM</h2>
+  <details class="card tendina" id="tProg">
+    <summary><h2>Programma in EEPROM</h2></summary>
     <label for="prog">Scegli cosa caricare all'indirizzo 0000</label>
     <select id="prog">
       <option value="mon">Monitor (memoria, registri, passo-passo)</option>
@@ -193,13 +172,40 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
         <option value="i1">1 istruzione al secondo</option>
       </select>
     </div>
-  </div>
-  <div class="card">
-    <h2>Esempi spiegati</h2>
+  </details>
+  <details class="card tendina" id="tEs" open>
+    <summary><h2>Esempi spiegati</h2></summary>
     <label for="esSel">Scegli un esempio: carica il monitor e mette il programma in RAM da 8000</label>
     <select id="esSel"></select>
     <div class="row"><button class="b p" id="esCarica">Carica nella RAM</button></div>
     <p class="hint" id="esStato" aria-live="polite"></p>
+  </details>
+  <div class="card guida" id="guida">
+    <h2 id="gTitolo">Guida passo passo</h2>
+    <p class="hint" id="gVuoto">Apri «Esempi spiegati» qui sopra, scegli un esempio e premi «Carica nella RAM»: qui comparirà, un passo alla volta, cosa premere e che cosa significa. La guida va avanti da sola quando fai il passo giusto.</p>
+    <div id="gPasso" hidden>
+      <div class="gtesta"><span id="gNum"></span><span class="gbar"><i id="gBar"></i></span></div>
+      <p class="gfai" id="gFai" aria-live="polite"></p>
+      <p class="gvedi">Sul display vedrai: <code id="gVedi"></code><span id="gOk" hidden>Fatto ✓</span></p>
+      <h3 class="gh">Che cosa significa</h3>
+      <p class="gperche" id="gPerche"></p>
+      <h3 class="gh">Cosa succede dentro la scheda</h3>
+      <p class="gperche gdentro" id="gDentro"></p>
+      <div class="row">
+        <button class="b" id="gInd">Indietro</button>
+        <button class="b" id="gAv">Avanti</button>
+        <button class="b" id="gRic">Ricomincia l'esempio</button>
+      </div>
+    </div>
+    <details id="esDet"><summary>Spiegazione completa e programma riga per riga</summary>
+<div class="corpo">
+    <h3>Cosa fa</h3><p id="esCosa"></p>
+    <h3>La matematica (e l'informatica)</h3><p id="esMate"></p>
+    <h3>In pratica</h3><p id="esPratica"></p>
+    <h3>Il programma riga per riga</h3>
+      <div style="overflow-x:auto"><table class="lst"><thead><tr><td>indirizzo</td><td>byte</td><td>istruzione</td><td>cosa fa</td></tr></thead><tbody id="esLst"></tbody></table></div>
+    </div>
+      </details>
   </div>
 </section>
 </main>
@@ -397,7 +403,7 @@ function caricaEsempio() {
   $("addr").value = e.dati.length ? hx(e.dati[0][0], 4) : "8000";
   $("esStato").textContent = `Caricato: ${e.bin.length} byte da 8000` +
     (e.dati.length ? ", dati " + e.dati.map(([a, v]) => `${hx(a,4)}=${hx(v)}`).join(" ") : "") +
-    ". Segui la guida sotto la scheda.";
+    ". Segui la guida qui sotto.";
   guida.es = e; mostraEsempio(e);
   $("gTitolo").textContent = `Guida: ${e.titolo}`;
   $("gVuoto").hidden = true; $("gPasso").hidden = false;
