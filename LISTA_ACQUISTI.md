@@ -1,105 +1,171 @@
 # Lista componenti da acquistare - Z80 Pocket Trainer rev. A
 
-Quantità esatte per una scheda. Per resistenze, condensatori e diodi conviene comprarne qualche pezzo in più. I codici sono del costruttore: li trovi uguali su Mouser, DigiKey, Farnell o LCSC.
+Quantità esatte per una scheda, con i negozi dove comprarli (link controllati il 13/12/2026).
+Prezzi indicativi IVA inclusa: i prezzi Farnell sono letti dal sito; quelli Amazon ed eBay
+cambiano spesso e vanno controllati prima di ordinare.
 
-**Da comprare subito:** Zilog ha messo fuori produzione la famiglia Z84C00 nel 2024. Le scorte dei distributori calano, quindi meglio prendere 2 CPU.
+## Come conviene ordinare (3 carrelli)
 
+| Carrello | Cosa ci metti | Totale indicativo |
+| --- | --- | --- |
+| **A. Farnell Italia** (it.farnell.com) | Integrati originali, display, connettore USB-C, fusibile PTC | circa 80 EUR, spedizione gratuita sopra 50 EUR IVA esclusa |
+| **B. Amazon.it** | Kit di resistenze, condensatori, zoccoli, pulsanti, LED, diodi, distanziali, strip di pin | circa 70-85 EUR (restano tanti pezzi per i prossimi progetti) |
+| **C. eBay** | CPU Z80 (non si trova più dai distributori) e il 74HCT139 | circa 15-25 EUR |
+| PCB JLCPCB | 5 schede 120 x 100 mm | circa 15-25 EUR con spedizione economica |
+
+**Totale stimato per la prima scheda: circa 180-215 EUR**, di cui circa 75 EUR sono kit che ti
+restano per altri progetti. Il programmatore T48, il quarzo e i 1N5819 li hai già.
+
+Perché non tutto su Amazon/eBay: integrati come la EEPROM, la SRAM, il MAX7219 e i 74HCT su
+Amazon/eBay sono spesso rimarcati o di provenienza incerta, e il display Kingbright con questa
+piedinatura non si trova. Su Farnell sono originali e arrivano in 1-2 giorni.
+
+## Novità importanti emerse dalla ricerca
+
+1. **Il display Kingbright SC39-11SRWA è fuori produzione** (DigiKey lo segna "Obsolete", LCSC
+   esaurito). Si compra il **Kingbright SC39-11SURKWA**: stessa famiglia SC39-11 (0,39",
+   catodo comune, punto a destra), stesso contenitore e stessa impronta KiCad
+   `Display_7Segment:Sx39-1xxxxx`, cambia solo il chip LED (rosso più luminoso). Nello schema il
+   valore resta "SC39-11SRWA": si può aggiornare l'etichetta più avanti, non cambia la PCB.
+2. **CPU Z80**: Zilog ha chiuso la produzione e Farnell, Mouser e DigiKey non la vendono più.
+   Resta eBay (o Amazon da venditori cinesi). Siccome la scheda va a 4 MHz, va bene **qualsiasi
+   Z84C00 CMOS**: Z84C0004, 06, 08, 10 o 20 (le cifre dopo "Z84C00" sono i MHz massimi). Anche un
+   chip rimarcato di solito funziona a 4 MHz. Compra 2 pezzi, se uno è difettoso hai il ricambio.
+3. **MAX7219**: l'originale costa circa 24 EUR; i cloni su Amazon costano 3-4 EUR al pezzo e in
+   genere funzionano. Visto che sta su zoccolo, puoi provare un clone e passare all'originale solo
+   se i display sfarfallano. Nel carrello A è indicato l'originale, che serve anche a superare i
+   50 EUR per la spedizione gratuita.
 
 ## Integrati
 
-| Rif. | Qtà | Descrizione | Codice | Note |
-| --- | --- | --- | --- | --- |
-| U1 | 1 | CPU Z80 CMOS 20 MHz, DIP-40 | Zilog Z84C0020PEC | Fuori produzione dal 2024: compra subito, meglio 2 pezzi |
-| U2 | 1 | EEPROM 32K x 8, 150 ns, DIP-28 | Microchip AT28C256-15PU | Va programmata con un programmatore esterno |
-| U3 | 1 | SRAM 32K x 8, 55 ns, DIP-28 | Alliance AS6C62256-55PCN |  |
-| U4 | 1 | 6 inverter Schmitt trigger HCT, DIP-14 | TI SN74HCT14N |  |
-| U5 | 1 | Doppio decoder 2-4 HCT, DIP-16 | TI CD74HCT139E |  |
-| U6 | 1 | Registro 8 bit con clear HCT, DIP-20 | TI SN74HCT273N |  |
-| U7 | 1 | Buffer 8 bit tre stati HCT, DIP-20 | TI SN74HCT244N |  |
-| U8 | 1 | Driver LED 8 cifre, DIP-24 stretto | Analog Devices MAX7219CNG+ | Evita i cloni economici |
-| U9 | 1 | 6 inverter NON bufferizzati, DIP-14 | TI SN74HCU04N | Serve proprio la versione "U" (unbuffered): un 74HC04 normale fa oscillare male il quarzo |
+| Rif. | Qtà | Descrizione | Codice | Dove comprare | Prezzo indicativo |
+| --- | --- | --- | --- | --- | --- |
+| U1 | 2 | CPU Z80 CMOS DIP-40 (1 + 1 ricambio) | Zilog Z84C00xxPEC (xx = 04...20) | eBay: [2 pz Z84C0020PEC](https://www.ebay.it/itm/181421810117), [ricerca eBay Z84C00 in Europa](https://www.ebay.it/sch/i.html?_nkw=Z84C00+PEC&LH_PrefLoc=3); alternativa [Amazon 5 pz](https://www.amazon.it/dp/B09TRYN6XN) | 12-25 EUR per 2 |
+| U2 | 1 | EEPROM 32K x 8, 150 ns, DIP-28 | Microchip AT28C256-15PU | [Farnell 1095782](https://it.farnell.com/microchip/at28c256-15pu/eeprom-parallelo-256kbit-dip-28/dp/1095782) | 15,70 EUR |
+| U3 | 1 | SRAM 32K x 8, 55 ns, DIP-28 | Alliance AS6C62256-55PCN | [Farnell 4260906](https://it.farnell.com/alliance-memory/as6c62256-55pcn/sram-256kbit-0-to-70deg-c-dip/dp/4260906) | 15,95 EUR |
+| U4 | 1 | 6 inverter Schmitt trigger HCT, DIP-14 | TI SN74HCT14N | [Farnell 3120502](https://it.farnell.com/texas-instruments/sn74hct14n/hex-schmitt-trigger-inv-74hct14/dp/3120502) | 1,00 EUR |
+| U5 | 1 | Doppio decoder 2-4 HCT, DIP-16 | TI CD74HCT139E | Farnell non ha la versione DIP: [ricerca eBay 74HCT139 DIP](https://www.ebay.it/sch/i.html?_nkw=74HCT139+DIP) oppure [DigiKey CD74HCT139E](https://www.digikey.it/en/products/detail/texas-instruments/CD74HCT139E/38264) | 1-4 EUR |
+| U6 | 1 | Registro 8 bit con clear HCT, DIP-20 | TI SN74HCT273N | [Farnell 3120049](https://it.farnell.com/texas-instruments/sn74hct273n/octal-d-type-flip-flop-74hct273/dp/3120049) | 1,15 EUR |
+| U7 | 1 | Buffer 8 bit tre stati HCT, DIP-20 | TI SN74HCT244N | [Farnell 1470754](https://it.farnell.com/texas-instruments/sn74hct244n/ic-buffer-driver-receiver/dp/1470754) | circa 1,20 EUR |
+| U8 | 1 | Driver LED 8 cifre, DIP-24 stretto | Analog Devices MAX7219CNG+ | Originale: [Farnell 2519433](https://it.farnell.com/analog-devices/max7219cng/led-driver-8-digit-cc-7219-dip24/dp/2519433); economico: [Amazon 2 pz](https://www.amazon.it/dp/B06XKVL4PH) | 24,35 EUR originale, 6-8 EUR per 2 cloni |
+| U9 | 1 | 6 inverter NON bufferizzati, DIP-14 | TI SN74HCU04N | [Farnell 3120512](https://it.farnell.com/texas-instruments/sn74hcu04n/ic-hex-inverter-pdip14-7v/dp/3120512) | 0,90 EUR |
+
+Attenzione a U9: serve proprio la versione "U" (unbuffered). Un 74HC04 normale fa oscillare male il quarzo.
 
 ## Display e LED
 
-| Rif. | Qtà | Descrizione | Codice | Note |
-| --- | --- | --- | --- | --- |
-| DS1-DS6 | 6 | Display 7 segmenti 0,39" rosso, catodo comune | Kingbright SC39-11SRWA | Un altro modello solo se ha la stessa piedinatura |
-| L1 | 1 | LED 3 mm verde | Generico |  |
-| L2 | 1 | LED 3 mm rosso | Generico |  |
+| Rif. | Qtà | Descrizione | Codice | Dove comprare | Prezzo indicativo |
+| --- | --- | --- | --- | --- | --- |
+| DS1-DS6 | 6 | Display 7 segmenti 0,39" rosso, catodo comune | **Kingbright SC39-11SURKWA** (sostituisce SC39-11SRWA, fuori produzione) | [Farnell 2080053](https://it.farnell.com/kingbright/sc39-11surkwa/display-0-39-cmn-cathode-red/dp/2080053) | 2,28 EUR l'uno, 13,70 EUR per 6 |
+| L1, L2 | 2 | LED 3 mm, uno verde e uno rosso | Generico | [Amazon kit 500 LED 3 mm](https://www.amazon.it/dp/B074RHJW4S) | 8-10 EUR |
 
 ## Diodi
 
-| Rif. | Qtà | Descrizione | Codice | Note |
-| --- | --- | --- | --- | --- |
-| D1-D5 | 5 | Diodo Schottky 1 A, DO-41 | 1N5819 | Li hai gia' |
-| D6 | 1 | Diodo segnale, DO-35 | 1N4148 |  |
+| Rif. | Qtà | Descrizione | Codice | Dove comprare | Prezzo indicativo |
+| --- | --- | --- | --- | --- | --- |
+| D1-D5 | 5 | Diodo Schottky 1 A, DO-41 | 1N5819 | Li hai già | - |
+| D6 | 1 | Diodo segnale, DO-35 | 1N4148 | [Amazon 100 pz Chanzon](https://www.amazon.it/dp/B079KJ91JZ) | 5-6 EUR |
 
-## Resistenze
+## Resistenze (un kit copre tutto)
 
-| Rif. | Qtà | Descrizione | Codice | Note |
-| --- | --- | --- | --- | --- |
-| R1-R8 | 8 | 10 kohm, 1/4 W, film metallico 1% | Generico | Corpo 6,3 mm, passo 7,62 mm |
-| R9 | 1 | 33 ohm, 1/4 W | Generico |  |
-| R10 | 1 | 100 kohm, 1/4 W | Generico |  |
-| R11 | 1 | 62 kohm, 1/4 W | Generico | Corrente segmenti MAX7219; prendi anche un 33k se i display sono poco luminosi |
-| R12-R13 | 2 | 5,1 kohm, 1/4 W | Generico | Necessarie perche' il caricatore USB-C fornisca i 5 V |
-| R14, R15, R17 | 3 | 1 kohm, 1/4 W | Generico | R17 limita la potenza sul quarzo |
-| R16 | 1 | 1 Mohm, 1/4 W | Generico | Polarizzazione dell'oscillatore |
+| Rif. | Qtà | Valore | Note |
+| --- | --- | --- | --- |
+| R1-R8 | 8 | 10 kohm | Pull-up |
+| R9 | 1 | 33 ohm | |
+| R10 | 1 | 100 kohm | |
+| R11 | 1 | 62 kohm | Corrente segmenti MAX7219. Se il kit non ha 62k va bene 68k (un po' meno luminoso) |
+| R12-R13 | 2 | 5,1 kohm | Necessarie perché il caricatore USB-C fornisca i 5 V |
+| R14, R15, R17 | 3 | 1 kohm | R17 limita la potenza sul quarzo |
+| R16 | 1 | 1 Mohm | Polarizzazione dell'oscillatore |
+
+Tutte da 1/4 W, film metallico 1%, corpo lungo circa 6,3 mm (passo fori 7,62 mm).
+
+**Dove comprare:** [Amazon kit Weytoll 2000 pz, 100 valori da 1 ohm a 1 Mohm](https://www.amazon.it/dp/B09B4VTYCH), circa 12-15 EUR.
+Con 100 valori della serie E24 ci sono tutti i valori della lista. Prima di comprare controlla
+nella foto con la tabella dei valori che ci siano 33, 5,1k e 62k. Alternativa più piccola:
+[BOJACK 50 valori](https://www.amazon.it/dp/B07PP87M8F) (circa 10 EUR), ma lì il 62k probabilmente manca e useresti il 68k.
 
 ## Condensatori
 
-| Rif. | Qtà | Descrizione | Codice | Note |
-| --- | --- | --- | --- | --- |
-| C1-C9 | 9 | 100 nF ceramico multistrato, 50 V, radiale passo 5 mm | Generico (X7R) |  |
-| C10, C12 | 2 | 1 uF ceramico multistrato, 50 V, radiale passo 5 mm | Generico (X7R) |  |
-| C13, C14 | 2 | 22 pF ceramico NP0 (C0G), 50 V, radiale passo 5 mm | Generico (NP0/C0G) | Condensatori del quarzo: NP0, non X7R |
-| C11 | 1 | 10 uF elettrolitico, 16 V o piu', diametro 5 mm, passo 2 mm | Generico | Rispetta la polarita' |
+| Rif. | Qtà | Descrizione | Note |
+| --- | --- | --- | --- |
+| C1-C9 | 9 | 100 nF (sigla "104") ceramico multistrato, 50 V, passo 5 mm | |
+| C10, C12 | 2 | 1 uF (sigla "105") ceramico multistrato, 50 V, passo 5 mm | |
+| C13, C14 | 2 | 22 pF (sigla "22" o "220") ceramico, 50 V, passo 5 mm | Condensatori del quarzo: meglio NP0/C0G |
+| C11 | 1 | 10 uF elettrolitico, 16 V o più, diametro 5 mm, passo 2 mm | Rispetta la polarità |
+
+**Dove comprare:**
+
+- Ceramici: [Amazon kit 18 valori x 10 pz, da 20 pF a 1 uF, passo 5,08 mm](https://www.amazon.it/dp/B0CG8WHZJD), circa 8-10 EUR. Contiene 22 pF, 100 nF e 1 uF in versione multistrato con passo 5 mm. Nei kit a 10 pezzi per valore i 100 nF sono solo 10: ne servono 9, quindi bastano. Se vuoi una scorta: [100 pz 1 uF](https://www.amazon.it/dp/B0F3CV8XGH).
+- Elettrolitico: [Amazon kit 100 pz da 10 uF a 470 uF](https://www.amazon.it/dp/B07TC9GXNH), circa 7-9 EUR. Controlla che il 10 uF sia da 5 mm di diametro: i kit di solito usano 5 x 11 mm, che va bene.
 
 ## Quarzo
 
-| Rif. | Qtà | Descrizione | Codice | Note |
-| --- | --- | --- | --- | --- |
-| Y1 | 1 | Quarzo 4 MHz, HC-49 a 2 pin (basso o alto) | Kit BOJACK | Ce l'hai gia' |
+| Rif. | Qtà | Descrizione | Note |
+| --- | --- | --- | --- |
+| Y1 | 1 | Quarzo 4 MHz, HC-49 | Ce l'hai già (kit BOJACK) |
 
 ## Elettromeccanici
 
-| Rif. | Qtà | Descrizione | Codice | Note |
-| --- | --- | --- | --- | --- |
-| SW1-SW21 | 21 | Pulsante tattile 6 x 6 mm, THT 4 pin | Omron B3F-1000 o equivalente | Altezza a scelta; 16 esadecimali, 4 funzione, 1 RESET |
-| J1 | 1 | Connettore USB-C 2.0, THT, 16 pin | GCT USB4085-GF-A |  |
-| J2 | 1 | Pin header 1 x 8, passo 2,54 mm | Generico | Si ricava da una strip da 40 |
-| F1 | 1 | Fusibile PTC 500 mA hold, radiale | Bourns MF-RHT050 |  |
+| Rif. | Qtà | Descrizione | Codice | Dove comprare | Prezzo indicativo |
+| --- | --- | --- | --- | --- | --- |
+| SW1-SW21 | 21 | Pulsante tattile 6 x 6 mm, THT 4 pin | Omron B3F-1000 o equivalente | [Amazon 100 pz 6 x 6 x 6 mm](https://www.amazon.it/dp/B08MTRP6QS) | 6-8 EUR |
+| J1 | 1 | Connettore USB-C 2.0, THT, 16 pin | GCT USB4085-GF-A | [Farnell 2924867](https://it.farnell.com/gct-global-connector-technology/usb4085-gf-a/usb-connector-2-0-type-c-rcpt/dp/2924865) | 1,15 EUR |
+| J2 | 1 | Pin header 1 x 8, passo 2,54 mm | Generico | [Amazon strip da 40 pin](https://www.amazon.it/dp/B01MQ5HJYQ) (si taglia un pezzo da 8) | 6-8 EUR |
+| F1 | 1 | Fusibile PTC 500 mA, radiale, passo 5,1 mm | Bourns MF-RHT050-0 | [Farnell 2671596](https://it.farnell.com/bourns/mf-rht050-0/x/dp/2671596) (confezione minima 5 pz) | 3,95 EUR per 5 |
+
+Pulsanti: i kit "10 altezze x 20 pezzi" non bastano (servono 21 pulsanti uguali), meglio una busta da 100 della stessa altezza.
 
 ## Zoccoli
 
-| Rif. | Qtà | Descrizione | Codice | Note |
-| --- | --- | --- | --- | --- |
-| U1 | 1 | Zoccolo DIP-40, 600 mil (15,24 mm) | Generico | Tulipano se vuoi qualita' migliore |
-| U2, U3 | 2 | Zoccolo DIP-28, 600 mil (15,24 mm) | Generico | Per U2 un tulipano regge meglio le estrazioni |
-| U8 | 1 | Zoccolo DIP-24, 300 mil (7,62 mm, stretto) | Generico | Attenzione: stretto, non 600 mil |
-| U6, U7 | 2 | Zoccolo DIP-20, 300 mil | Generico |  |
-| U5 | 1 | Zoccolo DIP-16, 300 mil | Generico |  |
-| U4, U9 | 2 | Zoccolo DIP-14, 300 mil | Generico |  |
+| Rif. | Qtà | Descrizione | Note |
+| --- | --- | --- | --- |
+| U1 | 1 | DIP-40, largo 600 mil (15,24 mm) | |
+| U2, U3 | 2 | DIP-28, largo 600 mil (15,24 mm) | |
+| U8 | 1 | DIP-24, **stretto** 300 mil (7,62 mm) | Attenzione: stretto, non largo |
+| U6, U7 | 2 | DIP-20, 300 mil | |
+| U5 | 1 | DIP-16, 300 mil | |
+| U4, U9 | 2 | DIP-14, 300 mil | |
+
+**Dove comprare:**
+
+- [Amazon kit 66 zoccoli da 6 a 28 pin (Jenor)](https://www.amazon.it/dp/B07HYPVLFB), circa 8-10 EUR: copre DIP-14, 16, 20 e di solito anche DIP-24 stretto e DIP-28. Nella foto controlla quali DIP-24 e DIP-28 sono stretti o larghi: per la EEPROM e la RAM servono i DIP-28 **larghi**.
+- Lo zoccolo DIP-40 nei kit non c'è: [ricerca Amazon zoccolo 40 pin](https://www.amazon.it/s?k=zoccolo+DIP+40+pin), 2-5 EUR (molte CPU su eBay arrivano già con zoccolo).
+- Se nel kit mancano i DIP-28 larghi: [ricerca Amazon zoccolo DIP 28 largo](https://www.amazon.it/s?k=zoccolo+DIP+28+pin+600mil).
 
 ## Meccanica
 
-| Rif. | Qtà | Descrizione | Codice | Note |
+| Rif. | Qtà | Descrizione | Dove comprare | Prezzo indicativo |
 | --- | --- | --- | --- | --- |
-| H1-H4 | 4 | Distanziale M2,5 maschio-femmina, 8-10 mm | Generico | Uno per foro |
-| H1-H4 | 4 | Vite M2,5 x 6 mm | Generico |  |
-| H1-H4 | 4 | Dado M2,5 o piedino in gomma | Generico |  |
+| H1-H4 | 4 + 4 + 4 | Distanziali M2,5 maschio-femmina 8-10 mm, viti M2,5 x 6, dadi | [Amazon kit QLOUNI 180 pz M2,5](https://www.amazon.it/dp/B08DN2T748) | 9-12 EUR |
 
 ## PCB
 
-| Rif. | Qtà | Descrizione | Codice | Note |
+| Rif. | Qtà | Descrizione | Dove comprare | Note |
 | --- | --- | --- | --- | --- |
-|  | 5 | PCB 120 x 100 mm, 2 strati, 1,6 mm | JLCPCB | Minimo ordinabile 5 pezzi, Gerber nel progetto |
+| | 5 | PCB 120 x 100 mm, 2 strati, 1,6 mm | [JLCPCB](https://jlcpcb.com) | Minimo 5 pezzi; carica il file gerber_JLCPCB_z80_pocket_trainer.zip. Le schede oltre 100 x 100 mm costano un po' più del prezzo promo |
 
 ## Attrezzi
 
-| Rif. | Qtà | Descrizione | Codice | Note |
-| --- | --- | --- | --- | --- |
-|  | 1 | Programmatore di EEPROM compatibile AT28C256 | XGecu T48 (TL866-3G) o simile | Indispensabile per caricare il firmware |
-|  | 1 | Alimentatore USB-C 5 V (anche un caricatore da telefono) e cavo | Generico |  |
+| Qtà | Descrizione | Note |
+| --- | --- | --- |
+| 1 | Programmatore EEPROM XGecu T48 | Ce l'hai già |
+| 1 | Alimentatore USB-C 5 V e cavo | Va bene un caricatore da telefono |
 
-Pulsanti in totale: 21. Zoccoli in totale: 10. Il display e la CPU sono i componenti da controllare prima: il display deve avere la stessa piedinatura del SC39-11SRWA.
+## Riepilogo carrello Farnell (A)
+
+| Codice Farnell | Pezzi | Componente |
+| --- | --- | --- |
+| 2080053 | 6 | Kingbright SC39-11SURKWA |
+| 2519433 | 1 | MAX7219CNG+ |
+| 1095782 | 1 | AT28C256-15PU |
+| 4260906 | 1 | AS6C62256-55PCN |
+| 3120502 | 1 | SN74HCT14N |
+| 3120049 | 1 | SN74HCT273N |
+| 1470754 | 1 | SN74HCT244N |
+| 3120512 | 1 | SN74HCU04N |
+| 2924867 | 1 | USB4085-GF-A |
+| 2671596 | 5 | MF-RHT050-0 |
+
+Su Farnell puoi incollare questi codici nella pagina "Ordine rapido" (Quick Paste): codice, virgola, quantità, uno per riga.
+Totale circa 65 EUR IVA esclusa, circa 80 EUR IVA inclusa: sopra la soglia di 50 EUR per la spedizione gratuita.
