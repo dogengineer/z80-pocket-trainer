@@ -1,0 +1,26 @@
+* Resistenza negativa vista dal quarzo (analisi AC sul circuito linearizzato)
+.param GAIN=15 ROUT=200
+Cin xin 0 5p
+Eamp oint 0 xin 0 {-GAIN}
+Rout oint osc {ROUT}
+R16 xin osc 1Meg
+R17 osc xout 1k
+C13 xin 0 22p
+C14 xout 0 22p
+Cpin osc 0 7p
+C0 xin xout 5p
+Itest xout xin AC 1
+.ac lin 1 4e6 4e6
+.control
+foreach g 5 10 15 30
+  alterparam GAIN=$g
+  reset
+  run
+  let z = (v(xin)-v(xout))
+  print real(z) imag(z)
+end
+foreach r 0
+end
+quit
+.endc
+.end
