@@ -8,6 +8,7 @@
  * Prova 2: il firmware di collaudo sim/firmware/test_scheda.bin
  * Prova 3: lo stesso firmware con un guasto simulato nella SRAM
  * Prova 4: il firmware monitor sim/firmware/monitor.bin
+ * Prova 5: gli esempi spiegati (sim/esempi), presi da index.html come li usa la pagina
  */
 "use strict";
 const fs = require("fs");
@@ -188,6 +189,64 @@ console.log("\nProva 4: firmware monitor (monitor.bin)");
   s.sram[0x300] = 0x76;
   premi("ADDR"); scrivi("8300"); premi("RUN");
   verifica(d() === "HALt  ", `passo su HALT -> "${d()}"`);
+}
+
+console.log("\nProva 5: esempi spiegati (ESEMPI dentro index.html)");
+{
+  const html = fs.readFileSync(path.join(QUI, "index.html"), "utf8");
+  const m = html.match(/<!--ESEMPI--><script>([\s\S]*?)<\/script><!--\/ESEMPI-->/);
+  const ctx = {}; vm.runInNewContext(m[1], ctx);
+  const ES = Object.fromEntries(ctx.ESEMPI.map(e => [e.id, e]));
+  const mon = fs.readFileSync(path.join(QUI, "..", "firmware", "monitor.bin"));
+  const s = new Scheda(Z80Lib);
+  const d = () => s.testoDisplay();
+  const premi = (t, durata = 0.05) => { s.premuti.add(t); s.esegui(durata); s.premuti.delete(t); s.esegui(0.05); };
+  const scrivi = (testo) => { for (const c of testo) premi(c); };
+  // come il pulsante "Carica nella RAM": monitor, accensione, programma e dati
+  const carica = (id, dati) => {
+    const e = ES[id];
+    s.caricaEeprom(mon); s.accendi();
+    e.bin.forEach((b, i) => s.sram[i] = b);
+    for (const [a, v] of (dati || e.dati)) s.writeMemory(a, v);
+    s.esegui(0.2);
+    premi("ADDR"); scrivi("8000"); premi("RUN", 1.3);
+  };
+  const m2 = (a) => hex(s.readMemory(a)) + hex(s.readMemory(a + 1));
+  const conti = [
+    ["1_somma", null, "3C00", "PC.8012"], ["1_somma", [[0x9000,0xF0],[0x9001,0x20]], "1001"],
+    ["2_sottrazione", null, "FE01"], ["2_sottrazione", [[0x9000,0x30],[0x9001,0x12]], "1E00"],
+    ["3_moltiplicazione", null, "7800"], ["3_moltiplicazione", [[0x9000,0xFF],[0x9001,0xFF]], "01FE"],
+    ["3_moltiplicazione", [[0x9000,0x05],[0x9001,0x00]], "0000"],
+    ["4_divisione", null, "0E02"], ["4_divisione", [[0x9000,0x64],[0x9001,0x00]], "EEEE"],
+  ];
+  for (const [id, dati, atteso, disp] of conti) {
+    carica(id, dati);
+    const ok = m2(0x9002) === atteso && (!disp || d() === disp) && d().startsWith("PC.");
+    verifica(ok, `${id} ${dati ? dati.map(([a, v]) => hex(v)).join(",") : "dati del pulsante"}: 9002-9003 = ${m2(0x9002)} (atteso ${atteso}), display "${d()}"`);
+  }
+
+  carica("5_contatore");
+  s.esegui(0.25 * 10 - 0.05);
+  const c1 = d();
+  verifica(/^00[0-9A-F]{2}[0-9]{2}$/.test(c1) && parseInt(c1.slice(0, 4), 16) >= 8 && parseInt(c1.slice(0, 4), 16) === Number(c1.slice(4)),
+    `contatore: a sinistra esadecimale, a destra decimale: "${c1}"`);
+  premi("5"); s.esegui(0.3);          // tocco breve: 50 ms
+  verifica(d().startsWith("PC."), `contatore: un tasto torna al monitor: "${d()}"`);
+
+  carica("6_tasti");
+  const visti = [d()];
+  for (const t of ["5", "F", "DATA"]) { premi(t); visti.push(d()); }
+  premi("ADDR"); s.esegui(0.1);
+  verifica(visti.join(" ") === "000000 000105 00020F 000311" && d().startsWith("PC."),
+    `tasti: ${visti.join(" ")}, poi ADDR -> "${d()}"`);
+
+  carica("7_scritta");
+  const scorre = [];
+  for (let i = 0; i < 12; i++) { scorre.push(d()); s.esegui(0.25); }
+  verifica(scorre.some(t => t.includes("HELLO")) || scorre.some(t => /HELL|ELLO/.test(t)),
+    `scritta che scorre: ${scorre.map(t => JSON.stringify(t)).join(" ")}`);
+  premi("1"); s.esegui(0.3);
+  verifica(d().startsWith("PC."), `scritta: un tasto torna al monitor: "${d()}"`);
 }
 
 console.log(falliti ? `\n${falliti} verifiche NON riuscite` : "\nTutte le verifiche riuscite.");

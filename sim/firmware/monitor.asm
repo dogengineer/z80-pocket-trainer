@@ -78,6 +78,24 @@ NREG:    equ 12              ; voci della tabella dei registri
 ; RST 38h (byte FF): fine programma o breakpoint del passo-passo
 ; ---------------------------------------------------------------------------
          defs 0x38-$, 0x00        ; riempimento fino a 0038h (z80asm non lo fa con org)
+         jp rientro              ; 0038h: RST 38h (byte FF)
+
+; ---------------------------------------------------------------------------
+; SERVIZI DEL MONITOR per i programmi dell'utente: indirizzi FISSI, si usano
+; con CALL. Conservano BC, DE, HL, IX, IY; cambiano solo A e i flag.
+;   0040h MOSTRA  display "HHHHAA": HL in 4 cifre esadecimali, A in 2
+;   0043h PAUSA   aspetta A x 10 ms (A = 100 -> 1 secondo)
+;   0046h TASTO   aspetta un tasto premuto e lasciato: A = codice 0-19
+;   0049h LEGGI   A = tasto premuto in questo momento (0-19) o FF, senza aspettare
+;   004Ch SEGM    mostra 6 byte di segmenti presi da (HL) (bit: DP A B C D E F G)
+; ---------------------------------------------------------------------------
+         defs 0x40-$, 0x00
+         jp s_mostra             ; 0040h
+         jp s_pausa              ; 0043h
+         jp s_tasto              ; 0046h
+         jp s_leggi              ; 0049h
+         jp s_segm               ; 004Ch
+
 rientro:
          ld (S_HL),hl
          pop hl                  ; indirizzo dopo l'FF
@@ -628,6 +646,73 @@ lt_fine: ld a,RIGHE
          add a,a
          add a,a
          add a,d
+         ret
+
+; --- implementazione dei servizi --------------------------------------------
+s_mostra:
+         push bc
+         push de
+         push hl
+         push af
+         ld de,DISP
+         ld a,h
+         call byte_hex
+         ld a,l
+         call byte_hex
+         pop af
+         push af
+         call byte_hex
+         call mostra
+         pop af
+         pop hl
+         pop de
+         pop bc
+         ret
+
+s_pausa: push af
+         push bc
+         or a
+         jr z,sp_fine
+         ld b,a
+sp_ciclo:
+         call pausa10
+         djnz sp_ciclo
+sp_fine: pop bc
+         pop af
+         ret
+
+s_tasto: push bc
+         push de
+st_attendi:
+         call leggi_tasto
+         cp 0xFF
+         jr z,st_attendi
+         ld (TASTO),a
+         call pausa10
+st_rilascio:
+         call leggi_tasto
+         cp 0xFF
+         jr nz,st_rilascio
+         call pausa10
+         ld a,(TASTO)
+         pop de
+         pop bc
+         ret
+
+s_leggi: push bc
+         push de
+         call leggi_tasto
+         pop de
+         pop bc
+         ret
+
+s_segm:  push bc
+         push de
+         push hl
+         call testo
+         pop hl
+         pop de
+         pop bc
          ret
 
 ; ---------------------------------------------------------------------------

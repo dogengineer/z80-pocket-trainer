@@ -7,9 +7,10 @@ averlo ancora in mano. Nessuno di questi file serve a JLCPCB: sono solo per noi.
 |---|---|---|
 | `verifica_netlist.py` | Legge la netlist dallo schema e controlla, chip per chip, che ogni piedino vada al segnale giusto; ricava la mappa di memoria e I/O, la tastiera e il display | Python 3 e KiCad 9 (usa `kicad-cli`) |
 | `emulatore/index.html` | La scheda emulata: display, tasti, LED HALT, registri, memoria | Solo un browser (doppio clic sul file) |
-| `emulatore/prova.js` | Prove automatiche dell'emulatore (35 verifiche) | Node.js 18 o più |
+| `emulatore/prova.js` | Prove automatiche dell'emulatore e degli esempi (49 verifiche) | Node.js 18 o più |
 | `firmware/monitor.asm` | Firmware monitor: guardi e scrivi la memoria, vedi i registri, esegui i programmi un'istruzione alla volta | `z80asm` per riassemblarlo |
 | `firmware/test_scheda.asm` | Firmware di collaudo: prova la RAM, scrive sul display, legge i tasti. Va bene anche sulla scheda vera | `z80asm` per riassemblarlo |
+| `esempi/` | Sette programmi spiegati passo passo (somma, sottrazione, moltiplicazione, divisione, contatore, tasti, scritta) | `z80asm` per riassemblarli |
 | `spice/` | Simulazione elettrica di oscillatore a quarzo e circuito di reset | ngspice (già incluso in KiCad 9) |
 
 ## 1. Verifica dei collegamenti
@@ -82,6 +83,35 @@ Il passo-passo mette un `FF` temporaneo dopo l'istruzione (e sulla
 destinazione di un salto), esegue, poi rimette i byte originali. Per questo
 funziona solo in RAM; le CALL a routine in EEPROM vengono eseguite in un passo
 solo; `JR $` (salto su se stesso) non si può fare passo-passo.
+
+### Servizi del monitor (per i tuoi programmi)
+
+Routine a indirizzi fissi nella EEPROM, da chiamare con `CALL`. Non cambiano
+BC, DE e HL.
+
+| Indirizzo | Nome | Cosa fa |
+|---|---|---|
+| `0040h` | MOSTRA | display = HL (4 cifre) e A (2 cifre) in esadecimale |
+| `0043h` | PAUSA | aspetta A × 10 ms |
+| `0046h` | TASTO | aspetta un tasto e il suo rilascio; A = codice (0-F, 10h ADDR, 11h DATA, 12h NEXT, 13h RUN) |
+| `0049h` | LEGGI | A = tasto premuto in questo momento, oppure FFh |
+| `004Ch` | SEGM | mostra 6 byte di segmenti presi da (HL) (bit 7 = punto, 6 = A … 0 = G) |
+
+### Esempi spiegati
+
+In `esempi/` ci sono sette programmi; nelle righe `;;` in cima a ogni file
+c'è la spiegazione (cosa fa, come provarlo, la matematica, l'uso pratico).
+Nell'emulatore, riquadro «Esempi spiegati», il pulsante «Carica nella RAM»
+carica il monitor, mette il programma da 8000h e i dati di prova. Dopo aver
+modificato un esempio:
+
+```
+python3 sim/esempi/crea_esempi.py   # assembla gli esempi e li copia in index.html
+node sim/emulatore/prova.js         # li prova tutti
+```
+
+Sulla scheda vera gli stessi `.bin` si scrivono in RAM da 8000h con DATA e
+NEXT, un byte alla volta.
 
 ## 5. SPICE
 
