@@ -57,7 +57,7 @@ Attenzione a U9: serve proprio la versione "U" (unbuffered). Un 74HC04 normale f
 
 | Rif. | Qtà | Descrizione | Codice | Dove comprare | Prezzo indicativo |
 | --- | --- | --- | --- | --- | --- |
-| DS1-DS6 | 6 | Display 7 segmenti 0,39" rosso, catodo comune | **Kingbright SC39-11SURKWA** (sostituisce SC39-11SRWA, fuori produzione) | [Farnell 2080053](https://it.farnell.com/kingbright/sc39-11surkwa/display-0-39-cmn-cathode-red/dp/2080053) | 2,28 EUR l'uno, 13,70 EUR per 6 |
+| DS1-DS6 | 6 | Display 7 segmenti 0,39" rosso, catodo comune | **Kingbright SC39-11EWA** su Mouser (310 disponibili il 13/12/2026); in alternativa SC39-11SURKWA. Entrambi sostituiscono SC39-11SRWA, fuori produzione, con la stessa impronta. Non mescolare i due tipi: hanno luminosità diverse | [Farnell 2080053](https://it.farnell.com/kingbright/sc39-11surkwa/display-0-39-cmn-cathode-red/dp/2080053) | 2,28 EUR l'uno, 13,70 EUR per 6 |
 | L1, L2 | 2 | LED 3 mm, uno verde e uno rosso | Generico | [Amazon kit 500 LED 3 mm](https://www.amazon.it/dp/B074RHJW4S) | 8-10 EUR |
 
 ## Diodi
@@ -159,7 +159,7 @@ Pulsanti: i kit "10 altezze x 20 pezzi" non bastano (servono 21 pulsanti uguali)
 Su mouser.it apri **Strumento BOM** (oppure "Ordine rapido") e incolla queste righe: codice del costruttore, virgola, quantità. Mouser riconosce i codici del costruttore. Le stesse righe sono nel file [ordini/mouser_ordine.txt](ordini/mouser_ordine.txt), pronto da copiare.
 
 ```
-SC39-11SURKWA,6
+SC39-11EWA,6
 MAX7219CNG+,1
 AT28C256-15PU,2
 AS6C62256-55PCN,1
@@ -178,5 +178,5 @@ MF-RHT050-0,1
 110-43-314-41-001000,2
 ```
 
-Contenuto: 6 display, MAX7219, 2 EEPROM (la seconda è il ricambio e porta il totale sopra i 75 EUR della spedizione gratuita), SRAM, i cinque integrati 74HCT/HCU, presa USB-C, fusibile PTC.
+Contenuto: 6 display SC39-11EWA (dei SURKWA Mouser ne aveva solo 2 a magazzino), MAX7219, 2 EEPROM (la seconda è il ricambio e porta il totale sopra i 75 EUR della spedizione gratuita), SRAM, i cinque integrati 74HCT/HCU, presa USB-C, fusibile PTC.
 Totale circa 75-80 EUR IVA esclusa, circa 90-95 EUR con IVA. Prima di pagare controlla nel carrello che ogni riga sia "disponibile" e che i codici siano stati riconosciuti.
