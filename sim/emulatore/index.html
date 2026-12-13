@@ -135,8 +135,6 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
       <button class="b" id="didPasso">Avanti</button>
       <label class="chk"><input type="checkbox" id="didFasi" checked> Mostra le fasi dentro ogni istruzione</label>
     </div>
-    <p class="hint" id="didInfo" hidden>Il programma in RAM va al rallentatore: un passo è una fase dell'istruzione (o un'istruzione intera, se togli «Mostra le fasi»). Il monitor e i suoi servizi vanno a velocità piena. In giallo quello che è appena cambiato.</p>
-    <p class="regsnota" id="regsNota" hidden></p>
     <div class="fasebox" id="faseBox" hidden>
         <div class="gtesta"><span id="faseNum"></span></div>
         <p class="fasetit" id="faseTit"></p>
@@ -383,10 +381,6 @@ function disegna() {
   const live = did.on && !fase && utente(s.cpu.regs.pc) && !did.servizio;
   const INIZIO = {a:0,f:0,bc:0,de:0,hl:0,ix:0,iy:0,sp:0xFE00,pc:0x8000,latch:null,max:""};   // come li prepara il monitor prima di RUN
   const r = fase ? fase.regs : !did.on || live ? s.cpu.regs : did.vista || INIZIO;
-  $("regsNota").hidden = !did.on;
-  $("regsNota").textContent = !did.on ? "" : fase ? "Registri del tuo programma, fase per fase: in giallo quello che questa fase ha cambiato." : live ? "Registri del tuo programma: lo Z80 è fermo sulla prossima istruzione."
-    : did.vista ? "Registri del tuo programma, fermi all'ultima istruzione eseguita. Ora lavora il monitor, a velocità piena: i suoi registri non li mostro."
-    : "Registri del tuo programma, pronti a partire da 8000. Fai ADDR 8000 e tieni premuto RUN: qui li vedrai cambiare.";
   if (!r) { $("regs").textContent = ""; $("pc").textContent = ""; }
   else {
   const R = [["A",r.a,2],["F",r.f,2],["BC",r.bc,4],["DE",r.de,4],["HL",r.hl,4],["IX",r.ix,4],["IY",r.iy,4],["SP",r.sp,4],["PC",r.pc,4]];
@@ -626,7 +620,7 @@ function eseguiDidattico(secondi) {
 }
 function impostaDidattica(on) {
   did.on = on; $("didOn").checked = on;
-  $("didBox").hidden = $("didInfo").hidden = !on;
+  $("didBox").hidden = !on;
   $("didVel").disabled = $("didPasso").disabled = !on;
   did.fasi = []; did.fase = null; did.bus = null;
   did.servizio = null; did.vista = null; did.scritture = did.porte = null; did.cambiati = new Set(); did.memEvid = new Set();
