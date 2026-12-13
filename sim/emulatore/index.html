@@ -107,6 +107,8 @@ pre{font:13px/1.45 "Red Hat Mono",monospace;margin:8px 0 0;overflow-x:auto;backg
         <option value="1">reale (4 MHz)</option>
         <option value="0.1">1/10</option>
         <option value="0.001">1/1000</option>
+        <option value="i10">10 istruzioni al secondo</option>
+        <option value="i1">1 istruzione al secondo</option>
       </select>
     </div>
   </div>
@@ -138,7 +140,7 @@ const s = new Scheda(Z80Lib);
 const $ = id => document.getElementById(id);
 const hx = (v, n=2) => v.toString(16).toUpperCase().padStart(n, "0");
 const ESEMPIO = [0x3E,0x42,0x32,0x00,0x90,0x76];
-let inPausa = false, ultimo = performance.now(), binFile = null;
+let inPausa = false, ultimo = performance.now(), binFile = null, credito = 0;
 
 // --- display: 6 cifre SVG, segmenti A-G e DP
 const SEG = { a:"M14 6h32l-5 6H19z", b:"M48 8v32l-6-4V13z", c:"M48 44v32l-6-5V48z", d:"M14 78h32l-5-6H19z",
@@ -230,7 +232,11 @@ function disegna() {
 
 function giro(ora) {
   const dt = Math.min(ora - ultimo, 50) / 1000; ultimo = ora;
-  if (!inPausa) s.esegui(dt * Number($("vel").value));
+  const v = $("vel").value;
+  if (!inPausa && v[0] === "i") {          // modalità lenta: istruzioni intere
+    credito += dt * Number(v.slice(1));
+    while (credito >= 1) { s.cpu.step(); credito--; }
+  } else if (!inPausa) s.esegui(dt * Number(v));
   disegna();
   requestAnimationFrame(giro);
 }
