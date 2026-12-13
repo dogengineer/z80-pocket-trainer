@@ -115,10 +115,14 @@ node sim/emulatore/prova.js         # li prova tutti
 
 Quando carichi un esempio si accende la **modalità didattica** (riquadro
 Registri, si può spegnere): il programma in RAM va al rallentatore, da 1
-istruzione ogni 2 secondi fino a 20 al secondo, oppure a mano. Il monitor e i
+passo ogni 3 secondi fino a 20 al secondo, oppure a mano. Il monitor e i
 suoi servizi vanno invece a velocità piena. A ogni istruzione si illuminano i
 registri, le celle di memoria e la porta che sono cambiati, e il diario scrive
 istruzione, commento, valori prima e dopo e flag.
+Con «Mostra le fasi» ogni istruzione è divisa nelle sue fasi (prelievo
+dell'opcode, decodifica, byte successivi, letture e scritture in memoria,
+risultato), ricostruite dagli accessi al bus, con PC, IR, bus indirizzi, bus
+dati e registro temporaneo WZ.
 
 Sulla scheda vera gli stessi `.bin` si scrivono in RAM da 8000h con DATA e
 NEXT, un byte alla volta.
