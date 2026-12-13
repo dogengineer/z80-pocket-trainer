@@ -21,6 +21,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
 .pcb{background:radial-gradient(120% 90% at 20% 0%,#16714a,var(--pcb) 55%,var(--pcb2));border-radius:14px;padding:18px;color:#e9f5ee;box-shadow:inset 0 0 0 2px #0a3d27,0 10px 24px #0003;position:relative}
 .pcb .silk{font:600 13px "Red Hat Mono",monospace;color:#f3f7f0;opacity:.9}
+.top{position:sticky;top:0;z-index:2;background:var(--pcb);margin:-18px -18px 0;padding:18px 18px 2px;border-radius:14px 14px 0 0}
 .disp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;background:#1a1a1a;border-radius:8px;padding:12px;box-shadow:inset 0 2px 8px #000}
 .disp svg{width:100%;height:auto;display:block}
 .leds{display:flex;gap:18px;align-items:center;margin:12px 2px 14px;flex-wrap:wrap}
@@ -29,7 +30,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;
 .led.on.g i{background:#3cff7a;box-shadow:0 0 10px #3cff7a}
 .led.on.r i{background:#ff3b3b;box-shadow:0 0 12px #ff3b3b}
 .keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.key{appearance:none;border:0;border-radius:8px;min-height:52px;font:600 18px "Red Hat Mono",monospace;color:#222;background:linear-gradient(#f2f2ee,#cfd0c8);box-shadow:0 4px 0 #6d6f66,0 5px 6px #0006;cursor:pointer;touch-action:none;user-select:none}
+.key{appearance:none;border:0;border-radius:8px;min-height:44px;font:600 18px "Red Hat Mono",monospace;color:#222;background:linear-gradient(#f2f2ee,#cfd0c8);box-shadow:0 4px 0 #6d6f66,0 5px 6px #0006;cursor:pointer;touch-action:none;user-select:none}
 .key.f{font-size:14px;background:linear-gradient(#ffe9a8,#e5c25c)}
 .key.down{transform:translateY(3px);box-shadow:0 1px 0 #6d6f66}
 .key:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -63,6 +64,7 @@ pre{font:13px/1.45 "Red Hat Mono",monospace;margin:8px 0 0;overflow-x:auto;backg
 <main>
 <section>
   <div class="pcb">
+    <div class="top">
     <div class="silk" style="display:flex;justify-content:space-between;margin-bottom:8px"><span>DS1</span><span>DS6</span></div>
     <div class="disp" id="disp"></div>
     <p class="silk" id="buio" hidden style="margin:8px 0 0">Display spento: il programma non ha ancora acceso il MAX7219. Con il firmware di collaudo e velocità reale si accende dopo circa 1 secondo; a velocità lenta ci mette molto di più.</p>
@@ -70,6 +72,7 @@ pre{font:13px/1.45 "Red Hat Mono",monospace;margin:8px 0 0;overflow-x:auto;backg
       <span class="led g on silk" id="ledPwr"><i></i>PWR</span>
       <span class="led r silk" id="ledHalt"><i></i>HALT</span>
       <span class="silk" id="stato" style="margin-left:auto"></span>
+    </div>
     </div>
     <div class="keys" id="keys"></div>
     <div class="rst">
