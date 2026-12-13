@@ -20,6 +20,7 @@ Microcomputer didattico a 8 bit basato sullo Zilog Z80, ispirato ai sistemi di f
 - `z80_pocket_trainer.kicad_pro`, `.kicad_sch`, `.kicad_pcb`: progetto KiCad 9
 - `z80_pocket_trainer.kicad_dru`: regole DRC aggiuntive (USB-C a passo fine)
 - `gerber_JLCPCB_z80_pocket_trainer.zip`: Gerber e forature pronti per JLCPCB
+- `produzione/jlcpcb_pcba/`: BOM e CPL per farsi montare i componenti da JLCPCB, con la guida passo passo
 
 Stato verifiche: ERC 0 errori, DRC 0 errori e 0 collegamenti mancanti.
 

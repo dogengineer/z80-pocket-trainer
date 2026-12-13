@@ -1,0 +1,74 @@
+# Ordinare la scheda a JLCPCB con i componenti già montati (PCBA)
+
+JLCPCB può saldare quasi tutto: zoccoli, resistenze, condensatori, diodi, LED, pulsanti, presa USB-C, fusibile, quarzo e connettore J2. Restano a te solo due cose:
+
+- **Inserire gli integrati negli zoccoli** (Z80, EEPROM, SRAM, MAX7219 e i cinque 74HCT/HCU). JLC monta solo gli zoccoli vuoti.
+- **Saldare i 6 display** DS1-DS6 (60 saldature). LCSC, il magazzino di JLC, non ha il Kingbright SC39 a scorta: usa i SC39-11EWA dell'ordine Mouser.
+
+## File da caricare
+
+| File | Cosa contiene |
+| --- | --- |
+| `gerber_JLCPCB_z80_pocket_trainer.zip` (cartella principale della repo) | Il circuito stampato, già usato per l'ordine della sola PCB |
+| `produzione/jlcpcb_pcba/BOM_JLCPCB.csv` | La distinta: 26 righe, 73 componenti, ognuno con il suo codice LCSC |
+| `produzione/jlcpcb_pcba/CPL_JLCPCB.csv` | La posizione di ogni componente, nelle stesse coordinate dei Gerber |
+
+I due CSV si rigenerano con `python3 produzione/jlcpcb_pcba/genera_bom_cpl.py` se cambia la PCB. I codici LCSC sono scritti nello script, non nello schema KiCad.
+
+## Passo passo sul sito
+
+1. Vai su **jlcpcb.com**, accedi e premi **Order now**.
+2. **Add gerber file**: carica `gerber_JLCPCB_z80_pocket_trainer.zip`. Il sito legge da solo 120 x 100 mm e 2 strati.
+3. Opzioni PCB: lascia i valori proposti (spessore 1,6 mm, colore verde, HASL). Quantità: **5**.
+4. Scorri in basso fino a **PCB Assembly** e attiva l'interruttore. Scegli:
+   - **PCBA Type: Standard**. L'opzione Economic non fa il montaggio a foro passante.
+   - **Assembly Side: Top Side**.
+   - **PCBA Qty: 2**. È il minimo: bastano per provare. Le altre 3 PCB arrivano nude.
+   - **Tooling holes**: lascia il valore proposto. Se il sito chiede di aggiungere fori sul bordo, scrivimi prima di confermare.
+   - **Confirm Parts Placement: Yes**. Un tecnico ti manda una foto del posizionamento da approvare prima di saldare: costa pochi centesimi ed evita errori.
+5. Premi **Next**. Nella pagina successiva carica:
+   - **Add BOM File** → `BOM_JLCPCB.csv`
+   - **Add CPL File** → `CPL_JLCPCB.csv`
+6. Premi **Process BOM & CPL**. Compare la tabella dei componenti:
+   - Ogni riga deve avere la spunta e il codice LCSC. Se una riga è rossa o dice *shortfall* (scorta insufficiente), premi la lente sulla riga e scegli un componente equivalente: stessa forma (THT), stesso valore e stesso passo dei piedini.
+   - Il sito segnala DS1-DS6 e H1-H4 come non montati: è giusto così.
+7. Premi **Next**. Appare l'anteprima 3D della scheda con i componenti:
+   - Controlla che ogni componente stia sulla sua impronta. Se un pezzo è girato (capita con zoccoli, LED, elettrolitico e diodi), cliccalo e ruotalo con il pulsante di rotazione finché la tacca o il segno coincidono con la serigrafia.
+   - Controlla in particolare la tacca degli zoccoli, il lato piatto dei LED, la striscia dei diodi e il segno meno dell'elettrolitico C11.
+8. Premi **Next**, indica che è un prodotto per uso personale o didattico (*DIY / Education*), poi **Save to cart**.
+9. Nel carrello scegli la spedizione (DHL o FedEx per l'Italia; l'IVA viene già incassata da JLC) e paga. Prima di pagare puoi fermarti al carrello e vedere il prezzo esatto senza impegno.
+
+## Quanto costa (stima del 13/12/2026)
+
+Prezzi di listino JLCPCB per il montaggio Standard. Il preventivo esatto lo vedi al punto 9 prima di pagare.
+
+| Voce | 2 schede montate |
+| --- | --- |
+| 5 PCB 120 x 100 mm, 2 strati | circa 8-15 $ |
+| Avvio montaggio (setup) | 25,56 $ |
+| Manodopera saldatura a mano | 3,58 $ |
+| Saldature: 398 per scheda x 0,0164 $ | 13,05 $ |
+| Componenti LCSC (con i minimi d'ordine) | circa 10-15 $ |
+| Possibili voci extra (stencil, caricamento componenti) | 0-40 $ |
+| **Totale prima della spedizione** | **circa 60-110 $** |
+| Spedizione DHL e IVA | circa 25-40 $ |
+
+Con 5 schede montate le saldature diventano 32,64 $ e i componenti circa 20-25 $; il resto non cambia.
+
+## Cosa non serve più comprare da Mouser
+
+Se JLC monta zoccoli, presa USB-C e fusibile, dal carrello Mouser (`ordini/mouser_ordine.txt`) si possono togliere:
+
+- gli zoccoli Mill-Max 110-43-* (7 righe, circa 25-30 EUR)
+- USB4085-GF-A
+- MF-RHT050-0
+
+Restano su Mouser i 6 display SC39-11EWA, il MAX7219, le EEPROM, la SRAM e i cinque 74HCT/HCU. La CPU resta da eBay.
+
+## Note sui componenti scelti
+
+- Gli zoccoli LCSC sono a lamella (economici), non a tulipano come i Mill-Max. Vanno bene; per la EEPROM, che estrarrai spesso, puoi sempre aggiungere sopra uno zoccolo a tulipano o a leva (ZIF).
+- F1 è un Bourns MF-R050 (500 mA, piedini a 5,1 mm), stessa famiglia del MF-RHT050.
+- I pulsanti sono 6 x 6 mm alti 5 mm. Se li vuoi più alti, nella tabella del punto 6 cerca "6x6" e scegli l'altezza.
+- Il quarzo Y1 lo monta JLC (HC-49S 4 MHz). Quello del kit ti resta come ricambio.
+- Le scorte LCSC cambiano ogni giorno: i codici sono stati controllati il 13/12/2026, ma il sito al punto 6 mostra la situazione vera.
