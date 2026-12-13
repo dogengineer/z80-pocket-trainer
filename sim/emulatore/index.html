@@ -162,7 +162,7 @@ const SEG = { a:"M14 6h32l-5 6H19z", b:"M48 8v32l-6-4V13z", c:"M48 44v32l-6-5V48
   e:"M12 44v32l6-5V48z", f:"M12 8v32l6-4V13z", g:"M15 42l4-4h22l4 4-4 4H19z" };
 const ORD = ["a","b","c","d","e","f","g"];  // bit 6..0
 $("disp").innerHTML = Array.from({length:6}, (_, i) =>
-  `<svg viewBox="0 0 64 86" aria-label="cifra ${i+1}">${ORD.map(k=>`<path id="s${i}${k}" d="${SEG[k]}" fill="#1e0a0a"/>`).join("")}<circle id="s${i}p" cx="56" cy="78" r="4" fill="#1e0a0a"/></svg>`).join("");
+  `<svg viewBox="0 0 64 86" aria-label="cifra ${i+1}">${ORD.map(k=>`<path id="s${i}${k}" d="${SEG[k]}" fill="#150707"/>`).join("")}<circle id="s${i}p" cx="56" cy="78" r="4" fill="#150707"/></svg>`).join("");
 
 // --- tastiera: righe come sulla PCB
 const FUN = {ADDR:"Z", DATA:"X", NEXT:"N", RUN:"R"};
@@ -238,8 +238,8 @@ $("passo").addEventListener("click", () => { inPausa = true; $("pausa").textCont
 function disegna() {
   for (let i = 0; i < 6; i++) {
     const v = s.max.segmenti(i);
-    ORD.forEach((k, j) => $(`s${i}${k}`).setAttribute("fill", (v >> (6-j)) & 1 ? "var(--seg)" : "#1e0a0a"));
-    $(`s${i}p`).setAttribute("fill", v & 0x80 ? "var(--seg)" : "#1e0a0a");
+    ORD.forEach((k, j) => $(`s${i}${k}`).setAttribute("fill", (v >> (6-j)) & 1 ? "var(--seg)" : "#150707"));
+    $(`s${i}p`).setAttribute("fill", v & 0x80 ? "var(--seg)" : "#150707");
   }
   $("ledHalt").classList.toggle("on", s.haltAcceso);
   $("buio").hidden = !s.max.shutdown;
