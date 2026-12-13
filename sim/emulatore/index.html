@@ -30,6 +30,7 @@ main{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.
 .didbar .b{min-height:38px;padding:0 12px;font-size:14px}
 .regs div.cambio{background:#ffe27a;color:#17201c}.regs div.cambio b{color:#5a4a00}
 .card.cambio{box-shadow:0 0 0 3px #ffe27a}
+.regsnota{margin:0 0 6px;font-size:14px;color:var(--mut);min-height:2.6em}
 .didnext{margin:10px 0 0;font:600 14px "Red Hat Mono",monospace}
 .diario{margin:4px 0 0;padding-left:2.4em;max-height:340px;overflow-y:auto;font-size:14px}
 .diario li{padding:6px 4px;border-top:1px solid var(--line)}
@@ -125,6 +126,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
       <button class="b" id="didPasso">Prossima istruzione</button>
     </div>
     <p class="hint" id="didInfo" hidden>Il programma in RAM va al rallentatore, un'istruzione alla volta; il monitor e i suoi servizi vanno a velocità piena. In giallo quello che l'ultima istruzione ha cambiato.</p>
+    <p class="regsnota" id="regsNota" hidden></p>
     <div class="regs" id="regs"></div>
     <pre id="pc"></pre>
     <div id="didBox" hidden>
@@ -359,13 +361,22 @@ function disegna() {
   $("ledHalt").classList.toggle("on", s.haltAcceso);
   $("buio").hidden = !s.max.shutdown;
   $("stato").textContent = `${s.secondi.toFixed(2)} s${inPausa ? " · in pausa" : ""}`;
-  const r = s.cpu.regs;
+  // in modalità didattica si vedono i registri del programma dell'esempio, non quelli del monitor
+  const live = did.on && utente(s.cpu.regs.pc) && !did.servizio;
+  const r = !did.on || live ? s.cpu.regs : did.vista;
+  $("regsNota").hidden = !did.on;
+  $("regsNota").textContent = !did.on ? "" : live ? "Registri del tuo programma: lo Z80 è fermo sulla prossima istruzione."
+    : r ? "Registri del tuo programma, fermi all'ultima istruzione eseguita. Ora lavora il monitor, a velocità piena: i suoi registri non li mostro."
+    : "Qui vedrai i registri del tuo programma quando parte (ADDR 8000, poi RUN tenuto premuto).";
+  if (!r) { $("regs").textContent = ""; $("pc").textContent = ""; }
+  else {
   const R = [["A",r.a,2],["F",r.f,2],["BC",r.bc,4],["DE",r.de,4],["HL",r.hl,4],["IX",r.ix,4],["IY",r.iy,4],["SP",r.sp,4],["PC",r.pc,4]];
   const cm = n => did.on && did.cambiati.has(n) ? " cambio" : "";
   $("regs").innerHTML = R.map(([n,v,w]) => `<div class="${cm(n)}"><b>${n}</b>${hx(v,w)}</div>`).join("") +
     `<div class="fl${cm("flag")}"><b>flag</b>${["S","Z","-","H","-","P","N","C"].map((f,i)=> (r.f>>(7-i))&1 ? f : "·").join("")}</div>`;
   const pc = r.pc;
   $("pc").textContent = `PC ${hx(pc,4)}: ` + Array.from({length:8}, (_, i) => hx(s.readMemory(pc+i))).join(" ");
+  }
   $("bits").innerHTML = ["LOAD","CLK","DIN","Q4","Q3","Q2","Q1","Q0"].map((n,i) =>
     `<span class="${(s.latch>>(7-i))&1 ? "h" : ""}">${n}</span>`).join("");
   $("max").textContent = `MAX7219: ${s.max.shutdown ? "spento (shutdown)" : "acceso"}, cifre ${s.max.scanLimit+1}, luminosità ${s.max.intensita}/15, comandi ricevuti ${s.max.comandi}`;
@@ -391,7 +402,7 @@ function disegna() {
 }
 
 // --- modalità didattica: il programma in RAM al rallentatore, con diario
-const did = {on: false, ultimo: 0, mano: 0, servizio: null, cambiati: new Set(), memEvid: new Set(), scritture: null, porte: null};
+const did = {on: false, vista: null, ultimo: 0, mano: 0, servizio: null, cambiati: new Set(), memEvid: new Set(), scritture: null, porte: null};
 const utente = pc => pc >= 0x8000 && pc < 0xFE00;
 {
   const wm = s.writeMemory.bind(s), wp = s.writePort.bind(s);
@@ -458,6 +469,7 @@ function passoUtente() {
     return;
   }
   annota(pc, prima, {});
+  did.vista = fotografia();
   did.scritture = did.porte = null;
   if (op === 0xFF) { did.cambiati = new Set(); did.memEvid = new Set(); }   // ora i registri sono del monitor
 }
@@ -466,6 +478,7 @@ function chiudiServizio() {
   const nomi = {0x40:"MOSTRA: display = HL e A", 0x43:"PAUSA: aspetta A × 10 ms", 0x46:"TASTO: aspetta un tasto e il rilascio, A = codice", 0x49:"LEGGI: A = tasto premuto ora, oppure FF", 0x4C:"SEGM: 6 byte di segmenti da (HL) al display"};
   const dest = s.readMemory(sv.pc + 1) | s.readMemory(sv.pc + 2) << 8;
   const n = did.porte.length;
+  did.vista = fotografia();
   did.scritture = sv.scritture.filter(([a]) => !(a >= 0xFD00 && a < 0xFE00));
   annota(sv.pc, sv.prima, {servizio: `servizio del monitor in ${hx(dest,4)}${nomi[dest] ? " (" + nomi[dest] + ")" : ""}, eseguito tutto insieme a velocità piena`, porte: n});
   did.scritture = did.porte = null;
@@ -494,7 +507,7 @@ function impostaDidattica(on) {
   did.on = on; $("didOn").checked = on;
   $("didBox").hidden = $("didInfo").hidden = !on;
   $("didVel").disabled = $("didPasso").disabled = !on;
-  did.servizio = null; did.scritture = did.porte = null; did.cambiati = new Set(); did.memEvid = new Set();
+  did.servizio = null; did.vista = null; did.scritture = did.porte = null; did.cambiati = new Set(); did.memEvid = new Set();
 }
 $("didOn").addEventListener("change", () => impostaDidattica($("didOn").checked));
 $("didPasso").addEventListener("click", () => { did.mano = 1; did.ultimo = 0; });
