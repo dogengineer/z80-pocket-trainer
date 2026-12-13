@@ -101,7 +101,7 @@ BC, DE e HL.
 
 In `esempi/` ci sono sette programmi; nelle righe `;;` in cima a ogni file
 c'è la spiegazione (cosa fa, la matematica, l'uso pratico) e le righe
-`;;passo TASTI ~ DISPLAY ~ COSA FARE ~ PERCHÉ` della guida (`_` = cifra spenta,
+`;;passo TASTI ~ DISPLAY ~ COSA FARE ~ PERCHÉ ~ COSA SUCCEDE DENTRO` della guida (`_` = cifra spenta,
 `*` = qualsiasi). Nell'emulatore, riquadro «Esempi spiegati», il pulsante
 «Carica nella RAM» carica il monitor, mette il programma da 8000h e i dati di
 prova; sotto la scheda compare la guida, che passa al passo successivo quando

@@ -18,15 +18,18 @@ for asm in sorted(glob.glob(os.path.join(qui, "*.asm"))):
     for riga in open(asm, encoding="utf-8"):
         m = re.match(r";;(\w+)\s+(.*)", riga)
         if m and m[1] == "passo":
-            # ;;passo TASTI ~ DISPLAY ~ COSA FARE ~ PERCHE'
-            tasti, disp, fai, perche = (x.strip() for x in m[2].split("~"))
+            # ;;passo TASTI ~ DISPLAY ~ COSA FARE ~ PERCHE' ~ COSA SUCCEDE DENTRO
+            campi = [x.strip() for x in m[2].split("~")]
+            if len(campi) != 5:
+                sys.exit(f"{nome}: ;;passo vuole 5 campi separati da ~, non {len(campi)}")
+            tasti, disp, fai, perche, dentro = campi
             seq = []
             for t in ([] if tasti == "-" else tasti.split()):
                 seq += [t] if t in ("ADDR", "DATA", "NEXT", "RUN") else list(t.upper())
             if len(disp.replace(".", "")) != 6 or " " in disp:
                 sys.exit(f"{nome}: display di 6 cifre atteso, non {disp!r}")
             disp = disp.replace("_", " ")   # _ = cifra spenta, * = qualsiasi
-            es["passi"].append({"tasti": seq, "display": disp, "fai": fai, "perche": perche})
+            es["passi"].append({"tasti": seq, "display": disp, "fai": fai, "perche": perche, "dentro": dentro})
         elif m:
             es[m[1]] = m[2].strip()
     es["dati"] = [[int(a, 16), int(v, 16)] for a, v in
