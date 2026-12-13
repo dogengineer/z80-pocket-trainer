@@ -156,7 +156,7 @@ Pulsanti: i kit "10 altezze x 20 pezzi" non bastano (servono 21 pulsanti uguali)
 
 ## Riepilogo carrello Mouser (A)
 
-Su mouser.it apri **Strumento BOM** (oppure "Ordine rapido") e incolla queste righe: codice del costruttore, virgola, quantità. Mouser riconosce i codici del costruttore.
+Su mouser.it apri **Strumento BOM** (oppure "Ordine rapido") e incolla queste righe: codice del costruttore, virgola, quantità. Mouser riconosce i codici del costruttore. Le stesse righe sono nel file [ordini/mouser_ordine.txt](ordini/mouser_ordine.txt), pronto da copiare.
 
 ```
 SC39-11SURKWA,6
