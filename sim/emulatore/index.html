@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emulatore Z80 Pocket Trainer</title>
+<meta name="claude:search" content="Emulatore interattivo di una scheda didattica Z80 con 6 display a sette segmenti, tastiera esadecimale da 20 tasti e LED HALT. Si carica un programma in EEPROM, si premono i tasti col mouse o con la tastiera del computer e si osservano display, registri della CPU e memoria. Somiglia a un vecchio kit trainer a microprocessore su circuito stampato verde.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&family=Red+Hat+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f2,#0f1412);--ink:light-dark(#17201c,#e6ece8);--mut:light-dark(#5a6560,#9aa7a1);--card:light-dark(#fff,#18201c);--line:light-dark(#d9ddd8,#2a3530);--pcb:#0f5a3a;--pcb2:#0b4a2f;--acc:#e0115f;--seg:#ff2a2a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:0 auto;padding-inline:max(16px,3vw)}
+header{padding-block:22px 10px}
+h1{font:700 clamp(28px,4vw,42px)/1.05 "Red Hat Display",system-ui,sans-serif;margin:0 0 6px}
+header p{margin:0;color:var(--mut);max-width:70ch}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;padding-block:14px 40px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.pcb{background:radial-gradient(120% 90% at 20% 0%,#16714a,var(--pcb) 55%,var(--pcb2));border-radius:14px;padding:18px;color:#e9f5ee;box-shadow:inset 0 0 0 2px #0a3d27,0 10px 24px #0003;position:relative}
+.pcb .silk{font:600 13px "Red Hat Mono",monospace;color:#f3f7f0;opacity:.9}
+.disp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;background:#1a1a1a;border-radius:8px;padding:12px;box-shadow:inset 0 2px 8px #000}
+.disp svg{width:100%;height:auto;display:block}
+.leds{display:flex;gap:18px;align-items:center;margin:12px 2px 14px;flex-wrap:wrap}
+.led{display:flex;align-items:center;gap:7px}
+.led i{width:14px;height:14px;border-radius:50%;background:#333;box-shadow:inset 0 -2px 3px #0008}
+.led.on.g i{background:#3cff7a;box-shadow:0 0 10px #3cff7a}
+.led.on.r i{background:#ff3b3b;box-shadow:0 0 12px #ff3b3b}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.key{appearance:none;border:0;border-radius:8px;min-height:52px;font:600 18px "Red Hat Mono",monospace;color:#222;background:linear-gradient(#f2f2ee,#cfd0c8);box-shadow:0 4px 0 #6d6f66,0 5px 6px #0006;cursor:pointer;touch-action:none;user-select:none}
+.key.f{font-size:14px;background:linear-gradient(#ffe9a8,#e5c25c)}
+.key.down{transform:translateY(3px);box-shadow:0 1px 0 #6d6f66}
+.key:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.rst{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px;flex-wrap:wrap}
+.key.r{background:linear-gradient(#ff6b6b,#c62828);color:#fff;min-width:110px;font-size:14px}
+.side{display:grid;gap:14px;align-content:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h2{font:700 18px "Red Hat Display",sans-serif;margin:0 0 10px}
+label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
+select,input,textarea{font:16px "Red Hat Mono",monospace;width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button.b{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px "Red Hat Text",sans-serif;cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.regs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;font:14px "Red Hat Mono",monospace}
+.regs div{background:var(--bg);border-radius:6px;padding:4px 8px}
+.regs b{color:var(--mut);font-weight:400;margin-right:6px}
+pre{font:13px/1.45 "Red Hat Mono",monospace;margin:8px 0 0;overflow-x:auto;background:var(--bg);border-radius:8px;padding:8px}
+.hint{font-size:14px;color:var(--mut);margin:8px 0 0}
+.bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;font:13px "Red Hat Mono",monospace;text-align:center}
+.bits span{border-radius:6px;padding:4px 0;background:var(--bg)}
+.bits span.h{background:var(--acc);color:#fff}
+#stato{font:14px "Red Hat Mono",monospace}
+</style>
+</head>
+<body>
+<header>
+<h1>Z80 Pocket Trainer, scheda emulata</h1>
+<p>Stessi collegamenti dello schema rev. A: Z80 a 4 MHz, EEPROM 0000-7FFF, SRAM 8000-FFFF, porta 74HCT273 verso tastiera e MAX7219, 74HCT244 per leggere i tasti.</p>
+</header>
+<main>
+<section>
+  <div class="pcb">
+    <div class="silk" style="display:flex;justify-content:space-between;margin-bottom:8px"><span>DS1</span><span>DS6</span></div>
+    <div class="disp" id="disp"></div>
+    <div class="leds">
+      <span class="led g on silk" id="ledPwr"><i></i>PWR</span>
+      <span class="led r silk" id="ledHalt"><i></i>HALT</span>
+      <span class="silk" id="stato" style="margin-left:auto"></span>
+    </div>
+    <div class="keys" id="keys"></div>
+    <div class="rst">
+      <span class="silk">Z80 POCKET TRAINER REV A</span>
+      <button class="key r" id="kReset" title="Esc">RESET</button>
+    </div>
+  </div>
+  <p class="hint">Tastiera del computer: 0-9 e A-F, Z = ADDR, X = DATA, N = NEXT, R = RUN, Esc = RESET. Col mouse tieni premuto il tasto come sulla scheda vera.</p>
+</section>
+<section class="side">
+  <div class="card">
+    <h2>Programma in EEPROM</h2>
+    <label for="prog">Scegli cosa caricare all'indirizzo 0000</label>
+    <select id="prog">
+      <option value="fw">Firmware di collaudo (prova RAM, display, tasti)</option>
+      <option value="es">Esempio della guida: 3E 42 32 00 90 76</option>
+      <option value="hex">Byte scritti da me (esadecimale)</option>
+      <option value="bin">File .bin dal computer</option>
+    </select>
+    <div id="hexBox" hidden style="margin-top:10px">
+      <label for="hex">Byte in esadecimale, separati da spazi</label>
+      <textarea id="hex">3E 42 32 00 90 76</textarea>
+    </div>
+    <div id="binBox" hidden style="margin-top:10px">
+      <label for="bin">File binario (es. assemblato con z80asm)</label>
+      <input type="file" id="bin" accept=".bin,.rom,application/octet-stream">
+    </div>
+    <div class="row">
+      <button class="b p" id="carica">Carica e accendi</button>
+      <button class="b" id="pausa">Pausa</button>
+      <button class="b" id="passo">Un'istruzione</button>
+    </div>
+    <div class="row" style="align-items:center">
+      <label for="vel" style="margin:0">Velocità</label>
+      <select id="vel" style="width:auto">
+        <option value="1">reale (4 MHz)</option>
+        <option value="0.1">1/10</option>
+        <option value="0.001">1/1000</option>
+      </select>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Registri dello Z80</h2>
+    <div class="regs" id="regs"></div>
+    <pre id="pc"></pre>
+  </div>
+  <div class="card">
+    <h2>Porta di uscita (74HCT273)</h2>
+    <div class="bits" id="bits"></div>
+    <p class="hint" id="max"></p>
+  </div>
+  <div class="card">
+    <h2>Memoria</h2>
+    <label for="addr">Indirizzo (esadecimale)</label>
+    <input id="addr" value="9000" maxlength="4">
+    <pre id="mem"></pre>
+  </div>
+</section>
+</main>
+<script src="z80-emulator.js"></script>
+<script src="scheda.js"></script>
+<script src="firmware.js"></script>
+<script>
+{
+const {Scheda, TASTI, CLOCK_HZ} = SchedaZ80;
+const s = new Scheda(Z80Lib);
+const $ = id => document.getElementById(id);
+const hx = (v, n=2) => v.toString(16).toUpperCase().padStart(n, "0");
+const ESEMPIO = [0x3E,0x42,0x32,0x00,0x90,0x76];
+let inPausa = false, ultimo = performance.now(), binFile = null;
+
+// --- display: 6 cifre SVG, segmenti A-G e DP
+const SEG = { a:"M14 6h32l-5 6H19z", b:"M48 8v32l-6-4V13z", c:"M48 44v32l-6-5V48z", d:"M14 78h32l-5-6H19z",
+  e:"M12 44v32l6-5V48z", f:"M12 8v32l6-4V13z", g:"M15 42l4-4h22l4 4-4 4H19z" };
+const ORD = ["a","b","c","d","e","f","g"];  // bit 6..0
+$("disp").innerHTML = Array.from({length:6}, (_, i) =>
+  `<svg viewBox="0 0 64 86" aria-label="cifra ${i+1}">${ORD.map(k=>`<path id="s${i}${k}" d="${SEG[k]}" fill="#3a1010"/>`).join("")}<circle id="s${i}p" cx="56" cy="78" r="4" fill="#3a1010"/></svg>`).join("");
+
+// --- tastiera: righe come sulla PCB
+const FUN = {ADDR:"Z", DATA:"X", NEXT:"N", RUN:"R"};
+$("keys").innerHTML = TASTI.map(r => r.map(t =>
+  `<button class="key${t.length>1?" f":""}" data-k="${t}" title="${FUN[t] ? "tasto "+FUN[t] : t}">${t}</button>`).join("")).join("");
+const premi = (t, giu) => {
+  giu ? s.premuti.add(t) : s.premuti.delete(t);
+  const el = document.querySelector(`[data-k="${t}"]`); if (el) el.classList.toggle("down", giu);
+};
+for (const el of document.querySelectorAll("#keys .key")) {
+  el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); premi(el.dataset.k, true); });
+  for (const ev of ["pointerup","pointercancel"]) el.addEventListener(ev, () => premi(el.dataset.k, false));
+  el.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); premi(el.dataset.k, true); } });
+  el.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") premi(el.dataset.k, false); });
+}
+const MAPPA = {z:"ADDR", x:"DATA", n:"NEXT", r:"RUN"};
+const daTasto = e => {
+  if (["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)) return null;
+  const k = e.key.toLowerCase();
+  if (/^[0-9a-f]$/.test(k)) return k.toUpperCase();
+  return MAPPA[k] || null;
+};
+addEventListener("keydown", e => {
+  if (e.key === "Escape") { s.reset(); return; }
+  const t = daTasto(e); if (t && !e.repeat) { e.preventDefault(); premi(t, true); }
+});
+addEventListener("keyup", e => { const t = daTasto(e); if (t) premi(t, false); });
+$("kReset").addEventListener("click", () => s.reset());
+
+// --- programma
+$("prog").addEventListener("change", () => {
+  $("hexBox").hidden = $("prog").value !== "hex";
+  $("binBox").hidden = $("prog").value !== "bin";
+});
+$("bin").addEventListener("change", async () => {
+  const f = $("bin").files[0]; binFile = f ? new Uint8Array(await f.arrayBuffer()) : null;
+});
+function programma() {
+  const v = $("prog").value;
+  if (v === "fw") return FIRMWARE_COLLAUDO;
+  if (v === "es") return ESEMPIO;
+  if (v === "bin") return binFile || [];
+  return $("hex").value.trim().split(/[\s,]+/).filter(Boolean).map(x => parseInt(x, 16) & 0xFF);
+}
+function carica() {
+  const p = programma();
+  if (p.length > 0x8000) { $("stato").textContent = "programma troppo lungo"; return; }
+  s.caricaEeprom(p); s.accendi(Date.now() & 0xFFFF);
+  inPausa = false; $("pausa").textContent = "Pausa";
+  try { localStorage.setItem("z80pt-prog", JSON.stringify({p:$("prog").value, h:$("hex").value})); } catch {}
+}
+$("carica").addEventListener("click", carica);
+$("pausa").addEventListener("click", () => { inPausa = !inPausa; $("pausa").textContent = inPausa ? "Riprendi" : "Pausa"; });
+$("passo").addEventListener("click", () => { inPausa = true; $("pausa").textContent = "Riprendi"; s.cpu.step(); });
+
+// --- disegno
+function disegna() {
+  for (let i = 0; i < 6; i++) {
+    const v = s.max.segmenti(i);
+    ORD.forEach((k, j) => $(`s${i}${k}`).setAttribute("fill", (v >> (6-j)) & 1 ? "var(--seg)" : "#3a1010"));
+    $(`s${i}p`).setAttribute("fill", v & 0x80 ? "var(--seg)" : "#3a1010");
+  }
+  $("ledHalt").classList.toggle("on", s.haltAcceso);
+  $("stato").textContent = `${s.secondi.toFixed(2)} s${inPausa ? " · in pausa" : ""}`;
+  const r = s.cpu.regs;
+  const R = [["A",r.a,2],["F",r.f,2],["BC",r.bc,4],["DE",r.de,4],["HL",r.hl,4],["IX",r.ix,4],["IY",r.iy,4],["SP",r.sp,4],["PC",r.pc,4]];
+  $("regs").innerHTML = R.map(([n,v,w]) => `<div><b>${n}</b>${hx(v,w)}</div>`).join("") +
+    `<div><b>flag</b>${["S","Z","-","H","-","P","N","C"].map((f,i)=> (r.f>>(7-i))&1 ? f : "·").join("")}</div>`;
+  const pc = r.pc;
+  $("pc").textContent = `PC ${hx(pc,4)}: ` + Array.from({length:8}, (_, i) => hx(s.readMemory(pc+i))).join(" ");
+  $("bits").innerHTML = ["LOAD","CLK","DIN","Q4","Q3","Q2","Q1","Q0"].map((n,i) =>
+    `<span class="${(s.latch>>(7-i))&1 ? "h" : ""}">${n}</span>`).join("");
+  $("max").textContent = `MAX7219: ${s.max.shutdown ? "spento (shutdown)" : "acceso"}, cifre ${s.max.scanLimit+1}, luminosità ${s.max.intensita}/15, comandi ricevuti ${s.max.comandi}`;
+  const a = parseInt($("addr").value, 16) & 0xFFF0 || 0;
+  let t = "";
+  for (let l = 0; l < 4; l++) {
+    const b = a + l*16;
+    t += hx(b & 0xFFFF, 4) + "  " + Array.from({length:16}, (_, i) => hx(s.readMemory(b+i))).join(" ") + "\n";
+  }
+  $("mem").textContent = t;
+}
+
+function giro(ora) {
+  const dt = Math.min(ora - ultimo, 50) / 1000; ultimo = ora;
+  if (!inPausa) s.esegui(dt * Number($("vel").value));
+  disegna();
+  requestAnimationFrame(giro);
+}
+try {
+  const m = JSON.parse(localStorage.getItem("z80pt-prog") || "null");
+  if (m) { $("prog").value = m.p === "bin" ? "fw" : m.p; $("hex").value = m.h; $("prog").dispatchEvent(new Event("change")); }
+} catch {}
+carica();
+requestAnimationFrame(giro);
+}
+</script>
+</body>
+</html>
