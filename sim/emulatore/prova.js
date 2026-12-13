@@ -1,0 +1,194 @@
+#!/usr/bin/env node
+/*
+ * prova.js - prove automatiche della scheda emulata (serve Node.js 18 o piu')
+ *
+ *   node sim/emulatore/prova.js
+ *
+ * Prova 1: il programma d'esempio della guida (3E 42 32 00 90 76)
+ * Prova 2: il firmware di collaudo sim/firmware/test_scheda.bin
+ * Prova 3: lo stesso firmware con un guasto simulato nella SRAM
+ * Prova 4: il firmware monitor sim/firmware/monitor.bin
+ */
+"use strict";
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const QUI = __dirname;
+vm.runInThisContext(fs.readFileSync(path.join(QUI, "z80-emulator.js"), "utf8"));
+const { Scheda, TASTI } = require("./scheda.js");
+const Z80Lib = globalThis.Z80Lib;
+
+let falliti = 0;
+function verifica(cond, testo) {
+  console.log(`  ${cond ? "OK  " : "NO  "} ${testo}`);
+  if (!cond) falliti++;
+}
+const hex = (v, n = 2) => v.toString(16).toUpperCase().padStart(n, "0");
+
+// ---------------------------------------------------------------------------
+console.log("Prova 1: programma d'esempio 3E 42 32 00 90 76");
+console.log("         LD A,42h / LD (9000h),A / HALT");
+{
+  const s = new Scheda(Z80Lib);
+  s.caricaEeprom([0x3E, 0x42, 0x32, 0x00, 0x90, 0x76]);
+  s.accendi();
+  s.esegui(0.001);
+  verifica(s.sram[0x9000 - 0x8000] === 0x42,
+    `SRAM[9000h] = ${hex(s.sram[0x1000])}h (atteso 42h)`);
+  verifica(s.cpu.regs.a === 0x42, `registro A = ${hex(s.cpu.regs.a)}h`);
+  verifica(s.haltAcceso, "LED HALT acceso");
+  verifica(s.cpu.regs.pc === 0x0006 || s.cpu.regs.pc === 0x0005,
+    `CPU ferma all'indirizzo ${hex(s.cpu.regs.pc, 4)}h`);
+}
+
+// ---------------------------------------------------------------------------
+console.log("\nProva 2: firmware di collaudo (test_scheda.bin)");
+const fw = fs.readFileSync(path.join(QUI, "..", "firmware", "test_scheda.bin"));
+{
+  const s = new Scheda(Z80Lib);
+  s.caricaEeprom(fw);
+  s.accendi();
+  s.esegui(1.2);
+  verifica(s.testoDisplay() === "PA55  ", `dopo 1,2 s il display mostra "${s.testoDisplay()}"`);
+  verifica(!s.max.shutdown && s.max.scanLimit === 5, "MAX7219 acceso, 6 cifre");
+  verifica(s.max.avvisi.length === 0, `protocollo MAX7219 corretto (${s.max.comandi} comandi da 16 bit)`);
+  s.esegui(1.0);
+  verifica(s.testoDisplay() === "000000", `poi "${s.testoDisplay()}"`);
+
+  const premi = (tasto) => {
+    s.premuti.add(tasto); s.esegui(0.05);
+    s.premuti.delete(tasto); s.esegui(0.05);
+  };
+  for (const t of ["1", "2", "3", "A", "B", "C"]) premi(t);
+  verifica(s.testoDisplay() === "123AbC", `tasti 1 2 3 A B C -> "${s.testoDisplay()}"`);
+  premi("F"); premi("0");
+  verifica(s.testoDisplay() === "3AbCF0", `poi F 0 -> "${s.testoDisplay()}"`);
+  premi("DATA");
+  verifica(s.testoDisplay() === "dAtA  ", `DATA -> "${s.testoDisplay()}"`);
+  premi("RUN");
+  verifica(s.testoDisplay() === "run   ", `RUN -> "${s.testoDisplay()}"`);
+  premi("NEXT");
+  verifica(s.testoDisplay() === "nE    ", `NEXT -> "${s.testoDisplay()}"`);
+  premi("ADDR");
+  verifica(s.testoDisplay() === "000000", `ADDR -> "${s.testoDisplay()}"`);
+
+  // Ogni tasto della matrice, uno alla volta
+  const glifo = { B: "b", D: "d" };
+  let tuttiOk = true;
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+    const t = TASTI[r][c];
+    premi("ADDR"); premi(t);
+    if (s.testoDisplay() !== "00000" + (glifo[t] || t)) {
+      tuttiOk = false; console.log(`     tasto ${t} -> "${s.testoDisplay()}"`);
+    }
+  }
+  verifica(tuttiOk, "tutti i 16 tasti 0-F riconosciuti nella posizione giusta");
+
+  // Due tasti insieme (stessa colonna, righe diverse): i diodi evitano il corto
+  s.premuti.add("1"); s.premuti.add("5");
+  s.latch = 0x1E; const lettura = s.readPort();
+  s.premuti.clear();
+  verifica(lettura === 0x0D, `riga 0 selezionata, tasti 1 e 5 premuti: IN = ${hex(lettura)}h (atteso 0Dh, solo il tasto 1)`);
+  verifica(s.scrittureEeprom === 0, "nessuna scrittura nella zona EEPROM");
+  console.log(`  (tempo scheda simulato: ${s.secondi.toFixed(2)} s, OUT eseguiti: ${s.outEseguiti})`);
+}
+
+// ---------------------------------------------------------------------------
+console.log("\nProva 3: stesso firmware con un guasto nella SRAM a C123h");
+{
+  const s = new Scheda(Z80Lib);
+  s.caricaEeprom(fw);
+  s.accendi();
+  const orig = s.writeMemory.bind(s);
+  s.writeMemory = (a, v) => orig(a, (a & 0xFFFF) === 0xC123 ? (v | 0x08) : v); // bit 3 bloccato a 1
+  s.esegui(1.5);
+  verifica(s.testoDisplay() === "ErC123", `display "${s.testoDisplay()}"`);
+  verifica(s.haltAcceso, "LED HALT acceso (programma fermo)");
+}
+
+// ---------------------------------------------------------------------------
+console.log("\nProva 4: firmware monitor (monitor.bin)");
+{
+  const s = new Scheda(Z80Lib);
+  s.caricaEeprom(fs.readFileSync(path.join(QUI, "..", "firmware", "monitor.bin")));
+  s.accendi();
+  s.esegui(0.2);
+  const d = () => s.testoDisplay();
+  const premi = (t, durata = 0.05) => {
+    s.premuti.add(t); s.esegui(durata);
+    s.premuti.delete(t); s.esegui(0.05);
+  };
+  const scrivi = (testo) => { for (const c of testo.replace(/\s/g, "")) premi(c.toUpperCase()); };
+  const reg = (nome) => {           // legge un registro dal display del monitor
+    for (let i = 0; i < 13; i++) { if (d().startsWith(nome + ".")) return d().slice(nome.length + 1); premi("NEXT"); }
+    return "?";
+  };
+  verifica(/^8000\.[0-9A-Fb-d]{2}$/i.test(d()), `all'accensione mostra l'indirizzo 8000: "${d()}"`);
+
+  // Inserimento del programma della guida, con FF finale al posto di HALT
+  premi("DATA");
+  const prog = ["3E", "42", "32", "00", "90", "FF"];
+  prog.forEach((b, i) => { scrivi(b); if (i < prog.length - 1) premi("NEXT"); });
+  const ram = Array.from(s.sram.slice(0, 6)).map(v => hex(v)).join(" ");
+  verifica(ram === "3E 42 32 00 90 FF", `programma scritto con DATA/NEXT: ${ram}`);
+  verifica(d() === "8005FF.", `display "${d()}"`);
+
+  // Passo-passo
+  premi("ADDR"); scrivi("8000");
+  premi("RUN");
+  verifica(d() === "PC.8002", `RUN (un passo): "${d()}"`);
+  premi("NEXT");
+  verifica(d().startsWith("AF.42"), `NEXT -> registro AF: "${d()}"`);
+  premi("RUN");
+  verifica(s.sram[0x1000] === 0x42, "secondo passo: 42h scritto in 9000h");
+  premi("ADDR");
+  verifica(d() === "8005.FF", `ADDR torna alla memoria sul PC: "${d()}"`);
+  verifica(s.sram[0] === 0x3E && s.sram[3] === 0x00 && s.sram[5] === 0xFF,
+    "dopo i passi il programma e' intatto (breakpoint tolti)");
+
+  // Esecuzione completa con RUN tenuto premuto
+  s.sram[0x1000] = 0;
+  premi("ADDR"); scrivi("8000");
+  premi("RUN", 1.3);
+  verifica(s.sram[0x1000] === 0x42 && d() === "PC.8005", `RUN tenuto 1 s: programma eseguito, "${d()}"`);
+
+  // Ciclo con DJNZ, CALL e RET, passo per passo
+  // 8100: LD B,3 / LD A,0 / INC A / DJNZ -3 / CALL 8200 / FF     8200: INC A / RET
+  const ciclo = [0x06, 0x03, 0x3E, 0x00, 0x3C, 0x10, 0xFD, 0xCD, 0x00, 0x82, 0xFF];
+  ciclo.forEach((b, i) => s.sram[0x100 + i] = b);
+  s.sram[0x200] = 0x3C; s.sram[0x201] = 0xC9;
+  premi("ADDR"); scrivi("8100");
+  const pcs = [];
+  for (let i = 0; i < 13; i++) { premi("RUN"); pcs.push(reg("PC")); }
+  const attesi = "8102 8104 8105 8104 8105 8104 8105 8107 8200 8201 810A 810A 810A";
+  verifica(pcs.join(" ") === attesi, `PC passo per passo: ${pcs.join(" ")}`);
+  verifica(reg("AF").startsWith("04"), `A alla fine = ${reg("AF").slice(0, 2)} (atteso 04)`);
+  verifica(s.sram[0x105] === 0x10 && s.sram[0x200] === 0x3C, "programma intatto dopo 13 passi");
+
+  // IX, IY e registri ombra
+  // 8400: LD IX,1234 / LD IY,5678 / LD A,99 / EX AF,AF' / LD BC,ABCD / EXX / LD A,11 / LD BC,2222 / FF
+  const ombra = [0xDD,0x21,0x34,0x12, 0xFD,0x21,0x78,0x56, 0x3E,0x99, 0x08, 0x01,0xCD,0xAB, 0xD9, 0x3E,0x11, 0x01,0x22,0x22, 0xFF];
+  for (const modo of ["tutto", "passi"]) {
+    ombra.forEach((b, i) => s.sram[0x400 + i] = b);
+    premi("ADDR"); scrivi("8400");
+    if (modo === "tutto") premi("RUN", 1.3);
+    else for (let i = 0; i < 9; i++) premi("RUN");
+    const r = ["PC", "IH", "IY", "A.F", "b.C", "AF", "bC"].map(n => n + "=" + reg(n)).join(" ");
+    const ok = reg("PC") === "8414" && reg("IH") === "1234" && reg("IY") === "5678" &&
+      reg("A.F").startsWith("99") && reg("b.C") === "AbCd" && reg("AF").startsWith("11") && reg("bC") === "2222";
+    verifica(ok, `IX, IY e registri ombra (${modo === "tutto" ? "RUN tenuto" : "9 passi"}): ${r}`);
+  }
+
+  // Programma in EEPROM: niente passo-passo
+  premi("ADDR"); scrivi("0000"); premi("RUN");
+  verifica(d() === "Err   ", `passo su indirizzo in EEPROM -> "${d()}"`);
+
+  // HALT
+  s.sram[0x300] = 0x76;
+  premi("ADDR"); scrivi("8300"); premi("RUN");
+  verifica(d() === "HALt  ", `passo su HALT -> "${d()}"`);
+}
+
+console.log(falliti ? `\n${falliti} verifiche NON riuscite` : "\nTutte le verifiche riuscite.");
+process.exit(falliti ? 1 : 0);

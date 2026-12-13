@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emulatore Z80 Pocket Trainer</title>
+<meta name="claude:search" content="Emulatore interattivo di una scheda didattica Z80 con 6 display a sette segmenti, tastiera esadecimale da 20 tasti e LED HALT. Si carica un programma in EEPROM, si premono i tasti col mouse o con la tastiera del computer e si osservano display, registri della CPU e memoria. Somiglia a un vecchio kit trainer a microprocessore su circuito stampato verde.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&family=Red+Hat+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f2,#0f1412);--ink:light-dark(#17201c,#e6ece8);--mut:light-dark(#5a6560,#9aa7a1);--card:light-dark(#fff,#18201c);--line:light-dark(#d9ddd8,#2a3530);--pcb:#0f5a3a;--pcb2:#0b4a2f;--acc:#e0115f;--seg:#ff2a2a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:0 auto;padding-inline:max(16px,3vw)}
+header{padding-block:22px 10px}
+h1{font:700 clamp(28px,4vw,42px)/1.05 "Red Hat Display",system-ui,sans-serif;margin:0 0 6px}
+header p{margin:0;color:var(--mut);max-width:70ch}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;padding-block:14px 40px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.pcb{background:radial-gradient(120% 90% at 20% 0%,#16714a,var(--pcb) 55%,var(--pcb2));border-radius:14px;padding:18px;color:#e9f5ee;box-shadow:inset 0 0 0 2px #0a3d27,0 10px 24px #0003;position:relative}
+.pcb .silk{font:600 13px "Red Hat Mono",monospace;color:#f3f7f0;opacity:.9}
+.top{position:sticky;top:0;z-index:2;background:var(--pcb);margin:-18px -18px 0;padding:18px 18px 2px;border-radius:14px 14px 0 0}
+.disp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;background:#1a1a1a;border-radius:8px;padding:12px;box-shadow:inset 0 2px 8px #000}
+.disp svg{width:100%;height:auto;display:block}
+.leds{display:flex;gap:18px;align-items:center;margin:12px 2px 14px;flex-wrap:wrap}
+.led{display:flex;align-items:center;gap:7px}
+.led i{width:14px;height:14px;border-radius:50%;background:#333;box-shadow:inset 0 -2px 3px #0008}
+.led.on.g i{background:#3cff7a;box-shadow:0 0 10px #3cff7a}
+.led.on.r i{background:#ff3b3b;box-shadow:0 0 12px #ff3b3b}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.key{appearance:none;border:0;border-radius:8px;min-height:44px;font:600 18px "Red Hat Mono",monospace;color:#222;background:linear-gradient(#f2f2ee,#cfd0c8);box-shadow:0 4px 0 #6d6f66,0 5px 6px #0006;cursor:pointer;touch-action:none;user-select:none}
+.key.f{font-size:14px;background:linear-gradient(#ffe9a8,#e5c25c)}
+.key.down{transform:translateY(3px);box-shadow:0 1px 0 #6d6f66}
+.key:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.rst{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px;flex-wrap:wrap}
+.key.r{background:linear-gradient(#ff6b6b,#c62828);color:#fff;min-width:110px;font-size:14px}
+.side{display:grid;gap:14px;align-content:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h2{font:700 18px "Red Hat Display",sans-serif;margin:0 0 10px}
+label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
+select,input,textarea{font:16px "Red Hat Mono",monospace;width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button.b{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px "Red Hat Text",sans-serif;cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.regs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;font:14px "Red Hat Mono",monospace}
+.regs div{background:var(--bg);border-radius:6px;padding:4px 8px}
+.regs b{color:var(--mut);font-weight:400;margin-right:6px}
+pre{font:13px/1.45 "Red Hat Mono",monospace;margin:8px 0 0;overflow-x:auto;background:var(--bg);border-radius:8px;padding:8px}
+.hint{font-size:14px;color:var(--mut);margin:8px 0 0}
+.bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;font:13px "Red Hat Mono",monospace;text-align:center}
+.bits span{border-radius:6px;padding:4px 0;background:var(--bg)}
+.bits span.h{background:var(--acc);color:#fff}
+#stato{font:14px "Red Hat Mono",monospace}
+</style>
+</head>
+<body>
+<header>
+<h1>Z80 Pocket Trainer, scheda emulata</h1>
+<p>Stessi collegamenti dello schema rev. A: Z80 a 4 MHz, EEPROM 0000-7FFF, SRAM 8000-FFFF, porta 74HCT273 verso tastiera e MAX7219, 74HCT244 per leggere i tasti.</p>
+</header>
+<main>
+<section>
+  <div class="pcb">
+    <div class="top">
+    <div class="silk" style="display:flex;justify-content:space-between;margin-bottom:8px"><span>DS1</span><span>DS6</span></div>
+    <div class="disp" id="disp"></div>
+    <p class="silk" id="buio" hidden style="margin:8px 0 0">Display spento: il programma non ha ancora acceso il MAX7219. Con il firmware di collaudo e velocità reale si accende dopo circa 1 secondo; a velocità lenta ci mette molto di più.</p>
+    <div class="leds">
+      <span class="led g on silk" id="ledPwr"><i></i>PWR</span>
+      <span class="led r silk" id="ledHalt"><i></i>HALT</span>
+      <span class="silk" id="stato" style="margin-left:auto"></span>
+    </div>
+    </div>
+    <div class="keys" id="keys"></div>
+    <div class="rst">
+      <span class="silk">Z80 POCKET TRAINER REV A</span>
+      <button class="key r" id="kReset" title="Esc">RESET</button>
+    </div>
+  </div>
+  <p class="hint">Tastiera del computer: 0-9 e A-F, Z = ADDR, X = DATA, N = NEXT, R = RUN, Esc = RESET. Col mouse tieni premuto il tasto come sulla scheda vera.</p>
+</section>
+<section class="side">
+  <div class="card">
+    <h2>Programma in EEPROM</h2>
+    <label for="prog">Scegli cosa caricare all'indirizzo 0000</label>
+    <select id="prog">
+      <option value="mon">Monitor (memoria, registri, passo-passo)</option>
+      <option value="fw">Firmware di collaudo (prova RAM, display, tasti)</option>
+      <option value="es">Esempio della guida: 3E 42 32 00 90 76</option>
+      <option value="hex">Byte scritti da me (esadecimale)</option>
+      <option value="bin">File .bin dal computer</option>
+    </select>
+    <div id="monBox" class="hint">
+      <b>Monitor.</b> Display: indirizzo e contenuto, il punto indica cosa stai scrivendo.
+      ADDR = scrivi l'indirizzo · DATA = scrivi il byte · NEXT = cella successiva (o registro successivo: PC AF bC dE HL SP, IH = IX, IY, poi i registri ombra con due punti A.F. b.C. d.E. H.L.) ·
+      RUN = esegue una istruzione e mostra i registri · RUN tenuto 1 secondo = esegue tutto.
+      Finisci i programmi con FF (non 76) per tornare al monitor.
+    </div>
+    <div id="hexBox" hidden style="margin-top:10px">
+      <label for="hex">Byte in esadecimale, separati da spazi</label>
+      <textarea id="hex">3E 42 32 00 90 76</textarea>
+    </div>
+    <div id="binBox" hidden style="margin-top:10px">
+      <label for="bin">File binario (es. assemblato con z80asm)</label>
+      <input type="file" id="bin" accept=".bin,.rom,application/octet-stream">
+    </div>
+    <div class="row">
+      <button class="b p" id="carica">Carica e accendi</button>
+      <button class="b" id="pausa">Pausa</button>
+      <button class="b" id="passo">Un'istruzione</button>
+    </div>
+    <div class="row" style="align-items:center">
+      <label for="vel" style="margin:0">Velocità</label>
+      <select id="vel" style="width:auto">
+        <option value="1">reale (4 MHz)</option>
+        <option value="0.1">1/10</option>
+        <option value="0.001">1/1000</option>
+        <option value="i10">10 istruzioni al secondo</option>
+        <option value="i1">1 istruzione al secondo</option>
+      </select>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Registri dello Z80</h2>
+    <div class="regs" id="regs"></div>
+    <pre id="pc"></pre>
+  </div>
+  <div class="card">
+    <h2>Porta di uscita (74HCT273)</h2>
+    <div class="bits" id="bits"></div>
+    <p class="hint" id="max"></p>
+  </div>
+  <div class="card">
+    <h2>Memoria</h2>
+    <label for="addr">Indirizzo (esadecimale)</label>
+    <input id="addr" value="9000" maxlength="4">
+    <pre id="mem"></pre>
+  </div>
+</section>
+</main>
+<script src="z80-emulator.js"></script>
+<script src="scheda.js"></script>
+<!--FIRMWARE--><script>
+// generato da sim/firmware/crea_js.py
+var FIRMWARE_COLLAUDO = [243,62,31,211,0,33,0,128,125,172,119,35,124,181,32,248,33,0,128,125,172,190,32,31,47,119,190,32,26,35,124,181,32,241,49,0,0,205,227,0,33,152,1,205,64,1,6,100,205,125,1,16,251,24,33,49,0,0,229,205,227,0,225,62,79,50,0,128,62,5,50,1,128,124,17,2,128,205,93,1,125,205,93,1,205,43,1,118,33,8,128,6,6,54,0,35,16,251,205,74,1,205,178,0,254,255,40,249,50,16,128,205,125,1,205,178,0,254,255,32,249,205,125,1,58,16,128,254,16,48,21,245,33,9,128,17,8,128,1,5,0,237,176,241,50,13,128,205,74,1,24,205,254,16,40,188,33,158,1,254,17,40,10,33,164,1,254,18,40,3,33,170,1,205,64,1,24,179,14,0,6,254,120,230,31,211,0,219,0,230,15,254,15,32,15,203,0,12,121,254,5,32,235,62,31,211,0,62,255,201,22,0,15,48,3,20,24,250,62,31,211,0,121,135,135,130,201,1,0,15,205,1,1,1,0,9,205,1,1,1,5,11,205,1,1,1,8,10,205,1,1,1,1,12,195,1,1,120,205,18,1,121,205,18,1,62,159,211,0,62,31,211,0,201,95,22,8,62,31,203,35,48,2,246,32,211,0,246,64,211,0,230,191,211,0,21,32,235,201,33,0,128,6,1,78,229,197,205,1,1,193,225,35,4,120,254,7,32,241,201,17,0,128,1,6,0,237,176,24,225,33,8,128,17,0,128,6,6,126,205,110,1,18,35,19,16,247,24,206,245,15,15,15,15,205,110,1,18,19,241,205,110,1,18,19,201,229,230,15,33,136,1,133,111,62,0,140,103,126,225,201,197,1,4,6,11,120,177,32,251,193,201,126,48,109,121,51,91,95,112,127,123,119,31,78,61,79,71,103,119,91,91,0,0,61,119,15,119,0,0,21,79,0,0,0,0,5,28,21,0,0,0];
+var FIRMWARE_MONITOR = [243,195,160,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,34,40,255,225,43,34,32,255,237,115,42,255,49,0,255,245,225,34,34,255,237,67,36,255,237,83,38,255,221,34,44,255,253,34,46,255,8,245,225,34,48,255,8,217,237,67,50,255,237,83,52,255,34,54,255,217,58,12,255,183,40,26,175,50,12,255,42,16,255,124,181,40,4,58,18,255,119,42,13,255,124,181,40,4,58,15,255,119,62,31,211,0,62,2,50,10,255,175,50,11,255,195,195,0,49,0,255,62,31,211,0,33,0,255,6,64,54,0,35,16,251,33,0,128,34,8,255,34,32,255,33,0,254,34,42,255,205,237,3,49,0,255,205,246,2,205,127,3,254,16,56,18,40,53,254,17,40,53,254,18,40,70,254,19,202,68,1,195,62,1,79,58,10,255,183,40,15,61,32,215,42,8,255,126,135,135,135,135,177,119,24,203,42,8,255,41,41,41,41,125,177,111,34,8,255,24,188,6,0,24,2,6,1,58,10,255,254,2,32,6,42,32,255,34,8,255,120,50,10,255,24,163,58,10,255,254,2,40,9,42,8,255,35,34,8,255,24,147,58,11,255,60,254,12,56,1,175,50,11,255,24,133,205,205,1,195,1,2,205,205,1,42,32,255,126,254,118,32,9,33,157,4,205,76,4,195,201,0,124,230,128,40,103,205,57,2,120,50,19,255,33,0,0,34,13,255,34,16,255,213,42,32,255,88,22,0,25,205,218,1,48,3,34,13,255,209,121,183,40,19,235,205,218,1,48,13,237,91,13,255,183,237,82,25,40,3,34,16,255,42,13,255,237,91,16,255,124,181,178,179,40,34,42,13,255,124,181,40,6,126,50,15,255,54,255,42,16,255,124,181,40,6,126,50,18,255,54,255,62,1,50,12,255,195,1,2,33,151,4,205,76,4,195,201,0,58,10,255,254,2,200,42,8,255,34,32,255,201,203,124,32,2,183,201,213,237,91,32,255,183,237,82,56,15,124,183,32,7,58,19,255,61,189,48,8,25,209,55,201,25,209,55,201,25,209,183,201,62,31,211,0,42,48,255,229,241,8,217,237,75,50,255,237,91,52,255,42,54,255,217,237,123,42,255,42,32,255,229,42,34,255,229,241,237,75,36,255,237,91,38,255,221,42,44,255,253,42,46,255,42,40,255,201,14,0,126,254,237,40,110,254,221,40,125,254,253,40,127,229,205,235,2,225,230,3,71,126,254,195,40,54,254,205,40,50,254,201,40,53,254,233,40,58,254,24,40,61,254,16,40,57,87,230,231,254,32,40,50,122,230,199,254,194,40,20,254,196,40,16,254,192,40,19,254,199,192,122,230,56,95,22,0,14,1,201,35,94,35,86,14,1,201,42,42,255,94,35,86,14,1,201,237,91,40,255,14,1,201,35,126,35,95,23,159,87,25,235,14,1,201,35,126,6,2,87,230,199,254,67,32,3,6,4,201,254,69,192,24,209,237,91,44,255,24,4,237,91,46,255,35,126,254,203,32,3,6,4,201,254,233,32,5,6,2,14,1,201,205,235,2,71,230,3,60,203,80,40,1,60,71,201,33,163,4,133,111,62,0,140,103,126,201,58,10,255,254,2,40,35,17,0,255,42,8,255,124,205,86,4,125,205,86,4,126,205,86,4,58,10,255,183,33,3,255,40,3,33,5,255,203,254,195,55,4,58,11,255,111,38,0,41,41,17,79,3,25,126,50,0,255,35,126,246,128,50,1,255,35,94,35,86,235,94,35,86,213,17,2,255,225,124,205,86,4,125,205,86,4,195,55,4,103,78,32,255,119,71,34,255,31,78,36,255,61,79,38,255,55,14,40,255,91,103,42,255,6,55,44,255,6,59,46,255,247,71,48,255,159,78,50,255,189,79,52,255,183,14,54,255,205,188,3,254,255,40,249,50,20,255,205,118,4,6,100,197,205,188,3,193,254,255,40,30,205,118,4,16,242,58,20,255,254,19,32,11,33,145,4,205,76,4,62,20,50,20,255,205,188,3,254,255,32,249,205,118,4,58,20,255,201,14,0,6,254,120,230,31,211,0,219,0,230,15,254,15,32,15,203,0,12,121,254,5,32,235,62,31,211,0,62,255,201,22,0,15,48,3,20,24,250,62,31,211,0,121,135,135,130,201,1,0,15,205,11,4,1,0,9,205,11,4,1,5,11,205,11,4,1,8,10,205,11,4,1,1,12,195,11,4,213,120,205,30,4,121,205,30,4,62,159,211,0,62,31,211,0,209,201,95,22,8,62,31,203,35,48,2,246,32,211,0,246,64,211,0,230,191,211,0,21,32,235,201,33,0,255,6,1,78,229,197,205,11,4,193,225,35,4,120,254,7,32,241,201,17,0,255,1,6,0,237,176,24,225,245,15,15,15,15,205,103,4,18,19,241,205,103,4,18,19,201,229,230,15,33,129,4,133,111,62,0,140,103,126,225,201,197,1,4,6,11,120,177,32,251,193,201,126,48,109,121,51,91,95,112,127,123,119,31,78,61,79,71,0,5,28,21,0,0,79,5,5,0,0,0,55,119,14,15,0,0,1,3,1,1,1,1,2,1,1,1,1,1,1,1,2,1,2,3,1,1,1,1,2,1,2,1,1,1,1,1,2,1,2,3,3,1,1,1,2,1,2,1,3,1,1,1,2,1,2,3,3,1,5,5,6,1,2,1,3,1,1,1,2,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,5,5,5,5,5,5,1,5,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,1,1,3,3,3,1,2,1,1,1,3,2,3,3,2,1,1,1,3,2,3,1,2,1,1,1,3,2,3,1,2,1,1,1,3,1,3,1,2,1,1,1,3,1,3,2,2,1,1,1,3,1,3,1,2,1,1,1,3,1,3,1,2,1];
+</script><!--/FIRMWARE-->
+<script>
+{
+const {Scheda, TASTI, CLOCK_HZ} = SchedaZ80;
+const s = new Scheda(Z80Lib);
+const $ = id => document.getElementById(id);
+const hx = (v, n=2) => v.toString(16).toUpperCase().padStart(n, "0");
+const ESEMPIO = [0x3E,0x42,0x32,0x00,0x90,0x76];
+let inPausa = false, ultimo = performance.now(), binFile = null, credito = 0;
+
+// --- display: 6 cifre SVG, segmenti A-G e DP
+const SEG = { a:"M14 6h32l-5 6H19z", b:"M48 8v32l-6-4V13z", c:"M48 44v32l-6-5V48z", d:"M14 78h32l-5-6H19z",
+  e:"M12 44v32l6-5V48z", f:"M12 8v32l6-4V13z", g:"M15 42l4-4h22l4 4-4 4H19z" };
+const ORD = ["a","b","c","d","e","f","g"];  // bit 6..0
+$("disp").innerHTML = Array.from({length:6}, (_, i) =>
+  `<svg viewBox="0 0 64 86" aria-label="cifra ${i+1}">${ORD.map(k=>`<path id="s${i}${k}" d="${SEG[k]}" fill="#150707"/>`).join("")}<circle id="s${i}p" cx="56" cy="78" r="4" fill="#150707"/></svg>`).join("");
+
+// --- tastiera: righe come sulla PCB
+const FUN = {ADDR:"Z", DATA:"X", NEXT:"N", RUN:"R"};
+$("keys").innerHTML = TASTI.map(r => r.map(t =>
+  `<button class="key${t.length>1?" f":""}" data-k="${t}" title="${FUN[t] ? "tasto "+FUN[t] : t}">${t}</button>`).join("")).join("");
+// Un clic del mouse dura pochi millisecondi e i clic veloci si sovrappongono:
+// il firmware invece legge un tasto alla volta, con antirimbalzo e attesa del
+// rilascio. Allora i tasti passano da una coda: ognuno resta premuto almeno
+// 40 ms di "tempo scheda" (e 100 ms reali), poi c'e' una pausa prima del successivo.
+const coda = [];
+let attivo = null, pausaFino = {t: 0, r: 0};
+const mostraTasto = (t, giu) => { const el = document.querySelector(`[data-k="${t}"]`); if (el) el.classList.toggle("down", giu); };
+const premi = (t, giu) => {
+  if (giu) { coda.push({k: t, su: false}); mostraTasto(t, true); return; }
+  const c = [attivo, ...coda].filter(x => x && x.k === t && !x.su);
+  if (c.length) c[c.length - 1].su = true;
+};
+function rilasci(ora) {
+  if (attivo && s.secondi < attivo.t) attivo.t = s.secondi;    // scheda riaccesa
+  if (attivo && attivo.su && s.secondi - attivo.t >= 0.04 && ora - attivo.r >= 100) {
+    s.premuti.delete(attivo.k); mostraTasto(attivo.k, false);
+    attivo = null; pausaFino = {t: s.secondi + 0.03, r: ora + 60};
+  }
+  if (s.secondi < pausaFino.t - 1) pausaFino.t = 0;
+  if (!attivo && coda.length && s.secondi >= pausaFino.t && ora >= pausaFino.r) {
+    attivo = coda.shift(); attivo.t = s.secondi; attivo.r = ora;
+    s.premuti.add(attivo.k);
+  }
+}
+for (const el of document.querySelectorAll("#keys .key")) {
+  el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); premi(el.dataset.k, true); });
+  for (const ev of ["pointerup","pointercancel"]) el.addEventListener(ev, () => premi(el.dataset.k, false));
+  el.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); premi(el.dataset.k, true); } });
+  el.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") premi(el.dataset.k, false); });
+}
+const MAPPA = {z:"ADDR", x:"DATA", n:"NEXT", r:"RUN"};
+const daTasto = e => {
+  if (["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)) return null;
+  const k = e.key.toLowerCase();
+  if (/^[0-9a-f]$/.test(k)) return k.toUpperCase();
+  return MAPPA[k] || null;
+};
+addEventListener("keydown", e => {
+  if (e.key === "Escape") { s.reset(); return; }
+  const t = daTasto(e); if (t && !e.repeat) { e.preventDefault(); premi(t, true); }
+});
+addEventListener("keyup", e => { const t = daTasto(e); if (t) premi(t, false); });
+$("kReset").addEventListener("click", () => s.reset());
+
+// --- programma
+$("prog").addEventListener("change", () => {
+  $("hexBox").hidden = $("prog").value !== "hex";
+  $("monBox").hidden = $("prog").value !== "mon";
+  $("binBox").hidden = $("prog").value !== "bin";
+});
+$("prog").dispatchEvent(new Event("change"));
+$("bin").addEventListener("change", async () => {
+  const f = $("bin").files[0]; binFile = f ? new Uint8Array(await f.arrayBuffer()) : null;
+});
+function programma() {
+  const v = $("prog").value;
+  if (v === "fw") return FIRMWARE_COLLAUDO;
+  if (v === "mon") return FIRMWARE_MONITOR;
+  if (v === "es") return ESEMPIO;
+  if (v === "bin") return binFile || [];
+  return $("hex").value.trim().split(/[\s,]+/).filter(Boolean).map(x => parseInt(x, 16) & 0xFF);
+}
+function carica() {
+  const p = programma();
+  if (!p) { $("stato").textContent = "programma non trovato: ricarica la pagina"; return; }
+  if (p.length > 0x8000) { $("stato").textContent = "programma troppo lungo"; return; }
+  s.caricaEeprom(p); s.accendi(Date.now() & 0xFFFF);
+  inPausa = false; $("pausa").textContent = "Pausa";
+  try { localStorage.setItem("z80pt-prog", JSON.stringify({p:$("prog").value, h:$("hex").value})); } catch {}
+}
+$("carica").addEventListener("click", carica);
+$("pausa").addEventListener("click", () => { inPausa = !inPausa; $("pausa").textContent = inPausa ? "Riprendi" : "Pausa"; });
+$("passo").addEventListener("click", () => { inPausa = true; $("pausa").textContent = "Riprendi"; s.cpu.step(); });
+
+// --- disegno
+function disegna() {
+  for (let i = 0; i < 6; i++) {
+    const v = s.max.segmenti(i);
+    ORD.forEach((k, j) => $(`s${i}${k}`).setAttribute("fill", (v >> (6-j)) & 1 ? "var(--seg)" : "#150707"));
+    $(`s${i}p`).setAttribute("fill", v & 0x80 ? "var(--seg)" : "#150707");
+  }
+  $("ledHalt").classList.toggle("on", s.haltAcceso);
+  $("buio").hidden = !s.max.shutdown;
+  $("stato").textContent = `${s.secondi.toFixed(2)} s${inPausa ? " · in pausa" : ""}`;
+  const r = s.cpu.regs;
+  const R = [["A",r.a,2],["F",r.f,2],["BC",r.bc,4],["DE",r.de,4],["HL",r.hl,4],["IX",r.ix,4],["IY",r.iy,4],["SP",r.sp,4],["PC",r.pc,4]];
+  $("regs").innerHTML = R.map(([n,v,w]) => `<div><b>${n}</b>${hx(v,w)}</div>`).join("") +
+    `<div><b>flag</b>${["S","Z","-","H","-","P","N","C"].map((f,i)=> (r.f>>(7-i))&1 ? f : "·").join("")}</div>`;
+  const pc = r.pc;
+  $("pc").textContent = `PC ${hx(pc,4)}: ` + Array.from({length:8}, (_, i) => hx(s.readMemory(pc+i))).join(" ");
+  $("bits").innerHTML = ["LOAD","CLK","DIN","Q4","Q3","Q2","Q1","Q0"].map((n,i) =>
+    `<span class="${(s.latch>>(7-i))&1 ? "h" : ""}">${n}</span>`).join("");
+  $("max").textContent = `MAX7219: ${s.max.shutdown ? "spento (shutdown)" : "acceso"}, cifre ${s.max.scanLimit+1}, luminosità ${s.max.intensita}/15, comandi ricevuti ${s.max.comandi}`;
+  const a = parseInt($("addr").value, 16) & 0xFFF0 || 0;
+  let t = "";
+  for (let l = 0; l < 4; l++) {
+    const b = a + l*16;
+    t += hx(b & 0xFFFF, 4) + "  " + Array.from({length:16}, (_, i) => hx(s.readMemory(b+i))).join(" ") + "\n";
+  }
+  $("mem").textContent = t;
+}
+
+function giro(ora) {
+  const dt = Math.min(ora - ultimo, 50) / 1000; ultimo = ora;
+  const v = $("vel").value;
+  rilasci(ora);
+  if (!inPausa && v[0] === "i") {          // modalità lenta: istruzioni intere
+    credito += dt * Number(v.slice(1));
+    while (credito >= 1) { s.cpu.step(); credito--; }
+  } else if (!inPausa) s.esegui(dt * Number(v));
+  disegna();
+  requestAnimationFrame(giro);
+}
+try {
+  const m = JSON.parse(localStorage.getItem("z80pt-prog") || "null");
+  if (m) { $("prog").value = m.p === "bin" ? "fw" : m.p; $("hex").value = m.h; $("prog").dispatchEvent(new Event("change")); }
+} catch {}
+carica();
+requestAnimationFrame(giro);
+}
+</script>
+</body>
+</html>

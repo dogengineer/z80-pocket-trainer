@@ -1,0 +1,38 @@
+* Oscillatore Pierce a quarzo dello Z80 Pocket Trainer (Y1, U9 74HCU04, R16, R17, C13, C14)
+* Modello semplificato: il 74HCU04 e' un amplificatore invertente con guadagno
+* GAIN, uscita limitata tra 0 e 5 V e resistenza d'uscita ROUT.
+* Il quarzo e' il suo circuito equivalente (Lm, Cm, Rm in serie, C0 in parallelo).
+* Per provare altri casi cambia la riga .param qui sotto.
+.param GAIN=15 ROUT=200 RM=60
+* caso peggiore provato: GAIN=5 ROUT=400 RM=150 (quarzo con ESR massima)
+.param CM=15f LM={1/((2*3.14159265*4e6)**2*CM)} C0=5p
+
+VCC vcc 0 PWL(0 0 10u 5)
+* --- U9 74HCU04 (pin 1 ingresso XTAL_IN, pin 2 uscita OSC_OUT)
+Cin xin 0 5p
+Bamp oint 0 V = 2.5*V(vcc)/5 - 2.5*tanh({GAIN}*(V(xin)-V(vcc)/2)/2.5)
+Rout oint osc {ROUT}
+* --- componenti dello schema
+R16 xin osc 1Meg
+R17 osc xout 1k
+C13 xin 0 22p
+C14 xout 0 22p
+* ingresso del 74HCT14 (U4 pin 1) e piste
+Cpin osc 0 7p
+* --- quarzo Y1 4 MHz HC-49
+Lm xin n1 {LM}
+Cm n1 n2 {CM}
+Rm n2 xout {RM}
+C0 xin xout {C0}
+* piccolo impulso iniziale: nella realta' l'avvio parte dal rumore
+Ikick 0 xin PULSE(0 2m 20u 1n 1n 50n 1)
+
+.options method=trap reltol=1e-5
+.tran 5n 5m 0 2n
+.control
+run
+linearize v(osc) v(xin)
+wrdata oscillatore.dat v(osc) v(xin)
+quit
+.endc
+.end
