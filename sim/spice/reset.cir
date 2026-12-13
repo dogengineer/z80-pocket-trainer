@@ -1,0 +1,19 @@
+* Circuito di reset: R10 100k, C10 1uF, D6 1N4148, tasto SW21, seguito da U4 74HCT14
+* Scenario: accensione (5 V in 1 ms), tasto RESET premuto a 1,0 s per 50 ms,
+* spegnimento a 1,6 s (la tensione scende in 5 ms).
+VCC vcc 0 PWL(0 0 1m 5 1.6 5 1.605 0)
+R10 vcc rst 100k
+C10 rst 0 1u
+D6 rst vcc D1N4148
+.model D1N4148 D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 TT=20n BV=100)
+* tasto: interruttore con 0,1 ohm chiuso, 100 Mohm aperto
+SW1 rst 0 ctl 0 SWMOD
+Vctl ctl 0 PWL(0 0 1.0 0 1.0001 1 1.05 1 1.0501 0)
+.model SWMOD SW(VT=0.5 VH=0.1 RON=0.1 ROFF=100Meg)
+.tran 100u 1.7 0 100u
+.control
+run
+wrdata reset.dat v(vcc) v(rst)
+quit
+.endc
+.end
