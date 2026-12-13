@@ -1,0 +1,6 @@
+(version 1)
+(rule "USB-C passo fine (J1)"
+	(condition "A.memberOfFootprint('J1') && B.memberOfFootprint('J1')")
+	(constraint clearance (min 0.1mm)))
+(rule "Termici GND: basta 1 razza"
+	(constraint min_resolved_spokes (min 1)))

@@ -1,0 +1,16 @@
+# KiCad: backup, cache e file locali
+*-backups/
+*.bak
+*.bck
+*.kicad_pcb-bak
+*.kicad_sch-bak
+*-bak
+*~
+_autosave-*
+*.lck
+~*.lck
+fp-info-cache
+*.kicad_prl
+# Output generati (Fabrication Toolkit e simili)
+production/
+*.rpt
