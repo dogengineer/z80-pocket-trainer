@@ -7,6 +7,7 @@
  * Prova 1: il programma d'esempio della guida (3E 42 32 00 90 76)
  * Prova 2: il firmware di collaudo sim/firmware/test_scheda.bin
  * Prova 3: lo stesso firmware con un guasto simulato nella SRAM
+ * Prova 4: il firmware monitor sim/firmware/monitor.bin
  */
 "use strict";
 const fs = require("fs");
@@ -104,6 +105,75 @@ console.log("\nProva 3: stesso firmware con un guasto nella SRAM a C123h");
   s.esegui(1.5);
   verifica(s.testoDisplay() === "ErC123", `display "${s.testoDisplay()}"`);
   verifica(s.haltAcceso, "LED HALT acceso (programma fermo)");
+}
+
+// ---------------------------------------------------------------------------
+console.log("\nProva 4: firmware monitor (monitor.bin)");
+{
+  const s = new Scheda(Z80Lib);
+  s.caricaEeprom(fs.readFileSync(path.join(QUI, "..", "firmware", "monitor.bin")));
+  s.accendi();
+  s.esegui(0.2);
+  const d = () => s.testoDisplay();
+  const premi = (t, durata = 0.05) => {
+    s.premuti.add(t); s.esegui(durata);
+    s.premuti.delete(t); s.esegui(0.05);
+  };
+  const scrivi = (testo) => { for (const c of testo.replace(/\s/g, "")) premi(c.toUpperCase()); };
+  const reg = (nome) => {           // legge un registro dal display del monitor
+    for (let i = 0; i < 6; i++) { if (d().startsWith(nome + ".")) return d().slice(nome.length + 1); premi("NEXT"); }
+    return "?";
+  };
+  verifica(/^8000\.[0-9A-Fb-d]{2}$/i.test(d()), `all'accensione mostra l'indirizzo 8000: "${d()}"`);
+
+  // Inserimento del programma della guida, con FF finale al posto di HALT
+  premi("DATA");
+  const prog = ["3E", "42", "32", "00", "90", "FF"];
+  prog.forEach((b, i) => { scrivi(b); if (i < prog.length - 1) premi("NEXT"); });
+  const ram = Array.from(s.sram.slice(0, 6)).map(v => hex(v)).join(" ");
+  verifica(ram === "3E 42 32 00 90 FF", `programma scritto con DATA/NEXT: ${ram}`);
+  verifica(d() === "8005FF.", `display "${d()}"`);
+
+  // Passo-passo
+  premi("ADDR"); scrivi("8000");
+  premi("RUN");
+  verifica(d() === "PC.8002", `RUN (un passo): "${d()}"`);
+  premi("NEXT");
+  verifica(d().startsWith("AF.42"), `NEXT -> registro AF: "${d()}"`);
+  premi("RUN");
+  verifica(s.sram[0x1000] === 0x42, "secondo passo: 42h scritto in 9000h");
+  premi("ADDR");
+  verifica(d() === "8005.FF", `ADDR torna alla memoria sul PC: "${d()}"`);
+  verifica(s.sram[0] === 0x3E && s.sram[3] === 0x00 && s.sram[5] === 0xFF,
+    "dopo i passi il programma e' intatto (breakpoint tolti)");
+
+  // Esecuzione completa con RUN tenuto premuto
+  s.sram[0x1000] = 0;
+  premi("ADDR"); scrivi("8000");
+  premi("RUN", 1.3);
+  verifica(s.sram[0x1000] === 0x42 && d() === "PC.8005", `RUN tenuto 1 s: programma eseguito, "${d()}"`);
+
+  // Ciclo con DJNZ, CALL e RET, passo per passo
+  // 8100: LD B,3 / LD A,0 / INC A / DJNZ -3 / CALL 8200 / FF     8200: INC A / RET
+  const ciclo = [0x06, 0x03, 0x3E, 0x00, 0x3C, 0x10, 0xFD, 0xCD, 0x00, 0x82, 0xFF];
+  ciclo.forEach((b, i) => s.sram[0x100 + i] = b);
+  s.sram[0x200] = 0x3C; s.sram[0x201] = 0xC9;
+  premi("ADDR"); scrivi("8100");
+  const pcs = [];
+  for (let i = 0; i < 13; i++) { premi("RUN"); pcs.push(reg("PC")); }
+  const attesi = "8102 8104 8105 8104 8105 8104 8105 8107 8200 8201 810A 810A 810A";
+  verifica(pcs.join(" ") === attesi, `PC passo per passo: ${pcs.join(" ")}`);
+  verifica(reg("AF").startsWith("04"), `A alla fine = ${reg("AF").slice(0, 2)} (atteso 04)`);
+  verifica(s.sram[0x105] === 0x10 && s.sram[0x200] === 0x3C, "programma intatto dopo 13 passi");
+
+  // Programma in EEPROM: niente passo-passo
+  premi("ADDR"); scrivi("0000"); premi("RUN");
+  verifica(d() === "Err   ", `passo su indirizzo in EEPROM -> "${d()}"`);
+
+  // HALT
+  s.sram[0x300] = 0x76;
+  premi("ADDR"); scrivi("8300"); premi("RUN");
+  verifica(d() === "HALt  ", `passo su HALT -> "${d()}"`);
 }
 
 console.log(falliti ? `\n${falliti} verifiche NON riuscite` : "\nTutte le verifiche riuscite.");
