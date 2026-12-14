@@ -21,7 +21,6 @@ main{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.
 .info{grid-area:info;display:grid;gap:14px}.centro{grid-area:centro;display:grid;gap:14px}main>.side{grid-area:side}
 @media(max-width:1180px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"centro side" "info side"}}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr);grid-template-areas:"centro" "side" "info"}}
-.centro>.hint{margin:0}
 .guida{border:2px solid var(--acc)}
 .didbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
 .chk{display:flex;align-items:center;gap:6px;margin:0;font:600 15px "Red Hat Text",sans-serif;color:var(--ink);cursor:pointer;min-height:44px}
@@ -29,6 +28,11 @@ main{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.
 .didbar select{padding:6px 8px;font-size:14px}
 .didbar .b{min-height:38px;padding:0 12px;font-size:14px}
 .regs div.cambio{background:#ffe27a;color:#17201c}.regs div.cambio b{color:#5a4a00}
+.regs div.letto{background:#9fd3ff;color:#0f2233}.regs div.letto b{color:#14466e}
+.regs div.letto.cambio{background:#ffe27a;box-shadow:inset 0 0 0 3px #3d9be9}
+.legenda{margin:0 0 8px;font-size:14px;color:var(--mut)}.legenda span{display:inline-block;border-radius:5px;padding:0 6px;color:#17201c}
+.legenda .letto{background:#9fd3ff}.legenda .cambio{background:#ffe27a}
+.fasebox{margin:10px 0 0}
 .card.cambio{box-shadow:0 0 0 3px #ffe27a}
 .regsnota{margin:0 0 6px;font-size:14px;color:var(--mut);min-height:2.6em}
 .fasebox{margin:0 0 10px;border:2px solid #ffe27a;border-radius:10px;padding:10px 12px}
@@ -88,9 +92,10 @@ textarea{min-height:64px;resize:vertical}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 button.b{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px "Red Hat Text",sans-serif;cursor:pointer}
 button.p{background:var(--acc);border-color:var(--acc);color:#fff}
-.regs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;font:14px "Red Hat Mono",monospace}
+.regs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font:14px "Red Hat Mono",monospace}
 .regs div{background:var(--bg);border-radius:6px;padding:4px 8px;white-space:nowrap;overflow:hidden;line-height:20px;height:28px}
 .regs div.fl{grid-column:span 2}
+.regs div.ombra{opacity:.75}
 .regs b{color:var(--mut);font-weight:400;margin-right:6px}
 pre{font:13px/1.45 "Red Hat Mono",monospace;margin:8px 0 0;overflow-x:auto;background:var(--bg);border-radius:8px;padding:8px}
 .hint{font-size:14px;color:var(--mut);margin:8px 0 0}
@@ -135,14 +140,15 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
       <button class="b" id="didPasso">Avanti</button>
       <label class="chk"><input type="checkbox" id="didFasi" checked> Mostra le fasi dentro ogni istruzione</label>
     </div>
+    <p class="legenda" id="legenda" hidden><span class="letto">letto</span> <span class="cambio">scritto</span></p>
+    <div class="regs" id="regs"></div>
+    <pre id="pc"></pre>
     <div class="fasebox" id="faseBox" hidden>
         <div class="gtesta"><span id="faseNum"></span></div>
         <p class="fasetit" id="faseTit"></p>
         <div class="interni" id="interni"></div>
         <p class="fasetesto" id="faseTesto"></p>
       </div>
-    <div class="regs" id="regs"></div>
-    <pre id="pc"></pre>
     <div id="didBox" hidden>
       <p class="didnext" id="didNext"></p>
       <h3 class="gh">Diario delle istruzioni (la più recente in alto)</h3>
@@ -151,7 +157,6 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
   </div>
   <div class="card">
     <h2 id="portaTit">Porta di uscita (74HCT273)</h2>
-    <p class="regsnota" id="portaNota" hidden></p>
     <div class="bits" id="bits"></div>
     <p class="hint" id="max"></p>
   </div>
@@ -174,7 +179,6 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
       <button class="key r" id="kReset" title="Esc">RESET</button>
     </div>
   </div>
-  <p class="hint">Tastiera del computer: 0-9 e A-F, Z = ADDR, X = DATA, N = NEXT, R = RUN, Esc = RESET. Col mouse tieni premuto il tasto come sulla scheda vera.</p>
   <div class="card">
     <h2>Memoria</h2>
     <label for="addr">Indirizzo (esadecimale)</label>
@@ -228,7 +232,6 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
     <label for="esSel">Scegli un esempio: carica il monitor e mette il programma in RAM da 8000</label>
     <select id="esSel"></select>
     <div class="row"><button class="b p" id="esCarica">Carica nella RAM</button><button class="b" id="esMano">Lo scrivo io</button></div>
-    <p class="hint" style="margin-top:6px">«Lo scrivo io»: carica solo il monitor e la guida ti fa scrivere il programma con DATA e NEXT.</p>
     <p class="hint" id="esStato" aria-live="polite"></p>
   </details>
   <div class="card guida" id="guida">
@@ -266,6 +269,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 // generato da sim/firmware/crea_js.py
 var FIRMWARE_COLLAUDO = [243,62,31,211,0,33,0,128,125,172,119,35,124,181,32,248,33,0,128,125,172,190,32,31,47,119,190,32,26,35,124,181,32,241,49,0,0,205,227,0,33,152,1,205,64,1,6,100,205,125,1,16,251,24,33,49,0,0,229,205,227,0,225,62,79,50,0,128,62,5,50,1,128,124,17,2,128,205,93,1,125,205,93,1,205,43,1,118,33,8,128,6,6,54,0,35,16,251,205,74,1,205,178,0,254,255,40,249,50,16,128,205,125,1,205,178,0,254,255,32,249,205,125,1,58,16,128,254,16,48,21,245,33,9,128,17,8,128,1,5,0,237,176,241,50,13,128,205,74,1,24,205,254,16,40,188,33,158,1,254,17,40,10,33,164,1,254,18,40,3,33,170,1,205,64,1,24,179,14,0,6,254,120,230,31,211,0,219,0,230,15,254,15,32,15,203,0,12,121,254,5,32,235,62,31,211,0,62,255,201,22,0,15,48,3,20,24,250,62,31,211,0,121,135,135,130,201,1,0,15,205,1,1,1,0,9,205,1,1,1,5,11,205,1,1,1,8,10,205,1,1,1,1,12,195,1,1,120,205,18,1,121,205,18,1,62,159,211,0,62,31,211,0,201,95,22,8,62,31,203,35,48,2,246,32,211,0,246,64,211,0,230,191,211,0,21,32,235,201,33,0,128,6,1,78,229,197,205,1,1,193,225,35,4,120,254,7,32,241,201,17,0,128,1,6,0,237,176,24,225,33,8,128,17,0,128,6,6,126,205,110,1,18,35,19,16,247,24,206,245,15,15,15,15,205,110,1,18,19,241,205,110,1,18,19,201,229,230,15,33,136,1,133,111,62,0,140,103,126,225,201,197,1,4,6,11,120,177,32,251,193,201,126,48,109,121,51,91,95,112,127,123,119,31,78,61,79,71,103,119,91,91,0,0,61,119,15,119,0,0,21,79,0,0,0,0,5,28,21,0,0,0];
 var FIRMWARE_MONITOR = [243,195,183,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,195,79,0,0,0,0,0,0,195,4,4,195,32,4,195,46,4,195,77,4,195,85,4,34,40,255,225,43,34,32,255,237,115,42,255,49,0,255,245,225,34,34,255,237,67,36,255,237,83,38,255,221,34,44,255,253,34,46,255,8,245,225,34,48,255,8,217,237,67,50,255,237,83,52,255,34,54,255,217,58,12,255,183,40,26,175,50,12,255,42,16,255,124,181,40,4,58,18,255,119,42,13,255,124,181,40,4,58,15,255,119,62,31,211,0,62,2,50,10,255,175,50,11,255,195,218,0,49,0,255,62,31,211,0,33,0,255,6,64,54,0,35,16,251,33,0,128,34,8,255,34,32,255,33,0,254,34,42,255,205,95,4,49,0,255,205,13,3,205,150,3,254,16,56,18,40,53,254,17,40,53,254,18,40,70,254,19,202,91,1,195,85,1,79,58,10,255,183,40,15,61,32,215,42,8,255,126,135,135,135,135,177,119,24,203,42,8,255,41,41,41,41,125,177,111,34,8,255,24,188,6,0,24,2,6,1,58,10,255,254,2,32,6,42,32,255,34,8,255,120,50,10,255,24,163,58,10,255,254,2,40,9,42,8,255,35,34,8,255,24,147,58,11,255,60,254,12,56,1,175,50,11,255,24,133,205,228,1,195,24,2,205,228,1,42,32,255,126,254,118,32,9,33,15,5,205,190,4,195,224,0,124,230,128,40,103,205,80,2,120,50,19,255,33,0,0,34,13,255,34,16,255,213,42,32,255,88,22,0,25,205,241,1,48,3,34,13,255,209,121,183,40,19,235,205,241,1,48,13,237,91,13,255,183,237,82,25,40,3,34,16,255,42,13,255,237,91,16,255,124,181,178,179,40,34,42,13,255,124,181,40,6,126,50,15,255,54,255,42,16,255,124,181,40,6,126,50,18,255,54,255,62,1,50,12,255,195,24,2,33,9,5,205,190,4,195,224,0,58,10,255,254,2,200,42,8,255,34,32,255,201,203,124,32,2,183,201,213,237,91,32,255,183,237,82,56,15,124,183,32,7,58,19,255,61,189,48,8,25,209,55,201,25,209,55,201,25,209,183,201,62,31,211,0,42,48,255,229,241,8,217,237,75,50,255,237,91,52,255,42,54,255,217,237,123,42,255,42,32,255,229,42,34,255,229,241,237,75,36,255,237,91,38,255,221,42,44,255,253,42,46,255,42,40,255,201,14,0,126,254,237,40,110,254,221,40,125,254,253,40,127,229,205,2,3,225,230,3,71,126,254,195,40,54,254,205,40,50,254,201,40,53,254,233,40,58,254,24,40,61,254,16,40,57,87,230,231,254,32,40,50,122,230,199,254,194,40,20,254,196,40,16,254,192,40,19,254,199,192,122,230,56,95,22,0,14,1,201,35,94,35,86,14,1,201,42,42,255,94,35,86,14,1,201,237,91,40,255,14,1,201,35,126,35,95,23,159,87,25,235,14,1,201,35,126,6,2,87,230,199,254,67,32,3,6,4,201,254,69,192,24,209,237,91,44,255,24,4,237,91,46,255,35,126,254,203,32,3,6,4,201,254,233,32,5,6,2,14,1,201,205,2,3,71,230,3,60,203,80,40,1,60,71,201,33,21,5,133,111,62,0,140,103,126,201,58,10,255,254,2,40,35,17,0,255,42,8,255,124,205,200,4,125,205,200,4,126,205,200,4,58,10,255,183,33,3,255,40,3,33,5,255,203,254,195,169,4,58,11,255,111,38,0,41,41,17,102,3,25,126,50,0,255,35,126,246,128,50,1,255,35,94,35,86,235,94,35,86,213,17,2,255,225,124,205,200,4,125,205,200,4,195,169,4,103,78,32,255,119,71,34,255,31,78,36,255,61,79,38,255,55,14,40,255,91,103,42,255,6,55,44,255,6,59,46,255,247,71,48,255,159,78,50,255,189,79,52,255,183,14,54,255,205,211,3,254,255,40,249,50,20,255,205,232,4,6,100,197,205,211,3,193,254,255,40,30,205,232,4,16,242,58,20,255,254,19,32,11,33,3,5,205,190,4,62,20,50,20,255,205,211,3,254,255,32,249,205,232,4,58,20,255,201,14,0,6,254,120,230,31,211,0,219,0,230,15,254,15,32,15,203,0,12,121,254,5,32,235,62,31,211,0,62,255,201,22,0,15,48,3,20,24,250,62,31,211,0,121,135,135,130,201,197,213,229,245,17,0,255,124,205,200,4,125,205,200,4,241,245,205,200,4,205,169,4,241,225,209,193,201,245,197,183,40,6,71,205,232,4,16,251,193,241,201,197,213,205,211,3,254,255,40,249,50,20,255,205,232,4,205,211,3,254,255,32,249,205,232,4,58,20,255,209,193,201,197,213,205,211,3,209,193,201,197,213,229,205,190,4,225,209,193,201,1,0,15,205,125,4,1,0,9,205,125,4,1,5,11,205,125,4,1,8,10,205,125,4,1,1,12,195,125,4,213,120,205,144,4,121,205,144,4,62,159,211,0,62,31,211,0,209,201,95,22,8,62,31,203,35,48,2,246,32,211,0,246,64,211,0,230,191,211,0,21,32,235,201,33,0,255,6,1,78,229,197,205,125,4,193,225,35,4,120,254,7,32,241,201,17,0,255,1,6,0,237,176,24,225,245,15,15,15,15,205,217,4,18,19,241,205,217,4,18,19,201,229,230,15,33,243,4,133,111,62,0,140,103,126,225,201,197,1,4,6,11,120,177,32,251,193,201,126,48,109,121,51,91,95,112,127,123,119,31,78,61,79,71,0,5,28,21,0,0,79,5,5,0,0,0,55,119,14,15,0,0,1,3,1,1,1,1,2,1,1,1,1,1,1,1,2,1,2,3,1,1,1,1,2,1,2,1,1,1,1,1,2,1,2,3,3,1,1,1,2,1,2,1,3,1,1,1,2,1,2,3,3,1,5,5,6,1,2,1,3,1,1,1,2,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,5,5,5,5,5,5,1,5,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,5,1,1,1,3,3,3,1,2,1,1,1,3,2,3,3,2,1,1,1,3,2,3,1,2,1,1,1,3,2,3,1,2,1,1,1,3,1,3,1,2,1,1,1,3,1,3,2,2,1,1,1,3,1,3,1,2,1,1,1,3,1,3,1,2,1];
+var MON_SCRIVI_CIFRA = 0x010c;
 </script><!--/FIRMWARE-->
 <!--ESEMPI--><script>
 // generato da sim/esempi/crea_esempi.py
@@ -376,17 +380,23 @@ function disegna() {
   }
   $("ledHalt").classList.toggle("on", s.haltAcceso);
   $("buio").hidden = !s.max.shutdown;
-  $("stato").textContent = `${s.secondi.toFixed(2)} s${inPausa ? " · in pausa" : ""}`;
+  $("stato").textContent = inPausa ? "in pausa" : "";
   // in modalità didattica si vedono i registri del programma dell'esempio, non quelli del monitor
   const fase = did.on && $("didFasi").checked ? did.fase : null;
   const live = did.on && !fase && utente(s.cpu.regs.pc) && !did.servizio;
-  const INIZIO = {a:0,f:0,bc:0,de:0,hl:0,ix:0,iy:0,sp:0xFE00,pc:0x8000,latch:null,max:""};   // come li prepara il monitor prima di RUN
+  const INIZIO = {a:0,f:0,af:0,bc:0,de:0,hl:0,ix:0,iy:0,sp:0xFE00,pc:0x8000,afPrime:0,bcPrime:0,dePrime:0,hlPrime:0,i:0,r:0,latch:null,max:""};   // come li prepara il monitor prima di RUN
   const r = fase ? fase.regs : !did.on || live ? s.cpu.regs : did.vista || INIZIO;
   if (!r) { $("regs").textContent = ""; $("pc").textContent = ""; }
   else {
-  const R = [["A",r.a,2],["F",r.f,2],["BC",r.bc,4],["DE",r.de,4],["HL",r.hl,4],["IX",r.ix,4],["IY",r.iy,4],["SP",r.sp,4],["PC",r.pc,4]];
-  const cm = n => did.on && (fase ? fase.cambiati.has(n) || (n === "flag" && fase.cambiati.has("F")) : did.cambiati.has(n)) ? " cambio" : "";
-  $("regs").innerHTML = R.map(([n,v,w]) => `<div class="${cm(n)}"><b>${n}</b>${hx(v,w)}</div>`).join("") +
+  const p8 = (n, v) => [n, v & 0xFF, 2];
+  const R = [p8("A", r.af >> 8), p8("F", r.af), p8("B", r.bc >> 8), p8("C", r.bc), p8("D", r.de >> 8), p8("E", r.de), p8("H", r.hl >> 8), p8("L", r.hl),
+    ["IX",r.ix,4],["IY",r.iy,4],["SP",r.sp,4],["PC",r.pc,4], p8("I", r.i), p8("R", r.r),
+    p8("A'", r.afPrime >> 8), p8("F'", r.afPrime), p8("B'", r.bcPrime >> 8), p8("C'", r.bcPrime), p8("D'", r.dePrime >> 8), p8("E'", r.dePrime), p8("H'", r.hlPrime >> 8), p8("L'", r.hlPrime)];
+  const insieme = fase ? fase.cambiati : did.cambiati, letti = (fase ? fase.letti : did.letti) || new Set();
+  const cm = n => !did.on ? "" : (letti.has(n) || (n === "flag" && letti.has("F")) ? " letto" : "") +
+    (insieme.has(n) || (n === "flag" && insieme.has("F")) ? " cambio" : "");
+  $("legenda").hidden = !did.on;
+  $("regs").innerHTML = R.map(([n,v,w]) => `<div class="${cm(n)}${n.endsWith("'") ? " ombra" : ""}"><b>${n}</b>${hx(v,w)}</div>`).join("") +
     `<div class="fl${cm("flag")}"><b>flag</b>${["S","Z","-","H","-","P","N","C"].map((f,i)=> (r.f>>(7-i))&1 ? f : "·").join("")}</div>`;
   const pc = r.pc;
   $("pc").textContent = `PC ${hx(pc,4)}: ` + Array.from({length:8}, (_, i) => hx(s.readMemory(pc+i))).join(" ");
@@ -396,11 +406,6 @@ function disegna() {
   $("bits").innerHTML = ["LOAD","CLK","DIN","Q4","Q3","Q2","Q1","Q0"].map((n,i) =>
     `<span class="${lat != null && (lat>>(7-i))&1 ? "h" : ""}">${n}</span>`).join("");
   $("max").textContent = vivo ? testoMax() : r.max;
-  $("portaNota").hidden = !did.on;
-  if (did.on) $("portaNota").textContent = lat == null
-    ? "Ferma: il tuo programma non è ancora partito. Il monitor usa la porta di continuo (righe della tastiera e dati per il MAX7219), qui non lo mostro."
-    : vivo ? "Valore della porta adesso: lo Z80 è fermo sul tuo programma."
-    : "Valore della porta all'ultimo passo del tuo programma. Intanto il monitor continua a usarla, ma qui non lo mostro.";
   const a = parseInt($("addr").value, 16) & 0xFFF0 || 0;
   let t = "";
   for (let l = 0; l < 8; l++) {
@@ -430,19 +435,19 @@ function disegna() {
 }
 
 // --- modalità didattica: il programma in RAM al rallentatore, con diario
-const did = {on: false, vista: null, bus: null, fasi: [], fase: null, ultimo: 0, mano: 0, servizio: null, cambiati: new Set(), memEvid: new Set(), scritture: null, porte: null};
+const did = {on: false, vista: null, bus: null, fasi: [], fase: null, ultimo: 0, mano: 0, servizio: null, cambiati: new Set(), letti: new Set(), memEvid: new Set(), scritture: null, porte: null};
 const utente = pc => pc >= 0x8000 && pc < 0xFE00;
 {
   const rm = s.readMemory.bind(s), wm = s.writeMemory.bind(s), wp = s.writePort.bind(s);
   s.readMemory = a => { const v = rm(a); if (did.bus) did.bus.push({t: "R", a: a & 0xFFFF, v}); return v; };
-  s.writeMemory = (a, v) => { if (did.scritture) did.scritture.push([a & 0xFFFF, v & 0xFF]); if (did.bus) did.bus.push({t: "W", a: a & 0xFFFF, v: v & 0xFF}); wm(a, v); };
+  s.writeMemory = (a, v) => { if (did.on && !did.bus && s.cpu.regs.pc === MON_SCRIVI_CIFRA + 1 && utente(a & 0xFFFF)) scritturaMonitor(a & 0xFFFF, v & 0xFF, rm(a)); if (did.scritture) did.scritture.push([a & 0xFFFF, v & 0xFF]); if (did.bus) did.bus.push({t: "W", a: a & 0xFFFF, v: v & 0xFF}); wm(a, v); };
   s.writePort = (a, v) => { if (did.porte) did.porte.push(v & 0xFF); wp(a, v); };
 }
 const FLAG = [["S",0x80,"segno: 1 = negativo"],["Z",0x40,"zero: 1 = il risultato è 0"],["H",0x10,"mezzo riporto, tra il bit 3 e il bit 4"],
   ["P/V",0x04,"parità o overflow"],["N",0x02,"1 = l'ultima operazione era una sottrazione"],["C",0x01,"riporto o prestito"]];
 const REG8 = ["a","b","c","d","e","h","l"];
 function testoMax() { return `MAX7219: ${s.max.shutdown ? "spento (shutdown)" : "acceso"}, cifre ${s.max.scanLimit+1}, luminosità ${s.max.intensita}/15, comandi ricevuti ${s.max.comandi}`; }
-function fotografia() { const r = s.cpu.regs; const o = {latch: s.latch, max: testoMax()}; for (const k of [...REG8, "f","sp","ix","iy","pc","bc","de","hl","af"]) o[k] = r[k]; return o; }
+function fotografia() { const r = s.cpu.regs; const o = {latch: s.latch, max: testoMax()}; for (const k of [...REG8, "f","sp","ix","iy","pc","bc","de","hl","af","afPrime","bcPrime","dePrime","hlPrime","i","r"]) o[k] = r[k]; return o; }
 function rigaListato(a) { const e = guida.es; if (!e) return null; return e.righe.find(x => x[0] && parseInt(x[0], 16) === a) || null; }
 // il byte in memoria è ancora quello del listato? (il passo-passo del monitor mette FF temporanei)
 const originale = a => { const r = rigaListato(a); return r && parseInt(r[1].split(" ")[0], 16) === s.readMemory(a) ? r : null; };
@@ -458,9 +463,13 @@ function differenze(prima, dopo) {
   const righe = [], cambiati = new Set();
   for (const k of REG8) if (prima[k] !== dopo[k]) {
     righe.push(`${k.toUpperCase()}: ${hx(prima[k])} → ${hx(dopo[k])}  (${dopo[k]} in decimale, ${dopo[k].toString(2).padStart(8,"0")} in binario)`);
-    cambiati.add(k === "a" ? "A" : {b:"BC",c:"BC",d:"DE",e:"DE",h:"HL",l:"HL"}[k]);
+    cambiati.add(k.toUpperCase());
   }
   for (const [k, n] of [["sp","SP"],["ix","IX"],["iy","IY"]]) if (prima[k] !== dopo[k]) { righe.push(`${n}: ${hx(prima[k],4)} → ${hx(dopo[k],4)}`); cambiati.add(n); }
+  for (const [k, n] of [["afPrime","A'F'"],["bcPrime","B'C'"],["dePrime","D'E'"],["hlPrime","H'L'"]]) if (prima[k] !== dopo[k]) {
+    righe.push(`${n} (registri ombra): ${hx(prima[k],4)} → ${hx(dopo[k],4)}`);
+    if (prima[k] >> 8 !== dopo[k] >> 8) cambiati.add(n.slice(0, 2)); if ((prima[k] & 0xFF) !== (dopo[k] & 0xFF)) cambiati.add(n.slice(2));
+  }
   if (prima.f !== dopo.f) {
     cambiati.add("F"); cambiati.add("flag");
     for (const [n, m, sig] of FLAG) if ((prima.f & m) !== (dopo.f & m)) righe.push(`flag ${n}: ${prima.f & m ? 1 : 0} → ${dopo.f & m ? 1 : 0}  (${sig})`);
@@ -492,9 +501,9 @@ function annota(pc, prima, extra) {
 const PILA = a => a >= 0xFD00 && a < 0xFE00;
 function costruisciFasi(pc, prima, dopo, bus, d, servizio) {
   const F = [], int = {PC: pc, IR: null, BA: null, BD: null, WZ: null};
-  const metti = (titolo, testo, mod, regs, cambiati) => {
+  const metti = (titolo, testo, mod, regs, cambiati, lt) => {
     Object.assign(int, mod);
-    F.push({titolo, testo, interni: {...int}, mod: new Set(Object.keys(mod)), regs: regs || {...prima, pc: int.PC}, cambiati: cambiati || new Set(int.PC !== pc ? ["PC"] : [])});
+    F.push({titolo, testo, interni: {...int}, mod: new Set(Object.keys(mod)), regs: regs || {...prima, pc: int.PC}, cambiati: cambiati || new Set(int.PC !== pc ? ["PC"] : []), letti: lt || new Set()});
   };
   const m = (d.ist || "").split(" ")[0].toLowerCase();
   let i = 0, pcv = pc, nOp = 0;
@@ -536,7 +545,7 @@ function costruisciFasi(pc, prima, dopo, bus, d, servizio) {
   // 5. esecuzione e risultato
   const {righe, cambiati} = differenze(prima, dopo);
   if (servizio) {
-    metti("Salto al servizio del monitor", `Il PC viene caricato con ${hx(dopo.pc,4)}: lo Z80 entra nel servizio del monitor in EEPROM. Il servizio lavora a velocità piena, i suoi passi non li mostro.`, {PC: dopo.pc}, dopo, new Set(["PC", "SP"]));
+    metti("Salto al servizio del monitor", `Il PC viene caricato con ${hx(dopo.pc,4)}: lo Z80 entra nel servizio del monitor in EEPROM. Il servizio lavora a velocità piena, i suoi passi non li mostro.`, {PC: dopo.pc}, dopo, new Set(["PC", "SP"]), new Set(["SP"]));
     return F;
   }
   const alu = /^(add|adc|sub|sbc|cp|and|or|xor|inc|dec|daa|neg|cpl)$/.test(m);
@@ -550,14 +559,89 @@ function costruisciFasi(pc, prima, dopo, bus, d, servizio) {
   testo.push(...(righe.length ? righe : ["Nessun registro cambia (a parte il PC)."]));
   if (alu) testo.push("Flag dopo il calcolo: " + FLAG.map(([n, mk]) => `${n} = ${dopo.f & mk ? 1 : 0}`).join(", ") + ".");
   if (dopo.pc !== fine) cambiati.add("PC");
-  metti("Esecuzione e risultato", testo.join("\n"), {PC: dopo.pc}, dopo, cambiati);
+  metti("Esecuzione e risultato", testo.join("\n"), {PC: dopo.pc}, dopo, cambiati, did.letti);
   return F;
 }
 function mostraFase(f) { did.fase = f; }
+// quali registri legge l'istruzione in pc (per colorarli in azzurro)
+function registriLetti(pc) {
+  const L = new Set(), add = (...n) => n.forEach(x => L.add(x));
+  let op = s.readMemory(pc), ix = null;
+  if (op === 0xDD || op === 0xFD) { ix = op === 0xDD ? "IX" : "IY"; op = s.readMemory(pc + 1); }
+  const HL = () => ix ? add(ix) : add("H", "L");
+  const r8 = n => n === 6 ? HL() : add("BCDEHLxA"[n]);
+  const rp = n => n === 3 ? add("SP") : n === 2 ? HL() : add(...["BC","DE"][n]);
+  const rp2 = n => n === 3 ? add("A", "F") : rp(n);
+  if (op === 0xCB) {
+    const b = s.readMemory(pc + (ix ? 3 : 1)), x = b >> 6, y = b >> 3 & 7, z = b & 7;
+    if (ix) HL(); else r8(z);
+    if (x === 0 && (y === 2 || y === 3)) add("F");
+    return L;
+  }
+  if (op === 0xED) {
+    const b = s.readMemory(pc + 1), x = b >> 6, y = b >> 3 & 7, z = b & 7, p = y >> 1, q = y & 1;
+    if (x === 1) {
+      if (z === 0) add("B", "C");
+      else if (z === 1) { add("B", "C"); if (y !== 6) r8(y); }
+      else if (z === 2) { add("H", "L", "F"); rp(p); }
+      else if (z === 3) { if (!q) rp(p); }
+      else if (z === 4) add("A");
+      else if (z === 5) add("SP");
+      else if (z === 7) add(...[["A"],["A"],["I"],["R"],["A","H","L"],["A","H","L"],[],[]][y]);
+    } else if (x === 2 && z <= 3 && y >= 4) { add("H", "L", "B", "C"); if (z === 0) add("D", "E"); if (z === 1) add("A"); }
+    return L;
+  }
+  const x = op >> 6, y = op >> 3 & 7, z = op & 7, p = y >> 1, q = y & 1;
+  if (x === 0) {
+    if (z === 0) { if (y === 1) add("A", "F", "A'", "F'"); else if (y === 2) add("B"); else if (y >= 4) add("F"); }
+    else if (z === 1) { if (q) { HL(); rp(p); } }
+    else if (z === 2) {
+      if (!q) { if (p === 0) add("B", "C", "A"); else if (p === 1) add("D", "E", "A"); else if (p === 2) HL(); else add("A"); }
+      else { if (p === 0) add("B", "C"); else if (p === 1) add("D", "E"); }
+    }
+    else if (z === 3) rp(p);
+    else if (z === 4 || z === 5) r8(y);
+    else if (z === 6) { if (y === 6) HL(); }
+    else add(...[["A"],["A"],["A","F"],["A","F"],["A","F"],["A"],[],["F"]][y]);
+  } else if (x === 1) {
+    if (op === 0x76) {}                                   // HALT
+    else if (y === 6) { HL(); add("BCDEHLxA"[z]); }       // LD (HL),r
+    else if (z === 6) HL();                               // LD r,(HL)
+    else r8(z);                                           // LD r,r'
+    if (op !== 0x76 && L.has("x")) L.delete("x");
+  } else if (x === 2) { add("A"); r8(z); if (y === 1 || y === 3) add("F"); }
+  else {
+    if (z === 0) add("F", "SP");
+    else if (z === 1) { if (!q) add("SP"); else if (p === 0) add("SP"); else if (p === 1) add("B","C","D","E","H","L","B'","C'","D'","E'","H'","L'"); else if (p === 2) HL(); else { HL(); } }
+    else if (z === 2) add("F");
+    else if (z === 3) { if (y === 2) add("A"); else if (y === 4) { add("SP"); HL(); } else if (y === 5) add("D", "E", "H", "L"); }
+    else if (z === 4) add("F", "SP");
+    else if (z === 5) { add("SP"); if (!q) rp2(p); }
+    else if (z === 6) { add("A"); if (y === 1 || y === 3) add("F"); }
+    else add("SP");
+  }
+  L.delete("x");
+  return L;
+}
+// mentre scrivi con DATA, il monitor salva ogni cifra con LD (HL),A: lo mostro come una fase
+function scritturaMonitor(a, v, vecchio) {
+  if (did.fasi.length || did.servizio) return;
+  const regs = fotografia(), cifra = regs.c & 0x0F;
+  did.fase = {num: `monitor (EEPROM) · ${hx(MON_SCRIVI_CIFRA,4)} ld (hl),a`, titolo: "Il monitor salva il tuo byte in memoria",
+    testo: `Hai premuto ${hx(cifra,1)}. Il monitor ha preso il byte che c'era nella cella (${hx(vecchio)}), lo ha moltiplicato per 16 con quattro ADD A,A (le sue cifre scalano a sinistra di una posizione: ${hx(vecchio)} → ${hx(vecchio << 4 & 0xFF)}) e con OR C ha messo la nuova cifra a destra: A = ${hx(v)}.\n` +
+      `Ora esegue LD (HL),A: HL = ${hx(a,4)} è la cella scelta con ADDR (e NEXT). Lo Z80 mette ${hx(a,4)} sul bus indirizzi, ${hx(v)} sul bus dati e attiva /MREQ e /WR: la SRAM memorizza ${hx(v)}.\n` +
+      "Questi sono i registri del monitor, non del tuo programma: il tuo programma non è ancora partito.",
+    interni: {PC: MON_SCRIVI_CIFRA + 1, IR: 0x77, BA: a, BD: v, WZ: null}, mod: new Set(["IR", "BA", "BD"]),
+    regs, cambiati: new Set(["A", "C"]), letti: new Set(["A", "H", "L"])};
+  did.memEvid = new Set([a]); $("addr").value = hx(a & 0xFFF0, 4);
+  const li = document.createElement("li");
+  const t = document.createElement("div"); t.className = "ist"; t.textContent = `monitor: ${hx(a,4)} ← ${hx(v)}  (ld (hl),a con HL = ${hx(a,4)}, A = ${hx(v)})`; li.append(t);
+  const ol = $("diario"); ol.prepend(li); while (ol.children.length > 200) ol.lastChild.remove();
+}
 
 function passoUtente() {
   const r = s.cpu.regs, pc = r.pc, op = s.readMemory(pc), prima = fotografia();
-  did.scritture = []; did.porte = []; did.bus = [];
+  did.scritture = []; did.porte = []; did.bus = []; did.letti = registriLetti(pc);
   s.cpu.step();
   const bus = did.bus; did.bus = null;
   const fasiOn = $("didFasi").checked, d = descrivi(pc), accoda = (f, piu = 0) => { f.forEach((x, k) => x.num = `fase ${k + 1} di ${f.length + piu} · ${hx(pc,4)} ${d.ist}`); did.fasi.push(...f); };
@@ -572,7 +656,7 @@ function passoUtente() {
   did.vista = fotografia();
   if (fasiOn) accoda(costruisciFasi(pc, prima, did.vista, bus, d, false));
   did.scritture = did.porte = null;
-  if (op === 0xFF && !fasiOn) { did.cambiati = new Set(); did.memEvid = new Set(); }   // ora i registri sono del monitor
+  if (op === 0xFF && !fasiOn) { did.cambiati = new Set(); did.letti = new Set(); did.memEvid = new Set(); }   // ora i registri sono del monitor
 }
 function chiudiServizio() {
   const sv = did.servizio; did.servizio = null;
@@ -585,7 +669,7 @@ function chiudiServizio() {
     const {righe, cambiati} = differenze(sv.prima, did.vista);
     const tot = sv.fasi.length + 1;
     const f = {titolo: "Il servizio ha finito: ritorno (RET)", testo: [`Con RET lo Z80 riprende dallo stack l'indirizzo di ritorno, ${hx(sv.ritorno,4)}, e lo mette nel PC.` + (n ? ` Nel frattempo il servizio ha scritto ${n} volte sulla porta 74HCT273, per mandare i dati al MAX7219 un bit alla volta.` : ""), ...(righe.length ? righe : ["Nessun registro del tuo programma è cambiato."])].join("\n"),
-      interni: {...(did.fase ? did.fase.interni : {}), PC: sv.ritorno}, mod: new Set(["PC"]), regs: did.vista, cambiati, num: `fase ${tot} di ${tot} · ${hx(sv.pc,4)} ${sv.d.ist}`};
+      interni: {...(did.fase ? did.fase.interni : {}), PC: sv.ritorno}, mod: new Set(["PC"]), regs: did.vista, cambiati, letti: new Set(["SP"]), num: `fase ${tot} di ${tot} · ${hx(sv.pc,4)} ${sv.d.ist}`};
     did.fasi.push(f);
   }
   annota(sv.pc, sv.prima, {servizio: `servizio del monitor in ${hx(dest,4)}${nomi[dest] ? " (" + nomi[dest] + ")" : ""}, eseguito tutto insieme a velocità piena`, porte: n});
@@ -624,7 +708,7 @@ function impostaDidattica(on) {
   $("didBox").hidden = !on;
   $("didVel").disabled = $("didPasso").disabled = !on;
   did.fasi = []; did.fase = null; did.bus = null;
-  did.servizio = null; did.vista = null; did.scritture = did.porte = null; did.cambiati = new Set(); did.memEvid = new Set();
+  did.servizio = null; did.vista = null; did.scritture = did.porte = null; did.cambiati = new Set(); did.letti = new Set(); did.memEvid = new Set();
 }
 $("didOn").addEventListener("change", () => impostaDidattica($("didOn").checked));
 $("didPasso").addEventListener("click", () => { did.mano = 1; did.ultimo = 0; });
@@ -732,7 +816,7 @@ function caricaEsempio(manuale) {
     for (const [a, v] of e.dati) s.writeMemory(a, v);
   }
   $("addr").value = e.dati.length && !manuale ? hx(e.dati[0][0], 4) : "8000";
-  $("esStato").textContent = manuale ? `Caricato solo il monitor: la RAM contiene byte a caso. Scrivi tu il programma (${e.bin.length} byte) seguendo la guida qui sotto.`
+  $("esStato").textContent = manuale ? ""
     : `Caricato: ${e.bin.length} byte da 8000` + (e.dati.length ? ", dati " + e.dati.map(([a, v]) => `${hx(a,4)}=${hx(v)}`).join(" ") : "") + ". Segui la guida qui sotto.";
   guida.passi = manuale ? [...passiScrittura(e), ...e.passi] : e.passi;
   guida.es = e; mostraEsempio(e);

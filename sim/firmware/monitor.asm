@@ -194,6 +194,7 @@ cifra:   ld c,a
          add a,a
          add a,a
          or c
+scrivi_cifra:                    ; (l'emulatore riconosce questo punto)
          ld (hl),a               ; in EEPROM la scrittura viene ignorata
          jr principale
 cifra_ind:

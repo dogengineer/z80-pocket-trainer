@@ -9,6 +9,11 @@ for nome, file in (("FIRMWARE_COLLAUDO", "test_scheda.bin"), ("FIRMWARE_MONITOR"
     b = open(os.path.join(qui, file), "rb").read()
     righe.append(f"var {nome} = [" + ",".join(str(x) for x in b) + "];")
     print(f"{file}: {len(b)} byte")
+# indirizzo dell'istruzione LD (HL),A con cui il monitor salva le cifre scritte (per la modalita' didattica)
+import subprocess
+lst = subprocess.run(["z80asm", "-l", "-o", "/dev/null", os.path.join(qui, "monitor.asm")], capture_output=True, text=True).stderr
+riga = [l for l in lst.splitlines() if "ld (hl),a" in l and "EEPROM la scrittura" in l]
+righe.append(f"var MON_SCRIVI_CIFRA = 0x{riga[0].split()[0]};")
 pagina = os.path.join(qui, "..", "emulatore", "index.html")
 html = open(pagina).read()
 blocco = "<!--FIRMWARE--><script>\n// generato da sim/firmware/crea_js.py\n" + "\n".join(righe) + "\n</script><!--/FIRMWARE-->"
