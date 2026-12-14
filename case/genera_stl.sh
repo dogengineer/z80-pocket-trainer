@@ -13,6 +13,6 @@ done
 img() { openscad -o "render/$1.png" --imgsize=1600,1200 --colorscheme=Tomorrow -D "parte=\"$2\"" --camera=$3 case.scad; }
 img montato   tutto     60,50,-5,50,0,-25,300
 img esploso   esploso   60,50,10,62,0,-30,400
-img display   tutto     40,85,5,55,0,200,170
+img display   tutto     40,85,14,55,0,200,170
 img fondo     fondo     60,50,10,45,0,-25,280
 openscad -o render/dall_alto.png --imgsize=1600,1200 --colorscheme=Tomorrow -D 'parte="tutto"' --camera=60,50,0,0,0,0,300 --projection=o case.scad

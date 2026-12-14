@@ -7,8 +7,8 @@ posizioni reali dei componenti nel file `z80_pocket_trainer.kicad_pcb`.
 
 | | |
 | --- | --- |
-| Misure esterne | 125,4 x 105,4 mm, alto 26,6 mm (37,4 mm se attivi il vano power bank) |
-| Display | i 6 display escono da 6 finestre e la loro faccia è **a raso** con la fascia ribassata in alto a sinistra |
+| Misure esterne | 125,4 x 105,4 mm, alto 25,1 mm (35,9 mm se attivi il vano power bank) |
+| Display | coperchio **tutto piatto**: i display sono alzati su zoccoli (strip femmina alte 8,5 mm) e la loro faccia è a raso con il piano |
 | Z80 | finestra sopra la CPU, solo estetica |
 | EEPROM | finestra con 5 mm liberi alle estremità dello zoccolo: si estrae con l'estrattore o con un cacciavite piatto senza aprire il case |
 | Tasti | cappucci stampati con la scritta incisa (0-F, ADDR, DATA, NEXT, RUN, RESET); il RESET sporge meno per non premerlo per sbaglio |
@@ -29,14 +29,32 @@ posizioni reali dei componenti nel file `z80_pocket_trainer.kicad_pcb`.
 | `stl/prova.stl` | piastrina di prova (15 minuti di stampa) per scegliere il gioco giusto dei display |
 | `render/` | immagini di anteprima |
 
+## Zoccoli dei display
+
+I display sono alti solo 7 mm, mentre i componenti più alti della scheda (fusibile, elettrolitico, quarzo)
+arrivano a circa 13 mm. Per avere un coperchio piatto i display stanno su due **strip femmina 1 x 5 a passo
+2,54 mm** ciascuno (12 in tutto), alte 8,5 mm: la faccia del display arriva così a 15,5 mm dalla PCB, che è
+anche la quota del piano del coperchio. Le impronte della PCB non cambiano: le strip si saldano nei fori dei
+display e i display si infilano nelle strip. Codice: Sullins PPTC051LFBN-RC (in lista acquisti e
+nell'ordine Mouser); va bene anche una strip femmina comune da tagliare, purché alta 8,5 mm.
+
+Sotto il piano restano 13,5 mm. Sopra fusibile, elettrolitico e quarzo il piano ha una tasca da sotto di
+1,2 mm, che da fuori non si vede.
+
+Se un giorno preferisci saldare i display direttamente sulla scheda, metti `zoccoli_display = false`: il
+coperchio torna alto con la fascia dei display ribassata.
+
+![Zoccoli in KiCad](render/kicad_zoccoli_display.png)
+
 ## Prima di stampare: tre misure col calibro
 
 Le misure di serie vanno bene per i componenti della lista acquisti, ma tre cose conviene controllarle quando
 arrivano i pezzi. Si cambiano in cima a `case.scad`.
 
-1. **Altezza dei display** (`altezza_display`, di serie 7,0 mm). Misura il display dalla base del corpo nero
-   alla faccia rossa. Il datasheet Kingbright SC39-11 dice 7 mm: se il tuo misura 6,8 scrivi 6.8, e la fascia
-   si abbassa della stessa quantità. È questa misura che rende il display a raso.
+1. **Altezza di display e zoccoli** (`altezza_display`, di serie 7,0 mm, e `altezza_zoccolo_display`, di
+   serie 8,5 mm). Misura il display dalla base del corpo nero alla faccia rossa, e la plastica della strip
+   femmina. Il datasheet Kingbright SC39-11 dice 7 mm: se il tuo misura 6,8 scrivi 6.8, e il piano si abbassa
+   della stessa quantità. Sono queste due misure che rendono il display a raso.
 2. **Altezza dei pulsanti** (`altezza_pulsante`, di serie 6 mm). Misura dalla base del pulsante alla cima del
    pistoncino. Se è più alta del valore scritto, i tasti restano sempre premuti; se è più bassa hanno solo un
    po' di gioco. Per questo il valore di serie è quello alto (6 mm): se i tuoi sono da 5 mm, scrivi 5.
@@ -73,8 +91,8 @@ PLA o PETG vanno bene. Il coperchio misura 125 x 105 mm e sta su qualsiasi piatt
 
 Servono i 4 distanziali M2,5 maschio-femmina da 10 mm e 4 viti M2,5 da 6 mm (sono nel kit della lista acquisti).
 
-1. Saldando la scheda, appoggia bene i display sulla PCB (corpo a contatto con la scheda): l'altezza del
-   "raso" conta da lì.
+1. Salda le 12 strip femmina ben appoggiate sulla PCB (salda un piedino, controlla che la strip sia dritta e
+   a contatto, poi salda gli altri) e infila i display fino in fondo: l'altezza del "raso" conta da lì.
 2. (Solo con il vano power bank attivo) Metti il power bank nel fondo, con la presa verso l'apertura sul davanti.
 3. Appoggia la PCB sulle 4 colonnine del fondo e avvita i distanziali da sopra: il filetto maschio passa nel
    foro della scheda e si avvita nella colonnina (la prima volta fa un po' di fatica perché crea il filetto
@@ -91,10 +109,9 @@ Servono i 4 distanziali M2,5 maschio-femmina da 10 mm e 4 viti M2,5 da 6 mm (son
 
 ## Come è fatto (per chi vuole modificarlo)
 
-- I componenti più alti (quarzo HC-49/U e fusibile, circa 13,5 mm) decidono l'altezza del coperchio:
-  `interno = 15` mm sopra la PCB. I display sono alti solo 7 mm, per questo la loro zona è una **fascia
-  ribassata**: la parte del coperchio sopra i display è più bassa di 10 mm e la sua faccia è alla quota dei
-  display. A destra della fascia c'è il MAX7219, che è più alto, e lì il coperchio torna alto.
+- Il piano del coperchio sta alla quota della faccia dei display (zoccolo + display = 15,5 mm sopra la PCB).
+  Senza zoccoli (`zoccoli_display = false`) il coperchio è alto `interno` + 2 mm e sopra i display c'è una
+  fascia ribassata alla loro quota.
 - I tasti sono cappucci separati che passano in fori quadrati (non ruotano) e premono il pulsante con uno
   stelo. Una flangia sotto il coperchio impedisce che escano.
 - Sotto la zona dei tasti il fondo ha 4 colonnine sottili che reggono la PCB quando premi i tasti. Sono messe

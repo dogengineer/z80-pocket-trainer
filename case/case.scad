@@ -20,8 +20,14 @@ parte = "tutto"; // [tutto, esploso, sezione, coperchio, fondo, tasti, prova]
 // mostra una PCB finta con i componenti (solo per tutto/esploso)
 mostra_pcb = true;
 
+/* [Display su zoccolo] */
+// true = display alzati su strip femmina 2,54 mm: coperchio tutto piatto, display a raso col piano
+zoccoli_display = true;
+// altezza della plastica della strip femmina (quelle comuni: 8,5 mm). Il display ci appoggia sopra.
+altezza_zoccolo_display = 8.5;
+
 /* [Misure da controllare col calibro] */
-// altezza dei display sopra la PCB (SC39-11: 7,0 mm). Determina il "raso".
+// altezza del corpo dei display (SC39-11: 7,0 mm). Determina il "raso".
 altezza_display = 7.0;
 // altezza del pulsante dalla PCB alla cima del pistoncino (6x6x6 = 6; 6x6x5 = 5)
 altezza_pulsante = 6.0;
@@ -53,7 +59,8 @@ gioco_pcb = 0.5;
 parete = 2.2;
 spessore_piano = 2.0;   // spessore del piano superiore e della fascia display
 spessore_fondo = 2.0;
-// spazio libero sopra la PCB sotto il coperchio (componenti piu' alti: quarzo HC-49/U e fusibile, circa 13,5 mm)
+// spazio libero sopra la PCB sotto il coperchio, usato solo SENZA zoccoli per i display
+// (con gli zoccoli il piano sta alla quota dei display e i componenti piu' alti hanno una tasca sotto il piano)
 interno = 15;
 raggio_angoli = 3;
 // altezza del bordino che centra il coperchio sul fondo
@@ -69,10 +76,13 @@ $fn = 48;
 eps = 0.01;
 
 // ----------------------------- quote derivate -----------------------
-quota_display = altezza_display;                 // cima della fascia display
+base_display = zoccoli_display ? altezza_zoccolo_display : 0;
+quota_display = base_display + altezza_display;  // faccia dei display
 quota_sotto_fascia = quota_display - spessore_piano;
-quota_cielo = interno;                           // sotto del piano alto
-quota_cima = interno + spessore_piano;           // cima del coperchio
+quota_cima = zoccoli_display ? quota_display : interno + spessore_piano;   // cima del coperchio
+quota_cielo = quota_cima - spessore_piano;       // sotto del piano
+// tasche sotto il piano sopra i componenti piu' alti (fusibile, elettrolitico, quarzo): lasciano 0,8 mm di piano
+spessore_tasca = spessore_piano - 0.8;
 
 // quota su cui appoggia la testa delle viti del coperchio
 sede_vite = min(quota_cima - 1, max(lunghezza_distanziale + 2, lunghezza_distanziale + lunghezza_vite - 3));
@@ -123,7 +133,7 @@ module scritta(t, s, h = profondita_incisione + eps) {
 
 // zona (in pianta) della fascia display, compresa la parete a gradino
 module zona_fascia(margine = 0)
-    translate([ext0[0] - 1, fascia_y - margine]) square([fascia_x + margine - ext0[0] + 1, ext1[1] - fascia_y + margine + 1]);
+    if (!zoccoli_display) translate([ext0[0] - 1, fascia_y - margine]) square([fascia_x + margine - ext0[0] + 1, ext1[1] - fascia_y + margine + 1]);
 
 // ----------------------------- COPERCHIO -----------------------------
 // finestre: EEPROM con spazio alle estremita' per l'estrattore
@@ -159,6 +169,9 @@ module coperchio() {
             for (l = [led_pwr, led_halt]) translate([l[0], l[1], 7])
                 cylinder(d = 5.4, h = quota_cielo - 7 + eps);
         }
+        // tasche per i componenti alti
+        for (c = ingombri) if (is_in(c[1], "Fuse") || is_in(c[1], "CP_Radial") || is_in(c[1], "Crystal"))
+            box(allarga(c[2], 0.5), quota_cielo - 1, quota_cielo + spessore_tasca);
         // fori viti con svasatura per vite a testa piana/cilindrica M2,5
         for (f = fori) translate([f[0], f[1], 0]) {
             cylinder(d = 2.9, h = 50);
@@ -335,7 +348,7 @@ module pcb_finta() {
         difference() { square([pcb_larg, pcb_alt]); for (f = fori) translate(f) circle(d = 2.7); }
     for (c = ingombri) {
         n = c[1]; b = c[2];
-        h = is_in(n, "Sx39") ? altezza_display :
+        h = is_in(n, "Sx39") ? 0 :
             is_in(n, "DIP") ? 9.0 :
             is_in(n, "SW_PUSH") ? 3.5 :
             is_in(n, "CP_Radial") ? 11 :
@@ -352,8 +365,14 @@ module pcb_finta() {
         m = is_in(n, "Sx39") ? 0.25 : is_in(n, "SW_PUSH") ? 1.5 : is_in(n, "DIP") ? 0.4 : 0.6;
         if (h > 0) color(col) box(allarga(b, -m), 0, h);
     }
+    // display, eventualmente sopra le due strip femmina
+    for (d = display) {
+        color("dimgray") box(d, base_display, quota_display);
+        if (zoccoli_display) for (x = [d[0] + 1.19, d[0] + 1.19 + 7.62]) color([0.1, 0.1, 0.1])
+            box([x - 1.27, d[1] + 1.42 - 1.27, x + 1.27, d[1] + 1.42 + 4 * 2.54 + 1.27], 0, base_display);
+    }
     // segmenti accesi dei display (un "8" stilizzato)
-    for (d = display) color("red") translate([(d[0] + d[2]) / 2, (d[1] + d[3]) / 2, altezza_display])
+    for (d = display) color("red") translate([(d[0] + d[2]) / 2, (d[1] + d[3]) / 2, quota_display])
         linear_extrude(0.05) text("8", size = 9, font = carattere, halign = "center", valign = "center");
     // pistoncini dei pulsanti
     for (t = tasti) color("dimgray") translate([t[0], t[1], 0]) cylinder(d = 3.5, h = altezza_pulsante);
