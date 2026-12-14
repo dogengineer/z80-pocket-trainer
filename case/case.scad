@@ -1,0 +1,402 @@
+// =====================================================================
+//  Z80 Pocket Trainer rev. A - case stampabile in 3D (OpenSCAD)
+// =====================================================================
+//  Parti:  coperchio, fondo, tasti (21 cappucci), prova (pezzo di prova)
+//  Le posizioni dei componenti arrivano da quote_pcb.scad, generato da
+//  genera_quote.py leggendo il file della PCB: non vanno scritte a mano.
+//
+//  Riferimento:  X e Y come la PCB vista da sopra (origine nell'angolo in
+//  basso a sinistra), Z = 0 sulla faccia superiore della PCB.
+//
+//  Esempio da terminale:
+//    openscad -D 'parte="coperchio"' -o stl/coperchio.stl case.scad
+// =====================================================================
+
+include <quote_pcb.scad>
+
+/* [Cosa mostrare] */
+// tutto = montato; esploso = parti separate in verticale; le altre = una parte sola, gia' orientata per la stampa
+parte = "tutto"; // [tutto, esploso, sezione, coperchio, fondo, tasti, prova]
+// mostra una PCB finta con i componenti (solo per tutto/esploso)
+mostra_pcb = true;
+
+/* [Misure da controllare col calibro] */
+// altezza dei display sopra la PCB (SC39-11: 7,0 mm). Determina il "raso".
+altezza_display = 7.0;
+// altezza del pulsante dalla PCB alla cima del pistoncino (6x6x6 = 6; 6x6x5 = 5)
+altezza_pulsante = 6.0;
+// lunghezza del corpo dei distanziali M2,5 maschio-femmina (senza la vite)
+lunghezza_distanziale = 10;
+// lunghezza delle viti M2,5 che fissano il coperchio ai distanziali (sotto la testa)
+lunghezza_vite = 6;
+// spessore della PCB
+spessore_pcb = 1.6;
+
+/* [Power bank sotto la scheda] */
+con_powerbank = true;
+// dimensioni del power bank (X = larghezza, Y = profondita', Z = spessore)
+powerbank = [65, 95, 13];
+// posizione dell'angolo in basso a sinistra del power bank (X, Y)
+powerbank_pos = [8.5, 1.0];
+// centro della presa USB del power bank misurato dal suo lato sinistro (X)
+powerbank_porta_x = 32.5;
+// altezza del centro della presa sopra il fondo del power bank
+powerbank_porta_z = 6.5;
+
+/* [Giochi e spessori] */
+// gioco per lato attorno ai display (0,15 = incastro preciso; vedi pezzo "prova")
+gioco_display = 0.15;
+// gioco per lato attorno ai cappucci dei tasti
+gioco_tasti = 0.3;
+// gioco tra bordo PCB e parete interna
+gioco_pcb = 0.5;
+parete = 2.2;
+spessore_piano = 2.0;   // spessore del piano superiore e della fascia display
+spessore_fondo = 2.0;
+// spazio libero sopra la PCB sotto il coperchio (componenti piu' alti: quarzo HC-49/U e fusibile, circa 13,5 mm)
+interno = 15;
+raggio_angoli = 3;
+// altezza del bordino che centra il coperchio sul fondo
+bordino = 2;
+
+/* [Scritte] */
+carattere = "Liberation Sans:style=Bold";
+titolo = "Z80 POCKET TRAINER";
+sottotitolo = "rev. A";
+profondita_incisione = 0.6;
+
+$fn = 48;
+eps = 0.01;
+
+// ----------------------------- quote derivate -----------------------
+quota_display = altezza_display;                 // cima della fascia display
+quota_sotto_fascia = quota_display - spessore_piano;
+quota_cielo = interno;                           // sotto del piano alto
+quota_cima = interno + spessore_piano;           // cima del coperchio
+
+// quota su cui appoggia la testa delle viti del coperchio
+sede_vite = min(quota_cima - 1, max(lunghezza_distanziale + 2, lunghezza_distanziale + lunghezza_vite - 3));
+
+// fascia ribassata dei display: angolo in alto a sinistra della scheda
+fascia_x = 82;      // la fascia finisce qui a destra (MAX7219 comincia a 84,4)
+fascia_y = 83.6;    // e comincia qui verso l'alto (display da 84,2)
+
+// spazio sotto la PCB
+spazio_piedini = 3;                              // reofori saldati sotto la PCB
+sotto_pcb = con_powerbank ? powerbank[2] + 0.8 + spazio_piedini : 6;
+quota_pcb_sotto = -spessore_pcb;
+quota_pavimento = quota_pcb_sotto - sotto_pcb;   // faccia superiore del fondo
+quota_base = quota_pavimento - spessore_fondo;   // appoggio sul tavolo
+
+// contorni esterno e interno
+ext0 = [-gioco_pcb - parete, -gioco_pcb - parete];
+ext1 = [pcb_larg + gioco_pcb + parete, pcb_alt + gioco_pcb + parete];
+int0 = [-gioco_pcb, -gioco_pcb];
+int1 = [pcb_larg + gioco_pcb, pcb_alt + gioco_pcb];
+
+// USB-C: centro del connettore e apertura per la spina del cavo
+usb_cx = (usb[0] + usb[2]) / 2;
+usb_cz = 1.65;                     // centro della presa sopra la PCB
+spina_usb = [13.0, 7.5];           // apertura per la parte in gomma della spina
+
+// cappucci tasti
+tasto_lato = 7.6;
+tasto_flangia = 9.4;
+sporgenza_tasto = 1.5;
+sporgenza_reset = 0.6;             // il RESET sporge meno: difficile premerlo per sbaglio
+
+// ----------------------------- utilita' ------------------------------
+module rett_arrotondato(p0, p1, r) {
+    translate([p0[0] + r, p0[1] + r])
+        offset(r = r) square([p1[0] - p0[0] - 2 * r, p1[1] - p0[1] - 2 * r]);
+}
+module contorno_esterno() rett_arrotondato(ext0, ext1, raggio_angoli);
+module contorno_interno() rett_arrotondato(int0, int1, max(0.5, raggio_angoli - parete));
+module prisma(z0, z1) translate([0, 0, z0]) linear_extrude(z1 - z0) children();
+module box(b, z0, z1) translate([b[0], b[1], z0]) cube([b[2] - b[0], b[3] - b[1], z1 - z0]);
+function allarga(b, m) = [b[0] - m, b[1] - m, b[2] + m, b[3] + m];
+function allarga_xy(b, mx, my) = [b[0] - mx, b[1] - my, b[2] + mx, b[3] + my];
+
+module scritta(t, s, h = profondita_incisione + eps) {
+    linear_extrude(h) text(t, size = s, font = carattere, halign = "center", valign = "center");
+}
+
+// zona (in pianta) della fascia display, compresa la parete a gradino
+module zona_fascia(margine = 0)
+    translate([ext0[0] - 1, fascia_y - margine]) square([fascia_x + margine - ext0[0] + 1, ext1[1] - fascia_y + margine + 1]);
+
+// ----------------------------- COPERCHIO -----------------------------
+// finestre: EEPROM con spazio alle estremita' per l'estrattore
+finestra_z80    = allarga(zoccolo_z80, 0.5);
+finestra_eeprom = [max(int0[0] + 1.2, zoccolo_eeprom[0] - 5), zoccolo_eeprom[1] - 2,
+                   zoccolo_eeprom[2] + 5, zoccolo_eeprom[3] + 2];
+// fessura per l'header DEBUG (J2)
+fessura_j2 = [debug_j2[0][0] - 1.6, debug_j2[0][1] - 1.7, debug_j2[1][0] + 1.6, debug_j2[1][1] + 1.7];
+
+module coperchio() {
+    difference() {
+        union() {
+            difference() {
+                // pieno esterno, alto fino alla cima
+                prisma(0, quota_cima) contorno_esterno();
+                // cavita' sotto il piano alto
+                prisma(-eps, quota_cielo) difference() {
+                    contorno_interno();
+                    zona_fascia(spessore_piano);
+                }
+                // cavita' sotto la fascia display (anche sotto la parete a gradino)
+                prisma(-eps, quota_sotto_fascia) intersection() {
+                    contorno_interno();
+                    zona_fascia(spessore_piano);
+                }
+                // abbasso la fascia: tolgo tutto sopra la quota dei display
+                prisma(quota_display, quota_cima + 1) zona_fascia(0);
+            }
+            // colonnine sopra i distanziali
+            for (f = fori) translate([f[0], f[1], lunghezza_distanziale + 0.2])
+                cylinder(d = 6.5, h = quota_cielo - lunghezza_distanziale - 0.2 + eps);
+            // camini dei LED (portano la luce fino al piano)
+            for (l = [led_pwr, led_halt]) translate([l[0], l[1], 7])
+                cylinder(d = 5.4, h = quota_cielo - 7 + eps);
+        }
+        // fori viti con svasatura per vite a testa piana/cilindrica M2,5
+        for (f = fori) translate([f[0], f[1], 0]) {
+            cylinder(d = 2.9, h = 50);
+            // la testa della vite sta in fondo a una sede: cosi' bastano viti corte (3 mm nel distanziale)
+            translate([0, 0, sede_vite]) cylinder(d = 5.2, h = 20);
+        }
+        // finestre dei display
+        for (d = display) box(allarga(d, gioco_display), quota_sotto_fascia - 1, quota_display + 1);
+        // finestra Z80 (estetica) con bordo smussato
+        finestra_smussata(finestra_z80);
+        // finestra EEPROM (estrazione e riprogrammazione)
+        finestra_smussata(finestra_eeprom);
+        // fori dei tasti (quadrati, cosi' i cappucci non ruotano)
+        for (t = tasti) translate([t[0], t[1], quota_cielo - 1])
+            linear_extrude(10) offset(r = 1) square(tasto_lato + 2 * gioco_tasti - 2, center = true);
+        // LED
+        for (l = [led_pwr, led_halt]) translate([l[0], l[1], 0]) cylinder(d = 3.4, h = 50);
+        // fessura header DEBUG
+        box(fessura_j2, 0, quota_cima + 1);
+        // USB-C: apertura per la spina del cavo
+        apertura_usb();
+        // sede del bordino del fondo (parte interna della parete, in basso)
+        prisma(-eps, bordino + 0.2) difference() {
+            offset(delta = parete / 2 + 0.15) contorno_interno();
+            offset(delta = -eps) contorno_interno();
+        }
+        // scritte incise
+        incisioni();
+    }
+}
+
+module finestra_smussata(b) {
+    box(b, quota_cielo - 1, quota_cima + 1);
+    // smusso di 1 mm sul bordo superiore
+    hull() {
+        box(b, quota_cima - 1, quota_cima - 1 + eps);
+        box(allarga(b, 1), quota_cima, quota_cima + eps);
+    }
+}
+
+module apertura_usb() {
+    // la spina del cavo entra dal bordo in basso (lato Y = 0)
+    translate([usb_cx - spina_usb[0] / 2, ext0[1] - 1, usb_cz - spina_usb[1] / 2])
+        cube([spina_usb[0], -ext0[1] + 1 + 0.6, spina_usb[1]]);
+    // il corpo del connettore entra un po' nella parete
+    translate([usb[0] - 0.3, ext0[1] - 1, -0.1]) cube([usb[2] - usb[0] + 0.6, -ext0[1] + 1 + 1, 3.8]);
+}
+
+module incisioni() {
+    z = quota_cima - profondita_incisione;
+    // titolo sotto la finestra della EEPROM
+    translate([40, 22, z]) scritta(titolo, 4.2);
+    translate([40, 15.5, z]) scritta(sottotitolo, 3);
+    translate([led_pwr[0], led_pwr[1] + 4.6, z]) scritta("PWR", 2.4);
+    translate([led_halt[0], led_halt[1] + 4.6, z]) scritta("HALT", 2.4);
+    translate([fessura_j2[0] - 6.6, (fessura_j2[1] + fessura_j2[3]) / 2, z]) scritta("DEBUG", 2.4);
+    translate([(finestra_z80[0] + finestra_z80[2]) / 2 + 30, finestra_z80[1] - 2.8, z]) scritta("CPU Z80", 2.4);
+    translate([(finestra_eeprom[0] + finestra_eeprom[2]) / 2, finestra_eeprom[1] - 3, z]) scritta("EEPROM", 2.4);
+}
+
+// ----------------------------- FONDO ---------------------------------
+module fondo() {
+    difference() {
+        union() {
+            // pavimento + pareti fino alla faccia superiore della PCB
+            difference() {
+                prisma(quota_base, 0) contorno_esterno();
+                prisma(quota_pavimento, 1) contorno_interno();
+            }
+            // bordino che entra nel coperchio
+            prisma(-eps, bordino) difference() {
+                offset(delta = parete / 2 - 0.15) contorno_interno();
+                contorno_interno();
+            }
+            // colonnine sotto i fori della PCB
+            for (f = fori) translate([f[0], f[1], quota_pavimento - eps])
+                cylinder(d = 7, h = quota_pcb_sotto - quota_pavimento + eps);
+            // colonnine di appoggio sotto la tastiera (tra i piedini dei pulsanti)
+            for (p = appoggi_tastiera()) translate([p[0], p[1], quota_pavimento - eps])
+                cylinder(d = 3.2, h = quota_pcb_sotto - quota_pavimento + eps);
+            // guide del power bank
+            if (con_powerbank) guide_powerbank();
+        }
+        // foro per il filetto maschio del distanziale (si autofilettta nella plastica)
+        for (f = fori) translate([f[0], f[1], quota_pcb_sotto - 7]) cylinder(d = 2.2, h = 8);
+        // USB-C della scheda
+        apertura_usb();
+        // presa del power bank
+        if (con_powerbank)
+            translate([powerbank_pos[0] + powerbank_porta_x - 8, ext0[1] - 1,
+                       quota_pavimento + powerbank_porta_z - 4.5])
+                cube([16, parete + 2, 9]);
+        // piedini in gomma adesivi: 4 sedi da 10 mm profonde 0,6
+        for (x = [ext0[0] + 10, ext1[0] - 10], y = [ext0[1] + 10, ext1[1] - 10])
+            translate([x, y, quota_base - eps]) cylinder(d = 10.4, h = 0.6);
+        // scritta sotto
+        translate([pcb_larg / 2, pcb_alt / 2, quota_base - eps]) mirror([1, 0, 0])
+            scritta("Z80 POCKET TRAINER - rev. A", 5);
+    }
+}
+
+// punti di appoggio a meta' tra quattro pulsanti (lontani dai piedini)
+function appoggi_tastiera() = [
+    for (i = [0, 2]) for (j = [0, 2]) let(a = tasti[i + 4 * j], b = tasti[i + 1 + 4 * (j + 1)])
+        [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+];
+
+module guide_powerbank() {
+    p = powerbank_pos; s = powerbank; g = 0.6;
+    // sponde basse (4 mm) sui lati e dietro, il davanti resta libero per la presa
+    translate([0, 0, quota_pavimento - eps]) {
+        translate([p[0] - g - 1.6, p[1] + 8]) cube([1.6, s[1] - 8 + g, 4]);
+        translate([p[0] + s[0] + g, p[1] + 8]) cube([1.6, s[1] - 8 + g, 4]);
+        translate([p[0] + 6, p[1] + s[1] + g]) cube([s[0] - 12, 1.6, 4]);
+    }
+}
+
+// ----------------------------- TASTI ---------------------------------
+module cappuccio(scritta_tasto, sporgenza) {
+    base_stelo = altezza_pulsante + 0.3;
+    flangia0 = quota_cielo - 1.4;
+    cima = quota_cima + sporgenza;
+    difference() {
+        union() {
+            // corpo che passa nel foro
+            translate([0, 0, flangia0]) linear_extrude(cima - flangia0)
+                offset(r = 1) square(tasto_lato - 2, center = true);
+            // flangia che impedisce al tasto di uscire; parte alta a 45 gradi
+            translate([0, 0, flangia0]) linear_extrude(0.8)
+                offset(r = 1) square(tasto_flangia - 2, center = true);
+            hull() {
+                translate([0, 0, flangia0 + 0.8 - eps]) linear_extrude(eps)
+                    offset(r = 1) square(tasto_flangia - 2, center = true);
+                translate([0, 0, flangia0 + 0.8 + (tasto_flangia - tasto_lato) / 2]) linear_extrude(eps)
+                    offset(r = 1) square(tasto_lato - 2, center = true);
+            }
+            // stelo che preme il pulsante
+            translate([0, 0, base_stelo]) cylinder(d = 3.6, h = flangia0 - base_stelo + eps);
+        }
+        // scritta incisa sulla cima
+        s = len(scritta_tasto) == 1 ? 4.6 : (len(scritta_tasto) <= 4 ? 1.85 : 1.55);
+        translate([0, 0, cima - 0.5]) scritta(scritta_tasto, s, 1);
+    }
+}
+function sporgenza_di(t) = t[2] == "RESET" ? sporgenza_reset : sporgenza_tasto;
+
+module tasti_per_stampa() {
+    // capovolti (cima sul piatto), in griglia
+    for (i = [0 : len(tasti) - 1]) translate([(i % 7) * 13, floor(i / 7) * 13, 0])
+        let(t = tasti[i], cima = quota_cima + sporgenza_di(t))
+            translate([0, 0, cima]) rotate([180, 0, 0]) cappuccio(t[2], sporgenza_di(t));
+}
+
+// ----------------------------- PEZZO DI PROVA ------------------------
+// Piastrina 2 mm con 3 finestre display (gioco 0,10 / 0,15 / 0,25) e un foro tasto:
+// si stampa in 15 minuti e dice quale gioco usare con la propria stampante.
+module prova() {
+    giochi = [0.10, 0.15, 0.25];
+    difference() {
+        translate([0, 0, 0]) linear_extrude(spessore_piano) rett_arrotondato([0, 0], [56, 26], 2);
+        for (i = [0 : 2]) translate([4 + i * 13, 8, -1]) {
+            translate([-giochi[i], -giochi[i]]) cube([10 + 2 * giochi[i], 13 + 2 * giochi[i], 5]);
+        }
+        for (i = [0 : 2]) translate([9 + i * 13, 3.6, spessore_piano - 0.5])
+            scritta(str(giochi[i]), 2.2, 1);
+        translate([48, 14.5, -1]) linear_extrude(5)
+            offset(r = 1) square(tasto_lato + 2 * gioco_tasti - 2, center = true);
+    }
+}
+
+// ----------------------------- PCB FINTA (anteprima) -----------------
+module pcb_finta() {
+    color("darkgreen") translate([0, 0, -spessore_pcb]) linear_extrude(spessore_pcb)
+        difference() { square([pcb_larg, pcb_alt]); for (f = fori) translate(f) circle(d = 2.7); }
+    for (c = ingombri) {
+        n = c[1]; b = c[2];
+        h = is_in(n, "Sx39") ? altezza_display :
+            is_in(n, "DIP") ? 9.0 :
+            is_in(n, "SW_PUSH") ? 3.5 :
+            is_in(n, "CP_Radial") ? 11 :
+            is_in(n, "Fuse") ? 12 :
+            is_in(n, "Crystal") ? 4 :
+            is_in(n, "C_Disc") ? 6 :
+            is_in(n, "PinHeader") ? 8.5 :
+            is_in(n, "USB") ? 3.3 :
+            is_in(n, "LED") ? 5 :
+            is_in(n, "Mounting") ? 0 : 2.5;
+        col = is_in(n, "Sx39") ? "dimgray" : is_in(n, "DIP") ? [0.12, 0.12, 0.12] :
+              is_in(n, "SW_PUSH") ? "black" : is_in(n, "USB") ? "silver" :
+              is_in(n, "LED") ? "red" : is_in(n, "PinHeader") ? [0.1, 0.1, 0.1] : "tan";
+        m = is_in(n, "Sx39") ? 0.25 : is_in(n, "SW_PUSH") ? 1.5 : is_in(n, "DIP") ? 0.4 : 0.6;
+        if (h > 0) color(col) box(allarga(b, -m), 0, h);
+    }
+    // segmenti accesi dei display (un "8" stilizzato)
+    for (d = display) color("red") translate([(d[0] + d[2]) / 2, (d[1] + d[3]) / 2, altezza_display])
+        linear_extrude(0.05) text("8", size = 9, font = carattere, halign = "center", valign = "center");
+    // pistoncini dei pulsanti
+    for (t = tasti) color("dimgray") translate([t[0], t[1], 0]) cylinder(d = 3.5, h = altezza_pulsante);
+    // distanziali
+    for (f = fori) color("gold") translate([f[0], f[1], 0]) cylinder(d = 5, h = lunghezza_distanziale, $fn = 6);
+}
+function is_in(s, k) = len(s) >= len(k) && len(sottostringhe(s, k)) > 0;
+function sottostringhe(s, k) = [for (i = [0 : len(s) - len(k)]) if (substr(s, i, len(k)) == k) i];
+function substr(s, i, n) = n == 0 ? "" : str(s[i], substr(s, i + 1, n - 1));
+
+module powerbank_finto() {
+    color([0.2, 0.3, 0.6]) translate([powerbank_pos[0], powerbank_pos[1], quota_pavimento + eps])
+        cube(powerbank);
+}
+
+module taglio() intersection() { children(); translate([-50, -50, -50]) cube([300, (display[0][1] + display[0][3]) / 2 + 50, 150]); }
+
+// ----------------------------- SCELTA PARTE --------------------------
+if (parte == "tutto") {
+    color([0.93, 0.93, 0.9]) coperchio();
+    color([0.35, 0.35, 0.38]) fondo();
+    for (t = tasti) color([0.85, 0.55, 0.15]) translate([t[0], t[1], 0]) cappuccio(t[2], sporgenza_di(t));
+    if (mostra_pcb) pcb_finta();
+    if (con_powerbank && mostra_pcb) powerbank_finto();
+} else if (parte == "esploso") {
+    translate([0, 0, 45]) color([0.93, 0.93, 0.9]) coperchio();
+    translate([0, 0, 25]) for (t = tasti) color([0.85, 0.55, 0.15]) translate([t[0], t[1], 0]) cappuccio(t[2], sporgenza_di(t));
+    translate([0, 0, -25]) color([0.35, 0.35, 0.38]) fondo();
+    if (mostra_pcb) pcb_finta();
+    if (con_powerbank && mostra_pcb) translate([0, 0, -25]) powerbank_finto();
+} else if (parte == "sezione") {
+    // taglio all'altezza del centro dei display: si vede il "raso" e un tasto
+    taglio() color([0.93, 0.93, 0.9]) coperchio();
+    taglio() color([0.35, 0.35, 0.38]) fondo();
+    taglio() pcb_finta();
+    taglio() if (con_powerbank) powerbank_finto();
+    for (t = tasti) taglio() color([0.85, 0.55, 0.15]) translate([t[0], t[1], 0]) cappuccio(t[2], sporgenza_di(t));
+} else if (parte == "coperchio") {
+    coperchio();                                   // si stampa cosi' com'e' (pareti sul piatto)
+} else if (parte == "fondo") {
+    translate([0, 0, -quota_base]) fondo();        // pavimento sul piatto
+} else if (parte == "tasti") {
+    tasti_per_stampa();
+} else if (parte == "prova") {
+    prova();
+}
