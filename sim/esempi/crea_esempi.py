@@ -29,9 +29,10 @@ for asm in sorted(glob.glob(os.path.join(qui, "*.asm"))):
             if len(disp.replace(".", "")) != 6 or " " in disp:
                 sys.exit(f"{nome}: display di 6 cifre atteso, non {disp!r}")
             disp = disp.replace("_", " ")   # _ = cifra spenta, * = qualsiasi
-            es["passi"].append({"tasti": seq, "display": disp, "fai": fai, "perche": perche, "dentro": dentro})
+            # " | " va a capo: serve per scrivere i passi numerati («1. … | 2. …»)
+            es["passi"].append({"tasti": seq, "display": disp, "fai": fai, "perche": perche.replace(" | ", "\n"), "dentro": dentro.replace(" | ", "\n")})
         elif m:
-            es[m[1]] = m[2].strip()
+            es[m[1]] = m[2].strip().replace(" | ", "\n")
     es["dati"] = [[int(a, 16), int(v, 16)] for a, v in
                   (x.split("=") for x in es.get("dati", "").split())]
     for riga in r.stderr.splitlines():
