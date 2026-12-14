@@ -7,13 +7,13 @@ posizioni reali dei componenti nel file `z80_pocket_trainer.kicad_pcb`.
 
 | | |
 | --- | --- |
-| Misure esterne | 125,4 x 105,4 mm, alto 37,4 mm con il power bank (26,6 mm senza) |
+| Misure esterne | 125,4 x 105,4 mm, alto 26,6 mm (37,4 mm se attivi il vano power bank) |
 | Display | i 6 display escono da 6 finestre e la loro faccia è **a raso** con la fascia ribassata in alto a sinistra |
 | Z80 | finestra sopra la CPU, solo estetica |
 | EEPROM | finestra con 5 mm liberi alle estremità dello zoccolo: si estrae con l'estrattore o con un cacciavite piatto senza aprire il case |
 | Tasti | cappucci stampati con la scritta incisa (0-F, ADDR, DATA, NEXT, RUN, RESET); il RESET sporge meno per non premerlo per sbaglio |
 | Altro | fori per i LED PWR e HALT, fessura per l'header DEBUG, apertura per la spina USB-C |
-| Sotto | vano per un power bank piatto (di serie 65 x 95 x 13 mm) con l'apertura per la sua presa sul davanti |
+| Sotto | fondo basso, 6 mm liberi sotto la PCB. Il vano per un power bank piatto c'è già nel disegno ma è spento: si accende con `con_powerbank = true` |
 
 ![Fascia dei display](render/display.png)
 
@@ -40,8 +40,9 @@ arrivano i pezzi. Si cambiano in cima a `case.scad`.
 2. **Altezza dei pulsanti** (`altezza_pulsante`, di serie 6 mm). Misura dalla base del pulsante alla cima del
    pistoncino. Se è più alta del valore scritto, i tasti restano sempre premuti; se è più bassa hanno solo un
    po' di gioco. Per questo il valore di serie è quello alto (6 mm): se i tuoi sono da 5 mm, scrivi 5.
-3. **Power bank** (`powerbank`, `powerbank_porta_x`, `powerbank_porta_z`): larghezza, profondità e spessore,
-   e dove sta la sua presa. Se non usi il power bank metti `con_powerbank = false` e il fondo diventa basso.
+3. **Power bank** (solo se un giorno lo vuoi): metti `con_powerbank = true` e scrivi in `powerbank`,
+   `powerbank_porta_x` e `powerbank_porta_z` larghezza, profondità, spessore e posizione della sua presa. Il fondo
+   diventa più alto di 10,8 mm.
 
 Poi stampa `stl/prova.stl`: ha tre finestre con gioco 0,10, 0,15 e 0,25 mm per lato. Infila un display in
 ognuna: quella in cui entra senza forzare e senza ballare è il valore da mettere in `gioco_display`. Nella
@@ -74,7 +75,7 @@ Servono i 4 distanziali M2,5 maschio-femmina da 10 mm e 4 viti M2,5 da 6 mm (son
 
 1. Saldando la scheda, appoggia bene i display sulla PCB (corpo a contatto con la scheda): l'altezza del
    "raso" conta da lì.
-2. Metti il power bank nel fondo, con la presa verso l'apertura sul davanti.
+2. (Solo con il vano power bank attivo) Metti il power bank nel fondo, con la presa verso l'apertura sul davanti.
 3. Appoggia la PCB sulle 4 colonnine del fondo e avvita i distanziali da sopra: il filetto maschio passa nel
    foro della scheda e si avvita nella colonnina (la prima volta fa un po' di fatica perché crea il filetto
    nella plastica). I distanziali tengono ferma la scheda.
@@ -82,9 +83,8 @@ Servono i 4 distanziali M2,5 maschio-femmina da 10 mm e 4 viti M2,5 da 6 mm (son
    RESET, in alto a destra.
 5. Tieni il coperchio a testa in giù perché i cappucci non cadano, appoggialo sulla scheda e giralo; poi avvita
    le 4 viti M2,5 da 6 mm nei distanziali.
-6. Collega il power bank alla presa USB-C della scheda con un cavo USB-C corto con gli spinotti a 90 gradi:
-   esce dall'apertura bassa ed entra in quella alta. Per caricare il power bank stacchi il cavo dalla scheda e
-   ci colleghi il caricatore. Volendo, la scheda funziona anche direttamente col caricatore del telefono.
+6. Alimenta la scheda dalla presa USB-C con il caricatore del telefono. Con il vano power bank attivo, invece,
+   colleghi il power bank alla presa della scheda con un cavo USB-C corto con gli spinotti a 90 gradi.
 7. Sotto il fondo ci sono 4 sedi da 10 mm per piedini adesivi in gomma.
 
 ![Vista esplosa](render/esploso.png)

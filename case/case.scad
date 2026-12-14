@@ -33,7 +33,7 @@ lunghezza_vite = 6;
 spessore_pcb = 1.6;
 
 /* [Power bank sotto la scheda] */
-con_powerbank = true;
+con_powerbank = false;
 // dimensioni del power bank (X = larghezza, Y = profondita', Z = spessore)
 powerbank = [65, 95, 13];
 // posizione dell'angolo in basso a sinistra del power bank (X, Y)

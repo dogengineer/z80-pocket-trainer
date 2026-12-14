@@ -21,7 +21,7 @@ Microcomputer didattico a 8 bit basato sullo Zilog Z80, ispirato ai sistemi di f
 - `z80_pocket_trainer.kicad_dru`: regole DRC aggiuntive (USB-C a passo fine)
 - `gerber_JLCPCB_z80_pocket_trainer.zip`: Gerber e forature pronti per JLCPCB
 - `produzione/jlcpcb_pcba/`: BOM e CPL per farsi montare i componenti da JLCPCB, con la guida passo passo
-- `case/`: case stampabile in 3D (OpenSCAD + STL pronti), con display a raso, finestre su Z80 ed EEPROM e vano per un power bank: istruzioni in [case/README.md](case/README.md)
+- `case/`: case stampabile in 3D (OpenSCAD + STL pronti), con display a raso, finestre su Z80 ed EEPROM (vano per power bank opzionale): istruzioni in [case/README.md](case/README.md)
 
 Stato verifiche: ERC 0 errori, DRC 0 errori e 0 collegamenti mancanti.
 
