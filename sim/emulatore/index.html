@@ -47,6 +47,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr) minmax(0,1
 .interni div.cambio b{color:#5a4a00}
 .busdia svg{display:block;width:100%;height:auto;font:12px "Red Hat Mono",monospace;max-width:600px;background:var(--bg);border-radius:8px;padding:6px}.busdia ol{margin:8px 0 0;padding-left:1.5em;font-size:15px}.busdia li{padding:2px 0}.busdia p{margin:6px 0;font-size:14px;color:var(--mut)}
 .intdet{margin:0 0 4px}.intdet summary{cursor:pointer;font-size:14px;color:var(--mut)}.intdet[open] summary{margin-bottom:6px}
+.gperche ol{margin:4px 0;padding-left:1.6em}.gperche li{padding:3px 0}.gperche li::marker{font-weight:700;color:var(--acc)}.gperche p{margin:0 0 6px}.sotto{font:14px/1.5 "Red Hat Mono",monospace;padding:1px 0 1px 10px;border-left:3px solid var(--line);margin:2px 0}
 .fasetesto{margin:0 0 10px;font-size:17px;line-height:1.55}.fasetesto ol{margin:0;padding-left:1.7em}.fasetesto li{padding:4px 0;border-bottom:1px solid var(--line)}.fasetesto li:last-child{border-bottom:0}.fasetesto li::marker{font-weight:700;color:var(--acc)}.fasetesto p{margin:0 0 6px}
 .didnext{margin:10px 0 0;font:600 14px "Red Hat Mono",monospace}
 .diario{margin:4px 0 0;padding-left:2.4em;max-height:340px;overflow-y:auto;font-size:14px}
@@ -69,7 +70,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr) minmax(0,1
 #gOk{margin-left:10px;color:#1f9d55;font-weight:700}
 .gperche{margin:0;font-size:15px;max-width:75ch}
 .gh{font:700 13px "Red Hat Text",sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:12px 0 3px}
-.gdentro{white-space:pre-line;background:var(--bg);border-radius:8px;padding:8px 10px}
+.gdentro p{margin:0 0 4px}.gdentro p:last-child,.gattento p:last-child{margin:0}.gattento ol{margin:4px 0;padding-left:1.6em}.gdentro{background:var(--bg);border-radius:8px;padding:8px 10px}
 .guida.fatto{border-color:#1f9d55}
 .pcb{background:radial-gradient(120% 90% at 20% 0%,#16714a,var(--pcb) 55%,var(--pcb2));border-radius:14px;padding:18px;color:#e9f5ee;box-shadow:inset 0 0 0 2px #0a3d27,0 10px 24px #0003;position:relative}
 .pcb .silk{font:600 13px "Red Hat Mono",monospace;color:#f3f7f0;opacity:.9}
@@ -264,12 +265,12 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
       <div class="gtesta"><span id="gNum"></span><span class="gbar"><i id="gBar"></i></span></div>
       <p class="gfai" id="gFai" aria-live="polite"></p>
       <p class="gvedi">Sul display vedrai: <code id="gVedi"></code><span id="gOk" hidden>Fatto ✓</span></p>
-      <p class="gattento" id="gAttento" hidden></p>
+      <div class="gattento" id="gAttento" hidden></div>
       <p class="gmano" id="gMano" hidden>Il tuo programma sta andando a mano: premi «Prossima fase ▶» (riquadro «Che cosa sta facendo lo Z80») finché arriva alla fine. Puoi cambiare velocità in «Registri dello Z80».</p>
       <h3 class="gh">Che cosa significa</h3>
-      <p class="gperche" id="gPerche"></p>
+      <div class="gperche" id="gPerche"></div>
       <h3 class="gh">Cosa succede dentro la scheda</h3>
-      <p class="gperche gdentro" id="gDentro"></p>
+      <div class="gperche gdentro" id="gDentro"></div>
       <div class="row">
         <button class="b" id="gInd">Indietro</button>
         <button class="b" id="gAv">Avanti</button>
@@ -278,9 +279,9 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
     </div>
     <details id="esDet"><summary>Spiegazione completa e programma riga per riga</summary>
 <div class="corpo">
-    <h3>Cosa fa</h3><p id="esCosa"></p>
-    <h3>La matematica (e l'informatica)</h3><p id="esMate"></p>
-    <h3>In pratica</h3><p id="esPratica"></p>
+    <h3>Cosa fa</h3><div id="esCosa"></div>
+    <h3>La matematica (e l'informatica)</h3><div id="esMate"></div>
+    <h3>In pratica</h3><div id="esPratica"></div>
     <h3>Il programma riga per riga</h3>
       <div style="overflow-x:auto"><table class="lst"><thead><tr><td>indirizzo</td><td>byte</td><td>istruzione</td><td>cosa fa</td></tr></thead><tbody id="esLst"></tbody></table></div>
     </div>
@@ -637,13 +638,18 @@ function costruisciFasi(pc, prima, dopo, bus, d, servizio) {
 // il testo di una fase: le righe «1. …» diventano un elenco numerato, le altre paragrafi
 function testoElenco(testo) {
   const esc = x => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  let h = "", lista = false;
+  let h = "", lista = false, li = false;
+  const chiudiLi = () => { if (li) { h += "</li>"; li = false; } };
   for (const riga of String(testo).split("\n")) {
-    const m = /^(\d+)\. (.*)$/.exec(riga);
+    if (!riga.trim()) continue;
+    const m = /^(\d+)\. (.*)$/.exec(riga), sotto = /^\s/.test(riga);
+    if (sotto && li) { h += `<div class="sotto">${esc(riga.trim())}</div>`; continue; }   // riga rientrata: dettaglio del punto sopra
+    chiudiLi();
     if (m && !lista) { h += `<ol start="${m[1]}">`; lista = true; }
     if (!m && lista) { h += "</ol>"; lista = false; }
-    if (riga.trim()) h += m ? `<li>${esc(m[2])}</li>` : `<p>${esc(riga)}</p>`;
+    if (m) { h += `<li>${esc(m[2])}`; li = true; } else h += `<p${sotto ? ' class="sotto"' : ""}>${esc(riga.trim())}</p>`;
   }
+  chiudiLi();
   return h + (lista ? "</ol>" : "");
 }
 // diagramma dei tempi di un ciclo macchina (come nel datasheet Z80), a 4 MHz: un colpo di clock (T) = 250 ns
@@ -999,7 +1005,7 @@ function giro(ora) {
 $("esSel").innerHTML = ESEMPI.map((e, i) => `<option value="${i}"></option>`).join("");
 ESEMPI.forEach((e, i) => $("esSel").options[i].textContent = `${i+1}. ${e.titolo}`);
 function mostraEsempio(e) {
-  $("esCosa").textContent = e.cosa; $("esMate").textContent = e.mate; $("esPratica").textContent = e.pratica;
+  $("esCosa").innerHTML = testoElenco(e.cosa); $("esMate").innerHTML = testoElenco(e.mate); $("esPratica").innerHTML = testoElenco(e.pratica);
   const tb = $("esLst"); tb.textContent = "";
   for (const [ind, byte, et, cod, com] of e.righe) {
     const tr = tb.insertRow();
@@ -1023,7 +1029,7 @@ function vaiPasso(n, auto = false) {
   const p = guida.passi[guida.n];
   $("gNum").textContent = `Passo ${guida.n + 1} di ${guida.passi.length}`;
   $("gBar").style.width = `${100 * guida.n / guida.passi.length}%`;
-  $("gFai").textContent = p.fai; $("gPerche").textContent = p.perche; $("gDentro").textContent = p.dentro.replace(/: (LD|SUB|OR|XOR|ADD|CP|INC|DJNZ)\b/g, ":\n$1").replace(/; /g, "\n").replace(/\. (Sono circa|L'ultimo byte|Poi il ciclo|Nel ciclo|Dopo 14|Lì|L'FF)/g, ".\n$1");
+  $("gFai").textContent = p.fai; $("gPerche").innerHTML = testoElenco(p.perche); $("gDentro").innerHTML = testoElenco(p.dentro.replace(/: (LD|SUB|OR|XOR|ADD|CP|INC|DJNZ)\b/g, ":\n$1").replace(/; /g, "\n").replace(/\. (Sono circa|L'ultimo byte|Poi il ciclo|Nel ciclo|Dopo 14|Lì|L'FF)/g, ".\n$1"));
   $("gVedi").textContent = p.display.replace(/\*/g, "·");
   $("gOk").hidden = true; $("guida").classList.remove("fatto");
   $("gInd").disabled = guida.n === 0;
@@ -1044,7 +1050,7 @@ function controllaGuida() {
   const p = guida.passi[guida.n], t = p.tasti;
   const dopo = tastiPremuti.slice(guida.inizio);
   if (p.mem) {                 // passo di scrittura: conta cosa c'è in memoria, così si può correggere un errore
-    const avviso = avvisoScrittura(p, dopo); $("gAttento").hidden = !avviso; if (avviso) $("gAttento").textContent = avviso;
+    const avviso = avvisoScrittura(p, dopo); $("gAttento").hidden = !avviso; if (avviso) $("gAttento").innerHTML = testoElenco(avviso);
     if (!dopo.length || !p.mem.every(([a, bs]) => bs.every((b, j) => s.readMemory(a + j) === b))) return;
   } else {
     const tastiOk = t.length <= dopo.length && t.every((k, i) => dopo[dopo.length - t.length + i] === k);
@@ -1141,7 +1147,7 @@ function passiScrittura(e) {
 const dh = (v, n = 2) => hx(v, n).replace(/B/g, "b").replace(/D/g, "d");      // come le mostra il display
 const CIFRA = "0123456789ABCDEF";
 const nomeCifra = c => c < 10 ? `${c}` : `${c} = ${CIFRA[c]}`;
-const elenco = x => x.filter(Boolean).map((y, k) => `${k + 1}. ${y}`).join("\n");
+const elenco = x => { let n = 0; return x.filter(Boolean).map((y, k) => /^\s/.test(y) ? y : k === 0 && /:$/.test(y) ? y : `${++n}. ${y}`).join("\n"); };
 // da decimale a esadecimale, con le divisioni per 16
 function spiegaDecHex(n, cifre = 2) {
   const P = [];
