@@ -70,6 +70,9 @@ bordino = 2;
 carattere = "Liberation Sans:style=Bold";
 titolo = "Z80 POCKET TRAINER";
 sottotitolo = "rev. A";
+// firma sotto il titolo (lasciala vuota "" per toglierla)
+firma = "Mayer";
+carattere_firma = "Liberation Sans:style=Bold Italic";
 profondita_incisione = 0.6;
 
 $fn = 48;
@@ -224,11 +227,14 @@ module incisioni() {
     z = quota_cima - profondita_incisione;
     // titolo sotto la finestra della EEPROM
     translate([40, 22, z]) scritta(titolo, 4.2);
-    translate([40, 15.5, z]) scritta(sottotitolo, 3);
+    if (firma != "") translate([40, 15.5, z]) linear_extrude(profondita_incisione + eps)
+        text(firma, size = 3.6, font = carattere_firma, halign = "center", valign = "center");
+    translate([16, 5, z]) scritta(sottotitolo, 2.4);
     translate([led_pwr[0], led_pwr[1] + 4.6, z]) scritta("PWR", 2.4);
     translate([led_halt[0], led_halt[1] + 4.6, z]) scritta("HALT", 2.4);
     translate([fessura_j2[0] - 6.6, (fessura_j2[1] + fessura_j2[3]) / 2, z]) scritta("DEBUG", 2.4);
-    translate([(finestra_z80[0] + finestra_z80[2]) / 2 + 30, finestra_z80[1] - 2.8, z]) scritta("CPU Z80", 2.4);
+    // centrata sopra la finestra della CPU, nello spazio tra finestra e display
+    translate([(finestra_z80[0] + finestra_z80[2]) / 2, (finestra_z80[3] + display[0][1]) / 2, z]) scritta("CPU Z80", 2.6);
     translate([(finestra_eeprom[0] + finestra_eeprom[2]) / 2, finestra_eeprom[1] - 3, z]) scritta("EEPROM", 2.4);
 }
 

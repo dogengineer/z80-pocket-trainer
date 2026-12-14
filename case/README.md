@@ -21,7 +21,7 @@ posizioni reali dei componenti nel file `z80_pocket_trainer.kicad_pcb`.
 
 | File | Cosa contiene |
 | --- | --- |
-| `case.scad` | il disegno, con tutte le misure modificabili in cima al file |
+| `case.scad` | il disegno, con tutte le misure modificabili in cima al file (anche le scritte: `titolo`, `firma`) |
 | `quote_pcb.scad` | posizioni dei componenti lette dalla PCB (generato, non modificarlo a mano) |
 | `genera_quote.py` | rilegge la PCB e riscrive `quote_pcb.scad` (da lanciare se sposti componenti in KiCad) |
 | `genera_stl.sh` | rifà quote, STL e immagini in un colpo solo |
