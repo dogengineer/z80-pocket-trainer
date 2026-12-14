@@ -14954,7 +14954,16 @@
 				)
 				(hide yes)
 			)
+		)		(property "Zoccolo" "2 strip femmina 1x5 passo 2,54 mm alte 8,5 mm (Sullins PPTC051LFBN-RC)"
+			(at 443.23 219.71 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
 		)
+
 		(pin "10"
 			(uuid "c3c1dc40-1869-5a14-823d-35d5f9236cd8")
 		)
@@ -15256,7 +15265,16 @@
 				)
 				(hide yes)
 			)
+		)		(property "Zoccolo" "2 strip femmina 1x5 passo 2,54 mm alte 8,5 mm (Sullins PPTC051LFBN-RC)"
+			(at 488.95 219.71 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
 		)
+
 		(pin "10"
 			(uuid "11a196ac-7f6b-55b8-b73f-4bddfe1a158d")
 		)
@@ -15558,7 +15576,16 @@
 				)
 				(hide yes)
 			)
+		)		(property "Zoccolo" "2 strip femmina 1x5 passo 2,54 mm alte 8,5 mm (Sullins PPTC051LFBN-RC)"
+			(at 534.67 219.71 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
 		)
+
 		(pin "10"
 			(uuid "416f0246-6aed-5f42-88c9-93d770b83010")
 		)
@@ -15860,7 +15887,16 @@
 				)
 				(hide yes)
 			)
+		)		(property "Zoccolo" "2 strip femmina 1x5 passo 2,54 mm alte 8,5 mm (Sullins PPTC051LFBN-RC)"
+			(at 443.23 257.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
 		)
+
 		(pin "10"
 			(uuid "6b59a886-d620-5c8d-9c58-8141ccf881c6")
 		)
@@ -16162,7 +16198,16 @@
 				)
 				(hide yes)
 			)
+		)		(property "Zoccolo" "2 strip femmina 1x5 passo 2,54 mm alte 8,5 mm (Sullins PPTC051LFBN-RC)"
+			(at 488.95 257.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
 		)
+
 		(pin "10"
 			(uuid "67aee0e8-a450-5c39-b9ab-6651cc823803")
 		)
@@ -16464,7 +16509,16 @@
 				)
 				(hide yes)
 			)
+		)		(property "Zoccolo" "2 strip femmina 1x5 passo 2,54 mm alte 8,5 mm (Sullins PPTC051LFBN-RC)"
+			(at 534.67 257.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
 		)
+
 		(pin "10"
 			(uuid "a74f3bd0-4dba-5689-9703-656852625c7c")
 		)

@@ -3,7 +3,7 @@
 JLCPCB può saldare quasi tutto: zoccoli, resistenze, condensatori, diodi, LED, pulsanti, presa USB-C, fusibile, quarzo e connettore J2. Restano a te solo due cose:
 
 - **Inserire gli integrati negli zoccoli** (Z80, EEPROM, SRAM, MAX7219 e i cinque 74HCT/HCU). JLC monta solo gli zoccoli vuoti.
-- **Saldare i 6 display** DS1-DS6 (60 saldature). LCSC, il magazzino di JLC, non ha il Kingbright SC39 a scorta: usa i SC39-11EWA dell'ordine Mouser.
+- **Saldare gli zoccoli dei 6 display** DS1-DS6: 12 strip femmina 1 x 5 alte 8,5 mm (60 saldature), poi infilarci i display. LCSC, il magazzino di JLC, non ha il Kingbright SC39 a scorta: usa i SC39-11EWA e le strip PPTC051LFBN-RC dell'ordine Mouser.
 
 ## File da caricare
 

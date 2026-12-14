@@ -1761,7 +1761,20 @@
 					(thickness 0.15)
 				)
 			)
+		)		(property "Zoccolo" "2 strip femmina 1x5 passo 2,54 mm alte 8,5 mm (Sullins PPTC051LFBN-RC)"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "7e758041-cc51-4159-9ab9-585912796c23")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
 		)
+
 		(path "/d6416f61-da87-51aa-8e18-4333fd183bf4")
 		(attr through_hole)
 		(fp_line
@@ -2018,7 +2031,7 @@
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Display_7Segment.3dshapes/Sx39-1xxxxx.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 8.5)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -2029,7 +2042,29 @@
 		)
 		(model "${KIPRJMOD}/3dmodels/Sx39-1xxxxx_Z80.wrl"
 			(offset
+				(xyz 0 0 8.5)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
 				(xyz 0 0 0)
+			)
+		)
+		(model "${KICAD9_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x05_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KICAD9_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x05_P2.54mm_Vertical.step"
+			(offset
+				(xyz 7.62 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -7643,7 +7678,20 @@
 					(thickness 0.15)
 				)
 			)
+		)		(property "Zoccolo" "2 strip femmina 1x5 passo 2,54 mm alte 8,5 mm (Sullins PPTC051LFBN-RC)"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "5ae3b4bd-54c8-4f12-8f4f-4b97050b2e16")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
 		)
+
 		(path "/0c4a861a-5fc2-59ec-b533-4a4b5f6e4759")
 		(attr through_hole)
 		(fp_line
@@ -7900,7 +7948,7 @@
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Display_7Segment.3dshapes/Sx39-1xxxxx.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 8.5)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -7911,7 +7959,29 @@
 		)
 		(model "${KIPRJMOD}/3dmodels/Sx39-1xxxxx_Z80.wrl"
 			(offset
+				(xyz 0 0 8.5)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
 				(xyz 0 0 0)
+			)
+		)
+		(model "${KICAD9_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x05_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KICAD9_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x05_P2.54mm_Vertical.step"
+			(offset
+				(xyz 7.62 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -8699,7 +8769,20 @@
 					(thickness 0.15)
 				)
 			)
+		)		(property "Zoccolo" "2 strip femmina 1x5 passo 2,54 mm alte 8,5 mm (Sullins PPTC051LFBN-RC)"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "eb9cd978-499d-4600-90c8-fa727491f243")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
 		)
+
 		(path "/422c6e87-a3a7-5732-b2e1-cf988c1a97cf")
 		(attr through_hole)
 		(fp_line
@@ -8956,7 +9039,7 @@
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Display_7Segment.3dshapes/Sx39-1xxxxx.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 8.5)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -8967,7 +9050,29 @@
 		)
 		(model "${KIPRJMOD}/3dmodels/Sx39-1xxxxx_Z80.wrl"
 			(offset
+				(xyz 0 0 8.5)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
 				(xyz 0 0 0)
+			)
+		)
+		(model "${KICAD9_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x05_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KICAD9_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x05_P2.54mm_Vertical.step"
+			(offset
+				(xyz 7.62 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -15423,7 +15528,20 @@
 					(thickness 0.15)
 				)
 			)
+		)		(property "Zoccolo" "2 strip femmina 1x5 passo 2,54 mm alte 8,5 mm (Sullins PPTC051LFBN-RC)"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "df074507-285f-48c3-aa6d-2e11388dda10")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
 		)
+
 		(path "/73d13f66-e1e8-505c-9e3d-5bc676e2fce2")
 		(attr through_hole)
 		(fp_line
@@ -15680,7 +15798,7 @@
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Display_7Segment.3dshapes/Sx39-1xxxxx.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 8.5)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -15691,7 +15809,29 @@
 		)
 		(model "${KIPRJMOD}/3dmodels/Sx39-1xxxxx_Z80.wrl"
 			(offset
+				(xyz 0 0 8.5)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
 				(xyz 0 0 0)
+			)
+		)
+		(model "${KICAD9_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x05_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KICAD9_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x05_P2.54mm_Vertical.step"
+			(offset
+				(xyz 7.62 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -20225,7 +20365,20 @@
 					(thickness 0.15)
 				)
 			)
+		)		(property "Zoccolo" "2 strip femmina 1x5 passo 2,54 mm alte 8,5 mm (Sullins PPTC051LFBN-RC)"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a65e13ce-0c23-4cf7-a589-7a01b66c1306")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
 		)
+
 		(path "/5250f22a-43a3-5805-87c8-7c9091072f99")
 		(attr through_hole)
 		(fp_line
@@ -20482,7 +20635,7 @@
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Display_7Segment.3dshapes/Sx39-1xxxxx.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 8.5)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -20493,7 +20646,29 @@
 		)
 		(model "${KIPRJMOD}/3dmodels/Sx39-1xxxxx_Z80.wrl"
 			(offset
+				(xyz 0 0 8.5)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
 				(xyz 0 0 0)
+			)
+		)
+		(model "${KICAD9_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x05_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KICAD9_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x05_P2.54mm_Vertical.step"
+			(offset
+				(xyz 7.62 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -20734,7 +20909,20 @@
 					(thickness 0.15)
 				)
 			)
+		)		(property "Zoccolo" "2 strip femmina 1x5 passo 2,54 mm alte 8,5 mm (Sullins PPTC051LFBN-RC)"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ad7b4e7a-c197-4f31-87e4-eacc4da38634")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
 		)
+
 		(path "/e0ec21fd-4ff2-59ab-a0ea-dbfa518f4528")
 		(attr through_hole)
 		(fp_line
@@ -20991,7 +21179,7 @@
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Display_7Segment.3dshapes/Sx39-1xxxxx.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 8.5)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -21002,7 +21190,29 @@
 		)
 		(model "${KIPRJMOD}/3dmodels/Sx39-1xxxxx_Z80.wrl"
 			(offset
+				(xyz 0 0 8.5)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
 				(xyz 0 0 0)
+			)
+		)
+		(model "${KICAD9_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x05_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KICAD9_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x05_P2.54mm_Vertical.step"
+			(offset
+				(xyz 7.62 0 0)
 			)
 			(scale
 				(xyz 1 1 1)

@@ -127,10 +127,11 @@ Pulsanti: i kit "10 altezze x 20 pezzi" non bastano (servono 21 pulsanti uguali)
 | U6, U7 | 2 | DIP-20, 300 mil | |
 | U5 | 1 | DIP-16, 300 mil | |
 | U4, U9 | 2 | DIP-14, 300 mil | |
+| DS1-DS6 | 12 | Strip femmina 1 x 5, passo 2,54 mm, plastica alta **8,5 mm** (2 per display) | Alzano i display perché la loro faccia sia a raso col coperchio piatto del case (vedi [case/README.md](case/README.md)). Codice Sullins PPTC051LFBN-RC. Va bene anche una strip femmina comune 1 x 40 da tagliare, purché alta 8,5 mm |
 
 **Dove comprare:**
 
-- **Mouser** (insieme al resto del carrello A): zoccoli Mill-Max a tulipano serie 110-43, già nelle righe del riepilogo Mouser. 40 pin largo 110-43-640-41-001000, 28 pin largo 110-43-628-41-001000 (x2), 24 pin stretto 110-43-324-41-001000, 20 pin 110-43-320-41-001000 (x2), 16 pin 110-43-316-41-001000, 14 pin 110-43-314-41-001000 (x2). Ottima qualità, in tutto circa 25-30 EUR.
+- **Mouser** (insieme al resto del carrello A): zoccoli Mill-Max a tulipano serie 110-43, già nelle righe del riepilogo Mouser. 40 pin largo 110-43-640-41-001000, 28 pin largo 110-43-628-41-001000 (x2), 24 pin stretto 110-43-324-41-001000, 20 pin 110-43-320-41-001000 (x2), 16 pin 110-43-316-41-001000, 14 pin 110-43-314-41-001000 (x2). Ottima qualità, in tutto circa 25-30 EUR. Per i display: Sullins PPTC051LFBN-RC (x12), circa 0,5-1 EUR l'uno (prezzo e disponibilità da controllare nel carrello).
 - Alternativa economica: [Amazon kit 66 zoccoli da 6 a 28 pin (Jenor)](https://www.amazon.it/dp/B07HYPVLFB), circa 8-10 EUR: copre DIP-14, 16, 20 e di solito anche DIP-24 stretto e DIP-28. Nella foto controlla quali DIP-24 e DIP-28 sono stretti o larghi: per la EEPROM e la RAM servono i DIP-28 **larghi**.
 - Lo zoccolo DIP-40 nei kit non c'è: [ricerca Amazon zoccolo 40 pin](https://www.amazon.it/s?k=zoccolo+DIP+40+pin), 2-5 EUR (molte CPU su eBay arrivano già con zoccolo).
 - Se nel kit mancano i DIP-28 larghi: [ricerca Amazon zoccolo DIP 28 largo](https://www.amazon.it/s?k=zoccolo+DIP+28+pin+600mil).
@@ -176,7 +177,8 @@ MF-RHT050-0,1
 110-43-320-41-001000,2
 110-43-316-41-001000,1
 110-43-314-41-001000,2
+PPTC051LFBN-RC,12
 ```
 
-Contenuto: 6 display SC39-11EWA (dei SURKWA Mouser ne aveva solo 2 a magazzino), MAX7219, 2 EEPROM (la seconda è il ricambio e porta il totale sopra i 75 EUR della spedizione gratuita), SRAM, i cinque integrati 74HCT/HCU, presa USB-C, fusibile PTC.
+Contenuto: 6 display SC39-11EWA (dei SURKWA Mouser ne aveva solo 2 a magazzino), MAX7219, 2 EEPROM (la seconda è il ricambio e porta il totale sopra i 75 EUR della spedizione gratuita), SRAM, i cinque integrati 74HCT/HCU, presa USB-C, fusibile PTC, zoccoli Mill-Max per gli integrati e le 12 strip femmina che fanno da zoccolo ai display.
 Totale circa 75-80 EUR IVA esclusa, circa 90-95 EUR con IVA. Prima di pagare controlla nel carrello che ogni riga sia "disponibile" e che i codici siano stati riconosciuti.

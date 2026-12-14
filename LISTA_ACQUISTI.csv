@@ -22,6 +22,7 @@ Elettromeccanici,J2,1,"Pin header 1 x 8, passo 2,54 mm",Generico,Amazon,B01MQ5HJ
 Elettromeccanici,F1,1,"Fusibile PTC 500 mA, radiale, passo 5,1 mm",Bourns MF-RHT050-0,Mouser (codice Farnell solo come riferimento),2671596,https://it.farnell.com/bourns/mf-rht050-0/x/dp/2671596,3.95,Confezione minima 5 pz
 Zoccoli,"U4, U5, U6, U7, U8, U9, U2, U3",8,"DIP-14 x2, DIP-16, DIP-20 x2, DIP-24 stretto, DIP-28 largo x2",Generico,Amazon,B07HYPVLFB,https://www.amazon.it/dp/B07HYPVLFB,8-10,"Kit 66 zoccoli; controlla che i DIP-28 siano larghi (600 mil)"
 Zoccoli,U1,1,"DIP-40 largo 600 mil",Generico,Amazon,,https://www.amazon.it/s?k=zoccolo+DIP+40+pin,2-5,Link di ricerca
+Zoccoli,DS1-DS6,12,"Strip femmina 1x5 passo 2,54 mm alta 8,5 mm (2 per display)",Sullins PPTC051LFBN-RC,Mouser,,https://www.digikey.com/en/products/detail/sullins-connector-solutions/PPTC051LFBN-RC/807239,6-12,"Alzano i display a raso col coperchio piatto del case; va bene anche strip femmina 1x40 alta 8,5 mm tagliata"
 Meccanica,H1-H4,4,"Distanziali M2,5 M-F 8-10 mm + viti + dadi",Generico,Amazon,B08DN2T748,https://www.amazon.it/dp/B08DN2T748,9-12,Kit 180 pz
 PCB,,5,"PCB 120 x 100 mm, 2 strati, 1,6 mm",JLCPCB,JLCPCB,,https://jlcpcb.com,15-25,Gerber nel progetto
 Attrezzi,,1,Programmatore EEPROM,XGecu T48,,,,0,Ce l'hai gia'
