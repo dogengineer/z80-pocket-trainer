@@ -5,6 +5,8 @@
 ;     z80asm -i monitor.asm -o monitor.bin
 ;
 ; USO
+;   All'accensione e dopo RESET scorre la scritta "Z80 MAIErOn" (circa 3,6 s);
+;   un tasto qualsiasi la interrompe e vale gia' come primo tasto.
 ;   Display in modo MEMORIA:   AAAA DD   (indirizzo, contenuto)
 ;     ADDR        -> si scrive l'indirizzo con i tasti 0-F (punto sulla 4a cifra)
 ;     DATA        -> si scrive il byte con i tasti 0-F (punto sulla 6a cifra)
@@ -163,6 +165,7 @@ av_zero: ld (hl),0
          ld hl,USER_SP
          ld (S_SP),hl
          call max_init
+         call presenta           ; scritta "Z80 MAIErOn" che scorre
 
 principale:
          ld sp,MON_SP
@@ -717,6 +720,35 @@ s_segm:  push bc
          ret
 
 ; ---------------------------------------------------------------------------
+; presenta: all'accensione e dopo RESET fa scorrere "Z80 MAIErOn" da destra a
+; sinistra, una volta sola (circa 3,6 secondi). Un tasto qualsiasi la
+; interrompe: il tasto resta premuto e il monitor lo usa subito.
+; ---------------------------------------------------------------------------
+presenta:
+         ld hl,txt_nome          ; HL = finestra di 6 cifre sulla scritta
+         ld b,NOME_PASSI         ; quante volte spostare la finestra
+pr_giro: push bc
+         push hl
+         call testo              ; mostra i 6 byte da HL in poi
+         ld b,20                 ; 20 x 10 ms = 0,2 secondi per passo
+pr_att:  call pausa10
+         push bc
+         call leggi_tasto        ; un tasto premuto?
+         pop bc
+         cp 0xFF
+         jr nz,pr_salta          ; si': basta scritta
+         djnz pr_att
+         pop hl
+         pop bc
+         inc hl                  ; la finestra avanza di una cifra
+         djnz pr_giro
+         ret
+pr_salta:
+         pop hl
+         pop bc
+         ret
+
+; ---------------------------------------------------------------------------
 ; MAX7219 (vedi test_scheda.asm per i dettagli)
 ; ---------------------------------------------------------------------------
 max_init:
@@ -823,6 +855,12 @@ font:    defb 0x7E,0x30,0x6D,0x79,0x33,0x5B,0x5F,0x70
 txt_run:  defb 0x00,0x05,0x1C,0x15,0x00,0x00     ; " run  "
 txt_err:  defb 0x4F,0x05,0x05,0x00,0x00,0x00     ; "Err   "
 txt_halt: defb 0x37,0x77,0x0E,0x0F,0x00,0x00     ; "HALt  "
+; scritta di presentazione: 6 spazi, "Z80 MAIErOn", 6 spazi
+txt_nome: defb 0x00,0x00,0x00,0x00,0x00,0x00
+          defb 0x6D,0x7F,0x7E,0x00                    ; Z 8 0 spazio
+          defb 0x76,0x77,0x06,0x4F,0x05,0x7E,0x15     ; M A I E r O n
+          defb 0x00,0x00,0x00,0x00,0x00,0x00
+NOME_PASSI: equ $-txt_nome-5
 
 ; Lunghezza delle istruzioni senza prefisso (bit 0-1) e bit 2 = usa (HL),
 ; che con i prefissi DD/FD diventa (IX+d)/(IY+d) con un byte in piu'.

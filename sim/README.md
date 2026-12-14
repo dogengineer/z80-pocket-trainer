@@ -66,6 +66,11 @@ destra. Se la RAM ha un guasto compare `Er` + l'indirizzo e si accende il LED HA
 È il programma che resterà nella EEPROM. Il display mostra `AAAA DD`
 (indirizzo e contenuto); il punto decimale indica cosa stai modificando.
 
+All'accensione e dopo RESET scorre la scritta «Z80 MAIErOn» (circa 3,6
+secondi, una volta sola). Un tasto qualsiasi la interrompe e vale già come
+primo tasto. Sul display a 7 segmenti la Z ha la stessa forma del 2, la M è
+approssimata, r e n sono minuscole.
+
 | Tasto | In modo memoria | In modo registri |
 |---|---|---|
 | ADDR | scrivi l'indirizzo con 0-F | torna alla memoria, sul PC |

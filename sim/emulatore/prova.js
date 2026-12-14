@@ -114,8 +114,14 @@ console.log("\nProva 4: firmware monitor (monitor.bin)");
   const s = new Scheda(Z80Lib);
   s.caricaEeprom(fs.readFileSync(path.join(QUI, "..", "firmware", "monitor.bin")));
   s.accendi();
-  s.esegui(0.2);
   const d = () => s.testoDisplay();
+  const visti = [];
+  for (let i = 0; i < 45; i++) { s.esegui(0.1); visti.push(d()); }   // 4,5 s: la scritta di presentazione scorre
+  verifica(visti.some(x => /280/.test(x)) && visti.some(x => /MAIEr0/.test(x)) && visti.some(x => /AIEr0n/.test(x)), `all'accensione scorre "Z80 MAIErOn": ${[...new Set(visti)].join("|")}`);
+  { const s2 = new Scheda(Z80Lib);   // un tasto interrompe la scritta, e conta subito
+    s2.caricaEeprom(fs.readFileSync(path.join(QUI, "..", "firmware", "monitor.bin")));
+    s2.accendi(); s2.esegui(0.5); s2.premuti.add("DATA"); s2.esegui(0.1); s2.premuti.delete("DATA"); s2.esegui(0.1);
+    verifica(/^8000\.?[0-9A-Fb-d]{2}\.?$/i.test(s2.testoDisplay()) && s2.readMemory(0xFF0A) === 1, `un tasto durante la scritta la salta e funziona subito (DATA): "${s2.testoDisplay()}"`); }
   const premi = (t, durata = 0.05) => {
     s.premuti.add(t); s.esegui(durata);
     s.premuti.delete(t); s.esegui(0.05);
