@@ -141,6 +141,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
         <option value="200">5 passi al secondo</option>
         <option value="50">20 passi al secondo</option>
         <option value="0" selected>a mano, con «Prossima fase»</option>
+        <option value="reale">4 MHz, velocità reale (senza fasi)</option>
       </select>
       <button class="b" id="didPasso">Prossima fase ▶</button>
       <label class="chk"><input type="checkbox" id="didFasi" checked> Mostra le fasi dentro ogni istruzione</label>
@@ -406,8 +407,8 @@ function disegna() {
   $("buio").hidden = !s.max.shutdown;
   $("stato").textContent = inPausa ? "in pausa" : "";
   // in modalità didattica si vedono i registri del programma dell'esempio, non quelli del monitor
-  const fase = did.on && $("didFasi").checked ? did.fase : null;
-  const live = did.on && !fase && utente(s.cpu.regs.pc) && !did.servizio;
+  const fase = did.on && $("didFasi").checked && !reale() ? did.fase : null;
+  const live = did.on && (reale() || !fase && utente(s.cpu.regs.pc) && !did.servizio);
   const INIZIO = {a:0,f:0,af:0,bc:0,de:0,hl:0,ix:0,iy:0,sp:0xFE00,pc:0x8000,afPrime:0,bcPrime:0,dePrime:0,hlPrime:0,i:0,r:0,latch:null,max:""};   // come li prepara il monitor prima di RUN
   const r = fase ? fase.regs : !did.on || live ? s.cpu.regs : did.vista || INIZIO;
   if (!r) { $("regs").textContent = ""; $("pc").textContent = ""; }
@@ -455,9 +456,10 @@ function disegna() {
     if (fase.ciclo) $("busDia").innerHTML = diagrammaBus(fase.ciclo);
   }
   if (!did.on) $("gMano").hidden = true;
-  if (did.on) {
+  if (did.on && reale()) { $("gMano").hidden = true; $("didNext").textContent = "Velocità reale, 4 MHz: il programma va a piena velocità, quindi le fasi e i segnali sul bus non si vedono. Per vederli scegli una velocità più lenta o «a mano»."; }
+  else if (did.on) {
     const pcU = s.cpu.regs.pc;
-    const mano = Number($("didVel").value) === 0, premi = mano ? " Premi «Prossima fase ▶»." : "";
+    const mano = $("didVel").value === "0", premi = mano ? " Premi «Prossima fase ▶»." : "";
     $("gMano").hidden = !(mano && (did.fasi.length || utente(pcU)) && !$("gPasso").hidden);
     $("didNext").textContent = did.fasi.length || (fase && utente(pcU)) ? (did.fasi.length ? `Ancora ${did.fasi.length} fasi per questa istruzione.${premi}` : mano ? "Istruzione finita. Premi «Prossima fase ▶» per la prossima." : "Istruzione finita: tra poco parte la prossima.") : did.servizio ? `Il servizio del monitor chiamato da ${hx(did.servizio.pc,4)} è in esecuzione…`
       : utente(pcU) ? `Prossima istruzione: ${hx(pcU,4)}  ${descrivi(pcU).ist}.${premi}` : "Ora sta lavorando il monitor (EEPROM), a velocità piena.";
@@ -961,6 +963,13 @@ function eseguiDidattico(secondi) {
     s.cpu.step();
   }
 }
+const reale = () => $("didVel").value === "reale";
+// passando alla velocità reale (o tornando indietro) si buttano le fasi a metà e si riparte dai registri veri
+$("didVel").addEventListener("change", () => {
+  did.fasi = []; did.fase = null; did.bus = null; did.servizio = null; did.scritture = did.porte = null;
+  did.vista = fotografia(); did.cambiati = new Set(); did.letti = new Set(); did.memEvid = new Set();
+  $("didPasso").disabled = $("didPasso2").disabled = reale();
+});
 function impostaDidattica(on) {
   did.on = on; $("didOn").checked = on;
   $("didBox").hidden = !on;
@@ -981,7 +990,7 @@ function giro(ora) {
   if (!inPausa && v[0] === "i") {          // modalità lenta: istruzioni intere
     credito += dt * Number(v.slice(1));
     while (credito >= 1) { s.cpu.step(); credito--; }
-  } else if (!inPausa && did.on) { avanzaFasi(ora); eseguiDidattico(dt * Number(v)); }
+  } else if (!inPausa && did.on && !reale()) { avanzaFasi(ora); eseguiDidattico(dt * Number(v)); }
   else if (!inPausa) s.esegui(dt * Number(v));
   disegna(); controllaGuida();
   requestAnimationFrame(giro);
