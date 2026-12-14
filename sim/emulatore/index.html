@@ -140,7 +140,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
       <button class="b" id="didPasso">Avanti</button>
       <label class="chk"><input type="checkbox" id="didFasi" checked> Mostra le fasi dentro ogni istruzione</label>
     </div>
-    <p class="legenda" id="legenda" hidden><span class="letto">letto</span> <span class="cambio">scritto</span></p>
+    <p class="legenda" id="legenda" hidden>I registri sono piccole caselle dentro lo Z80, dove tiene i numeri su cui lavora. <span class="letto">letto</span> <span class="cambio">scritto</span></p>
     <div class="regs" id="regs"></div>
     <pre id="pc"></pre>
     <div class="fasebox" id="faseBox" hidden>
@@ -505,7 +505,11 @@ function costruisciFasi(pc, prima, dopo, bus, d, servizio) {
     Object.assign(int, mod);
     F.push({titolo, testo, interni: {...int}, mod: new Set(Object.keys(mod)), regs: regs || {...prima, pc: int.PC}, cambiati: cambiati || new Set(int.PC !== pc ? ["PC"] : []), letti: lt || new Set()});
   };
+  { const lunga = lunghezza(pc) || 4, visti = new Set();   // il core a volte rilegge un byte dell'istruzione: lo tolgo
+    bus = bus.filter(x => { if (x.t !== "R" || ((x.a - pc) & 0xFFFF) >= lunga) return true; if (visti.has(x.a)) return false; visti.add(x.a); return true; }); }
   const m = (d.ist || "").split(" ")[0].toLowerCase();
+  const N = (...x) => x.filter(Boolean).map((y, k) => `${k + 1}. ${y}`).join("\n");
+  const chip = a => a & 0x8000 ? "la SRAM (la RAM), perché il bit A15 dell'indirizzo è 1" : "la EEPROM (dove sta il monitor), perché il bit A15 dell'indirizzo è 0";
   let i = 0, pcv = pc, nOp = 0;
   const prefissi = [];
   // 1. prelievo dell'opcode (e degli eventuali prefissi CB DD ED FD)
@@ -513,8 +517,12 @@ function costruisciFasi(pc, prima, dopo, bus, d, servizio) {
     const v = bus[i].v; i++; pcv = (pcv + 1) & 0xFFFF;
     const pref = [0xCB,0xDD,0xED,0xFD].includes(v) && prefissi.length < 1;
     metti(`Prelievo dell'${pref ? "prefisso" : "istruzione"} (fetch)`,
-      `Il PC vale ${hx(pcv-1 & 0xFFFF,4)}: lo Z80 mette questo indirizzo sul bus indirizzi e attiva /MREQ e /RD. ` +
-      `La memoria (${(pcv-1) & 0x8000 ? "la SRAM, perché A15 = 1" : "la EEPROM, perché A15 = 0"}) risponde con ${hx(v)} sul bus dati, che entra nel registro istruzione IR. Il PC avanza di 1: ${hx(pcv,4)}.`,
+      N(`Il PC (contatore di programma: dice dove si trova la prossima istruzione) vale ${hx(pcv-1 & 0xFFFF,4)}.`,
+        `Lo Z80 mette ${hx(pcv-1 & 0xFFFF,4)} sul bus indirizzi: sono i fili che dicono alla memoria quale cella vuole.`,
+        `Attiva /MREQ e /RD: vuol dire «memoria, voglio leggere».`,
+        `Risponde ${chip(pcv-1)}: mette ${hx(v)} sul bus dati, i fili che portano il byte.`,
+        `${hx(v)} entra in IR, il registro istruzione: lì lo Z80 tiene l'istruzione da eseguire.`,
+        `Il PC avanza di 1: ${hx(pcv,4)}.`),
       {BA: (pcv-1) & 0xFFFF, BD: v, IR: v, PC: pcv});
     if (!pref) break;
     prefissi.push(v);
@@ -523,46 +531,167 @@ function costruisciFasi(pc, prima, dopo, bus, d, servizio) {
   const len = lunghezza(pc);
   nOp = len ? Math.max(0, len - (i)) : 0;
   if (!len) { let k = i; while (k < bus.length && bus[k].t === "R" && bus[k].a === ((pc + k) & 0xFFFF) && k < 4) k++; nOp = k - i; }
-  metti("Decodifica", `Il decodificatore dello Z80 legge IR = ${hx(int.IR)} e capisce che è «${d.ist}». ` +
-    (nOp === 2 ? "Servono altri 2 byte, che seguono in memoria: un numero o un indirizzo a 16 bit." :
-     nOp === 1 ? (/^(jr|djnz)$/.test(m) ? "Serve ancora 1 byte: lo spostamento del salto." : "Serve ancora 1 byte: il dato da usare.") :
-     "Non servono altri byte: tutto quello che serve è già nell'opcode."), {});
+  metti("Decodifica", N(`Il decodificatore (il circuito che riconosce le istruzioni) guarda IR = ${hx(int.IR)}.`,
+    `Capisce che è l'istruzione «${d.ist}».`,
+    nOp === 2 ? "Sa che servono altri 2 byte, che in memoria vengono subito dopo: un numero o un indirizzo a 16 bit." :
+     nOp === 1 ? (/^(jr|djnz)$/.test(m) ? "Sa che serve ancora 1 byte: di quanto saltare." : "Sa che serve ancora 1 byte: il numero da usare.") :
+     "Sa che non servono altri byte: l'istruzione è tutta qui."), {});
   // 3. byte successivi
-  for (let k = 0; k < nOp && i < bus.length; k++, i++) {
-    const v = bus[i].v, a = bus[i].a; pcv = (a + 1) & 0xFFFF;
-    if (nOp === 2 && k === 0) metti("Lettura del byte basso", `Dall'indirizzo ${hx(a,4)} arriva ${hx(v)}: va nella metà bassa (Z) del registro temporaneo WZ. Il PC avanza a ${hx(pcv,4)}.`, {BA: a, BD: v, WZ: v, PC: pcv});
-    else if (nOp === 2) metti("Lettura del byte alto", `Dall'indirizzo ${hx(a,4)} arriva ${hx(v)}: va nella metà alta (W). Ora WZ = ${hx(v)}${hx(int.WZ)}. Lo Z80 salva i numeri a 16 bit col byte basso prima (little endian). Il PC avanza a ${hx(pcv,4)}.`, {BA: a, BD: v, WZ: v << 8 | int.WZ, PC: pcv});
-    else if (/^(jr|djnz)$/.test(m)) metti("Lettura dello spostamento", `Dall'indirizzo ${hx(a,4)} arriva ${hx(v)}: è uno spostamento con segno, ${v < 128 ? "+" + v : "−" + (256 - v)} byte rispetto all'istruzione successiva. Il PC avanza a ${hx(pcv,4)}.`, {BA: a, BD: v, WZ: v, PC: pcv});
-    else metti("Lettura del dato", `Dall'indirizzo ${hx(a,4)} arriva ${hx(v)} (${v} in decimale): è il numero scritto dentro l'istruzione. Il PC avanza a ${hx(pcv,4)}.`, {BA: a, BD: v, WZ: v, PC: pcv});
+  for (let k = 0; k < nOp; k++) {
+    // il core non sempre legge il byte (per esempio un JR che non salta): lo Z80 vero lo legge comunque
+    let a = pcv, v;
+    if (i < bus.length && bus[i].t === "R" && bus[i].a === pcv) { v = bus[i].v; i++; } else v = s.readMemory(pcv);
+    pcv = (a + 1) & 0xFFFF;
+    if (nOp === 2 && k === 0) metti("Lettura del byte basso", N(`Lo Z80 legge la cella ${hx(a,4)}: ci trova ${hx(v)}.`, `${hx(v)} va nella metà bassa (Z) di WZ, una casella di appoggio interna allo Z80 che il programma non può usare.`, `Il PC avanza a ${hx(pcv,4)}.`), {BA: a, BD: v, WZ: v, PC: pcv});
+    else if (nOp === 2) metti("Lettura del byte alto", N(`Lo Z80 legge la cella ${hx(a,4)}: ci trova ${hx(v)}.`, `${hx(v)} va nella metà alta (W). Ora WZ = ${hx(v)}${hx(int.WZ)}.`, `Il byte alto arriva per secondo perché lo Z80 scrive sempre i numeri a 16 bit con il byte basso prima (si dice little endian).`, `Il PC avanza a ${hx(pcv,4)}.`), {BA: a, BD: v, WZ: v << 8 | int.WZ, PC: pcv});
+    else if (/^(jr|djnz)$/.test(m)) metti("Lettura dello spostamento", N(`Lo Z80 legge la cella ${hx(a,4)}: ci trova ${hx(v)}.`, `${hx(v)} dice di quanto saltare: ${v < 128 ? "avanti di " + v : "indietro di " + (256 - v)} byte, contati dall'istruzione successiva${v >= 128 ? " (i byte da 80 a FF valgono come numeri negativi)" : ""}.`, `Il PC avanza a ${hx(pcv,4)}.`), {BA: a, BD: v, WZ: v, PC: pcv});
+    else metti("Lettura del dato", N(`Lo Z80 legge la cella ${hx(a,4)}: ci trova ${hx(v)} (${v} in decimale).`, `È il numero scritto dentro l'istruzione: lo tiene da parte in WZ.`, `Il PC avanza a ${hx(pcv,4)}.`), {BA: a, BD: v, WZ: v, PC: pcv});
   }
   // 4. accessi alla memoria per i dati
   for (; i < bus.length; i++) {
     const {t, a, v} = bus[i];
-    if (t === "R") metti("Lettura dalla memoria", `Lo Z80 mette ${hx(a,4)} sul bus indirizzi e attiva /MREQ e /RD. ${a & 0x8000 ? "A15 = 1 seleziona la SRAM" : "A15 = 0 seleziona la EEPROM"}, che risponde con ${hx(v)} sul bus dati.`, {BA: a, BD: v});
-    else metti(PILA(a) ? "Scrittura nello stack" : "Scrittura in memoria", `Lo Z80 mette ${hx(a,4)} sul bus indirizzi, ${hx(v)} sul bus dati e attiva /MREQ e /WR: la SRAM memorizza ${hx(v)} nella cella ${hx(a,4)}.` +
-      (PILA(a) ? " È lo stack: qui lo Z80 salva l'indirizzo a cui tornare (un byte alla volta, prima quello alto)." : ""), {BA: a, BD: v});
+    if (t === "R") metti("Lettura dalla memoria", N(`Lo Z80 mette ${hx(a,4)} sul bus indirizzi: è la cella che vuole leggere.`, `Attiva /MREQ e /RD: «memoria, voglio leggere».`, `Risponde ${chip(a)}: mette ${hx(v)} sul bus dati.`), {BA: a, BD: v});
+    else metti(PILA(a) ? "Scrittura nello stack" : "Scrittura in memoria", N(`Lo Z80 mette ${hx(a,4)} sul bus indirizzi: è la cella in cui vuole scrivere.`, `Mette ${hx(v)} sul bus dati: è il byte da scrivere.`, `Attiva /MREQ e /WR: «memoria, scrivi».`, `La SRAM memorizza ${hx(v)} nella cella ${hx(a,4)}.`,
+      PILA(a) && "Questa zona è lo stack: lo Z80 ci mette da parte l'indirizzo a cui tornare, un byte alla volta, prima quello alto."), {BA: a, BD: v});
   }
   // 5. esecuzione e risultato
   const {righe, cambiati} = differenze(prima, dopo);
   if (servizio) {
-    metti("Salto al servizio del monitor", `Il PC viene caricato con ${hx(dopo.pc,4)}: lo Z80 entra nel servizio del monitor in EEPROM. Il servizio lavora a velocità piena, i suoi passi non li mostro.`, {PC: dopo.pc}, dopo, new Set(["PC", "SP"]), new Set(["SP"]));
+    metti("Salto al servizio del monitor", N(`Legge SP = ${hx(prima.sp,4)}: dice dov'è la cima dello stack.`,
+      `Mette da parte nello stack l'indirizzo dell'istruzione dopo la CALL, ${hx((pc + 3) & 0xFFFF,4)}, per sapere dove tornare (sono le due scritture nello stack qui sopra).`,
+      `SP scende di 2: ${hx(prima.sp,4)} → ${hx(dopo.sp,4)}.`,
+      `Carica nel PC ${hx(dopo.pc,4)}: lo Z80 salta al servizio del monitor, nella EEPROM.`,
+      `Il servizio è un piccolo programma già pronto: lavora a velocità piena e i suoi passi qui non li mostro.`), {PC: dopo.pc}, dopo, new Set(["PC", "SP"]), new Set(["SP"]));
     return F;
   }
   const alu = /^(add|adc|sub|sbc|cp|and|or|xor|inc|dec|daa|neg|cpl)$/.test(m);
   const fine = len ? (pc + len) & 0xFFFF : pcv;
-  const testo = [];
-  if (alu) testo.push(m === "cp" ? "La ALU (unità aritmetica e logica) calcola A − il dato, ma butta via il risultato: tiene solo i flag." : "La ALU (unità aritmetica e logica) fa il calcolo e scrive il risultato.");
-  if (/^(jr|jp|djnz|call|ret|rst)$/.test(m) || m === "rst") {
-    if (dopo.pc !== fine) testo.push(`Salto: il PC viene caricato con ${hx(dopo.pc,4)} invece di ${hx(fine,4)}.`);
-    else testo.push(`La condizione non è vera: niente salto, il PC resta ${hx(fine,4)}.`);
-  }
-  testo.push(...(righe.length ? righe : ["Nessun registro cambia (a parte il PC)."]));
-  if (alu) testo.push("Flag dopo il calcolo: " + FLAG.map(([n, mk]) => `${n} = ${dopo.f & mk ? 1 : 0}`).join(", ") + ".");
+  const testo = [], passi = [];
+  // 1. che cosa legge
+  const lt = spiegaLetti(d.ist, did.letti, prima);
+  passi.push(...lt.map(x => x.replace(/^• /, "Legge ")));
+  const fisso = /\(0x[0-9a-f]+\)/i.test(d.ist || "");
+  const datiLetti = bus.filter(x => x.t === "R" && !PILA(x.a) && (x.a < pc || x.a >= fine));
+  for (const b of datiLetti) passi.push(`Prende il byte letto dalla cella ${hx(b.a,4)}${fisso ? " (questo indirizzo è scritto dentro l'istruzione)" : ""}: è ${hx(b.v)}.`);
+  // 2. che cosa fa
+  const [m1, o1] = parti(d.ist), conto = calcolo(m1, o1, prima, dopo, datiLetti);
+  if (conto) passi.push(conto);
+  else if (alu) passi.push(m === "cp" ? "La calcolatrice interna dello Z80 (si chiama ALU) fa A meno il numero, ma butta via il risultato: tiene solo i flag, che dicono com'è andata." : "La calcolatrice interna dello Z80 (si chiama ALU) fa il calcolo.");
+  if (m === "djnz") passi.push(dopo.b ? `B non è ancora 0, quindi salta: torna a ${hx(dopo.pc,4)} per fare un altro giro.` : `B è arrivato a 0: i giri sono finiti, non salta e prosegue a ${hx(fine,4)}.`);
+  else if (/^(jr|jp|call|ret|rst)$/.test(m)) passi.push(dopo.pc !== fine ? `Salta: il PC viene caricato con ${hx(dopo.pc,4)} invece di ${hx(fine,4)}.` : `Non salta: la condizione non è vera, il PC resta ${hx(fine,4)}.`);
+  // 3. che cosa scrive
+  { const [m0, o0] = parti(d.ist); if (/^(ld|add|adc|sub|sbc|and|or|xor|inc|dec)$/.test(m0) && o0[0] && /^(a|b|c|d|e|h|l|bc|de|hl|sp|ix|iy)$/.test(o0[0])) {
+    const regs = /^(sp|ix|iy)$/.test(o0[0]) ? [o0[0].toUpperCase()] : o0[0].toUpperCase().split("");
+    regs.forEach(x => cambiati.add(x)); cambiati.uguali = regs.filter(x => prima[x.toLowerCase()] === dopo[x.toLowerCase()]); } }
+  for (const b of bus.filter(x => x.t === "W")) passi.push(PILA(b.a) ? `Scrive nello stack, cella ${hx(b.a,4)}: ${hx(b.v)}.` : `Scrive in memoria, cella ${hx(b.a,4)}: ${hx(b.v)}.`);
+  const sc = spiegaScritti(d.ist, cambiati, prima, dopo).filter(x => !(m === "djnz" && x.startsWith("• B")));
+  passi.push(...sc.map(x => x.startsWith("• PC") ? x.replace(/^• PC → /, "Aggiorna il PC a ") : x.replace(/^• /, "Scrive in ")));
+  if (!passi.length) passi.push("Nessun registro cambia (a parte il PC).");
+  testo.push(...passi.map((x, k) => `${k + 1}. ${x}`));
   if (dopo.pc !== fine) cambiati.add("PC");
   metti("Esecuzione e risultato", testo.join("\n"), {PC: dopo.pc}, dopo, cambiati, did.letti);
   return F;
 }
 function mostraFase(f) { did.fase = f; }
+// perché un registro è azzurro (letto) o giallo (scritto): una riga per registro, con il motivo
+const VAL = (o, n) => ({A: o.a, F: o.f, B: o.b, C: o.c, D: o.d, E: o.e, H: o.h, L: o.l})[n];
+const CONDIZ = {z: ["Z", 1, "il risultato precedente era zero"], nz: ["Z", 0, "il risultato precedente non era zero"], c: ["C", 1, "c'è stato un riporto o un prestito"], nc: ["C", 0, "non c'è stato riporto"],
+  m: ["S", 1, "il risultato era negativo"], p: ["S", 0, "il risultato era positivo"], pe: ["P", 1, "parità pari"], po: ["P", 0, "parità dispari"]};
+function parti(ist) { const [m, ...r] = (ist || "").trim().toLowerCase().split(/\s+/); return [m, r.join(" ").split(",").map(x => x.trim()).filter(Boolean)]; }
+function spiegaLetti(ist, letti, o) {
+  if (!letti || !letti.size) return [];
+  const [m, ops] = parti(ist), out = [], fatti = new Set();
+  const coppia = (a, b, perche) => { if (letti.has(a) && letti.has(b)) { out.push(`• ${a} ${a === "D" ? "ed" : "e"} ${b}: insieme ${a}${b} = ${hx(VAL(o, a))}${hx(VAL(o, b))}, ${perche}`); fatti.add(a); fatti.add(b); } };
+  const cella = ops.includes("(hl)") ? "hl" : ops.includes("(bc)") ? "bc" : ops.includes("(de)") ? "de" : null;
+  if (cella) { const [x, y] = cella.toUpperCase(); coppia(x, y, `è l'indirizzo della cella di memoria ${ops[0] === "(" + cella + ")" && m === "ld" ? "in cui scrivere" : "da leggere"}.`); }
+  if (/^(ex|exx)$/.test(m)) { out.push("• i registri dello scambio: vengono letti per essere spostati negli altri."); return out; }
+  for (const [x, y] of [["H","L"],["D","E"],["B","C"]]) if (letti.has(x) && letti.has(y) && !fatti.has(x)) {
+    const pos = ops.indexOf((x + y).toLowerCase());
+    coppia(x, y, m === "push" ? "il numero da salvare nello stack." : pos === 0 ? "il primo numero dell'operazione (e lì andrà il risultato)." : pos > 0 ? "il secondo numero dell'operazione." : "un numero che l'istruzione usa.");
+  }
+  for (const n of ["A","B","C","D","E","H","L"]) if (letti.has(n) && !fatti.has(n)) {
+    const v = hx(VAL(o, n)), r = n.toLowerCase(), pos = ops.indexOf(r);
+    let perche;
+    if (m === "djnz" && n === "B") perche = `è il contatore dei giri: DJNZ gli toglie 1 e, se non arriva a 0, salta.`;
+    else if (m === "ld") perche = pos === 1 || ops[1] === r ? (/^\(/.test(ops[0]) ? `è il byte da scrivere nella cella ${ops[0].replace(/[()]/g, "").replace(/^0x/, "").replace(/^hl$|^bc$|^de$/, "indicata da " + ops[0].replace(/[()]/g, "").toUpperCase()).toUpperCase()}.` : `è il valore da copiare in ${ops[0].toUpperCase()}.`) : `serve per l'operazione.`;
+    else if (m === "out") perche = `è il byte da mandare sulla porta.`;
+    else if (m === "cp") perche = n === "A" && pos !== 1 ? `è il numero da confrontare.` : `è il numero con cui confrontare A.`;
+    else if (/^(inc|dec)$/.test(m)) perche = `è il valore a cui ${m === "inc" ? "aggiungere" : "togliere"} 1.`;
+    else if (/^(and|or)$/.test(m) && ops.length === 1 && ops[0] === "a") perche = `è il numero da controllare.`;
+    else if (/^(add|adc|sub|sbc|and|or|xor)$/.test(m)) perche = n === "A" && (pos === 0 || ops.length === 1 && r !== ops[0]) ? `è il primo numero dell'operazione (e lì andrà il risultato).` : `è il secondo numero dell'operazione.`;
+    else if (/^(rla|rra|rlca|rrca|cpl|neg|daa)$/.test(m)) perche = `è il valore su cui lavora l'istruzione.`;
+    else perche = `è un valore che l'istruzione usa.`;
+    out.push(`• ${n} = ${v}: ${perche}`);
+  }
+  if (letti.has("IX") || letti.has("IY")) for (const n of ["IX","IY"]) if (letti.has(n)) out.push(`• ${n} = ${hx(o[n.toLowerCase()],4)}: è l'indirizzo di partenza; lo Z80 ci aggiunge lo spostamento scritto nell'istruzione.`);
+  if (letti.has("F")) {
+    const cond = /^(jr|jp|call|ret)$/.test(m) && CONDIZ[ops[0]];
+    if (cond) { const [fl, val, sig] = cond, bit = FLAG.find(x => x[0] === fl); const ora = o.f & bit[1] ? 1 : 0;
+      out.push(`• F (i flag): il salto avviene solo se ${fl} = ${val}, cioè se ${sig}. Adesso ${fl} = ${ora}, quindi ${ora === val ? "salta" : "non salta"}.`); }
+    else if (/^(adc|sbc|rla|rra)$/.test(m)) out.push(`• F (i flag): serve il flag C, che adesso vale ${o.f & 1}: ${m === "sbc" ? "viene tolto" : m === "adc" ? "viene aggiunto" : "entra nel bit che si libera"}.`);
+    else if (m === "daa") out.push("• F (i flag): DAA guarda i flag H e N per sapere come correggere il numero in decimale.");
+    else if (m === "ccf") out.push(`• F (i flag): CCF inverte il flag C, che adesso vale ${o.f & 1}.`);
+    else if (m === "push" || m === "ex") out.push("• F (i flag): fa parte della coppia AF e viene salvato insieme ad A.");
+    else out.push("• F (i flag): l'istruzione li usa.");
+  }
+  if (letti.has("SP")) out.push(`• SP = ${hx(o.sp,4)}: lo stack pointer dice dov'è la cima dello stack, la zona di RAM dove lo Z80 ${/^(call|rst|push)$/.test(m) ? "salva" : "riprende"} ${m === "push" || m === "pop" ? "i registri" : "l'indirizzo di ritorno"}.`);
+  return out;
+}
+// il conto con i numeri veri, per le operazioni aritmetiche e logiche
+function calcolo(m, ops, prima, dopo, letti) {
+  const val = x => /^[abcdehl]$/.test(x) ? prima[x] : /^(bc|de|hl)$/.test(x) ? prima[x] : /^\(/.test(x) ? (letti[0] ? letti[0].v : null) : /^(0x[0-9a-f]+|\d+)$/.test(x) ? Number(x) : null;
+  const dec = (v, w) => w === 4 ? `${v}` : `${v}`;
+  if (/^(add|adc|sub|sbc)$/.test(m) && ops.length === 2 && /^(hl|ix|iy)$/.test(ops[0])) {
+    const a = prima[ops[0]], b = val(ops[1]), r = dopo[ops[0]], c = m === "adc" || m === "sbc" ? ` ${m === "adc" ? "+" : "−"} C (${prima.f & 1})` : "";
+    return `Fa il conto: ${ops[0].toUpperCase()} ${m.startsWith("s") ? "−" : "+"} ${ops[1].toUpperCase()}${c} = ${hx(a,4)} ${m.startsWith("s") ? "−" : "+"} ${hx(b,4)} = ${hx(r,4)}. In decimale: ${a} ${m.startsWith("s") ? "−" : "+"} ${b} = ${r}.`;
+  }
+  const uno = ops.length === 1 && !/^(inc|dec)$/.test(m), sec = uno ? ops[0] : ops[1];
+  if (/^(add|adc|sub|sbc|cp|and|or|xor)$/.test(m) && (uno || ops[0] === "a")) {
+    const a = prima.a, b = val(sec); if (b == null) return null;
+    const simb = {add: "+", adc: "+", sub: "−", sbc: "−", cp: "−", and: "AND", or: "OR", xor: "XOR"}[m];
+    const c = m === "adc" || m === "sbc" ? ` ${simb} C` : "", cv = m === "adc" || m === "sbc" ? ` ${simb} ${prima.f & 1}` : "";
+    const r = m === "cp" ? (a - b) & 0xFF : dopo.a;
+    if (/^(and|or|xor)$/.test(m)) {
+      const bin = v => v.toString(2).padStart(8, "0");
+      return `Fa il conto bit per bit: ${hx(a)} ${simb} ${hx(b)} = ${hx(r)}. In binario: ${bin(a)} ${simb} ${bin(b)} = ${bin(r)}.` + (m === "or" && sec === "a" ? " Un numero in OR con se stesso resta uguale: serve solo a far aggiornare i flag." : "");
+    }
+    return `Fa il conto: A ${simb} ${sec.toUpperCase()}${c} = ${hx(a)} ${simb} ${hx(b)}${cv} = ${hx(r)}${m === "cp" ? " (il risultato non viene salvato)" : ""}. In decimale: ${a} ${simb} ${b}${cv} = ${(m === "add" || m === "adc") ? a + b + (m === "adc" ? prima.f & 1 : 0) : a - b - (m === "sbc" ? prima.f & 1 : 0)}${(m === "add" || m === "adc") && a + b > 255 ? ", che non sta in un byte: in A restano gli 8 bit bassi e il «1 in più» va nel flag C" : m !== "add" && m !== "adc" && a - b < 0 ? ", sotto zero: il byte «gira» all'indietro e il flag C segna il prestito" : ""}.`;
+  }
+  if (m === "djnz") return `Toglie 1 a B e rimette il risultato in B: ${hx(prima.b)} − 1 = ${hx(dopo.b)}.`;
+  if (/^(inc|dec)$/.test(m) && ops.length === 1 && /^[abcdehl]$|^(bc|de|hl|sp|ix|iy)$/.test(ops[0])) {
+    const k = ops[0], w = k.length === 1 ? 2 : 4;
+    return `Fa il conto: ${k.toUpperCase()} ${m === "inc" ? "+" : "−"} 1 = ${hx(prima[k], w)} ${m === "inc" ? "+" : "−"} 1 = ${hx(dopo[k], w)}.`;
+  }
+  return null;
+}
+function spiegaScritti(ist, cambiati, prima, dopo) {
+  const [m, ops] = parti(ist), out = [];
+  for (const n of ["A","B","C","D","E","H","L"]) if (cambiati.has(n)) {
+    const r = n.toLowerCase(), a = hx(prima[r]), b = dopo[r], dec = `${b} in decimale, ${b.toString(2).padStart(8,"0")} in binario`;
+    let perche;
+    if (m === "ld" && ops[0] === r) perche = /^\(/.test(ops[1]) ? `riceve il byte letto dalla cella ${ops[1].replace(/[()]/g, "").replace("0x", "").toUpperCase()}` : /^[a-z]$/.test(ops[1]) ? `riceve una copia di ${ops[1].toUpperCase()}` : `riceve il numero scritto nell'istruzione`;
+    else if (m === "ld") perche = ops[0] === r ? `riceve il numero scritto nell'istruzione` : `riceve la sua metà (${"hdb".includes(r) ? "alta" : "bassa"}) del numero a 16 bit ${ops[1] && /^\(/.test(ops[1]) ? "letto dalla memoria" : "scritto nell'istruzione"}`;
+    else if (m === "djnz") perche = `il contatore scende di 1`;
+    else if (/^(inc|dec)$/.test(m)) perche = m === "inc" ? `aumenta di 1` : `diminuisce di 1`;
+    else if (/^(add|adc|sub|sbc|and|or|xor|daa|neg|cpl|rla|rra|rlca|rrca)$/.test(m)) perche = `riceve il risultato del calcolo`;
+    else if (m === "pop") perche = `riceve il valore ripreso dallo stack`;
+    else perche = `cambia per effetto dell'istruzione`;
+    out.push((cambiati.uguali || []).includes(n) ? `• ${n} il valore ${hx(b)}: ${perche}. Valeva già ${a}, quindi non lo vedi cambiare.` : `• ${n}: ${a} → ${hx(b)} (${dec}): ${perche}.`);
+  }
+  for (const [k, n] of [["sp","SP"],["ix","IX"],["iy","IY"]]) if (cambiati.has(n)) {
+    const d = (dopo[k] - prima[k]) & 0xFFFF;
+    if ((cambiati.uguali || []).includes(n)) { out.push(`• ${n} = ${hx(dopo[k],4)}: riceve il numero scritto nell'istruzione. Valeva già così, quindi non si vede cambiare.`); continue; }
+    out.push(`• ${n}: ${hx(prima[k],4)} → ${hx(dopo[k],4)}` + (n === "SP" ? (d === 0xFFFE ? ": scende di 2, perché lo stack ha ricevuto 2 byte." : d === 2 ? ": sale di 2, perché 2 byte sono stati ripresi dallo stack." : ".") : "."));
+  }
+  for (const n of ["A'","F'","B'","C'","D'","E'","H'","L'"]) if (cambiati.has(n)) out.push(`• ${n}: registro ombra, riceve il valore scambiato.`);
+  if (cambiati.has("F") || /^(add|adc|sub|sbc|cp|and|or|xor|inc|dec|daa|neg)$/.test(m) && !/^(inc|dec)$/.test(m) || /^(inc|dec)$/.test(m) && /^[a-l]$/.test(ops[0] || "")) {
+    if (m === "add" && /^(hl|ix|iy)$/.test(ops[0])) { const c = dopo.f & 1; out.push(`• F, i flag: la somma a 16 bit aggiorna solo il flag C. C = ${c}: ${c ? "il risultato non sta in 16 bit, c'è un riporto" : "nessun riporto"}.`); return out.concat(cambiati.has("PC") ? [`• PC → ${hx(dopo.pc,4)}: è l'indirizzo della prossima istruzione da eseguire.`] : []); }
+    const z = dopo.f & 0x40 ? 1 : 0, c = dopo.f & 1 ? 1 : 0, sg = dopo.f & 0x80 ? 1 : 0, era = (mk) => (prima.f & mk) !== (dopo.f & mk) ? ` (prima era ${prima.f & mk ? 1 : 0})` : "";
+    out.push(`• F, i flag: sono dei bit che dicono com'è andato ${m === "cp" ? "il confronto" : "il calcolo"}. Z = ${z}${era(0x40)}: ${z ? "il risultato è zero" : "il risultato non è zero"}. C = ${c}${era(1)}: ${c ? (/^(sub|sbc|cp|neg)$/.test(m) ? "è servito un prestito" : "c'è un riporto") : (/^(sub|sbc|cp|neg)$/.test(m) ? "nessun prestito" : "nessun riporto")}. S = ${sg}${era(0x80)}: ${sg ? "il bit più a sinistra è 1 (negativo, se lo leggi con il segno)" : "il bit più a sinistra è 0"}.`);
+  }
+  if (cambiati.has("PC")) out.push(`• PC → ${hx(dopo.pc,4)}: è l'indirizzo della prossima istruzione da eseguire.`);
+  return out;
+}
 // quali registri legge l'istruzione in pc (per colorarli in azzurro)
 function registriLetti(pc) {
   const L = new Set(), add = (...n) => n.forEach(x => L.add(x));
@@ -628,11 +757,19 @@ function scritturaMonitor(a, v, vecchio) {
   if (did.fasi.length || did.servizio) return;
   const regs = fotografia(), cifra = regs.c & 0x0F;
   did.fase = {num: `monitor (EEPROM) · ${hx(MON_SCRIVI_CIFRA,4)} ld (hl),a`, titolo: "Il monitor salva il tuo byte in memoria",
-    testo: `Hai premuto ${hx(cifra,1)}. Il monitor ha preso il byte che c'era nella cella (${hx(vecchio)}), lo ha moltiplicato per 16 con quattro ADD A,A (le sue cifre scalano a sinistra di una posizione: ${hx(vecchio)} → ${hx(vecchio << 4 & 0xFF)}) e con OR C ha messo la nuova cifra a destra: A = ${hx(v)}.\n` +
-      `Ora esegue LD (HL),A: HL = ${hx(a,4)} è la cella scelta con ADDR (e NEXT). Lo Z80 mette ${hx(a,4)} sul bus indirizzi, ${hx(v)} sul bus dati e attiva /MREQ e /WR: la SRAM memorizza ${hx(v)}.\n` +
-      "Questi sono i registri del monitor, non del tuo programma: il tuo programma non è ancora partito.",
+    testo: [`Hai premuto il tasto ${hx(cifra,1)}. Passo per passo, ecco che cosa ha fatto il monitor:`,
+      `1. C = ${hx(regs.c)}. La tastiera dà il codice del tasto, e per le cifre il codice è la cifra stessa (tasto ${hx(cifra,1)} → ${hx(regs.c)}). Con LD C,A il monitor lo mette da parte in C, perché A gli serve per i conti.`,
+      `2. H = ${hx(a >> 8)}, L = ${hx(a & 0xFF)}. Con LD HL,(FF08) carica in HL l'indirizzo che stai guardando, quello scelto con ADDR (e NEXT). Il monitor lo tiene nella sua variabile in RAM FF08-FF09. H è la metà alta e L la metà bassa: insieme HL = ${hx(a,4)}.`,
+      `3. A = ${hx(vecchio)}. Con LD A,(HL) legge il byte che c'era nella cella ${hx(a,4)}${guida.manuale ? " (all'inizio la RAM contiene byte a caso)" : ""}.`,
+      `4. A = ${hx(vecchio << 4 & 0xFF)}. Quattro ADD A,A raddoppiano A quattro volte, cioè lo moltiplicano per 16. In esadecimale vuol dire che le cifre scalano di un posto a sinistra: ${hx(vecchio)} → ${hx(vecchio << 4 & 0xFF)}. La cifra di sinistra esce, a destra entra uno 0.`,
+      `5. A = ${hx(v)}. OR C mette la cifra nuova al posto di quello 0: ${(vecchio << 4 & 0xFF).toString(2).padStart(8,"0")} OR ${regs.c.toString(2).padStart(8,"0")} = ${v.toString(2).padStart(8,"0")}. ADD e OR aggiornano anche i flag, per questo cambia F.`,
+      `6. Ora esegue LD (HL),A, l'istruzione di questa fase. Legge H e L (azzurri): HL = ${hx(a,4)} dice in quale cella scrivere.`,
+      `7. Legge A (azzurro): ${hx(v)} è il byte da scrivere.`,
+      `8. Mette ${hx(a,4)} sul bus indirizzi e ${hx(v)} sul bus dati, poi attiva /MREQ e /WR: «memoria, scrivi».`,
+      `9. La SRAM memorizza ${hx(v)} nella cella ${hx(a,4)}.`,
+      "Nota: B, D ed E il monitor li usa per la tastiera e per il display, qui non c'entrano. Questi sono i registri del monitor, non del tuo programma, che non è ancora partito."].join("\n"),
     interni: {PC: MON_SCRIVI_CIFRA + 1, IR: 0x77, BA: a, BD: v, WZ: null}, mod: new Set(["IR", "BA", "BD"]),
-    regs, cambiati: new Set(["A", "C"]), letti: new Set(["A", "H", "L"])};
+    regs, cambiati: new Set(["A", "C", "H", "L", "F"]), letti: new Set(["A", "H", "L"])};
   did.memEvid = new Set([a]); $("addr").value = hx(a & 0xFFF0, 4);
   const li = document.createElement("li");
   const t = document.createElement("div"); t.className = "ist"; t.textContent = `monitor: ${hx(a,4)} ← ${hx(v)}  (ld (hl),a con HL = ${hx(a,4)}, A = ${hx(v)})`; li.append(t);
@@ -668,7 +805,12 @@ function chiudiServizio() {
   if (sv.fasi) {
     const {righe, cambiati} = differenze(sv.prima, did.vista);
     const tot = sv.fasi.length + 1;
-    const f = {titolo: "Il servizio ha finito: ritorno (RET)", testo: [`Con RET lo Z80 riprende dallo stack l'indirizzo di ritorno, ${hx(sv.ritorno,4)}, e lo mette nel PC.` + (n ? ` Nel frattempo il servizio ha scritto ${n} volte sulla porta 74HCT273, per mandare i dati al MAX7219 un bit alla volta.` : ""), ...(righe.length ? righe : ["Nessun registro del tuo programma è cambiato."])].join("\n"),
+    const f = {titolo: "Il servizio ha finito: ritorno (RET)", testo: [n && `Il servizio ha lavorato: ha scritto ${n} volte sulla porta 74HCT273, per mandare i dati al MAX7219 (il chip del display) un bit alla volta.`,
+      `Alla fine il servizio esegue RET («ritorna»): legge SP per sapere dov'è la cima dello stack.`,
+      `Riprende dallo stack l'indirizzo che CALL aveva messo da parte, ${hx(sv.ritorno,4)}, e lo mette nel PC.`,
+      `SP risale di 2: quei 2 byte dello stack sono stati ripresi.`,
+      ...(righe.length ? righe.map(x => "Registro cambiato dal servizio: " + x) : ["Nessun registro del tuo programma è cambiato."]),
+      `Il tuo programma riprende da ${hx(sv.ritorno,4)}, l'istruzione dopo la CALL.`].filter(Boolean).map((x, k) => `${k + 1}. ${x}`).join("\n"),
       interni: {...(did.fase ? did.fase.interni : {}), PC: sv.ritorno}, mod: new Set(["PC"]), regs: did.vista, cambiati, letti: new Set(["SP"]), num: `fase ${tot} di ${tot} · ${hx(sv.pc,4)} ${sv.d.ist}`};
     did.fasi.push(f);
   }
