@@ -243,7 +243,7 @@ console.log("\nProva 5: esempi spiegati (ESEMPI dentro index.html)");
   carica("7_scritta");
   const scorre = [];
   for (let i = 0; i < 12; i++) { scorre.push(d()); s.esegui(0.25); }
-  verifica(scorre.some(t => t.includes("HELLO")) || scorre.some(t => /HELL|ELLO/.test(t)),
+  verifica(scorre.some(t => /CIA0/.test(t)),
     `scritta che scorre: ${scorre.map(t => JSON.stringify(t)).join(" ")}`);
   premi("1"); s.esegui(0.3);
   verifica(d().startsWith("PC."), `scritta: un tasto torna al monitor: "${d()}"`);

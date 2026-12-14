@@ -122,7 +122,21 @@ istruzione, commento, valori prima e dopo e flag.
 Con «Mostra le fasi» ogni istruzione è divisa nelle sue fasi (prelievo
 dell'opcode, decodifica, byte successivi, letture e scritture in memoria,
 risultato), ricostruite dagli accessi al bus, con PC, IR, bus indirizzi, bus
-dati e registro temporaneo WZ.
+dati e registro temporaneo WZ. Nelle fasi che usano il bus c'è anche il
+diagramma dei tempi (come nel datasheet Z80): CLK, A0-15, /M1, /MREQ, /RD,
+/WR, /RFSH e D0-7 con i valori veri, a 4 MHz (250 ns per colpo di clock: un
+ciclo M1 dura 1 µs, una lettura o una scrittura 750 ns).
+
+**Numeri e frase a scelta.** Per somma, sottrazione, moltiplicazione e
+divisione si scelgono i due numeri in decimale (da 0 a 255): l'emulatore li
+mette in 9000h e 9001h e la guida spiega la conversione decimale →
+esadecimale (divisioni per 16) e il conto fatto in colonna in esadecimale,
+con riporti e prestiti. Per la scritta si scrive una frase normale (massimo
+100 caratteri): le lettere vanno in RAM come codici ASCII e il programma Z80
+le traduce in segmenti con una tabella di 64 byte (ASCII 20h-5Fh; minuscole
+come maiuscole; K M V W X Z sono approssimate, le lettere accentate diventano
+senza accento). La guida mostra lettera → codice ASCII decimale →
+esadecimale → segmenti.
 
 Sulla scheda vera gli stessi `.bin` si scrivono in RAM da 8000h con DATA e
 NEXT, un byte alla volta.

@@ -1,23 +1,49 @@
-;;titolo Scritta scorrevole HELLO
+;;titolo Scritta scorrevole (la frase la scegli tu)
 ;;dati
-;;cosa Fa scorrere la scritta HELLO da destra a sinistra sui sei display, come un'insegna luminosa. Un tasto qualsiasi la ferma.
-;;passo ADDR 8000 ~ 8000.21 ~ Premi ADDR, poi scrivi 8 0 0 0. ~ ADDR dice al monitor che stai per scrivere un indirizzo. 8000 è la prima cella della RAM, dove inizia il programma: il display mostra l'indirizzo e, dopo il punto, il byte che contiene (21, la prima istruzione). ~ Il monitor scandisce la tastiera ogni pochi millisecondi. Scrive sulla porta 74HCT273 un byte con un solo bit a 0, una riga di tasti alla volta, e legge dal 74HCT244 le 4 colonne: un tasto premuto collega la sua riga alla sua colonna e porta a 0 un bit. Da riga e colonna ricava il codice (ADDR = 10h). Ogni cifra che scrivi entra da destra e l'indirizzo scorre di 4 bit a sinistra: 0008, 0080, 0800, 8000. Poi lo Z80 mette 8000 sul bus indirizzi: A15 = 1 seleziona la SRAM, che risponde con 21 sul bus dati. Infine il monitor manda le 6 cifre al MAX7219 un bit alla volta (bit 5 = DIN, bit 6 = CLK della porta) e chiude con LOAD (bit 7).
-;;passo RUN ~ _____H ~ Tieni premuto RUN finché sul display compare «run», poi lascialo. Consiglio: per vedere la scritta scorrere spegni la «Modalità didattica», oppure togli «Mostra le fasi» e scegli 20 passi al secondo: ogni lettera richiede circa 150 istruzioni. ~ La H entra da destra. Il programma manda al display 6 byte presi dalla memoria a partire da HL. ~ Il monitor conta per quanto tempo RUN resta premuto: dopo 1 secondo scrive «run» e aspetta che lo lasci. Poi ricarica nei registri dello Z80 i valori salvati (lo stack pointer SP parte da FE00) e salta a 8000. LD HL,testo carica in HL l'indirizzo del testo, 8022. CALL 004Ch (SEGM) legge 6 byte da (HL) in poi e li manda così come sono al MAX7219, uno per cifra: ogni bit accende un segmento. All'inizio i 6 byte sono 00 (tutto spento). Al giro dopo HL = 8023 e l'ultimo byte della finestra è la H (37).
-;;passo - ~ HELL0_ ~ Guarda la scritta scorrere finché HELLO è tutta a sinistra. ~ Ogni quarto di secondo HL avanza di 1: è come far scorrere una finestra larga 6 lettere su una striscia di carta. ~ Dopo ogni attesa INC HL sposta la finestra di un byte. LD A,L e CP confrontano solo il byte basso dell'indirizzo con 2D, la fine del testo (8022 + 6 + 5 = 802D). Quando sono uguali, JR inizio ricomincia da 8022.
-;;passo - ~ PC.8021 ~ Premi un tasto qualsiasi, per esempio 1. ~ Il programma esce e torni al monitor. ~ Durante l'attesa LEGGI trova il tasto: JR NZ salta a «esci», TASTO aspetta il rilascio e l'FF in 8021 torna al monitor.
-;;passo ADDR 802C ~ 802C.7E ~ Ora cambiamo una lettera. Premi ADDR e scrivi 8 0 2 C. ~ In 802C c'è la O: 7E = 0111 1110 in binario. I bit da 6 a 1 accendono i segmenti A, B, C, D, E, F: tutto il giro, senza la G in mezzo. ~ Il testo è un dato, non un'istruzione: lo Z80 non lo esegue mai, lo legge solo SEGM. 7E = 0111 1110: bit 6 = A, 5 = B, 4 = C, 3 = D, 2 = E, 1 = F, 0 = G (spento).
-;;passo DATA 3E ~ 802C3E. ~ Premi DATA e scrivi 3 E. ~ 3E = 0011 1110: come la O ma senza il bit 6, cioè senza il segmento A in alto. Diventa una U. ~ Scrittura nella SRAM: 3E = 0011 1110 nella cella 802C. Rispetto a 7E è spento solo il bit 6, cioè il segmento A in alto.
-;;passo ADDR 8000 ~ 8000.21 ~ Premi ADDR e scrivi 8 0 0 0. ~ Di nuovo all'inizio. ~ Il programma non è cambiato: è cambiato solo un byte dei dati.
-;;passo RUN ~ HELL*_ ~ Tieni premuto RUN finché sul display compare «run», poi lascialo. ~ Guarda: ora scorre HELLU. Hai cambiato i dati, non il programma. ~ Il monitor conta per quanto tempo RUN resta premuto: dopo 1 secondo scrive «run» e aspetta che lo lasci. Poi ricarica nei registri dello Z80 i valori salvati (lo stack pointer SP parte da FE00) e salta a 8000. Lo stesso programma rilegge i dati: quando la finestra passa su 802C, SEGM manda al MAX7219 il nuovo byte 3E.
-;;passo - ~ PC.8021 ~ Premi un tasto qualsiasi per tornare al monitor. ~ Esempio finito! Le lettere stanno da 8028 (H = 37) a 802C: puoi inventarne altre. ~ LEGGI trova il tasto e l'FF in 8021 riporta al monitor.
-;;mate Ogni cifra del display ha 8 led: i segmenti A-G e il punto. Un byte ha 8 bit: ogni bit accende un segmento (bit 7 = punto, bit 6 = A … bit 0 = G). La H accende B, C, E, F, G: 0011 0111 in binario = 37 in esadecimale. La E accende A, D, E, F, G = 4F, la L D, E, F = 0E, la O è uguale allo zero = 7E. Il testo in memoria è preceduto e seguito da 6 spazi (00); mostrando 6 byte a partire da una posizione che avanza di 1 la scritta sembra muoversi.
-;;pratica È la stessa tecnica di tutti i tabelloni a led: la memoria contiene il disegno, e il programma sposta la "finestra" da cui guardarlo. Il servizio CALL 004Ch prende 6 byte da (HL) e li manda al MAX7219. L'attesa è fatta di 25 pause da 10 ms, e dopo ognuna il programma guarda la tastiera: così anche un tocco breve viene notato subito. I servizi del monitor non toccano BC, DE e HL, quindi B (il contatore dell'attesa) e HL (la finestra) restano al sicuro.
+;;cosa Fa scorrere una frase da destra a sinistra sui sei display, come un'insegna luminosa. La frase è scritta in memoria come testo normale (codici ASCII): il programma la traduce lettera per lettera nei segmenti da accendere, poi la fa scorrere. Un tasto qualsiasi la ferma.
+;;passo ADDR 8000 ~ 8000.11 ~ Premi ADDR, poi scrivi 8 0 0 0. ~ 8000 è la prima cella della RAM, dove inizia il programma. ~ Il monitor legge la cella 8000 e mostra il primo byte del programma, 11.
+;;passo RUN ~ ****** ~ Tieni premuto RUN finché sul display compare «run», poi lascialo. ~ Il programma traduce la frase e la fa scorrere. ~ Prima prepara in 8400 la striscia dei segmenti, poi la mostra 6 byte alla volta.
+;;passo - ~ PC.8056 ~ Premi un tasto qualsiasi, per esempio 1. ~ Il programma si ferma e torni al monitor. ~ LEGGI trova il tasto, TASTO aspetta il rilascio e l'FF riporta al monitor.
+;;mate Il computer non conosce le lettere: per lui ogni lettera è un numero, il suo codice ASCII. La C è 67 in decimale, cioè 43 in esadecimale; la I è 73 = 49. Il display invece vuole sapere quali segmenti accendere: un byte con un bit per segmento (bit 7 = punto, bit 6 = A … bit 0 = G). Per passare dall'uno all'altro serve una tabella: il programma toglie 20 al codice (la tabella parte dallo spazio, che ha codice 20) e usa il risultato come posizione nella tabella. Lì trova il disegno della lettera.
+;;pratica È lo stesso metodo che usano tutti i dispositivi con un display: il testo resta in codice ASCII, comodo da scrivere e da confrontare, e solo alla fine una tabella lo trasforma nel disegno da mostrare. Le minuscole diventano maiuscole togliendo 20 (in ASCII la a è 61, la A è 41). Sul display a 7 segmenti alcune lettere vengono bene, altre solo approssimate (K, M, V, W, X, Z). I servizi del monitor non toccano BC, DE e HL, quindi B (il contatore dell'attesa), DE (la fine della striscia) e HL (la finestra) restano al sicuro.
 SEGM:    equ 0x004C         ; servizio: mostra 6 byte di segmenti da (HL)
 PAUSA:   equ 0x0043         ; servizio: aspetta A x 10 ms
 TASTO:   equ 0x0046         ; servizio: aspetta un tasto premuto e lasciato
 LEGGI:   equ 0x0049         ; servizio: A = tasto premuto ora, oppure FF
+STRISCIA: equ 0x8400        ; qui il programma prepara i segmenti da mostrare
          org 0x8000
-inizio:  ld hl,testo        ; HL punta all'inizio del testo
+; --- 1. traduzione: da lettere ASCII a segmenti, nella striscia in 8400
+inizio:  ld de,STRISCIA     ; DE = dove scrivo il prossimo disegno
+         call spazi         ; 6 spazi prima della frase
+         ld hl,testo        ; HL = la prima lettera della frase
+traduci: ld a,(hl)          ; A = codice ASCII della lettera
+         or a               ; il byte 00 segna la fine della frase
+         jr z,finito
+         cp 0x61            ; minuscola? (da a = 61 ...
+         jr c,maiusc
+         cp 0x7B            ; ... a z = 7A)
+         jr nc,maiusc
+         sub 0x20           ; sì: diventa maiuscola (a 61 -> A 41)
+maiusc:  sub 0x20           ; la tabella parte dallo spazio (codice 20)
+         cp 0x40            ; fuori tabella?
+         jr c,cerca
+         xor a              ; sì: la tratto come uno spazio
+cerca:   push hl            ; metto da parte la posizione nella frase
+         ld hl,tabella
+         ld c,a
+         ld b,0
+         add hl,bc          ; HL = tabella + posizione della lettera
+         ld a,(hl)          ; A = disegno della lettera (segmenti)
+         pop hl             ; riprendo la posizione nella frase
+         ld (de),a          ; scrivo il disegno nella striscia
+         inc de
+         inc hl             ; prossima lettera
+         jr traduci
+finito:  push de            ; DE = dove finisce la frase nella striscia
+         call spazi         ; 6 spazi dopo la frase
+         pop de
+; --- 2. scorrimento: mostro 6 byte alla volta, spostando la finestra
+mostra:  ld hl,STRISCIA     ; HL = inizio della finestra
 passo:   call SEGM          ; mostro i 6 byte da HL in poi
          ld b,25            ; 25 giri da 10 ms = un quarto di secondo
 attesa:  ld a,1
@@ -27,12 +53,30 @@ attesa:  ld a,1
          jr nz,esci         ; un tasto: esco
          djnz attesa        ; altrimenti continuo ad aspettare
          inc hl             ; la finestra avanza di una lettera
-         ld a,l
-         cp fine_testo & 0xFF ; sono arrivato in fondo?
+         ld a,l             ; sono arrivato alla fine della frase?
+         cp e
          jr nz,passo        ; no: prossimo passo
-         jr inizio          ; sì: ricomincio da capo
+         ld a,h
+         cp d
+         jr nz,passo
+         jr mostra          ; sì: ricomincio da capo
 esci:    call TASTO         ; aspetto che il tasto venga lasciato
          rst 0x38           ; torno al monitor
-testo:   defb 0,0,0,0,0,0   ; 6 spazi prima
-         defb 0x37,0x4F,0x0E,0x0E,0x7E ; H E L L O
-fine_testo: defb 0,0,0,0,0,0 ; 6 spazi dopo
+; --- sottoprogramma: scrive 6 spazi (00) da DE in poi
+spazi:   ld b,6
+         xor a
+spazio:  ld (de),a
+         inc de
+         djnz spazio
+         ret
+; --- tabella dei segmenti per i codici ASCII da 20 a 5F (bit 6 = A ... bit 0 = G)
+tabella: defb 0x00,0xA0,0x22,0x00,0x5B,0x00,0x00,0x02 ; spazio ! " # $ % & '
+         defb 0x4E,0x78,0x00,0x00,0x80,0x01,0x80,0x25 ; ( ) * + , - . /
+         defb 0x7E,0x30,0x6D,0x79,0x33,0x5B,0x5F,0x70 ; 0 1 2 3 4 5 6 7
+         defb 0x7F,0x7B,0x09,0x09,0x00,0x09,0x00,0x65 ; 8 9 : ; < = > ?
+         defb 0x7D,0x77,0x1F,0x4E,0x3D,0x4F,0x47,0x5E ; @ A B C D E F G
+         defb 0x37,0x06,0x3C,0x57,0x0E,0x76,0x15,0x7E ; H I J K L M N O
+         defb 0x67,0x73,0x05,0x5B,0x0F,0x3E,0x1C,0x2A ; P Q R S T U V W
+         defb 0x37,0x3B,0x6D,0x4E,0x13,0x78,0x62,0x08 ; X Y Z [ \ ] ^ _
+; --- la frase, in codici ASCII, finita da un byte 00
+testo:   defb 0x43,0x49,0x41,0x4F,0 ; C I A O e 00 = fine
