@@ -182,3 +182,25 @@ PPTC051LFBN-RC,12
 
 Contenuto: 6 display SC39-11EWA (dei SURKWA Mouser ne aveva solo 2 a magazzino), MAX7219, 2 EEPROM (la seconda è il ricambio e porta il totale sopra i 75 EUR della spedizione gratuita), SRAM, i cinque integrati 74HCT/HCU, presa USB-C, fusibile PTC, zoccoli Mill-Max per gli integrati e le 12 strip femmina che fanno da zoccolo ai display.
 Totale circa 75-80 EUR IVA esclusa, circa 90-95 EUR con IVA. Prima di pagare controlla nel carrello che ogni riga sia "disponibile" e che i codici siano stati riconosciuti.
+
+## Riepilogo carrello Farnell Italia (alternativa al carrello A)
+
+Tutto tranne la CPU Z80 (eBay/AliExpress), il quarzo e i 1N5819 (li hai già). Su it.farnell.com apri
+**Ordine rapido > Incolla un elenco** e incolla le righe del file [ordini/farnell_ordine.txt](ordini/farnell_ordine.txt)
+(codice Farnell, virgola, quantità). Disponibilità controllata il 17/12/2026 per quasi tutte le righe.
+
+Sostituzioni rispetto allo schema (stessa piedinatura, vanno bene perché la CPU Z84C00 è CMOS):
+
+- U7: **SN74LVC244AN** (3006217) al posto di SN74HCT244N, che Farnell non vende più in DIP.
+- U5: **CD74AC139E** (3006305) al posto di CD74HCT139E, che Farnell non ha in DIP.
+
+Quantità minime imposte da Farnell: pulsanti B3F-1000 a multipli di 10 (30 per 21), fusibile PTC 5 pezzi,
+resistenze 10 pezzi per valore, zoccoli 24 e 20 pin 10 pezzi, zoccoli 16 e 14 pin 5 pezzi. La SRAM ha poche
+scorte (15 pezzi il 17/12). Il condensatore KEMET 1457699 (100 nF) è in arretrato fino ad aprile 2027:
+nel file c'è il Vishay 1141777.
+
+Non nel file (da prendere su Amazon, vedi sopra): diodo 1N4148, LED 3 mm, strip di pin, distanziali M2,5.
+
+Totale indicativo circa 110 EUR IVA esclusa (circa 135 EUR con IVA), spedizione gratuita sopra 50 EUR.
+Attenzione: dal 1/7/2026 Farnell chiede una partita IVA UE; senza, l'ordine può subire ritardi o essere rifiutato.
+Se succede, usa il carrello Mouser (A).
