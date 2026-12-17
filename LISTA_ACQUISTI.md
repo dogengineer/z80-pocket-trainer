@@ -199,7 +199,7 @@ resistenze 10 pezzi per valore, zoccoli 24 e 20 pin 10 pezzi, zoccoli 16 e 14 pi
 scorte (15 pezzi il 17/12). Il condensatore KEMET 1457699 (100 nF) è in arretrato fino ad aprile 2027:
 nel file c'è il Vishay 1141777.
 
-Non nel file (da prendere su Amazon, vedi sopra): diodo 1N4148, LED 3 mm, strip di pin, distanziali M2,5.
+Non nel file (codice Farnell non trovato, da prendere su Amazon o Mouser, vedi sopra): diodo 1N4148, LED 3 mm, strip di pin 1 x 8, distanziali M2,5 e le 12 strip femmina 1 x 5 alte 8,5 mm per i display (Sullins PPTC051LFBN-RC, su Mouser).
 
 Totale indicativo circa 110 EUR IVA esclusa (circa 135 EUR con IVA), spedizione gratuita sopra 50 EUR.
 Attenzione: dal 1/7/2026 Farnell chiede una partita IVA UE; senza, l'ordine può subire ritardi o essere rifiutato.
