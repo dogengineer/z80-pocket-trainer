@@ -189,10 +189,10 @@ Tutto tranne la CPU Z80 (eBay/AliExpress), il quarzo e i 1N5819 (li hai già). S
 **Ordine rapido > Incolla un elenco** e incolla le righe del file [ordini/farnell_ordine.txt](ordini/farnell_ordine.txt)
 (codice Farnell, virgola, quantità). Disponibilità controllata il 17/12/2026 per quasi tutte le righe.
 
-Sostituzioni rispetto allo schema (stessa piedinatura, vanno bene perché la CPU Z84C00 è CMOS):
+Sostituzioni rispetto allo schema (stessa piedinatura):
 
-- U7: **SN74LVC244AN** (3006217) al posto di SN74HCT244N, che Farnell non vende più in DIP.
-- U5: **CD74AC139E** (3006305) al posto di CD74HCT139E, che Farnell non ha in DIP.
+- U7: **CD74HCT244E** (3119307), stesso 74HCT244 di Texas Instruments con un altro prefisso (lo SN74HCT244N in DIP Farnell non lo vende più). Scorte basse: se è esaurito, comprane uno su Mouser (SN74HCT244N). Non usare SN74LVC244AN: è per 3,3 V.
+- U5: **CD74AC139E** (3006305) al posto di CD74HCT139E, che Farnell non ha in DIP: va bene a 5 V perché i suoi ingressi arrivano dalla Z84C00, che è CMOS.
 
 Quantità minime imposte da Farnell: pulsanti B3F-1000 a multipli di 10 (30 per 21), fusibile PTC 5 pezzi,
 resistenze 10 pezzi per valore, zoccoli 24 e 20 pin 10 pezzi, zoccoli 16 e 14 pin 5 pezzi. La SRAM ha poche
