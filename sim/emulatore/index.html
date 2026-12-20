@@ -20,7 +20,10 @@ header p{margin:0;color:var(--mut);max-width:70ch}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr) minmax(0,1fr);grid-template-areas:"info centro side";gap:20px;padding-block:14px 40px;align-items:start}
 .info{grid-area:info;display:grid;gap:14px}.centro{grid-area:centro;display:grid;gap:14px}main>.side{grid-area:side}
 @media(max-width:1180px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"centro info" "side info"}}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);grid-template-areas:"centro" "side" "info"}}
+@media(max-width:860px){
+main{display:flex;flex-direction:column;gap:14px}main>section.info,main>section.centro,main>section.side{display:contents}
+/* telefono, in colonna: scheda, esempi, guida, registri e fasi, porta, memoria, programma in EEPROM */
+.pcb{order:1}#tEs{order:2}#guida{order:3}#cRegs{order:4}#faseBox{order:5}#busDet{order:6}#didBox{order:7}#cPorta{order:8}#cMem{order:9}#tProg{order:10}}
 .guida{border:2px solid var(--acc)}
 .scelte{margin:10px 0}.scelte input{font:16px "Red Hat Mono",monospace;padding:6px 8px;border-radius:8px;border:1px solid var(--mut);background:var(--bg);color:inherit}
 .scelte input[type=number]{width:6.5em}.scelte input[type=text]{width:100%;box-sizing:border-box;margin-top:4px}.scelte .op{font:700 20px "Red Hat Mono",monospace;align-self:center}
@@ -135,7 +138,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 </header>
 <main>
 <section class="info">
-  <div class="card">
+  <div class="card" id="cRegs">
     <h2>Registri dello Z80</h2>
     <div class="didbar">
       <label class="chk"><input type="checkbox" id="didOn"> Modalità didattica</label>
@@ -168,7 +171,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
     <h3 class="gh">Diario delle istruzioni (la più recente in alto)</h3>
     <ol class="diario" id="diario" reversed></ol>
   </div>
-  <div class="card">
+  <div class="card" id="cPorta">
     <h2 id="portaTit">Porta di uscita (74HCT273)</h2>
     <div class="bits" id="bits"></div>
     <p class="hint" id="max"></p>
@@ -197,7 +200,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
     <p class="hint">Diagramma dei tempi della fase che stai guardando, come nel datasheet dello Z80.</p>
     <div class="busdia" id="busDia"></div>
   </div>
-  <div class="card">
+  <div class="card" id="cMem">
     <h2>Memoria</h2>
     <label for="addr">Indirizzo (esadecimale)</label>
     <input id="addr" value="9000" maxlength="4">
@@ -1396,6 +1399,7 @@ function caricaEsempio(manuale) {
   impostaDidattica(true);
   $("gTitolo").textContent = `Guida: ${e.titolo}`;
   $("gVuoto").hidden = true; $("gPasso").hidden = false;
+  $("tEs").open = false;   // chiudo la tendina degli esempi: resta spazio per leggere la guida
   vaiPasso(0);
   if (matchMedia("(max-width:1180px)").matches) $("guida").scrollIntoView({behavior: "smooth", block: "nearest"});
 }
