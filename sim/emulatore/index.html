@@ -232,7 +232,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
     </div>
     <div class="row" style="align-items:center">
       <label for="vel" style="margin:0">Velocità</label>
-      <select id="vel" style="width:auto">
+      <select id="vel" style="width:auto" autocomplete="off">
         <option value="1">reale (4 MHz)</option>
         <option value="0.1">1/10</option>
         <option value="0.001">1/1000</option>
@@ -310,7 +310,7 @@ window.schedaEmulata = s;   // per le prove automatiche
 const $ = id => document.getElementById(id);
 const hx = (v, n=2) => v.toString(16).toUpperCase().padStart(n, "0");
 const ESEMPIO = [0x3E,0x42,0x32,0x00,0x90,0x76];
-let inPausa = false, ultimo = performance.now(), binFile = null, credito = 0;
+let inPausa = false, ultimo = performance.now(), binFile = null, credito = 0, cambiatiLenti = new Set();
 
 // --- display: 6 cifre SVG, segmenti A-G e DP
 const SEG = { a:"M14 6h32l-5 6H19z", b:"M48 8v32l-6-4V13z", c:"M48 44v32l-6-5V48z", d:"M14 78h32l-5-6H19z",
@@ -426,7 +426,8 @@ function disegna() {
     ["IX",r.ix,4],["IY",r.iy,4],["SP",r.sp,4],["PC",r.pc,4], p8("I", r.i), p8("R", r.r),
     p8("A'", r.afPrime >> 8), p8("F'", r.afPrime), p8("B'", r.bcPrime >> 8), p8("C'", r.bcPrime), p8("D'", r.dePrime >> 8), p8("E'", r.dePrime), p8("H'", r.hlPrime >> 8), p8("L'", r.hlPrime)];
   const insieme = fase ? fase.cambiati : did.cambiati, letti = (fase ? fase.letti : did.letti) || new Set();
-  const cm = n => !did.on ? "" : (letti.has(n) || (n === "flag" && letti.has("F")) ? " letto" : "") +
+  const lenti = !did.on && !fase && $("vel").value[0] === "i";   // 10 o 1 istruzione al secondo: coloro cosa cambia
+  const cm = n => lenti ? (cambiatiLenti.has(n) || (n === "flag" && cambiatiLenti.has("F")) ? " cambio" : "") : !did.on ? "" : (letti.has(n) || (n === "flag" && letti.has("F")) ? " letto" : "") +
     (insieme.has(n) || (n === "flag" && insieme.has("F")) ? " cambio" : "");
   $("legenda").hidden = !did.on;
   const NOMI = {IX: "registro indice IX", IY: "registro indice IY", SP: "stack pointer: la cima dello stack", PC: "contatore di programma: la prossima istruzione", I: "registro delle interruzioni", R: "registro di rinfresco (refresh)"};
@@ -1004,7 +1005,10 @@ function giro(ora) {
   rilasci(ora);
   if (!inPausa && v[0] === "i") {          // modalità lenta: istruzioni intere
     credito += dt * Number(v.slice(1));
-    while (credito >= 1) { s.cpu.step(); credito--; }
+    while (credito >= 1) {
+      const prima = fotografia(); s.cpu.step(); credito--;
+      cambiatiLenti = differenze(prima, fotografia()).cambiati;   // per colorare i registri che cambiano
+    }
   } else if (!inPausa && did.on && !reale()) { avanzaFasi(ora); eseguiDidattico(dt * Number(v)); }
   else if (!inPausa) s.esegui(dt * Number(v));
   disegna(); controllaGuida();
