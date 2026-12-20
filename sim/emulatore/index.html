@@ -1666,14 +1666,14 @@ for (const id of ["esN1", "esN2"]) $(id).addEventListener("change", () => { $(id
   const bordo = (n, dx, dy) => { const kx = dx ? (n.w / 2) / Math.abs(dx) : 1e9, ky = dy ? (n.h / 2) / Math.abs(dy) : 1e9, k = Math.min(kx, ky); return {x: n.x + dx * k, y: n.y + dy * k}; };
   const W = 860, H = 560, OX = 40;
   const arcoD = ([da, a, , curva]) => {
-    if (da === a) { const n = c(da), x = n.x, y = n.y - NH / 2; return [`M${x - 26} ${y} C${x - 26} ${y - 44} ${x + 26} ${y - 44} ${x + 26} ${y}`, x, y - 40]; }
+    if (da === a) { const n = c(da), x = n.x, y = n.y - NH / 2; return [`M${x - 26} ${y} L${x - 26} ${y - 12} C${x - 26} ${y - 46} ${x + 26} ${y - 46} ${x + 26} ${y - 12} L${x + 26} ${y}`, x, y - 42]; }
     let p = c(da), q = c(a);
     // dal riquadro di gruppo esco in verticale sopra lo stato di arrivo
     if (da === "G") p = {...p, x: q.x - (a === "passo" ? 25 : 0)}; if (a === "G") q = {...q, x: p.x + 25};
     if (da === "G" || a === "G") { const xx = da === "G" ? p.x : q.x, y1 = da === "G" ? Gb.y + Gb.h : p.y - NH / 2, y2 = da === "G" ? q.y - NH / 2 : Gb.y + Gb.h;
       return [`M${xx} ${y1} L${xx} ${y2}`, xx + (a === "passo" ? -6 : 6), (y1 + y2) / 2 + 4, a === "passo" ? "end" : "start"]; }
     if (da === "fermo" && a === "avvio") { const s0 = {x: p.x - NW / 2, y: p.y}, e0 = {x: q.x - NW / 2, y: q.y}; return [`M${s0.x} ${s0.y} L${-18} ${s0.y} Q${-28} ${s0.y} ${-28} ${s0.y - 10} L${-28} ${e0.y + 10} Q${-28} ${e0.y} ${-18} ${e0.y} L${e0.x} ${e0.y}`, -14, 300, "middle"]; }
-    if (da === "reg" && a === "ind") { const s0 = {x: p.x, y: p.y + NH / 2}, e0 = {x: q.x + 30, y: q.y + NH / 2}; return [`M${s0.x} ${s0.y} C${s0.x} ${s0.y + 30} ${e0.x} ${e0.y + 30} ${e0.x} ${e0.y}`, (s0.x + e0.x) / 2, s0.y + 36]; }
+    if (da === "reg" && a === "ind") { const s0 = {x: p.x - 40, y: p.y + NH / 2}, e0 = {x: q.x + 30, y: q.y + NH / 2}; const yb = s0.y + 22; return [`M${s0.x} ${s0.y} L${s0.x} ${yb - 8} Q${s0.x} ${yb} ${s0.x - 8} ${yb} L${e0.x + 8} ${yb} Q${e0.x} ${yb} ${e0.x} ${yb - 8} L${e0.x} ${e0.y}`, (s0.x + e0.x) / 2, yb + 15]; }
     if ((da === "ind" && a === "dat") || (da === "dat" && a === "ind")) { const o = da === "ind" ? -8 : 8, x1 = p.x + Math.sign(q.x - p.x) * NW / 2, x2 = q.x - Math.sign(q.x - p.x) * NW / 2;
       return [`M${x1} ${p.y + o} L${x2} ${q.y + o}`, (x1 + x2) / 2, p.y + o + (o < 0 ? -6 : 16)]; }
     const dx = q.x - p.x, dy = q.y - p.y, P = bordo(p, dx, dy), Q = bordo(q, -dx, -dy);
