@@ -226,7 +226,8 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 .fwdet .racc{margin:6px 0;line-height:1.6}.fwdet .racc b{color:var(--acc)}
 .fwdet .scheda{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}.fwdet .scheda>summary{cursor:pointer;font-weight:600;color:var(--mut)}
 .fwdet .row{margin-top:6px}.fwdet .b{min-height:36px;padding:0 12px;font-size:14px}
-.fwed{display:grid;grid-template-columns:auto minmax(0,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);height:60vh;min-height:320px}
+.fwedbox{height:60vh;min-height:320px;overflow:hidden;border-radius:10px}
+.fwed{display:grid;grid-template-columns:auto minmax(0,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);height:100%;width:100%;transform-origin:0 0}
 .fwnum{margin:0;padding:8px 6px 8px 8px;text-align:right;color:var(--mut);font:13px/1.5 "Red Hat Mono",monospace;overflow:hidden;user-select:none;border-right:1px solid var(--line);white-space:pre}
 .fwed textarea{border:0;border-radius:0;margin:0;padding:8px 10px;font:13px/1.5 "Red Hat Mono",monospace;resize:none;background:transparent;color:inherit;white-space:pre;overflow:auto;height:100%;width:100%;tab-size:9;outline:none}
 .fwesito{margin-top:10px;font-size:15px}.fwesito:empty{display:none}
@@ -297,8 +298,10 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
   .fwsub::-webkit-scrollbar{display:none}
   .fwsub button{flex:none}
   .fwbarra select,#fwVel{font-size:16px}
-  .fwed{height:65vh}
-  .fwed textarea,.fwnum{font-size:16px;line-height:1.5}
+  .fwedbox{height:68vh}
+  .fwed textarea,.fwnum,.fwed #fwSotto{font-size:16px;line-height:1.5}
+  .fwed textarea,.fwed #fwSotto{padding-left:8px;padding-right:8px}.fwed #fwSotto>div{margin:0 -8px;padding:0 8px}
+  .fwnum{padding-left:4px;padding-right:4px}
   .fwlst{max-height:62vh}
   .fwdet{margin-left:0}
 }
@@ -308,12 +311,18 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 .fwlegmod[hidden]{display:none}.fwlegmod{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 8px;font-size:13.5px}.fwlegmod i{display:inline-block;width:14px;height:14px;border-radius:3px;background:#f2711c;margin-left:6px}.fwlegmod i.rif{background:#ffe27a}
 .fwarea{position:relative;min-width:0;height:100%;overflow:hidden}
 .fwsotto{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-#fwSotto{position:relative;will-change:transform}#fwSotto .mk{position:absolute;left:0;right:0;background:light-dark(#fde3cf,#4a2a12);border-left:3px solid #f2711c}
+#fwSotto{position:relative;will-change:transform;box-sizing:border-box;margin:0;padding:8px 10px;font:13px/1.5 "Red Hat Mono",monospace;white-space:pre;tab-size:9;color:transparent}
+#fwSotto>div{margin:0 -10px;padding:0 10px}
+#fwSotto .mk{background:light-dark(#fde3cf,#4a2a12);box-shadow:inset 3px 0 0 #f2711c}
+.fwed.acapo textarea,.fwed.acapo #fwSotto{white-space:pre-wrap;overflow-wrap:anywhere}
+.fwnum>div{overflow:hidden}
+.edopz{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 0 8px;font-size:14px}
+.edopz .dim{display:inline-flex;align-items:center;gap:4px}.edopz .dim button{min-width:40px;min-height:34px;padding:0 8px;font-size:14px}.edopz .dim span{min-width:3.2em;text-align:center;font-family:"Red Hat Mono",monospace;font-size:13px;color:var(--mut)}
 .fwarea textarea{position:relative;background:transparent}
 .fwnum .mk{color:#f2711c;font-weight:700}
 .fwnum .av{color:#c89b00;font-weight:700}.fwnum .er{color:#fff;background:#e5484d;border-radius:3px;font-weight:700;padding:0 2px}
-#fwSotto .mk.av{background:light-dark(#fff3c4,#3d3410);border-left-color:#e0b400}
-#fwSotto .mk.er{background:light-dark(#fdd8d8,#4a1616);border-left-color:#e5484d}
+#fwSotto .mk.av{background:light-dark(#fff3c4,#3d3410);box-shadow:inset 3px 0 0 #e0b400}
+#fwSotto .mk.er{background:light-dark(#fdd8d8,#4a1616);box-shadow:inset 3px 0 0 #e5484d}
 /* righello accanto alla barra di scorrimento, come in VS Code */
 .fwed{grid-template-columns:auto minmax(0,1fr) 14px}
 .righello{position:relative;border-left:1px solid var(--line);background:light-dark(#f3f3f3,#191919);cursor:pointer;touch-action:none;min-height:0}
@@ -656,11 +665,15 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
           <li>Hai pasticciato? <b>«Torna all'originale»</b> rimette il monitor di prima.</li>
         </ol></details>
         <p class="hint fwlegmod" id="fwLegEd" hidden><i class="mk"></i> righe diverse dal monitor originale: <span id="fwLegEdN"></span></p>
-        <div class="fwed">
+        <div class="edopz">
+          <label class="chk"><input type="checkbox" id="edAcapo"> Righe lunghe a capo</label>
+          <span class="dim">Testo <button class="b" id="edMeno" aria-label="Testo più piccolo">A−</button><span id="edDim">100%</span><button class="b" id="edPiu" aria-label="Testo più grande">A+</button></span>
+        </div>
+        <div class="fwedbox"><div class="fwed">
           <pre class="fwnum" id="fwNum" aria-hidden="true"></pre>
           <div class="fwarea"><div class="fwsotto" aria-hidden="true"><div id="fwSotto"></div></div><textarea id="fwTxt" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Sorgente del monitor"></textarea></div>
           <div class="righello" id="fwRigEd" aria-hidden="true" title="Mappa del file: arancione = righe modificate, rosso = errori, giallo = zone delicate. Tocca per andarci."></div>
-        </div>
+        </div></div>
         <div class="edbarra" id="fwBarra" aria-live="polite"></div>
         <div class="row">
           <button class="b p" id="fwAssembla">Assembla e prova</button>
@@ -2467,11 +2480,11 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   const finestra = el => el.scrollHeight > el.clientHeight ? [el.scrollTop / el.scrollHeight, el.clientHeight / el.scrollHeight] : [0, 0];
   const rigEd = $("fwRigEd"), rigSt = $("fwRigSt");
   function righelloEd() {
-    const n = txt.value.split("\n").length, seg = [];
-    for (const [a, b] of gruppi(cambiateEd)) seg.push([a / n, (b - a + 1) / n, "", a === b ? `riga ${a + 1} modificata` : `righe ${a + 1}–${b + 1} modificate`, a + 1]);
+    const H = txt.scrollHeight || 1, y = k => yRiga(k) / H, alto = (a, b) => (yRiga(b + 1) - yRiga(a)) / H, seg = [];
+    for (const [a, b] of gruppi(cambiateEd)) seg.push([y(a), alto(a, b), "", a === b ? `riga ${a + 1} modificata` : `righe ${a + 1}–${b + 1} modificate`, a + 1]);
     const av = []; avvEd.forEach((m, k) => av[k] = 1);
-    for (const [a, b] of gruppi(av)) seg.push([a / n, (b - a + 1) / n, "avv", `riga ${a + 1}: ${avvEd.get(a)}`, a + 1]);
-    errEd.forEach((m, k) => seg.push([k / n, 1 / n, "err", `riga ${k + 1}: ${m}`, k + 1]));
+    for (const [a, b] of gruppi(av)) seg.push([y(a), alto(a, b), "avv", `riga ${a + 1}: ${avvEd.get(a)}`, a + 1]);
+    errEd.forEach((m, k) => seg.push([y(k), alto(k, k), "err", `riga ${k + 1}: ${m}`, k + 1]));
     segniRighello(rigEd, seg, finestra(txt));
   }
   function vistaRighello(el, sc) { const b = el.querySelector("b"); if (!b) return; const [t, h] = finestra(sc); b.style.top = t * 100 + "%"; b.style.height = h * 100 + "%"; }
@@ -2808,11 +2821,21 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   const txt = $("fwTxt"), num = $("fwNum");
   let salvaTimer = 0;
   let cambiateEd = [], segnaTimer = 0, errEd = new Map(), avvEd = new Map(), controllato = null;
+  // dietro il testo c'è una copia invisibile, riga per riga: dà i colori di sfondo e,
+  // con le righe a capo, l'altezza vera di ogni riga (per i numeri a sinistra)
+  const sotto = $("fwSotto"), edBox = txt.closest(".fwed");
   function numeri() {
-    const n = txt.value.split("\n").length; let h = "";
-    for (let k = 1; k <= n; k++) h += errEd.has(k - 1) ? `<span class="er">${k}</span>\n` : avvEd.has(k - 1) ? `<span class="av">${k}</span>\n` : cambiateEd[k - 1] ? `<span class="mk">${k}</span>\n` : k + "\n";
-    num.innerHTML = h; num.scrollTop = txt.scrollTop;
+    const r = txt.value.split("\n"), n = r.length, cl = k => errEd.has(k) ? "er" : avvEd.has(k) ? "av" : cambiateEd[k] ? "mk" : "";
+    let h = "";
+    for (let k = 0; k < n; k++) { const c = cl(k); h += `<div${c ? ` class="mk${c === "mk" ? "" : " " + c}"` : ""}>${escF(r[k]) || " "}</div>`; }
+    if (txt.clientWidth) sotto.style.width = txt.clientWidth + "px";
+    sotto.innerHTML = h; sotto.style.transform = `translateY(${-txt.scrollTop}px)`;
+    const acapo = edBox.classList.contains("acapo") && txt.clientWidth, figli = sotto.children; let g = "";
+    for (let k = 0; k < n; k++) { const c = cl(k), t = c ? `<span class="${c}">${k + 1}</span>` : k + 1; g += acapo ? `<div style="height:${figli[k].offsetHeight}px">${t}</div>` : t + "\n"; }
+    num.innerHTML = g; num.scrollTop = txt.scrollTop;
   }
+  const yRiga = k => { const f = sotto.children; if (!f.length) return 0; return k < f.length ? f[k].offsetTop : f[f.length - 1].offsetTop + f[f.length - 1].offsetHeight; };
+  function rigaDaY(y) { const f = sotto.children; let a = 0, b = f.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (f[m].offsetTop <= y) a = m; else b = m - 1; } return a; }
   // --- controllo mentre scrivi: assemblo in silenzio e segno errori e zone delicate
   function controllaOra() {
     const testo = txt.value; if (testo === controllato) return; controllato = testo;
@@ -2852,14 +2875,27 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     righe.sort((a, b) => a - b); const [k] = rigaCursore();
     const dopo = righe.find(r => r > k) ?? righe[0]; if (dopo !== undefined) vaiRigaEditor(dopo + 1);
   });
-  function disegnaEd() {
-    const lh = parseFloat(getComputedStyle(txt).lineHeight) || 19.5, top = parseFloat(getComputedStyle(txt).paddingTop) || 8;
-    let h = "";
-    const n = txt.value.split("\n").length;
-    for (let k = 0; k < n; k++) { const c = errEd.has(k) ? " er" : avvEd.has(k) ? " av" : cambiateEd[k] ? "" : null; if (c !== null) h += `<div class="mk${c}" style="top:${top + k * lh}px;height:${lh}px"></div>`; }
-    $("fwSotto").innerHTML = h; $("fwSotto").style.transform = `translateY(${-txt.scrollTop}px)`;
-    numeri(); righelloEd(); barra();
+  function disegnaEd() { numeri(); righelloEd(); barra(); }
+  // righe a capo e dimensione del testo (ricordate nel browser). La dimensione si fa
+  // rimpicciolendo tutto il riquadro: così il carattere resta 16 px e l'iPhone non fa lo zoom
+  const SCALE = [0.6, 0.7, 0.8, 0.9, 1, 1.15, 1.3];
+  const ED = {acapo: telefono(), scala: telefono() ? 0.8 : 1};
+  try { const v = JSON.parse(localStorage.getItem("z80pt-editor") || "null"); if (v) Object.assign(ED, v); } catch {}
+  function vistaEd(salva) {
+    edBox.classList.toggle("acapo", !!ED.acapo); $("edAcapo").checked = !!ED.acapo;
+    const f = ED.scala; edBox.style.transform = f === 1 ? "" : `scale(${f})`;
+    edBox.style.width = edBox.style.height = f === 1 ? "" : 100 / f + "%";
+    $("edDim").textContent = Math.round(f * 100) + "%";
+    $("edMeno").disabled = f <= SCALE[0]; $("edPiu").disabled = f >= SCALE[SCALE.length - 1];
+    if (salva) try { localStorage.setItem("z80pt-editor", JSON.stringify(ED)); } catch {}
+    disegnaEd(); vistaRighello(rigEd, txt);
   }
+  $("edAcapo").addEventListener("change", () => { const k = rigaDaY(txt.scrollTop); ED.acapo = $("edAcapo").checked; vistaEd(true); txt.scrollTop = yRiga(k); });
+  const passoScala = d => { const k = rigaDaY(txt.scrollTop), i = SCALE.indexOf(ED.scala); ED.scala = SCALE[Math.max(0, Math.min(SCALE.length - 1, (i < 0 ? 4 : i) + d))]; vistaEd(true); txt.scrollTop = yRiga(k); };
+  $("edMeno").addEventListener("click", () => passoScala(-1));
+  $("edPiu").addEventListener("click", () => passoScala(1));
+  let largo = 0;
+  new ResizeObserver(() => { if (txt.clientWidth && txt.clientWidth !== largo) { largo = txt.clientWidth; disegnaEd(); } }).observe(txt);
   // righe colorate dietro il testo dell'editor
   function segna() {
     const righe = txt.value.replace(/\r/g, "").split("\n");
@@ -2878,7 +2914,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   // passando col mouse su una riga con errore compare il messaggio
   txt.addEventListener("mousemove", e => {
     const lh = parseFloat(getComputedStyle(txt).lineHeight) || 19.5, top = parseFloat(getComputedStyle(txt).paddingTop) || 8;
-    const k = Math.floor((e.offsetY - top + txt.scrollTop) / lh), m = errEd.get(k) ?? avvEd.get(k);
+    const k = rigaDaY(e.offsetY + txt.scrollTop), m = errEd.get(k) ?? avvEd.get(k);
     const t = m ? `Riga ${k + 1}: ${m}` : ""; if (txt.title !== t) txt.title = t;
   });
   attivaRighello(rigEd, txt, r => vaiRigaEditor(r));
@@ -2888,8 +2924,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const r = txt.value.split("\n"); n = Math.max(1, Math.min(n, r.length));
     let a = 0; for (let k = 0; k < n - 1; k++) a += r[k].length + 1;
     txt.focus({preventScroll: true}); txt.setSelectionRange(a, a + r[n - 1].length);
-    const lh = parseFloat(getComputedStyle(txt).lineHeight) || 19.5;
-    txt.scrollTop = (n - 1) * lh - txt.clientHeight / 3; num.scrollTop = txt.scrollTop;
+    txt.scrollTop = yRiga(n - 1) - txt.clientHeight / 3; num.scrollTop = txt.scrollTop;
     txt.closest(".fwed").scrollIntoView({block: "nearest", behavior: "smooth"});
   }
   function modificaRiga(i) {
@@ -3208,7 +3243,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     if (sv) { const Mm = modello(sv); if (!Mm.a.errori.length && !controlli(Mm).err.length) { fwMio = Mm.a.bin; FW.srcMio = sv; FW.Mmio = Mm; FW.provato = sv; FW.binProvato = Mm.a.bin; } }
     const v = localStorage.getItem("z80pt-fw-vista"); if (SOTTO[v]) mostraSotto(v);
   } catch { txt.value = ORIG; }
-  segna(); aggiornaScarica(); righeHTML(); riempiVai(); ricalcolaBp(); leggiFacile();
+  vistaEd(false); segna(); aggiornaScarica(); righeHTML(); riempiVai(); ricalcolaBp(); leggiFacile();
   if (telefono()) $("fwCome").open = false;
 }
 // schede in alto: emulatore, macchina a stati e firmware condividono la stessa scheda (display e tasti)
