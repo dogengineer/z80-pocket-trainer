@@ -223,6 +223,8 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 .fwdet{grid-column:1/-1;margin:4px 0 8px 22px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;font:15px/1.5 "Red Hat Text",sans-serif;cursor:auto}
 .fwdet h4{margin:0 0 4px;font:700 16px "Red Hat Display",sans-serif}.fwdet p{margin:4px 0}.fwdet .dove{font:13px "Red Hat Mono",monospace;color:var(--mut)}
 .fwdet pre{background:var(--bg);border-radius:8px;padding:6px 8px;margin:6px 0;font:12.5px/1.45 "Red Hat Mono",monospace;white-space:pre-wrap}
+.fwdet .racc{margin:6px 0;line-height:1.6}.fwdet .racc b{color:var(--acc)}
+.fwdet .scheda{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}.fwdet .scheda>summary{cursor:pointer;font-weight:600;color:var(--mut)}
 .fwdet .row{margin-top:6px}.fwdet .b{min-height:36px;padding:0 12px;font-size:14px}
 .fwed{display:grid;grid-template-columns:auto minmax(0,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);height:60vh;min-height:320px}
 .fwnum{margin:0;padding:8px 6px 8px 8px;text-align:right;color:var(--mut);font:13px/1.5 "Red Hat Mono",monospace;overflow:hidden;user-select:none;border-right:1px solid var(--line);white-space:pre}
@@ -2412,16 +2414,126 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   });
   $("fwTrad").addEventListener("change", () => { FW.trad = $("fwTrad").checked; const st = lst.scrollTop; righeHTML(); lst.scrollTop = st; });
 
+  // --- spiegazione discorsiva di una riga, nel suo contesto
+  const ROUT = {
+    rientro: "il punto in cui il monitor riprende il comando quando il tuo programma incontra un byte FF: salva tutti i registri per poterteli mostrare e toglie le trappole del passo-passo",
+    avvio: "la partenza del monitor dopo l'accensione o il RESET: prepara lo stack, azzera le sue variabili, accende il display e fa scorrere la scritta",
+    principale: "il giro principale del monitor: aggiorna il display, aspetta un tasto e decide che cosa fare in base al tasto premuto",
+    pr_tasto: "il punto in cui il monitor aspetta un tasto e decide che cosa fare",
+    cifra: "la parte che gestisce i tasti 0-F: fa entrare la cifra da destra nell'indirizzo o nel byte",
+    scrivi_cifra: "il punto in cui il byte che stai scrivendo viene salvato in memoria",
+    cifra_ind: "la parte che aggiunge una cifra all'indirizzo mostrato",
+    t_addr: "la risposta al tasto ADDR: passa al modo in cui scrivi l'indirizzo",
+    t_data: "la risposta al tasto DATA: passa al modo in cui scrivi il contenuto della cella",
+    t_modo: "il pezzo comune ad ADDR e DATA che cambia il modo del monitor",
+    t_next: "la risposta al tasto NEXT: passa alla cella successiva, o al registro successivo",
+    next_reg: "il passaggio al registro successivo quando il display mostra i registri",
+    t_run: "la risposta a RUN tenuto premuto: fa partire il tuo programma a piena velocità",
+    t_passo: "la risposta a RUN premuto una volta: prepara l'esecuzione di una sola istruzione (passo-passo)",
+    errore: "il punto che scrive «Err» sul display quando il passo-passo non si può fare",
+    pc_da_memoria: "un piccolo sottoprogramma che decide da quale indirizzo far partire il tuo programma",
+    ammesso: "un controllo del passo-passo: dice se in una certa cella si può mettere una trappola FF (solo in RAM e non dentro l'istruzione stessa)",
+    riprendi: "il pezzo che rimette nei registri i valori del tuo programma e gli ripassa il comando",
+    analizza: "un sottoprogramma del passo-passo: guarda l'istruzione da eseguire e calcola quanto è lunga e dove potrebbe saltare",
+    lung_base: "il calcolo della lunghezza di un'istruzione, usando la tabella tab_lung",
+    aggiorna: "il pezzo che prepara le 6 cifre del display (indirizzo e dato, oppure nome e valore di un registro) e le manda al MAX7219",
+    attendi_tasto: "il sottoprogramma che aspetta che premi un tasto, conta quanto lo tieni premuto (per capire «RUN tenuto») e aspetta che lo lasci",
+    leggi_tasto: "il sottoprogramma che guarda la tastiera una volta sola: accende una riga di tasti alla volta e controlla le colonne",
+    s_mostra: "il servizio MOSTRA (0040h) per i tuoi programmi: scrive HL e A sul display",
+    s_pausa: "il servizio PAUSA (0043h): aspetta A volte 10 millesimi di secondo",
+    s_tasto: "il servizio TASTO (0046h): aspetta un tasto e restituisce il suo codice in A",
+    s_leggi: "il servizio LEGGI (0049h): dice in A quale tasto è premuto adesso, o FF se nessuno",
+    s_segm: "il servizio SEGM (004Ch): accende sul display 6 cifre di segmenti scelti dal tuo programma",
+    presenta: "la scritta che scorre all'accensione, una cifra alla volta, che si interrompe se premi un tasto",
+    max_init: "l'accensione del MAX7219, il chip che comanda il display: gli dice quante cifre usare e quanto devono essere luminose",
+    max_scrivi: "il sottoprogramma che manda un comando al MAX7219: un numero di registro (in B) e un valore (in C)",
+    max_8bit: "il sottoprogramma che manda 8 bit al MAX7219, uno alla volta, muovendo i fili DIN e CLK",
+    mostra: "il pezzo che manda al display le 6 cifre preparate in memoria (da DISP in poi)",
+    testo: "un sottoprogramma che copia 6 byte di segmenti (una scritta) nella zona del display e la mostra",
+    byte_hex: "il sottoprogramma che trasforma un byte nelle due cifre esadecimali da mostrare sul display",
+    cifra_seg: "la conversione di una cifra da 0 a F nei segmenti che la disegnano, presa dalla tabella font",
+    pausa10: "il sottoprogramma che fa aspettare circa 10 millesimi di secondo contando a vuoto: dà il tempo a tutto il monitor",
+    font: "la tabella che dice quali segmenti accendere per disegnare le cifre da 0 a F",
+    tab_reg: "la tabella dei registri da mostrare: per ognuno il nome sul display e dove è stato salvato",
+    txt_run: "la scritta « run» mostrata quando tieni premuto RUN", txt_err: "la scritta «Err»", txt_halt: "la scritta «HALt» per l'istruzione HALT",
+    txt_nome: "la scritta che scorre all'accensione", tab_lung: "la tabella delle lunghezze delle istruzioni, usata dal passo-passo",
+  };
+  const DOMANDA = {z: ["è uguale a", "vale zero"], nz: ["è diverso da", "non vale zero"], c: ["è più piccolo di", null], nc: ["è maggiore o uguale a", null]};
+  const FLAGBIT = {z: [0x40, 1], nz: [0x40, 0], c: [0x01, 1], nc: [0x01, 0], m: [0x80, 1], p: [0x80, 0], pe: [0x04, 1], po: [0x04, 0]};
+  function racconto(i) {
+    const M = FW.M, p = M.parti[i], O = p.ops, o = O.map(x => x.toLowerCase()), R = M.routine[i], P = [];
+    const inf = M.a.righe[i], L = inf && inf.byte ? inf.byte.length : 0;
+    const dopo = inf ? M.riga.get(inf.ind + L) : undefined, rN = k => k !== undefined ? `riga ${k + 1}` : "riga successiva";
+    const dove = et => { const k = M.et[et]; return k !== undefined ? `«${et}» (riga ${k + 1})` : `«${et}»`; };
+    const qui = inPausa && i === FW.pcRiga && FW.quale, r = s.cpu.regs, f = r.f;
+    const dsc = x => ROUT[x] && x !== R ? `, cioè ${ROUT[x]}` : "";
+    // salto verso un punto della stessa routine: si dice «torna indietro» o «salta avanti»
+    const verso = x => { const k = M.et[x]; if (k === undefined || M.routine[k] !== R) return `salta a ${dove(x)}${dsc(x)}`; return k <= i ? `torna indietro a ${dove(x)} e ripete quel pezzo` : `salta avanti a ${dove(x)}, saltando le righe in mezzo`; };
+    if (R && ROUT[R] && (p.et !== R || !p.mn)) P.push(`Questa riga fa parte di «${R}», ${ROUT[R]}.`);
+    else if (p.et && ROUT[p.et]) P.push(`Qui comincia «${p.et}»: ${ROUT[p.et]}.`);
+    const cond = O.length === 2 && FLAGBIT[o[0]] ? o[0] : null, dest = O[O.length - 1];
+    // il confronto subito prima, per trasformare il flag in una domanda
+    let domanda = "";
+    if (cond && p.prima) {
+      const q = p.prima, qo = q.ops.map(x => x.toLowerCase());
+      const bello = x => /^0x[0-9a-f]+$/i.test(x) ? x.slice(2).toUpperCase() + "h" : x;
+      if (q.mn === "cp" && DOMANDA[cond]) domanda = `«A ${DOMANDA[cond][0]} ${bello(q.ops[0])}?»`;
+      else if (q.mn === "or" && qo[0] === "a" && DOMANDA[cond] && DOMANDA[cond][1]) domanda = `«A ${DOMANDA[cond][1]}?»`;
+      else if (q.mn === "or" && q.prima && q.prima.mn === "ld" && /^[bdh]$/.test((q.prima.ops[1] || "").toLowerCase()) && (cond === "z" || cond === "nz")) { const cp = {b: "BC", d: "DE", h: "HL"}[q.prima.ops[1].toLowerCase()]; domanda = `«${cp} ${cond === "z" ? "è arrivato" : "non è ancora arrivato"} a zero?»`; }
+      else if ((q.mn === "dec" || q.mn === "inc") && (cond === "z" || cond === "nz")) domanda = `«${q.ops[0].toUpperCase()} ${cond === "z" ? "è arrivato" : "non è ancora arrivato"} a zero?»`;
+      else if (q.mn === "and" && (cond === "z" || cond === "nz")) domanda = `«${cond === "z" ? "dopo il filtro AND non resta nessun bit acceso" : "dopo il filtro AND resta almeno un bit acceso"}?»`;
+      else if (q.mn === "bit" && (cond === "z" || cond === "nz")) domanda = `«il bit ${q.ops[0]} di ${q.ops[1].toUpperCase()} è ${cond === "z" ? "spento" : "acceso"}?»`;
+    }
+    switch (p.mn) {
+      case "call":
+        P.push(`${cond ? `Prima controlla una condizione${domanda ? `, in pratica ${domanda}` : ` (${COND[cond]})`}: solo se la risposta è sì fa quello che segue. ` : ""}Qui il monitor ha bisogno di un lavoro che sta scritto altrove, in ${dove(dest)}${dsc(dest)}. Invece di ripetere quelle istruzioni le «chiama»: lo Z80 si annota sullo stack che poi dovrà tornare alla ${rN(dopo)}, e salta lì. Quando ${dest} finisce con RET, si riprende dalla ${rN(dopo)}.`); break;
+      case "jp": case "jr":
+        if (/^\(/.test(o[0])) { P.push(`Qui il programma salta a un indirizzo che non è scritto nell'istruzione: lo prende dal registro ${O[0].slice(1, -1).toUpperCase()}. È il modo per saltare a un punto che si conosce solo mentre il programma gira.`); break; }
+        if (cond) P.push(`Questo è un bivio. ${domanda ? `La domanda è ${domanda}: la risposta sta nel flag ${cond.replace("n", "").toUpperCase()}, acceso o spento dall'istruzione appena prima.` : `Lo Z80 guarda il flag ${cond.replace("n", "").toUpperCase()}: salta ${COND[cond]}.`} Se la risposta è sì ${verso(dest)}; se è no non salta e continua con la ${rN(dopo)}.`);
+        else P.push(`Qui il programma non va alla riga sotto: ${verso(dest)}.${p.mn === "jr" ? " JR è un salto «vicino»: occupa solo 2 byte." : ""}`);
+        break;
+      case "djnz": P.push(`È la fine di un ciclo che si ripete, e B fa da contatore. A ogni giro lo Z80 toglie 1 da B: se B non è ancora zero torna a ${dove(dest)} e rifà il giro; quando B arriva a zero esce dal ciclo e continua con la ${rN(dopo)}.`); break;
+      case "ret": P.push(cond ? `È un'uscita anticipata da «${R}»${domanda ? `: la domanda è ${domanda}` : ` (${COND[cond]})`}. Se la risposta è sì, «${R}» finisce subito e lo Z80 torna a chi l'aveva chiamata; se è no continua con la ${rN(dopo)}.`
+        : `Qui finisce «${R}». Lo Z80 riprende dallo stack l'indirizzo che la CALL aveva messo da parte e torna lì, cioè alla riga subito dopo quella CALL.`); break;
+      case "push": P.push(`Il valore di ${O[0].toUpperCase()} servirà ancora, ma il monitor sta per usare questi registri per altro. Allora lo mette da parte sullo stack, una pila in RAM; più avanti lo riprenderà con POP ${O[0].toUpperCase()}.`); break;
+      case "pop": P.push(`Riprende dallo stack un valore messo da parte prima con PUSH e lo rimette in ${O[0].toUpperCase()}. Lo stack è come una pila di piatti: si riprende sempre l'ultimo appoggiato, quindi i POP vanno nell'ordine inverso dei PUSH.`); break;
+      case "cp": P.push(`Qui il monitor fa una domanda: confronta A con ${nomeOp(O[0], M)}. A non cambia; si accendono o si spengono solo i flag, che la riga dopo userà per decidere: Z acceso vuol dire «sono uguali», C acceso vuol dire «A è più piccolo».`); break;
+      case "out": P.push(`Qui lo Z80 manda un byte fuori dal chip, alla porta di uscita (il 74HCT273). I bit 0-4 di quel byte scelgono quale riga della tastiera attivare, i bit 5-7 muovono i fili DIN, CLK e LOAD che parlano col MAX7219 del display. In questa riga il byte è ${nomeOp(O[1], M)}.`); break;
+      case "in": P.push(`Qui lo Z80 legge dall'esterno, dalla porta di ingresso (il 74HCT244): i 4 bit bassi sono le 4 colonne della tastiera, e un bit a 0 vuol dire «c'è un tasto premuto in questa colonna».`); break;
+      case "equ": P.push(`Questa riga non diventa byte nella EEPROM: dà soltanto un nome al numero ${p.args}. ${p.cm ? `Serve a questo: ${p.cm}. ` : ""}Ovunque nel sorgente compare ${p.et}, l'assemblatore mette quel numero.`); break;
+      case "defb": case "db": case "defw": case "dw": case "defs": case "ds": P.push(`Questi byte non sono istruzioni da eseguire: sono dati che il monitor legge quando gli servono${R && ROUT[R] ? ` (fanno parte di «${R}»)` : ""}. Lo Z80 non deve mai arrivarci con il PC, altrimenti li scambierebbe per istruzioni.`); break;
+      case "org": P.push(`Dice all'assemblatore che il codice che segue va messo a partire dall'indirizzo ${p.args}. Per il monitor è 0000, perché lo Z80 all'accensione comincia proprio da lì.`); break;
+      case "": break;
+      default: {
+        const tr = traduci(p, M);
+        if (tr) P.push(`In pratica: ${tr}.`);
+        const varb = O.map(x => /^\((\w+)\)$/.exec(x)).find(m => m && m[1] in M.equ);
+        if (varb) P.push(`${varb[1]} è una variabile del monitor: una cella di RAM (${hx(valore(varb[1], M), 4)}) in cui il monitor si ricorda ${M.equ[varb[1]] ? `questo: ${M.equ[varb[1]]}` : "un valore"}.`);
+      }
+    }
+    if (p.cm && p.mn !== "equ") P.push(`Chi ha scritto il monitor ci ha messo questa nota: «${p.cm}».`);
+    if (!p.mn && p.et) P.push(`Questa riga dà solo un nome, «${p.et}», all'indirizzo della prima istruzione qui sotto, così le altre righe possono saltarci o chiamarla senza sapere il numero esatto.`);
+    // valori veri, se lo Z80 è fermo proprio qui
+    if (qui && p.mn && !DIRETTIVE.has(p.mn)) {
+      const reg8 = {a: r.a, b: r.bc >> 8, c: r.bc & 255, d: r.de >> 8, e: r.de & 255, h: r.hl >> 8, l: r.hl & 255};
+      const usati = [...new Set(o.join(",").match(/\b(af|bc|de|hl|sp|ix|iy|[abcdehl])\b/g) || [])].filter(x => !(cond && x === o[0]) && x !== "af");
+      const val = x => x.length === 1 ? hx(reg8[x]) : hx(r[x], 4);
+      let v = `<b>Lo Z80 è fermo proprio qui</b>: è la prossima istruzione che eseguirà.`;
+      if (usati.length) v += ` Adesso ${usati.map(x => `${x.toUpperCase()} vale ${val(x)}`).join(", ")}.`;
+      if (cond) { const [m, b] = FLAGBIT[cond], si = ((f & m) ? 1 : 0) === b; v += ` Il flag ${cond.replace("n", "").toUpperCase()} adesso vale ${f & m ? 1 : 0}, quindi ${p.mn === "ret" ? (si ? "uscirà da qui" : "non uscirà") : p.mn === "call" ? (si ? "farà la chiamata" : "non farà la chiamata") : (si ? `salterà a «${dest}»` : "non salterà")}.`; }
+      if (p.mn === "djnz") v += ` B adesso vale ${hx(r.bc >> 8)}: ${(r.bc >> 8) === 1 ? "diventerà 0, quindi il ciclo finisce" : "dopo il DEC non sarà zero, quindi rifà il giro"}.`;
+      if (p.mn === "cp") { const n = valore(O[0], M) ?? reg8[o[0]]; if (n !== undefined && n !== null) v += ` A (${hx(r.a)}) ${r.a === n ? "è uguale a" : r.a < n ? "è più piccolo di" : "è più grande di"} ${hx(n & 255)}: dopo questa riga Z sarà ${r.a === n ? 1 : 0} e C sarà ${r.a < n ? 1 : 0}.`; }
+      P.push(v);
+    }
+    return P;
+  }
   // spiegazione completa di una riga
   function dettaglio(i) {
     const M = FW.M, p = M.parti[i], inf = M.a.righe[i], byte = inf && inf.byte ? inf.byte : [], d = DIZ[p.mn], istr = p.mn && !DIRETTIVE.has(p.mn);
     let h = `<div class="fwdet"><h4>Riga ${i + 1}${p.et ? ` · etichetta «${escF(p.et)}»` : ""}</h4>`;
     if (byte.length) h += `<p class="dove">indirizzo ${hx(inf.ind, 4)} · byte ${byte.slice(0, 16).map(b => hx(b)).join(" ")}${byte.length > 16 ? " …" : ""} (${byte.length} byte nella EEPROM)</p>`;
-    if (M.routine[i] && M.routine[i] !== p.et) h += `<p class="dove">fa parte di «${escF(M.routine[i])}»</p>`;
-    if (p.mn) h += `<p><b>In parole semplici:</b> ${escF(traduci(p, M))}.</p>`;
-    else if (p.et) h += `<p>Questa riga dà solo un nome, «${escF(p.et)}», all'indirizzo ${hx(inf ? inf.ind : 0, 4)}: è la prima istruzione qui sotto. Le altre righe possono saltarci o chiamarla usando questo nome.</p>`;
-    if (p.cm) h += `<p><b>Commento nel sorgente:</b> ${escF(p.cm)}</p>`;
-    if (d) h += `<h4 style="margin-top:10px">L'istruzione ${p.mn.toUpperCase()}</h4><p><b>${escF(d[0])}.</b> ${escF(d[1])}</p><p><b>Flag:</b> ${escF(d[2])}</p><p><b>Esempio:</b></p><pre>${escF(d[3])}</pre>`;
+    h += racconto(i).map(x => `<p class="racc">${x.includes("<b>") ? x : escF(x).replace(/«([^»]+)»/g, (m, n) => n in M.et ? `«<span class="lab" data-l="${escF(n)}">${escF(n)}</span>»` : m)}</p>`).join("");
+    if (d) h += `<details class="scheda"><summary>Scheda dell'istruzione ${p.mn.toUpperCase()}: flag ed esempio</summary><p><b>${escF(d[0])}.</b> ${escF(d[1])}</p><p><b>Flag:</b> ${escF(d[2])}</p><p><b>Esempio:</b></p><pre>${escF(d[3])}</pre></details>`;
     if (istr && byte.length >= 2 && !/^(jr|djnz)$/.test(p.mn) && byte.length <= 4) h += `<p class="hint">Il primo byte (${hx(byte[0])}${[0xCB,0xDD,0xED,0xFD].includes(byte[0]) ? " " + hx(byte[1]) : ""}) dice allo Z80 che cosa fare; ${byte.length - ([0xCB,0xDD,0xED,0xFD].includes(byte[0]) ? 2 : 1) === 2 ? "gli ultimi due sono un numero da 16 bit scritto al contrario: prima la metà bassa, poi quella alta" : "il resto è il numero da usare"}.</p>`;
     h += `<div class="row">` + (istr && byte.length ? `<button class="b" data-az="bp">${FW.bpRighe.has(i) ? "Togli il breakpoint" : "● Breakpoint qui"}</button>` : "") +
       `<button class="b" data-az="mod">✎ Modifica questa riga</button><button class="b" data-az="chiudi">Chiudi</button></div></div>`;
@@ -2436,7 +2548,9 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   lst.addEventListener("click", e => {
     const r = e.target.closest(".fr"); if (!r) return; const i = Number(r.dataset.i);
     const az = e.target.closest("[data-az]");
+    if (!az && e.target.closest(".fwdet") && !e.target.closest(".lab")) return;
     if (az) { e.stopPropagation(); if (az.dataset.az === "bp") { cambiaBp(i); apriDettaglio(i); apriDettaglio(i); } else if (az.dataset.az === "mod") modificaRiga(i); else apriDettaglio(i); return; }
+    const ld = e.target.closest(".fwdet .lab"); if (ld) { e.stopPropagation(); vaiEtichetta(ld.dataset.l); return; }
     if (e.target.closest(".fwdet")) return;
     if (e.target.classList.contains("bp")) { cambiaBp(i); return; }
     const l = e.target.closest(".lab"); if (l) { vaiEtichetta(l.dataset.l); return; }
