@@ -28,7 +28,8 @@ script se ne accorgerebbe. Alla fine deve dire
 
 ## 2. Emulatore
 
-Apri `sim/emulatore/index.html` con Firefox o Chrome (doppio clic). Scegli il
+Apri `sim/emulatore/index.html` con Firefox o Chrome (doppio clic), oppure
+usalo online: <https://dogengineer.github.io/z80-pocket-trainer/>. Scegli il
 programma (firmware di collaudo, l'esempio della guida `3E 42 32 00 90 76`,
 byte scritti a mano o un file `.bin`) e premi **Carica e accendi**.
 

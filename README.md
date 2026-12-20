@@ -1,5 +1,7 @@
 # Z80 Pocket Trainer, rev. A
 
+**Prova l'emulatore nel browser:** [dogengineer.github.io/z80-pocket-trainer](https://dogengineer.github.io/z80-pocket-trainer/)
+
 Microcomputer didattico a 8 bit basato sullo Zilog Z80, ispirato ai sistemi di fine anni '70. Si programma in linguaggio macchina dalla tastiera esadecimale, senza un computer collegato.
 
 ## Caratteristiche
@@ -21,6 +23,7 @@ Microcomputer didattico a 8 bit basato sullo Zilog Z80, ispirato ai sistemi di f
 - `z80_pocket_trainer.kicad_dru`: regole DRC aggiuntive (USB-C a passo fine)
 - `gerber_JLCPCB_z80_pocket_trainer.zip`: Gerber e forature pronti per JLCPCB
 - `produzione/jlcpcb_pcba/`: BOM e CPL per farsi montare i componenti da JLCPCB, con la guida passo passo
+- `sim/`: prove digitali prima della produzione (verifica collegamenti, emulatore, firmware monitor, esempi): istruzioni in [sim/README.md](sim/README.md)
 - `case/`: case stampabile in 3D (OpenSCAD + STL pronti), con display a raso, finestre su Z80 ed EEPROM (vano per power bank opzionale): istruzioni in [case/README.md](case/README.md)
 
 Stato verifiche: ERC 0 errori, DRC 0 errori e 0 collegamenti mancanti.

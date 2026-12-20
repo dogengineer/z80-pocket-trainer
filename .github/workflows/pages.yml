@@ -1,0 +1,41 @@
+# Pubblica l'emulatore (sim/emulatore) su GitHub Pages
+# a ogni modifica su main. Indirizzo:
+# https://dogengineer.github.io/z80-pocket-trainer/
+name: Emulatore su GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "sim/emulatore/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepara la pagina
+        run: |
+          mkdir sito
+          cp sim/emulatore/index.html sim/emulatore/z80-emulator.js \
+             sim/emulatore/scheda.js sim/emulatore/LICENZA-z80-emulator.txt sito/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: sito
+      - id: deploy
+        uses: actions/deploy-pages@v4
