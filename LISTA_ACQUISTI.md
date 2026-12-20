@@ -1,4 +1,4 @@
-# Lista componenti da acquistare - Z80 Pocket Trainer rev. A
+# Lista componenti da acquistare - Z80 Pocket Trainer rev. B
 
 Quantità esatte per una scheda, con i negozi dove comprarli (link controllati il 13/12/2026).
 Prezzi indicativi IVA inclusa: i prezzi degli integrati sono letti dal sito Farnell (su Mouser sono simili); quelli Amazon ed eBay
@@ -147,6 +147,34 @@ Pulsanti: i kit "10 altezze x 20 pezzi" non bastano (servono 21 pulsanti uguali)
 | Rif. | Qtà | Descrizione | Dove comprare | Note |
 | --- | --- | --- | --- | --- |
 | | 5 | PCB 120 x 100 mm, 2 strati, 1,6 mm | [JLCPCB](https://jlcpcb.com) | Minimo 5 pezzi; carica il file gerber_JLCPCB_z80_pocket_trainer.zip. Le schede oltre 100 x 100 mm costano un po' più del prezzo promo |
+
+## Rev. B: programmatore EEPROM (schedina sotto la scheda)
+
+Componenti in più per la rev. B (controllati il 20/12/2026; prezzi indicativi, da verificare nel carrello).
+Se non monti la schedina, della rev. B servono solo R18 (10k, già nel kit) e niente altro: J3 si può lasciare vuoto.
+
+| Rif. | Qtà | Descrizione | Codice | Dove comprare | Prezzo indicativo |
+| --- | --- | --- | --- | --- | --- |
+| J3 (principale) | 1 | Pettine maschio 2 x 20 passo 2,54 dritto | qualsiasi (es. Amphenol 10129381-940002BLF) | Mouser, Amazon (strip 2 x 40 da tagliare) | 1-2 EUR |
+| R18 (principale) | 1 | Resistenza 10k 1/4 W | | kit resistenze | - |
+| U1 | 1 | Seeed Studio XIAO ESP32-C3 (con le sue strip di pin) | Seeed 113991054 | Mouser, DigiKey ([Farnell 4060379](https://it.farnell.com/seeed-studio/113991054/development-board-risc-arduino/dp/4060379)) o Amazon | 5-8 EUR |
+| U2, U3 | 2 | Espansore 16 I/O SPI, DIP-28 stretto | Microchip MCP23S17-E/SP | Mouser ([Farnell 1292238](https://it.farnell.com/microchip/mcp23s17-e-sp/ic-16bit-i-o-expander-spi-23s17/dp/1292238)) | 2-3 EUR l'uno |
+| U4 | 1 | 4 buffer tre stati HCT, DIP-14 | TI SN74HCT125N | Mouser | circa 0,70 EUR |
+| J1 | 1 | Femmina 2 x 20 a basso profilo (circa 4,6 mm) | Samtec CES-120-01-L-D | Mouser, DigiKey | 6-9 EUR |
+| RN1 | 1 | Rete 4 resistenze 10k bussate, SIP-5 | Bourns 4605X-101-103LF | Mouser | circa 0,30 EUR |
+| R1, R2 | 2 | 10k 1/4 W | | kit resistenze | - |
+| R3 | 1 | 1k 1/4 W | | kit resistenze | - |
+| R4 | 1 | 2k (o 2,2k) 1/4 W | | kit resistenze | - |
+| R5 | 1 | 330 ohm 1/4 W | | kit resistenze | - |
+| C1-C3 | 3 | 100 nF ceramico passo 5 mm | | kit condensatori | - |
+| C4 | 1 | 10 uF elettrolitico passo 2 mm | | kit condensatori | - |
+| D1 | 1 | 1N5819 | | li hai già | - |
+| JP1 | 1 | Strip 1 x 2 maschio + ponticello | | kit strip/ponticelli | - |
+| | 2 | Viti M2,5 x 6 mm per fissare la schedina al fondo | | kit viti | - |
+| PCB | 5 | Schedina programmatore (circa 62 x 52 mm) | JLCPCB, Gerber `programmatore/gerber_JLCPCB_programmatore.zip` | JLCPCB | 5-10 EUR |
+
+Totale in più: circa 30-40 EUR. Con la rev. B il programmatore T48 non serve più: anche la prima scrittura del monitor
+su una EEPROM vuota si fa con la schedina, perché lo Z80 viene fermato e non deve eseguire nulla.
 
 ## Attrezzi
 

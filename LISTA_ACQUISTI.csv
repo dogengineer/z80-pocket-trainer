@@ -27,3 +27,15 @@ Meccanica,H1-H4,4,"Distanziali M2,5 M-F 8-10 mm + viti + dadi",Generico,Amazon,B
 PCB,,5,"PCB 120 x 100 mm, 2 strati, 1,6 mm",JLCPCB,JLCPCB,,https://jlcpcb.com,15-25,Gerber nel progetto
 Attrezzi,,1,Programmatore EEPROM,XGecu T48,,,,0,Ce l'hai gia'
 Attrezzi,,1,Alimentatore USB-C 5 V e cavo,Generico,,,,0,Caricatore da telefono
+Rev. B principale,J3,1,"Pettine maschio 2 x 20 passo 2,54",qualsiasi,Mouser/Amazon,,,1-2,Saldato dal lato saldature
+Rev. B principale,R18,1,"Resistenza 10k",,kit,,,0,Pull-up /WE EEPROM
+Rev. B programmatore,U1,1,"Seeed XIAO ESP32-C3",Seeed 113991054,Mouser/DigiKey/Amazon,4060379,https://it.farnell.com/seeed-studio/113991054/development-board-risc-arduino/dp/4060379,5-8,Codice Farnell solo riferimento
+Rev. B programmatore,"U2,U3",2,"Espansore 16 I/O SPI DIP-28",Microchip MCP23S17-E/SP,Mouser,1292238,https://it.farnell.com/microchip/mcp23s17-e-sp/ic-16bit-i-o-expander-spi-23s17/dp/1292238,4-6 per 2,Codice Farnell solo riferimento
+Rev. B programmatore,U4,1,"4 buffer tre stati HCT DIP-14",TI SN74HCT125N,Mouser,,,0.70,
+Rev. B programmatore,J1,1,"Femmina 2 x 20 basso profilo",Samtec CES-120-01-L-D,Mouser/DigiKey,,,6-9,Misurare altezza (alt_connettore nel case)
+Rev. B programmatore,RN1,1,"Rete 4 x 10k bussata SIP-5",Bourns 4605X-101-103LF,Mouser,,,0.30,
+Rev. B programmatore,"R1,R2,R3,R4,R5",5,"10k x2, 1k, 2k, 330 ohm",,kit,,,0,
+Rev. B programmatore,"C1,C2,C3,C4",4,"100 nF x3, 10 uF",,kit,,,0,
+Rev. B programmatore,"D1,JP1",2,"1N5819, strip 1x2 + ponticello",,gia' tuo / kit,,,0,
+Rev. B programmatore,,2,"Viti M2,5 x 6",,kit,,,0,
+Rev. B programmatore,,5,"PCB schedina programmatore",JLCPCB,JLCPCB,,https://jlcpcb.com,5-10,programmatore/gerber_JLCPCB_programmatore.zip

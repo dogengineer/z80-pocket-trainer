@@ -64,6 +64,7 @@ ingombri = [
   ["R15", "R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal", [114.5, 59.45, 117.5, 69.17]],
   ["R16", "R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal", [59.25, 4.5, 68.97, 7.5]],
   ["R17", "R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal", [59.25, 0.9, 68.97, 3.9]],
+  ["R18", "R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal", [18.95, 52.3, 28.67, 55.3]],
   ["SW1", "SW_PUSH_6mm", [78.5, 51.0, 88.0, 58.5]],
   ["SW2", "SW_PUSH_6mm", [88.5, 51.0, 98.0, 58.5]],
   ["SW3", "SW_PUSH_6mm", [98.5, 51.0, 108.0, 58.5]],
@@ -95,4 +96,25 @@ ingombri = [
   ["U8", "DIP-24_W7.62mm_Socket_LongPads", [84.42, 82.48, 115.53, 93.14]],
   ["U9", "DIP-14_W7.62mm_Socket_LongPads", [58.41, 18.98, 76.82, 29.64]],
   ["Y1", "Crystal_HC49-4H_Vertical", [65.84, 11.67, 72.24, 17.33]],
+];
+prog_contorno = [[1.0, 73.0], [7.1, 73.0], [7.1, 85.5], [63.5, 85.5], [63.5, 33.0], [1.0, 33.0]];  // contorno della schedina
+prog_fori = [[59.5, 37.0], [20.0, 36.0]];  // H1, H2 della schedina
+prog_xiao = [1.62, 51.98, 22.62, 69.78];  // modulo XIAO ESP32C3 (USB-C verso X = 0)
+prog_ingombri = [
+  ["C1", "C_Disc_D5.0mm_W2.5mm_P5.00mm", [16.0, 70.45, 19.0, 77.55]],
+  ["C2", "C_Disc_D5.0mm_W2.5mm_P5.00mm", [60.0, 54.95, 63.0, 62.05]],
+  ["C3", "C_Disc_D5.0mm_W2.5mm_P5.00mm", [42.0, 39.95, 45.0, 47.05]],
+  ["C4", "CP_Radial_D5.0mm_P2.00mm", [49.75, 40.25, 55.25, 45.75]],
+  ["D1", "D_DO-41_SOD81_P10.16mm_Horizontal", [3.15, 34.4, 16.01, 37.6]],
+  ["JP1", "PinHeader_1x02_P2.54mm_Vertical", [55.73, 44.68, 59.27, 50.77]],
+  ["R1", "R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal", [3.45, 47.7, 13.17, 50.7]],
+  ["R2", "R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal", [3.45, 44.5, 13.17, 47.5]],
+  ["R3", "R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal", [3.45, 41.3, 13.17, 44.3]],
+  ["R4", "R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal", [3.45, 38.1, 13.17, 41.1]],
+  ["R5", "R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal", [44.95, 47.5, 54.67, 50.5]],
+  ["RN1", "R_Array_SIP5", [24.9, 34.94, 38.26, 38.06]],
+  ["U1", "XIAO_ESP32C3_THT", [-0.18, 51.58, 23.02, 70.18]],
+  ["U2", "DIP-28_W7.62mm", [23.47, 65.83, 59.55, 75.56]],
+  ["U3", "DIP-28_W7.62mm", [23.47, 52.83, 59.55, 62.56]],
+  ["U4", "DIP-14_W7.62mm", [23.47, 40.33, 41.77, 50.06]],
 ];

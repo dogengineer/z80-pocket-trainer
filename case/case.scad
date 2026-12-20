@@ -1,7 +1,7 @@
 // =====================================================================
-//  Z80 Pocket Trainer rev. A - case stampabile in 3D (OpenSCAD)
+//  Z80 Pocket Trainer rev. B - case stampabile in 3D (OpenSCAD)
 // =====================================================================
-//  Parti:  coperchio, fondo, tasti (21 cappucci), prova (pezzo di prova)
+//  Parti:  coperchio, fondo, sportellino, tasti (21 cappucci), prova (pezzo di prova)
 //  Le posizioni dei componenti arrivano da quote_pcb.scad, generato da
 //  genera_quote.py leggendo il file della PCB: non vanno scritte a mano.
 //
@@ -16,7 +16,7 @@ include <quote_pcb.scad>
 
 /* [Cosa mostrare] */
 // tutto = montato; esploso = parti separate in verticale; le altre = una parte sola, gia' orientata per la stampa
-parte = "tutto"; // [tutto, esploso, sezione, coperchio, fondo, tasti, prova]
+parte = "tutto"; // [tutto, esploso, sezione, coperchio, fondo, sportellino, tasti, prova]
 // mostra una PCB finta con i componenti (solo per tutto/esploso)
 mostra_pcb = true;
 
@@ -37,6 +37,16 @@ lunghezza_distanziale = 10;
 lunghezza_vite = 6;
 // spessore della PCB
 spessore_pcb = 1.6;
+
+/* [Programmatore ESP32 sotto la scheda (rev. B)] */
+// true = schedina programmatore innestata sotto la PCB: fondo piu' alto, sportellino e fessura USB-C
+con_programmatore = true;
+// distanza tra le due schede: plastica del maschio 2x20 (2,5) + strip femmina Samtec CES (4,6)
+alt_connettore = 7.1;
+// componenti sotto la schedina: MCP23S17 DIP saldati (max 5,33 mm), XIAO saldato a raso (circa 4,2 mm)
+alt_comp_prog = 5.4;
+// gioco dello sportellino nella sua sede
+gioco_sportellino = 0.2;
 
 /* [Power bank sotto la scheda] */
 con_powerbank = false;
@@ -69,7 +79,7 @@ bordino = 2;
 /* [Scritte] */
 carattere = "Liberation Sans:style=Bold";
 titolo = "Z80 POCKET TRAINER";
-sottotitolo = "rev. A";
+sottotitolo = "rev. B";
 // firma sotto il titolo (lasciala vuota "" per toglierla)
 firma = "Mayer";
 carattere_firma = "Liberation Sans:style=Bold Italic";
@@ -96,10 +106,22 @@ fascia_y = 83.6;    // e comincia qui verso l'alto (display da 84,2)
 
 // spazio sotto la PCB
 spazio_piedini = 3;                              // reofori saldati sotto la PCB
-sotto_pcb = con_powerbank ? powerbank[2] + 0.8 + spazio_piedini : 6;
+sotto_pcb = con_powerbank ? powerbank[2] + 0.8 + spazio_piedini
+          : con_programmatore ? alt_connettore + spessore_pcb + alt_comp_prog + 1 : 6;
 quota_pcb_sotto = -spessore_pcb;
 quota_pavimento = quota_pcb_sotto - sotto_pcb;   // faccia superiore del fondo
 quota_base = quota_pavimento - spessore_fondo;   // appoggio sul tavolo
+
+// schedina programmatore: facce superiore e inferiore
+quota_prog_sopra = quota_pcb_sotto - alt_connettore;
+quota_prog_sotto = quota_prog_sopra - spessore_pcb;
+// sportellino sotto lo XIAO (apertura nel fondo) e fessura per la spina USB-C nella parete sinistra
+apertura_sportellino = [max(int0x() + 1.5, prog_xiao[0] - 1), prog_xiao[1] - 2, prog_xiao[2] + 3.5, prog_xiao[3] + 2.5];
+function int0x() = -gioco_pcb;
+bordo_sportellino = 2;            // battuta tutto intorno all'apertura
+spessore_sportellino = 1;         // il resto del fondo (1 mm) fa da battuta
+usb_prog_cy = (prog_xiao[1] + prog_xiao[3]) / 2;
+usb_prog_cz = quota_prog_sotto - 1.0 - 1.6;   // sotto la PCB dello XIAO, centro della presa (alta 3,2)
 
 // contorni esterno e interno
 ext0 = [-gioco_pcb - parete, -gioco_pcb - parete];
@@ -254,17 +276,33 @@ module fondo() {
             }
             // colonnine sotto i fori della PCB
             for (f = fori) translate([f[0], f[1], quota_pavimento - eps])
-                cylinder(d = 7, h = quota_pcb_sotto - quota_pavimento + eps);
+                cylinder(d = con_programmatore ? 6 : 7, h = quota_pcb_sotto - quota_pavimento + eps);
             // colonnine di appoggio sotto la tastiera (tra i piedini dei pulsanti)
             for (p = appoggi_tastiera()) translate([p[0], p[1], quota_pavimento - eps])
                 cylinder(d = 3.2, h = quota_pcb_sotto - quota_pavimento + eps);
             // guide del power bank
             if (con_powerbank) guide_powerbank();
+            // colonnine della schedina programmatore
+            if (con_programmatore) for (f = prog_fori) translate([f[0], f[1], quota_pavimento - eps])
+                cylinder(d = 6, h = quota_prog_sotto - quota_pavimento + eps);
         }
         // foro per il filetto maschio del distanziale (si autofilettta nella plastica)
         for (f = fori) translate([f[0], f[1], quota_pcb_sotto - 7]) cylinder(d = 2.2, h = 8);
         // USB-C della scheda
         apertura_usb();
+        if (con_programmatore) {
+            // viti autofilettanti M2,5 della schedina
+            for (f = prog_fori) translate([f[0], f[1], quota_pavimento + 0.6]) cylinder(d = 2.2, h = 20);
+            // apertura dello sportellino, con la battuta ribassata da sotto
+            box(apertura_sportellino, quota_base - 1, quota_pavimento + 1);
+            box(allarga(apertura_sportellino, bordo_sportellino), quota_base - 1, quota_base + spessore_sportellino);
+            // incavo per aprirlo con un'unghia
+            translate([(apertura_sportellino[0] + apertura_sportellino[2]) / 2 - 4, apertura_sportellino[3] + bordo_sportellino - 0.5, quota_base - 1])
+                cube([8, 2.5, spessore_sportellino + 1 + 0.6]);
+            // spina USB-C dello XIAO dalla parete sinistra
+            translate([ext0[0] - 1, usb_prog_cy - spina_usb[0] / 2, usb_prog_cz - spina_usb[1] / 2])
+                cube([-ext0[0] + 1 + 3, spina_usb[0], spina_usb[1]]);
+        }
         // presa del power bank
         if (con_powerbank)
             translate([powerbank_pos[0] + powerbank_porta_x - 8, ext0[1] - 1,
@@ -274,8 +312,8 @@ module fondo() {
         for (x = [ext0[0] + 10, ext1[0] - 10], y = [ext0[1] + 10, ext1[1] - 10])
             translate([x, y, quota_base - eps]) cylinder(d = 10.4, h = 0.6);
         // scritta sotto
-        translate([pcb_larg / 2, pcb_alt / 2, quota_base - eps]) mirror([1, 0, 0])
-            scritta("Z80 POCKET TRAINER - rev. A", 5);
+        translate([con_programmatore ? 76 : pcb_larg / 2, pcb_alt / 2, quota_base - eps]) mirror([1, 0, 0])
+            scritta("Z80 POCKET TRAINER - rev. B", con_programmatore ? 3.8 : 5);
     }
 }
 
@@ -292,6 +330,45 @@ module guide_powerbank() {
         translate([p[0] - g - 1.6, p[1] + 8]) cube([1.6, s[1] - 8 + g, 4]);
         translate([p[0] + s[0] + g, p[1] + 8]) cube([1.6, s[1] - 8 + g, 4]);
         translate([p[0] + 6, p[1] + s[1] + g]) cube([s[0] - 12, 1.6, 4]);
+    }
+}
+
+// ----------------------------- SPORTELLINO ---------------------------
+// Piastrina da 1 mm che sta a filo sotto il fondo, con due ganci a scatto sui lati corti.
+// Si apre facendo leva con l'unghia nell'incavo.
+module sportellino() {
+    a = apertura_sportellino; g = gioco_sportellino;
+    lx = a[2] - a[0]; ly = a[3] - a[1];
+    translate([0, 0, quota_base]) {
+        // piastra nella battuta
+        box(allarga(a, bordo_sportellino - g), 0, spessore_sportellino);
+        // ganci: linguette flessibili sui due lati sinistro e destro dell'apertura
+        for (lato = [0, 1]) let(x = lato == 0 ? a[0] + g : a[2] - g - 1.2, dx = lato == 0 ? -1 : 1)
+            translate([x, a[1] + ly / 2 - 4, spessore_sportellino - eps]) {
+                cube([1.2, 8, spessore_fondo - spessore_sportellino + 0.3 + 1.0]);
+                // dentino che si aggancia sopra il pavimento
+                translate([lato == 0 ? -0.6 : 1.2, 0, spessore_fondo - spessore_sportellino + 0.3])
+                    hull() {
+                        cube([0.6, 8, 0.3]);
+                        translate([lato == 0 ? 0.6 : 0, 0, 0.9]) cube([eps, 8, eps]);
+                    }
+            }
+        // scritta
+        translate([(a[0] + a[2]) / 2, (a[1] + a[3]) / 2, -eps]) mirror([1, 0, 0]) scritta("ESP32", 3.5);
+    }
+}
+
+module schedina_finta() {
+    color("darkgreen") translate([0, 0, quota_prog_sotto]) linear_extrude(spessore_pcb)
+        difference() { polygon(prog_contorno); for (f = prog_fori) translate(f) circle(d = 2.7); }
+    // connettore tra le due schede
+    color([0.1, 0.1, 0.1]) translate([0, 0, quota_prog_sopra]) linear_extrude(alt_connettore)
+        hull() for (p = prog_contorno) if (p[1] > 80) translate([p[0], p[1] - 3]) square(0.01);
+    for (c = prog_ingombri) {
+        n = c[1];
+        h = is_in(n, "XIAO") ? 4.2 : is_in(n, "DIP") ? 5.0 : is_in(n, "CP_Radial") ? 5.0 : 2.5;
+        col = is_in(n, "XIAO") ? "silver" : is_in(n, "DIP") ? [0.12, 0.12, 0.12] : "tan";
+        color(col) box(allarga(c[2], -0.6), quota_prog_sotto - h, quota_prog_sotto);
     }
 }
 
@@ -402,12 +479,16 @@ if (parte == "tutto") {
     color([0.35, 0.35, 0.38]) fondo();
     for (t = tasti) color([0.85, 0.55, 0.15]) translate([t[0], t[1], 0]) cappuccio(t[2], sporgenza_di(t));
     if (mostra_pcb) pcb_finta();
+    if (con_programmatore && mostra_pcb) schedina_finta();
+    if (con_programmatore) color([0.25, 0.25, 0.28]) sportellino();
     if (con_powerbank && mostra_pcb) powerbank_finto();
 } else if (parte == "esploso") {
     translate([0, 0, 45]) color([0.93, 0.93, 0.9]) coperchio();
     translate([0, 0, 25]) for (t = tasti) color([0.85, 0.55, 0.15]) translate([t[0], t[1], 0]) cappuccio(t[2], sporgenza_di(t));
     translate([0, 0, -25]) color([0.35, 0.35, 0.38]) fondo();
+    if (con_programmatore) translate([0, 0, -45]) color([0.25, 0.25, 0.28]) sportellino();
     if (mostra_pcb) pcb_finta();
+    if (con_programmatore && mostra_pcb) translate([0, 0, -12]) schedina_finta();
     if (con_powerbank && mostra_pcb) translate([0, 0, -25]) powerbank_finto();
 } else if (parte == "sezione") {
     // taglio all'altezza del centro dei display: si vede il "raso" e un tasto
@@ -420,6 +501,8 @@ if (parte == "tutto") {
     coperchio();                                   // si stampa cosi' com'e' (pareti sul piatto)
 } else if (parte == "fondo") {
     translate([0, 0, -quota_base]) fondo();        // pavimento sul piatto
+} else if (parte == "sportellino") {
+    translate([0, 0, -quota_base]) sportellino();  // piastra sul piatto, ganci verso l'alto
 } else if (parte == "tasti") {
     tasti_per_stampa();
 } else if (parte == "prova") {

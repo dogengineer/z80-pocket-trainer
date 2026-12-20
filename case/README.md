@@ -7,13 +7,14 @@ posizioni reali dei componenti nel file `z80_pocket_trainer.kicad_pcb`.
 
 | | |
 | --- | --- |
-| Misure esterne | 125,4 x 105,4 mm, alto 25,1 mm (35,9 mm se attivi il vano power bank) |
+| Misure esterne | 125,4 x 105,4 mm, alto circa 34,2 mm con il programmatore della rev. B (25,1 mm con `con_programmatore = false`) |
 | Display | coperchio **tutto piatto**: i display sono alzati su zoccoli (strip femmina alte 8,5 mm) e la loro faccia è a raso con il piano |
 | Z80 | finestra sopra la CPU, solo estetica |
 | EEPROM | finestra con 5 mm liberi alle estremità dello zoccolo: si estrae con l'estrattore o con un cacciavite piatto senza aprire il case |
 | Tasti | cappucci stampati con la scritta incisa (0-F, ADDR, DATA, NEXT, RUN, RESET); il RESET sporge meno per non premerlo per sbaglio |
 | Altro | fori per i LED PWR e HALT, fessura per l'header DEBUG, apertura per la spina USB-C |
-| Sotto | fondo basso, 6 mm liberi sotto la PCB. Il vano per un power bank piatto c'è già nel disegno ma è spento: si accende con `con_powerbank = true` |
+| Programmatore (rev. B) | sotto la PCB ci sono 15,1 mm per la schedina con lo XIAO ESP32-C3: due colonnine per avvitarla, uno **sportellino a scatto** nel fondo proprio sotto lo XIAO e una fessura nel fianco sinistro per il cavo USB-C. Si spegne tutto con `con_programmatore = false` |
+| Sotto | senza programmatore restano 6 mm liberi sotto la PCB. Il vano per un power bank piatto c'è già nel disegno ma è spento: si accende con `con_powerbank = true` |
 
 ![Fascia dei display](render/display.png)
 
@@ -25,7 +26,7 @@ posizioni reali dei componenti nel file `z80_pocket_trainer.kicad_pcb`.
 | `quote_pcb.scad` | posizioni dei componenti lette dalla PCB (generato, non modificarlo a mano) |
 | `genera_quote.py` | rilegge la PCB e riscrive `quote_pcb.scad` (da lanciare se sposti componenti in KiCad) |
 | `genera_stl.sh` | rifà quote, STL e immagini in un colpo solo |
-| `stl/coperchio.stl`, `stl/fondo.stl`, `stl/tasti.stl` | i pezzi da stampare, già orientati |
+| `stl/coperchio.stl`, `stl/fondo.stl`, `stl/tasti.stl`, `stl/sportellino.stl` | i pezzi da stampare, già orientati |
 | `stl/prova.stl` | piastrina di prova (15 minuti di stampa) per scegliere il gioco giusto dei display |
 | `render/` | immagini di anteprima |
 
@@ -45,6 +46,14 @@ Se un giorno preferisci saldare i display direttamente sulla scheda, metti `zocc
 coperchio torna alto con la fascia dei display ribassata.
 
 ![Zoccoli in KiCad](render/kicad_zoccoli_display.png)
+
+## Sportellino e programmatore
+
+Lo sportellino si infila nella battuta da sotto e si chiude a scatto con i due dentini; per aprirlo infila
+l'unghia nella tacca. Da lì si vede lo XIAO (tastini RESET e BOOT). Il cavo USB-C entra invece dalla
+fessura nel fianco sinistro, senza aprire nulla. Il parametro `alt_connettore` (di serie 7,1 mm) è la
+distanza tra le due schede: misurala col calibro quando hai i connettori e, se è diversa, cambiala e
+rigenera gli STL. Il gioco dello sportellino è `gioco_sportellino` (0,2 mm).
 
 ## Prima di stampare: tre misure col calibro
 
@@ -93,6 +102,10 @@ Servono i 4 distanziali M2,5 maschio-femmina da 10 mm e 4 viti M2,5 da 6 mm (son
 
 1. Salda le 12 strip femmina ben appoggiate sulla PCB (salda un piedino, controlla che la strip sia dritta e
    a contatto, poi salda gli altri) e infila i display fino in fondo: l'altezza del "raso" conta da lì.
+2. (Rev. B, con il programmatore) Appoggia la schedina sulle sue 2 colonnine del fondo, componenti verso il
+   basso e connettore femmina verso l'alto, con la USB-C dello XIAO davanti alla fessura del fianco, e fissala con
+   2 viti M2,5 da 6 mm (si fanno il filetto nella plastica). Al passo 3 la scheda principale si innesta col
+   suo pettine J3 nella femmina: spingi piano e dritto.
 2. (Solo con il vano power bank attivo) Metti il power bank nel fondo, con la presa verso l'apertura sul davanti.
 3. Appoggia la PCB sulle 4 colonnine del fondo e avvita i distanziali da sopra: il filetto maschio passa nel
    foro della scheda e si avvita nella colonnina (la prima volta fa un po' di fatica perché crea il filetto

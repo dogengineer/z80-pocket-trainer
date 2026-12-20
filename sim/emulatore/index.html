@@ -661,7 +661,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
           <li>Cambia il codice qui sotto.</li>
           <li>Premi <b>«Assembla e prova»</b>: la pagina traduce l'Assembly in byte. Se c'è un errore te lo dice in italiano con il numero di riga.</li>
           <li>Se va tutto bene, il nuovo monitor parte nell'emulatore: prova i tasti, la scritta, il passo-passo.</li>
-          <li>Solo quando sei contento, premi <b>«Scarica .bin»</b> e scrivi il file nella EEPROM con il programmatore.</li>
+          <li>Solo quando sei contento, premi <b>«Scarica .bin»</b> e scrivi il file nella EEPROM con il programmatore. Con la scheda rev. B premi invece <b>«Invia alla scheda»</b>: si apre la pagina della schedina ESP32 (collegati prima alla sua rete Wi-Fi <b>Z80-Trainer</b>) e il .bin viene scritto e verificato senza togliere la EEPROM.</li>
           <li>Hai pasticciato? <b>«Torna all'originale»</b> rimette il monitor di prima.</li>
         </ol></details>
         <p class="hint fwlegmod" id="fwLegEd" hidden><i class="mk"></i> righe diverse dal monitor originale: <span id="fwLegEdN"></span></p>
@@ -678,8 +678,10 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
         <div class="row">
           <button class="b p" id="fwAssembla">Assembla e prova</button>
           <button class="b" id="fwScarica" disabled>Scarica .bin</button>
+          <button class="b" id="fwInvia" disabled title="Prima premi «Assembla e prova»">Invia alla scheda</button>
           <button class="b" id="fwOriginale">Torna all'originale</button>
         </div>
+        <p class="hint" id="fwInviaRiga">Indirizzo della schedina programmatore: <input id="fwProg" value="192.168.4.1" size="16" aria-label="Indirizzo della schedina programmatore" spellcheck="false"> <span class="dim">(192.168.4.1 sulla rete Z80-Trainer, oppure z80.local)</span></p>
         <div id="fwEsito" class="fwesito" aria-live="polite"></div>
       </div>
 
@@ -2020,13 +2022,13 @@ for (const id of ["esN1", "esN2"]) $(id).addEventListener("change", () => { $(id
       quando: "In ogni scrittura di memoria (LD (nn),A, PUSH, CALL che salva il ritorno sullo stack...) e in ogni OUT.",
       esempio: "LD (9002h),A: lo Z80 mette 9002h sugli indirizzi, A sui dati, poi abbassa /MREQ e /WR, e la SRAM memorizza il byte.",
       scheda: "Va al /WE della SRAM e al 74HCT139 per /IOWR.",
-      perche: "La EEPROM ha /WE fisso a 5 V: un programma sbagliato non può cancellare il monitor. La EEPROM si programma fuori dalla scheda, con un programmatore."}],
+      perche: "/WR non arriva alla EEPROM: il suo /WE (segnale /ROMWE) lo comanda solo la schedina programmatore ESP32, e con il ponticello WP tolto nessuno può scriverla. Così un programma sbagliato non può cancellare il monitor."}],
     23: ["BUSACK", {low: 1, g: "bus", v: "u",
       cosa: "Bus acknowledge: risponde a /BUSREQ. Vale 0 quando lo Z80 ha «staccato» i suoi bus (indirizzi, dati, controllo) per lasciarli a un altro dispositivo.",
       quando: "Solo dopo una richiesta su /BUSREQ, alla fine del ciclo di macchina in corso.",
-      esempio: "Un controller DMA che copia un blocco di dati in memoria molto più in fretta dello Z80.",
-      scheda: "Non collegato.",
-      perche: "È un'uscita, e un'uscita che non serve si può lasciare libera senza problemi. Sulla scheda non c'è nessun DMA e /BUSREQ è tenuto a 1, quindi /BUSACK non si attiva mai."}],
+      esempio: "La schedina programmatore abbassa /BUSREQ e aspetta che /BUSACK vada a 0: da quel momento comanda lei indirizzi, dati, /MREQ, /RD, /WR e /IORQ e scrive la EEPROM.",
+      scheda: "Rev. B: va al connettore PROG (J3, piedino 34), dove la schedina ESP32 lo legge.",
+      perche: "È il «via libera»: prima che /BUSACK valga 0 lo Z80 potrebbe essere a metà di un ciclo di bus, e due chip che comandano lo stesso filo si danneggiano. Nella rev. A era scollegato."}],
     24: ["WAIT", {low: 1, g: "cpu", v: "i",
       cosa: "Chiede allo Z80 di aspettare: finché vale 0, lo Z80 aggiunge colpi di clock di attesa al ciclo di lettura o scrittura.",
       quando: "Lo Z80 la guarda durante ogni accesso a memoria o I/O (nel secondo colpo di clock del ciclo).",
@@ -2036,14 +2038,14 @@ for (const id of ["esN1", "esN2"]) $(id).addEventListener("change", () => { $(id
     25: ["BUSREQ", {low: 1, g: "bus", v: "i",
       cosa: "Bus request: un altro dispositivo chiede di usare i bus. Lo Z80 finisce il ciclo, mette i bus in alta impedenza e risponde con /BUSACK.",
       quando: "Lo Z80 lo controlla alla fine di ogni ciclo di macchina.",
-      esempio: "Un DMA o un secondo processore che condivide la stessa memoria.",
-      scheda: "Non usato: pull-up R4 a 1.",
-      perche: "Se restasse libero e leggesse 0, lo Z80 lascerebbe i bus e si fermerebbe: il pull-up lo tiene a 1."}],
+      esempio: "La schedina programmatore ESP32 lo abbassa per riscrivere la EEPROM senza togliere il chip dallo zoccolo.",
+      scheda: "Pull-up R4 a 1 e connettore PROG (J3, piedino 30): lo abbassa solo la schedina programmatore.",
+      perche: "Se restasse libero e leggesse 0, lo Z80 lascerebbe i bus e si fermerebbe: il pull-up lo tiene a 1 quando la schedina non c'è o non lo usa."}],
     26: ["RESET", {low: 1, g: "cpu", v: "i",
       cosa: "Riporta lo Z80 allo stato iniziale: PC = 0000h, interruzioni disabilitate, modo IM 0, registri I e R a 0. Gli altri registri e la memoria non vengono toccati.",
       quando: "Quando resta a 0 per almeno 3 colpi di clock. Quando torna a 1, lo Z80 riparte leggendo l'istruzione in 0000h.",
       esempio: "All'accensione, o quando premi il tasto RESET: il monitor riparte da 0000h e il display torna a mostrare l'indirizzo.",
-      scheda: "Circuito RC (R10, C10) con il diodo D6 e il tasto RESET, squadrato da due porte del 74HCT14. Lo stesso segnale azzera anche il 74HCT273.",
+      scheda: "Circuito RC (R10, C10) con il diodo D6 e il tasto RESET, squadrato da due porte del 74HCT14. Lo stesso segnale azzera anche il 74HCT273. Dalla rev. B anche la schedina programmatore può «premere RESET» (RST_RC sul connettore PROG) dopo aver scritto la EEPROM.",
       perche: "All'accensione il condensatore C10 è scarico e tiene il reset a 0 per qualche decina di millisecondi, finché alimentazione e clock sono stabili. Il diodo scarica C10 quando togli corrente. Il trigger di Schmitt pulisce il rimbalzo del tasto."}],
     27: ["M1", {low: 1, g: "mem", v: "u",
       cosa: "Machine cycle one: dice «sto leggendo il codice di un'istruzione» (fetch dell'opcode). Insieme a /IORQ indica la risposta a un'interruzione.",
@@ -2936,6 +2938,8 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const ok = FW.provato !== null && FW.provato === txt.value;
     $("fwScarica").disabled = !ok;
     $("fwScarica").title = ok ? "Scarica il .bin provato nell'emulatore" : "Prima premi «Assembla e prova»: si scarica solo un monitor già provato";
+    $("fwInvia").disabled = !ok;
+    $("fwInvia").title = ok ? "Manda il .bin provato alla schedina programmatore ESP32 (scheda rev. B)" : "Prima premi «Assembla e prova»: si invia solo un monitor già provato";
   }
 
   // controlli sul monitor nuovo: indirizzi fissi e zone delicate
@@ -3006,6 +3010,30 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const a = document.createElement("a"); a.href = u; a.download = "monitor_modificato.bin"; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(u), 5000);
     $("fwEsito").insertAdjacentHTML("beforeend", `<div class="ok">Scaricato <b>monitor_modificato.bin</b> (${FW.binProvato.length} byte). Nel programmatore scrivilo nella EEPROM partendo da 0000: il resto della EEPROM resta FF. Se il download non parte, apri la pagina pubblica su GitHub Pages.</div>`);
+  });
+  // rev. B: invio del .bin alla schedina programmatore ESP32. La pagina della schedina e' http (rete locale)
+  // e questa e' https: niente fetch diretto, si apre la sua pagina e le si passa il file con postMessage.
+  try { const v = localStorage.getItem("z80pt_prog"); if (v) $("fwProg").value = v; } catch {}
+  let finestraProg = null, binDaInviare = null;
+  $("fwInvia").addEventListener("click", () => {
+    if (FW.provato !== txt.value || !FW.binProvato) return;
+    const ind = ($("fwProg").value.trim() || "192.168.4.1").replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+    try { localStorage.setItem("z80pt_prog", ind); } catch {}
+    binDaInviare = new Uint8Array(FW.binProvato);
+    finestraProg = window.open("http://" + ind + "/", "z80prog");
+    $("fwEsito").insertAdjacentHTML("beforeend", finestraProg
+      ? `<div class="ok">Ho aperto la pagina della schedina (<b>http://${ind}</b>). Quando è pronta riceve <b>${binDaInviare.length} byte</b>: lì premi «Scrivi nella EEPROM». Se la pagina non si apre, controlla di essere collegato alla rete Wi-Fi <b>Z80-Trainer</b>.</div>`
+      : `<div class="att">Il browser ha bloccato la nuova finestra: consenti i popup per questa pagina e riprova.</div>`);
+  });
+  window.addEventListener("message", e => {
+    if (!finestraProg || e.source !== finestraProg) return;
+    const m = e.data || {};
+    if (m.tipo === "pronto" && binDaInviare) {
+      finestraProg.postMessage({tipo: "bin", nome: "monitor_modificato.bin", dati: binDaInviare.buffer.slice(0)}, "*");
+    } else if (m.tipo === "esito" && typeof m.testo === "string") {
+      const div = document.createElement("div"); div.className = m.testo.startsWith("ok") ? "ok" : "att";
+      div.textContent = "Schedina programmatore: " + m.testo; $("fwEsito").append(div);
+    }
   });
   let confermaOrig = 0;
   $("fwOriginale").addEventListener("click", () => {

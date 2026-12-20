@@ -119,5 +119,28 @@ for r in sorted(fps, key=lambda k: (re.sub(r'\d', '', k), int(re.sub(r'\D', '', 
     if b:
         w('  ["%s", "%s", %s],' % (r, fps[r]['name'].split(':')[-1], b))
 w('];')
+
+# schedina programmatore (rev. B): stesso sistema di coordinate della scheda principale
+PROG = os.path.join(QUI, '..', 'programmatore', 'programmatore.kicad_pcb')
+if os.path.exists(PROG):
+    s = open(PROG, encoding='utf-8').read()
+    pf = footprints()
+    segs = []
+    for m in re.finditer(r'\(gr_line\s+\(start ([-\d.]+) ([-\d.]+)\)\s+\(end ([-\d.]+) ([-\d.]+)\)[\s\S]{0,200}?\(layer "Edge\.Cuts"\)', s):
+        a = list(map(float, m.groups()))
+        segs.append((conv(a[0], a[1]), conv(a[2], a[3])))
+    cont = [segs[0][0]]
+    while len(cont) < len(segs):   # concatena i segmenti in ordine
+        cont.append(next(e for (a, e) in segs if a == cont[-1]))
+    cont = [list(p) for p in cont]
+    w('prog_contorno = %s;  // contorno della schedina' % cont)
+    w('prog_fori = %s;  // H1, H2 della schedina' % [centro(pf[r]) for r in sorted(pf) if r.startswith('H')])
+    w('prog_xiao = %s;  // modulo XIAO ESP32C3 (USB-C verso X = 0)' % bbox(pf['U1'], 'B.Fab'))
+    w('prog_ingombri = [')
+    for r in sorted(pf):
+        b = bbox(pf[r], 'B.CrtYd')
+        if b and not r.startswith('H'):
+            w('  ["%s", "%s", %s],' % (r, pf[r]['name'].split(':')[-1], b))
+    w('];')
 open(OUT, 'w', encoding='utf-8').write('\n'.join(L) + '\n')
 print('scritto', OUT)

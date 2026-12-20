@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "Z80PT")(type "KiCad")(uri "${KIPRJMOD}/lib/Z80PT.kicad_sym")(options "")(descr "Simboli del progetto"))
+)
