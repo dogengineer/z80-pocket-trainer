@@ -91,16 +91,27 @@ main{display:flex;flex-direction:column;gap:14px}main>section.info,main>section.
 .statidx{display:grid;gap:14px}
 .diawrap{overflow-x:auto;margin-top:6px}
 .statisvg{display:block;width:100%;min-width:640px;height:auto}
+.statisvg{--on:light-dark(#2f6fd6,#6fa4ff);--att:light-dark(#16804f,#3ccf8a);--run:light-dark(#8a4fd1,#b98cff);--halt:light-dark(#d12f2f,#ff6b6b);--gr:light-dark(#dfe3de,#26302b)}
+.statisvg .griglia{fill:var(--gr)}
 .statisvg .nodo{cursor:pointer;outline:none}
-.statisvg .nodo rect{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
-.statisvg .nodo text{fill:var(--ink);font:600 13px "Red Hat Text",sans-serif}.statisvg .nodo .sub{fill:var(--mut);font:500 10.5px "Red Hat Mono",monospace}
-.statisvg .nodo:hover rect,.statisvg .nodo:focus-visible rect{stroke:var(--ink)}
-.statisvg .nodo.sel rect{stroke:var(--acc);stroke-width:3}
-.statisvg .nodo.attivo rect{fill:#ffe27a;stroke:#c9a200}.statisvg .nodo.attivo text{fill:#17201c}.statisvg .nodo.attivo .sub{fill:#5a4a00}
-.statisvg .gruppo{fill:none;stroke:var(--line);stroke-dasharray:5 4;stroke-width:1.5}.statisvg .gtit{fill:var(--mut);font:600 11px "Red Hat Text",sans-serif;text-transform:uppercase;letter-spacing:.04em}
-.statisvg .arco path{fill:none;stroke:var(--mut);stroke-width:1.6;opacity:.75}
-.statisvg .arco text{fill:var(--mut);font:500 11px "Red Hat Text",sans-serif;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
-.statisvg .arco.ultimo path{stroke:var(--acc);stroke-width:3;opacity:1}.statisvg .arco.ultimo text{fill:var(--acc);font-weight:700}
+.statisvg .nodo rect{fill:var(--card);stroke:var(--c);stroke-width:2;filter:drop-shadow(0 2px 3px #0002)}
+.statisvg .nodo .tinta{fill:var(--c);opacity:.1;stroke:none;filter:none}
+.statisvg .nodo .pallino{fill:var(--c)}
+.statisvg .nodo text{fill:var(--ink);font:700 13.5px "Red Hat Display",sans-serif}.statisvg .nodo .sub{fill:var(--mut);font:500 11px "Red Hat Mono",monospace}
+.statisvg .g-on{--c:var(--on)}.statisvg .g-att{--c:var(--att)}.statisvg .g-run{--c:var(--run)}.statisvg .g-halt{--c:var(--halt)}
+.statisvg .nodo:hover rect:not(.tinta),.statisvg .nodo:focus-visible rect:not(.tinta){stroke-width:3}
+.statisvg .nodo.sel rect:not(.tinta){stroke-width:3.5;stroke-dasharray:6 3}
+.statisvg .nodo.attivo rect:not(.tinta){fill:#ffe27a;stroke:#e0a800;stroke-width:3;filter:drop-shadow(0 0 10px #ffd23a)}.statisvg .nodo.attivo .tinta{opacity:0}
+.statisvg .nodo.attivo text{fill:#17201c}.statisvg .nodo.attivo .sub{fill:#5a4a00}
+@media(prefers-reduced-motion:no-preference){.statisvg .nodo.attivo rect:not(.tinta){animation:pulsa 1.6s ease-in-out infinite}@keyframes pulsa{50%{filter:drop-shadow(0 0 3px #ffd23a)}}
+.statisvg .arco.ultimo path{stroke-dasharray:8 5;animation:scorre .6s linear infinite}@keyframes scorre{to{stroke-dashoffset:-13}}}
+.statisvg .gruppo{fill:var(--att);fill-opacity:.05;stroke:var(--att);stroke-opacity:.5;stroke-dasharray:6 4;stroke-width:1.5}
+.statisvg .gchip rect{fill:var(--att)}.statisvg .gchip text{fill:#fff;font:700 11px "Red Hat Text",sans-serif}
+.statisvg .arco path{fill:none;stroke:var(--mut);stroke-width:1.8;opacity:.6}
+.statisvg .arco text{fill:var(--ink);opacity:.75;font:600 11.5px "Red Hat Text",sans-serif;paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.statisvg .arco.ultimo path{stroke:var(--acc);stroke-width:3;opacity:1}.statisvg .arco.ultimo text{fill:var(--acc);opacity:1;font-weight:700}
+.statileg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:10px}.statileg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px;border:2px solid}
+.statodet .pall{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:1px}
 .statodet h3{margin:0 0 2px;font:700 18px "Red Hat Display",sans-serif}.statodet .dove{margin:0 0 8px;font:500 13px "Red Hat Mono",monospace;color:var(--mut)}
 .statodet p{margin:6px 0}
 .asm{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:12.5px/1.45 "Red Hat Mono",monospace;overflow:auto;max-height:340px;white-space:pre;margin:8px 0 0}
@@ -141,6 +152,7 @@ label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
 select,input,textarea{font:16px "Red Hat Mono",monospace;width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 textarea{min-height:64px;resize:vertical}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#didPasso,#didPasso2{background:#f2711c;border-color:#d85f0f;color:#fff;box-shadow:0 3px 0 #b34c08}#didPasso:hover,#didPasso2:hover{background:#ff8133}#didPasso:active,#didPasso2:active{transform:translateY(2px);box-shadow:0 1px 0 #b34c08}#didPasso:disabled,#didPasso2:disabled{background:var(--bg);border-color:var(--line);color:var(--mut);box-shadow:none}
 button.b{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px "Red Hat Text",sans-serif;cursor:pointer}
 button.p{background:var(--acc);border-color:var(--acc);color:#fff}
 .regs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;font:600 18px "Red Hat Mono",monospace}
@@ -355,16 +367,18 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 </section>
 </main>
 <section class="statiwrap" id="stati" hidden>
-  <div class="statidx" id="statiScheda"></div>
+  <div class="statidx" id="statiScheda">
+    <div class="card"><h2>Ultime transizioni</h2><ol class="storia" id="statiStoria"></ol></div>
+  </div>
   <div class="statidx">
     <div class="card">
       <h2>Macchina a stati del monitor</h2>
-      <p class="hint" style="margin-top:0">Il firmware monitor (monitor.asm) disegnato come una macchina a stati: ogni riquadro è una situazione in cui si trova il programma, ogni freccia è quello che lo fa passare alla successiva. Usa la scheda qui accanto: lo stato attuale si colora di giallo e l'ultima freccia percorsa diventa rossa. Tocca uno stato per leggere cosa fa e il codice Assembly che lo gestisce.</p>
+      <p class="hint" style="margin-top:0">Il monitor è il programma che sta nella EEPROM e fa funzionare la scheda. Qui è disegnato come una mappa: ogni riquadro è una situazione in cui può trovarsi, ogni freccia è quello che lo fa passare alla successiva. Premi i tasti della scheda: il riquadro giallo è dove si trova adesso, la freccia rossa è l'ultimo passaggio. Tocca un riquadro per leggere cosa succede e il pezzo di codice che lo fa.</p>
       <p class="statinota" id="statiNota" hidden></p>
       <div class="diawrap"><svg class="statisvg" id="statiSvg" role="img" aria-label="Diagramma degli stati del monitor"></svg></div>
+      <div class="statileg"><span><i style="border-color:#2f6fd6"></i>accensione</span><span><i style="border-color:#16804f"></i>attesa di un tasto</span><span><i style="border-color:#8a4fd1"></i>esecuzione del programma</span><span><i style="border-color:#d12f2f"></i>CPU ferma</span><span><i style="background:#ffe27a;border-color:#e0a800"></i>stato attuale</span><span><i style="background:#e0115f;border-color:#e0115f;height:4px;border-radius:2px;vertical-align:3px"></i>ultima transizione</span></div>
     </div>
     <div class="card statodet" id="statoDet" aria-live="polite"></div>
-    <div class="card"><h2>Ultime transizioni</h2><ol class="storia" id="statiStoria"></ol></div>
   </div>
 </section>
 <script src="z80-emulator.js"></script>
@@ -1624,20 +1638,20 @@ for (const id of ["esN1", "esN2"]) $(id).addEventListener("change", () => { $(id
 {
   const L = MON_ETICHETTE, SRC = MON_SORGENTE.split("\n");
   const ST = {
-    avvio:   {t: "Avvio", sub: "avvio · 0000h", x: 120, y: 50, cosa: "Parte all'accensione e dopo RESET: lo Z80 comincia sempre da 0000h, dove c'è DI e JP avvio. Il monitor prepara lo stack in FF00h, spegne le righe della tastiera, azzera le sue variabili (FF00-FF3F), mette l'indirizzo 8000h e il PC del programma a 8000h, poi inizializza il MAX7219 del display.", cod: [["avvio", "principale"]]},
-    scritta: {t: "Scritta che scorre", sub: "presenta", x: 400, y: 50, cosa: "Fa scorrere «Z80 MAIErOn» da destra a sinistra, una cifra ogni 0,2 s (circa 3,6 s in tutto). Intanto controlla la tastiera: se premi un tasto la scritta si interrompe e quel tasto vale già come primo comando.", cod: [["presenta", "max_init"]]},
-    ind:     {t: "Memoria: indirizzo", sub: "MODO = 0", x: 120, y: 210, cosa: "Il display mostra AAAA DD (indirizzo e contenuto) con il punto sulla quarta cifra. Il monitor aspetta un tasto in attendi_tasto. Ogni cifra 0-F entra da destra nell'indirizzo: INDIR = INDIR × 16 + cifra.", cod: [["principale", "cifra"], ["cifra_ind", "t_addr"]]},
-    dat:     {t: "Memoria: dato", sub: "MODO = 1", x: 400, y: 210, cosa: "Come lo stato indirizzo, ma il punto è sulla sesta cifra e le cifre entrano nel byte della cella: (INDIR) = (INDIR) × 16 + cifra. La scrittura avviene subito nella SRAM; in EEPROM viene ignorata.", cod: [["cifra", "cifra_ind"]]},
-    reg:     {t: "Registri", sub: "MODO = 2", x: 680, y: 210, cosa: "Dopo un passo o alla fine di un programma il display mostra i registri salvati: PC, AF, bC, dE, HL, SP, IX, IY e quelli ombra. NEXT passa al registro successivo; ADDR o DATA tornano alla memoria all'indirizzo del PC; le cifre qui non fanno niente.", cod: [["t_next", "t_run"], ["ag_reg", "tab_reg"]]},
-    passo:   {t: "Prepara il passo", sub: "t_passo", x: 120, y: 380, cosa: "RUN breve: esegue una sola istruzione. Il monitor guarda quanto è lunga l'istruzione al PC (analizza) e mette un byte FF «trappola» subito dopo, e anche sulla destinazione se è un salto, salvando i byte originali. Poi salta al programma. Se al PC c'è 76 (HALT) scrive «HALt» senza eseguirlo; se il passo non si può fare scrive «Err».", cod: [["t_passo", "pc_da_memoria"]]},
-    esec:    {t: "Programma in esecuzione", sub: "RAM 8000h e oltre", x: 400, y: 380, cosa: "Il monitor ha rimesso nei registri dello Z80 i valori salvati (riprendi) e ha fatto RET all'indirizzo del PC: adesso lo Z80 esegue il tuo programma. Il monitor non c'è più finché il programma non incontra un byte FF (RST 38h) o un HALT.", cod: [["riprendi", "analizza"]]},
-    rientro: {t: "Rientro (RST 38h)", sub: "rientro · 0038h", x: 680, y: 380, cosa: "Il byte FF è l'istruzione RST 38h: lo Z80 salva l'indirizzo successivo sullo stack e salta a 0038h, dentro il monitor. Il monitor prende quell'indirizzo meno 1 come nuovo PC, salva tutti i registri in FF20-FF37, rimette i byte originali al posto delle trappole FF e passa al modo registri.", cod: [["rientro", "avvio"]]},
-    fermo:   {t: "CPU ferma (HALT)", sub: "LED HALT acceso", x: 400, y: 510, cosa: "Il programma ha eseguito 76 (HALT): lo Z80 si ferma, accende il LED HALT tramite /HALT e continua solo a rinfrescare la memoria. Il monitor non può riprendere il controllo: serve il tasto RESET (la RAM non si cancella).", cod: []},
+    avvio:   {t: "Avvio", sub: "avvio · 0000h", x: 120, y: 50, cosa: "È il punto di partenza. Quando accendi la scheda o premi RESET, lo Z80 comincia sempre dall'indirizzo 0000h. Qui il monitor mette in ordine le sue cose: svuota la sua piccola zona di memoria, decide che si parte dall'indirizzo 8000h e accende il display.", cod: [["avvio", "principale"]]},
+    scritta: {t: "Scritta che scorre", sub: "presenta", x: 400, y: 50, cosa: "Il display fa scorrere la scritta «Z80 MAIErOn», una lettera alla volta, per circa 3 secondi e mezzo. Intanto il monitor tiene d'occhio i tasti: se ne premi uno, la scritta si ferma subito e quel tasto conta già come primo comando.", cod: [["presenta", "max_init"]]},
+    ind:     {t: "Memoria: indirizzo", sub: "MODO = 0", x: 120, y: 210, cosa: "Il monitor è fermo ad aspettare che premi un tasto. Sul display vedi un indirizzo (le prime 4 cifre) e quello che c'è dentro (le ultime 2). Il puntino sulla quarta cifra ti dice che i numeri che scrivi vanno nell'indirizzo: ogni cifra entra da destra e spinge le altre a sinistra.", cod: [["principale", "cifra"], ["cifra_ind", "t_addr"]]},
+    dat:     {t: "Memoria: dato", sub: "MODO = 1", x: 400, y: 210, cosa: "Come prima, il monitor aspetta un tasto, ma il puntino adesso è sull'ultima cifra: quello che scrivi finisce dentro la cella di memoria, non nell'indirizzo. Il byte viene salvato subito. Con NEXT passi alla cella dopo e continui a scrivere.", cod: [["cifra", "cifra_ind"]]},
+    reg:     {t: "Registri", sub: "MODO = 2", x: 680, y: 210, cosa: "Qui il display mostra i registri, cioè le caselle interne dello Z80, così come erano quando il tuo programma si è fermato. Con NEXT li scorri uno alla volta: PC, AF, BC, DE, HL, SP, IX, IY e quelli di riserva. Con ADDR o DATA torni alla memoria.", cod: [["t_next", "t_run"], ["ag_reg", "tab_reg"]]},
+    passo:   {t: "Prepara il passo", sub: "t_passo", x: 120, y: 380, cosa: "Hai premuto RUN una volta sola: vuoi eseguire un'istruzione e basta. Il monitor guarda quanto è lunga quell'istruzione e subito dopo mette un byte FF, che fa da «trappola» per riprendere il controllo. Se l'istruzione è un salto, mette una trappola anche dove potrebbe saltare. Se al posto dell'istruzione c'è un HALT scrive «HALt», se il passo non si può fare scrive «Err».", cod: [["t_passo", "pc_da_memoria"]]},
+    esec:    {t: "Programma in esecuzione", sub: "RAM 8000h e oltre", x: 400, y: 380, cosa: "Adesso comanda il tuo programma. Il monitor ha rimesso nei registri i valori giusti e ha passato la mano. Lo Z80 esegue le tue istruzioni una dopo l'altra, finché non incontra un byte FF (fine del programma o trappola del passo) oppure un HALT.", cod: [["riprendi", "analizza"]]},
+    rientro: {t: "Rientro (RST 38h)", sub: "rientro · 0038h", x: 680, y: 380, cosa: "Lo Z80 ha trovato un byte FF. Per lo Z80 FF è l'istruzione RST 38h: «salta all'indirizzo 0038h», che è dentro il monitor. Il monitor si annota dove era arrivato il programma, copia tutti i registri nella sua memoria per mostrarteli, toglie le trappole FF e rimette i byte originali.", cod: [["rientro", "avvio"]]},
+    fermo:   {t: "CPU ferma (HALT)", sub: "LED HALT acceso", x: 400, y: 510, cosa: "Il programma ha eseguito HALT (76): lo Z80 si è fermato e il LED HALT si accende. Da qui il monitor non può più intervenire, quindi serve il tasto RESET. Non preoccuparti: il RESET non cancella la RAM, il tuo programma resta dov'era.", cod: []},
   };
-  const NW = 180, NH = 50;
+  const NW = 192, NH = 50;
   // archi: da, a, etichetta, curva (spostamento del punto di controllo), posizione dell'etichetta
   const AR = [
-    ["avvio", "scritta", "MAX7219 pronto"],
+    ["avvio", "scritta", "display pronto"],
     ["scritta", "ind", "fine scritta o tasto", 0],
     ["ind", "ind", "0-F · NEXT · ADDR"], ["dat", "dat", "0-F · NEXT · DATA"], ["reg", "reg", "NEXT · 0-F"],
     ["ind", "dat", "DATA", -18], ["dat", "ind", "ADDR", -18],
@@ -1668,9 +1682,12 @@ for (const id of ["esN1", "esN2"]) $(id).addEventListener("change", () => { $(id
   };
   let svg = `<defs><marker id="frec" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker>` +
     `<marker id="frecA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker></defs>` +
-    `<g transform="translate(${OX} 0)"><rect class="gruppo" x="${Gb.x}" y="${Gb.y}" width="${Gb.w}" height="${Gb.h}" rx="14"/><text class="gtit" x="${Gb.x + Gb.w - 12}" y="${Gb.y + Gb.h - 10}" text-anchor="end">In attesa di un tasto · pr_tasto / attendi_tasto</text>`;
+    `<pattern id="punti" width="20" height="20" patternUnits="userSpaceOnUse"><circle class="griglia" cx="2" cy="2" r="1.2"/></pattern><rect width="${W}" height="${H}" fill="url(#punti)"/>` +
+    `<g transform="translate(${OX} 0)"><rect class="gruppo" x="${Gb.x}" y="${Gb.y}" width="${Gb.w}" height="${Gb.h}" rx="16"/><g class="gchip"><rect x="${Gb.x + 190}" y="${Gb.y + Gb.h - 12}" width="170" height="24" rx="12"/><text x="${Gb.x + 275}" y="${Gb.y + Gb.h + 4}" text-anchor="middle">In attesa di un tasto</text></g>`;
   AR.forEach((ar, i) => { const [d, lx, ly, an] = arcoD(ar); svg += `<g class="arco" id="arco${i}"><path d="${d}" marker-end="url(#frec)"/><text x="${lx}" y="${ly}" text-anchor="${an || "middle"}"${ar[1] === "avvio" ? ` transform="rotate(-90 ${lx} ${ly})"` : ""}>${ar[2]}</text></g>`; });
-  for (const [k, n] of Object.entries(ST)) svg += `<g class="nodo" data-s="${k}" tabindex="0" role="button" aria-label="Stato ${n.t}"><rect x="${n.x - NW / 2}" y="${n.y - NH / 2}" width="${NW}" height="${NH}" rx="10"/><text x="${n.x}" y="${n.y - 3}" text-anchor="middle">${n.t}</text><text class="sub" x="${n.x}" y="${n.y + 14}" text-anchor="middle">${n.sub}</text></g>`;
+const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", passo: "run", esec: "run", rientro: "run", fermo: "halt"};
+  const COL = {on: "#2f6fd6", att: "#16804f", run: "#8a4fd1", halt: "#d12f2f"};
+  for (const [k, n] of Object.entries(ST)) svg += `<g class="nodo g-${GRP[k]}" data-s="${k}" tabindex="0" role="button" aria-label="Stato ${n.t}"><rect x="${n.x - NW / 2}" y="${n.y - NH / 2}" width="${NW}" height="${NH}" rx="12"/><rect class="tinta" x="${n.x - NW / 2}" y="${n.y - NH / 2}" width="${NW}" height="${NH}" rx="12"/><circle class="pallino" cx="${n.x - NW / 2 + 11}" cy="${n.y - 4}" r="4"/><text x="${n.x + 6}" y="${n.y - 1}" text-anchor="middle">${n.t}</text><text class="sub" x="${n.x + 6}" y="${n.y + 15}" text-anchor="middle">${n.sub}</text></g>`;
   svg += "</g>";
   const sv = $("statiSvg"); sv.setAttribute("viewBox", `0 0 ${W} ${H}`); sv.innerHTML = svg;
 
@@ -1721,8 +1738,8 @@ for (const id of ["esN1", "esN2"]) $(id).addEventListener("change", () => { $(id
   function scegli(k) {
     M.sel = k; const n = ST[k];
     const ind = n.cod.length ? hx4(L[n.cod[0][0]]) + "h" : "";
-    $("statoDet").innerHTML = `<h3>${n.t}</h3><p class="dove">${n.sub}${ind && !n.sub.includes(ind) ? " · da " + ind : ""}</p><p>${n.cosa}</p>` +
-      (n.cod.length ? `<h3 style="font-size:15px;margin-top:12px">Il codice in monitor.asm</h3><pre class="asm">${codice(n.cod)}</pre>` : `<p class="hint">Questo stato non è codice del monitor: è lo Z80 stesso, fermo dopo HALT.</p>`);
+    $("statoDet").innerHTML = `<h3><span class="pall" style="background:${COL[GRP[k]]}"></span>${n.t}</h3><p class="dove">${n.sub}${ind && !n.sub.includes(ind) ? " · da " + ind : ""}</p><p>${n.cosa}</p>` +
+      (n.cod.length ? `<h3 style="font-size:15px;margin-top:12px">Il pezzo di monitor.asm che lo fa</h3><pre class="asm">${codice(n.cod)}</pre>` : `<p class="hint">Questo stato non è codice del monitor: è lo Z80 stesso, fermo dopo HALT.</p>`);
     for (const el of sv.querySelectorAll(".nodo")) el.classList.toggle("sel", el.dataset.s === k);
   }
   for (const el of sv.querySelectorAll(".nodo")) {
@@ -1758,7 +1775,7 @@ for (const id of ["esN1", "esN2"]) $(id).addEventListener("change", () => { $(id
   function scheda(stati) {
     $("tabEmu").setAttribute("aria-selected", !stati); $("tabStati").setAttribute("aria-selected", stati);
     $("vistaEmu").hidden = stati; $("stati").hidden = !stati;
-    if (stati) $("statiScheda").append(pcb); else posto.after(pcb);
+    if (stati) $("statiScheda").prepend(pcb); else posto.after(pcb);
     try { localStorage.setItem("z80pt-vista", stati ? "stati" : "emu"); } catch {}
   }
   $("tabEmu").addEventListener("click", () => scheda(false));
