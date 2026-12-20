@@ -184,7 +184,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 /* scheda Firmware */
 .hxleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--mut);margin:0 0 6px}.hxleg i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;border:1px solid var(--line)}
 .hxdump{max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:6px 8px;font:13px/1.7 "Red Hat Mono",monospace;margin-top:6px}
-.hxr{white-space:nowrap}.hxr .ha{color:var(--mut);margin-right:10px}.hxr .hb{display:inline-block;width:2.4ch;text-align:center;border-radius:3px;cursor:pointer;margin-right:2px}.hxr .hb:nth-child(9){margin-right:10px}
+.hxr{white-space:nowrap}.hxr .ha{color:var(--mut);margin-right:10px}.hxr .hb{display:inline-block;width:2.4ch;text-align:center;border-radius:3px;cursor:pointer;margin-right:2px}
 .hb.mod{background:#f2711c;color:#fff;font-weight:700}.hb.rif{background:#ffe27a;color:#17201c}.hb.pcq{outline:2px solid var(--acc);outline-offset:-1px}.hb.selz{box-shadow:0 0 0 2px var(--ink)}
 .hxleg .hb.pcq{outline:2px solid var(--acc)}.hxr.salto{color:var(--mut);font-style:italic}
 .fwsub{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
@@ -311,6 +311,31 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 #fwSotto{position:relative;will-change:transform}#fwSotto .mk{position:absolute;left:0;right:0;background:light-dark(#fde3cf,#4a2a12);border-left:3px solid #f2711c}
 .fwarea textarea{position:relative;background:transparent}
 .fwnum .mk{color:#f2711c;font-weight:700}
+
+/* vista esadecimale come un editor esadecimale */
+.hxwrap{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px;align-items:start;margin-top:6px}
+.hxdump{position:relative;margin-top:0;max-height:66vh;outline:none;padding:0 0 6px}.hxdump:focus-visible{box-shadow:0 0 0 2px var(--acc)}
+.hxr{display:flex;align-items:center;padding:0 10px}.hxr .ha{width:6ch;flex:none;color:var(--mut);margin-right:6px}
+.hxr .hbs{display:flex;flex:none}.hxdump{font-size:12.5px}.hxr .hbs .hb{margin-right:2px;width:2.3ch}.hxr .hbs .hb:nth-child(8){margin-right:10px}
+.hxr .hts{margin-left:14px;padding-left:12px;border-left:1px solid var(--line);display:flex;flex:none;color:var(--mut)}
+.hxr .hc{display:inline-block;width:1.2ch;text-align:center;cursor:pointer;border-radius:2px}
+.hc.mod{background:#f2711c;color:#fff}.hc.rif{background:#ffe27a;color:#17201c}
+.hb.vuota{cursor:default}
+.hb.selz,.hc.selz{background:var(--acc)!important;color:#fff!important;box-shadow:none}
+.hc.pcq{outline:2px solid var(--acc);outline-offset:-1px}
+.hxtesta{position:sticky;top:0;padding-top:6px;padding-bottom:4px;font-size:11.5px;font-weight:600}
+.hxtesta .hb{color:var(--mut)}.hxtesta .hts{color:var(--mut);font:600 11.5px "Red Hat Text",sans-serif}
+.hxinfo{position:sticky;top:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;font-size:14.5px}
+.hxinfo h4{margin:0;font:700 16px "Red Hat Display",sans-serif}.hxinfo p{margin:5px 0}.hxinfo .dove{font:12.5px "Red Hat Mono",monospace;color:var(--mut)}
+.hxinfo code{font:13px "Red Hat Mono",monospace;background:var(--bg);border-radius:4px;padding:0 4px}
+.hxtab{border-collapse:collapse;width:100%;margin-top:6px;font:13px "Red Hat Mono",monospace}
+.hxtab th{text-align:left;font:600 12.5px "Red Hat Text",sans-serif;color:var(--mut);padding:2px 8px 2px 0;white-space:nowrap}.hxtab td{padding:2px 6px 2px 0}.hxtab .nota{color:var(--mut);font:12px "Red Hat Text",sans-serif}
+.hxtab tr{border-top:1px solid var(--line)}
+.stmod{border-left:4px solid #f2711c;padding-left:8px}.strif{border-left:4px solid #e0b400;padding-left:8px}
+.hxinfo .b{min-height:36px;padding:0 12px;font-size:14px}
+@media(max-width:1320px){.hxwrap{grid-template-columns:minmax(0,1fr)}.hxinfo{position:static}}
+.hxtab td{white-space:nowrap}.hxtab td .nota{display:block;white-space:normal;line-height:1.3}.hxinfo code{word-break:break-all}
+@media(max-width:860px){.hxr{padding:0 6px}.hxr .hts{margin-left:8px;padding-left:8px}.hxdump{max-height:50vh;font-size:12px}}
 </style>
 </head>
 <body>
@@ -620,12 +645,14 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
       </div>
 
       <div id="fwHex" class="fwpan" hidden>
-        <p class="hint" style="margin-top:0">Questi sono i byte del monitor che c'è adesso nell'emulatore, cioè esattamente quello che finisce nella EEPROM: 16 celle per riga (8 sul telefono), a sinistra l'indirizzo della prima. Le celle colorate sono quelle diverse dal monitor originale. Tocca una cella per sapere da quale riga del sorgente viene.</p>
+        <p class="hint" style="margin-top:0">Questi sono i byte del monitor che c'è adesso nell'emulatore, cioè esattamente quello che finisce nella EEPROM: 16 celle per riga (8 sul telefono), a sinistra l'indirizzo della prima. Le celle colorate sono quelle diverse dal monitor originale. Tocca una cella (o spostati con le frecce): a destra l'<b>ispettore dati</b> la legge in tutti i modi e ti dice da quale riga del sorgente viene.</p>
         <div class="hxleg"><span><i class="hb mod"></i>modificata da te</span><span><i class="hb rif"></i>cambiata di conseguenza</span><span><i class="hb"></i>uguale all'originale</span><span><i class="hb pcq"></i>cella che lo Z80 sta leggendo (PC)</span></div>
         <div id="hxRias" class="fwesito"></div>
         <label class="chk"><input type="checkbox" id="hxSolo"> Mostra solo le righe con celle cambiate</label>
-        <div class="hxdump" id="hxDump"></div>
-        <div id="hxInfo" class="fwdet" hidden></div>
+        <div class="hxwrap">
+          <div class="hxdump" id="hxDump" tabindex="0" aria-label="Byte del monitor: usa le frecce per spostarti"></div>
+          <div id="hxInfo" class="hxinfo" aria-live="polite"></div>
+        </div>
       </div>
 
       <div id="fwLezioni" class="fwpan fwlez" hidden>
@@ -2918,7 +2945,9 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const classe = a => { const i = own[a]; if (i < 0 || !cls[i]) return ""; if (cls[i] === "mod") return "mod"; const k = a - M.a.righe[i].ind; return prima[i][k] === M.a.bin[a] ? "" : "rif"; };
     return {own, cls, righeMod, tolte, classe};
   }
-  const HX = {sel: -1, pc: -1, C: null};
+  const HX = {sel: 0, pc: -1, C: null};
+  // carattere ASCII di un byte, come la colonna «testo decodificato» degli editor esadecimali
+  const car = v => v >= 0x20 && v < 0x7F ? String.fromCharCode(v) : "·";
   function disegnaHex() {
     const M = FW.M, bin = M.a.bin, C = HX.C = confronto(M), solo = $("hxSolo").checked;
     let nMod = 0, nRif = 0;
@@ -2927,46 +2956,72 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const out = []; let saltate = 0;
     const N = telefono() ? 8 : 16;
     for (let r = 0; r < bin.length; r += N) {
-      const celle = []; let qualcosa = false;
-      for (let a = r; a < Math.min(r + N, bin.length); a++) { const c = cl(a); if (c) qualcosa = true; celle.push(`<span class="hb ${c}" data-a="${a}">${hx(bin[a])}</span>`); }
+      const celle = [], testo = []; let qualcosa = false;
+      for (let a = r; a < r + N; a++) {
+        if (a >= bin.length) { celle.push(`<span class="hb vuota"></span>`); continue; }
+        const c = cl(a); if (c) qualcosa = true;
+        celle.push(`<span class="hb ${c}" data-a="${a}">${hx(bin[a])}</span>`);
+        testo.push(`<span class="hc ${c}" data-a="${a}">${escF(car(bin[a]))}</span>`);
+      }
       if (solo && !qualcosa) { saltate++; continue; }
-      if (saltate) { out.push(`<div class="hxr salto">… ${saltate} righe uguali</div>`); saltate = 0; }
-      out.push(`<div class="hxr"><span class="ha">${hx(r, 4)}</span>${celle.join("")}</div>`);
+      if (saltate) { out.push(`<div class="hxr salto">… ${saltate} righe uguali all'originale</div>`); saltate = 0; }
+      out.push(`<div class="hxr"><span class="ha">${hx(r, 4)}</span><span class="hbs">${celle.join("")}</span><span class="hts">${testo.join("")}</span></div>`);
     }
-    if (saltate) out.push(`<div class="hxr salto">… ${saltate} righe uguali</div>`);
-    const testa = `<div class="hxr hxtesta"><span class="ha">    </span>${Array.from({length: N}, (_, k) => `<span class="hb">+${hx(k, 1)}</span>`).join("")}</div>`;
-    $("hxDump").innerHTML = testa + out.join("") || `<div class="hxr salto">Nessuna cella cambiata.</div>`;
-    HX.pc = -1; if (HX.sel >= bin.length) HX.sel = -1;
+    if (saltate) out.push(`<div class="hxr salto">… ${saltate} righe uguali all'originale</div>`);
+    const testa = `<div class="hxr hxtesta"><span class="ha">Indir.</span><span class="hbs">${Array.from({length: N}, (_, k) => `<span class="hb">${hx(k)}</span>`).join("")}</span><span class="hts">${N === 8 ? "Testo" : "Testo decodificato"}</span></div>`;
+    $("hxDump").innerHTML = testa + (out.join("") || `<div class="hxr salto">Nessuna cella cambiata.</div>`);
+    HX.pc = -1; if (HX.sel >= bin.length) HX.sel = 0;
     const lung = bin.length === M0.a.bin.length ? `${bin.length} byte, come l'originale` : `${bin.length} byte invece di ${M0.a.bin.length}`;
     $("hxRias").innerHTML = !FW.quale ? `<div class="att">In EEPROM adesso non c'è il monitor: qui vedi i byte del monitor originale.</div>`
       : M === M0 ? `<div class="ok">È il monitor originale: nessuna cella è cambiata (${bin.length} byte, da 0000 a ${hx(bin.length - 1, 4)}).</div>`
       : `<div class="ok"><b>${nMod} celle modificate</b> (arancio), in ${C.righeMod} righe nuove o cambiate del sorgente${C.tolte ? `, più ${C.tolte === 1 ? "1 riga tolta" : C.tolte + " righe tolte"}` : ""}.` +
         (nRif ? ` <b>${nRif} celle cambiate di conseguenza</b> (giallo): sono pezzi di istruzioni che non hai toccato, ma contengono un indirizzo diverso perché saltano o puntano a un'etichetta che adesso ha un altro indirizzo (hai aggiunto o tolto byte prima).` : "") + ` In tutto ${lung}.</div>`;
-    if (HX.sel >= 0) infoCella(HX.sel);
+    infoCella(HX.sel, false);
   }
-  function infoCella(a) {
-    const M = FW.M, C = HX.C, i = C.own[a], v = M.a.bin[a];
+  // ispettore dati: lo stesso byte letto in tanti modi, più da dove viene nel sorgente
+  function infoCella(a, scorri) {
+    const M = FW.M, C = HX.C, bin = M.a.bin; if (a < 0 || a >= bin.length) return;
+    const i = C.own[a], v = bin[a], v2 = a + 1 < bin.length ? bin[a + 1] : null;
     for (const x of $("hxDump").querySelectorAll(".selz")) x.classList.remove("selz");
-    const el = $("hxDump").querySelector(`[data-a="${a}"]`); if (el) el.classList.add("selz");
+    const els = $("hxDump").querySelectorAll(`[data-a="${a}"]`); for (const x of els) x.classList.add("selz");
+    if (scorri && els[0]) { const d = $("hxDump"), r = els[0].closest(".hxr"); if (r.offsetTop < d.scrollTop + 30 || r.offsetTop > d.scrollTop + d.clientHeight - 30) d.scrollTop = r.offsetTop - d.clientHeight / 2; }
     HX.sel = a;
-    let h = `<h4>Cella ${hx(a, 4)} = ${hx(v)}</h4><p class="dove">${v} in decimale · ${v.toString(2).padStart(8, "0")} in binario</p>`;
+    const s8 = v > 127 ? v - 256 : v, w = v2 === null ? null : v | v2 << 8, s16 = w === null ? null : w > 32767 ? w - 65536 : w;
+    const riga = (n, x, nota) => `<tr><th>${n}</th><td>${x}${nota ? `<span class="nota">${nota}</span>` : ""}</td></tr>`;
+    let h = `<h4>Cella ${hx(a, 4)}</h4><p class="dove">indirizzo ${a} in decimale</p><table class="hxtab">` +
+      riga("esadecimale", hx(v)) + riga("binario", v.toString(2).padStart(8, "0").replace(/(\d{4})/, "$1 ")) + riga("ottale", v.toString(8).padStart(3, "0")) +
+      riga("uint8", v, "senza segno, 0…255") + riga("int8", s8, "con segno, −128…127") +
+      (w !== null ? riga("uint16", `${w} <span class="nota">(${hx(w, 4)})</span>`, `con la cella ${hx(a + 1, 4)}, prima la metà bassa`) + riga("int16", s16) : "") +
+      riga("ASCII", v >= 0x20 && v < 0x7F ? `«${escF(car(v))}»` : "—", v >= 0x20 && v < 0x7F ? "" : "non è una lettera stampabile") +
+      `</table>`;
     if (i < 0) h += `<p>Nessuna riga del sorgente scrive questa cella: è riempimento.</p>`;
     else {
-      const p = M.parti[i], f = M.a.righe[i], k = a - f.ind;
-      h += `<p>Viene dalla <b>riga ${i + 1}</b>${M.routine[i] ? ` (in «${escF(M.routine[i])}»)` : ""}: <code>${escF(p.corpo)}</code>${f.byte.length > 1 ? `, byte ${k + 1} di ${f.byte.length}` : ""}.</p>`;
-      if (p.mn) h += `<p>${escF(traduci(p, M))}.</p>`;
+      const p = M.parti[i], f = M.a.righe[i], k = a - f.ind, istr = p.mn && !DIRETTIVE.has(p.mn);
+      h += `<h4 style="margin-top:10px">Da dove viene</h4><p><b>Riga ${i + 1}</b>${M.routine[i] ? ` (in «${escF(M.routine[i])}»)` : ""}: <code>${escF(p.corpo)}</code>${f.byte.length > 1 ? `, byte ${k + 1} di ${f.byte.length}` : ""}.</p>`;
+      if (istr) {
+        const pref = [0xCB, 0xDD, 0xED, 0xFD].includes(f.byte[0]) ? (f.byte[0] === 0xDD || f.byte[0] === 0xFD) && f.byte[1] === 0xCB ? 2 : 2 : 1;
+        h += `<p>${k < pref ? "Questo byte è il <b>codice dell'istruzione</b> (opcode): dice allo Z80 che cosa fare." : f.byte.length - pref === 2 && !/^(jr|djnz)$/.test(p.mn) ? `Questo byte è la metà ${k === pref ? "<b>bassa</b>" : "<b>alta</b>"} del numero da 16 bit ${hx(f.byte[pref + 1] << 8 | f.byte[pref], 4)}.` : /^(jr|djnz)$/.test(p.mn) ? `Questo byte dice <b>di quanto saltare</b>: ${s8 >= 0 ? "+" : ""}${s8} byte.` : "Questo byte è il <b>numero</b> che l'istruzione usa."}</p>`;
+      } else if (p.mn) h += `<p>È un byte di <b>dati</b>: non è un'istruzione.</p>`;
+      if (p.mn) h += `<p class="dove">${escF(traduci(p, M))}</p>`;
       const c = C.classe(a) || (C.cls[i] === "rif" ? "rifok" : ""), v0 = a < M0.a.bin.length ? M0.a.bin[a] : null;
-      h += c === "mod" ? `<p><b>Modificata da te:</b> questa riga non c'è nel monitor originale, o l'hai cambiata.${v0 !== null && v0 !== v ? ` Nell'originale questa cella valeva ${hx(v0)}.` : ""}</p>`
-        : c === "rif" ? `<p><b>Cambiata di conseguenza:</b> la riga è uguale all'originale, ma l'indirizzo che contiene è cambiato perché il codice si è spostato.</p>`
+      h += c === "mod" ? `<p class="stmod"><b>Modificata da te</b>: questa riga non c'è nel monitor originale, o l'hai cambiata.${v0 !== null && v0 !== v ? ` Nell'originale questa cella valeva ${hx(v0)}.` : ""}</p>`
+        : c === "rif" ? `<p class="strif"><b>Cambiata di conseguenza</b>: la riga è uguale all'originale, ma l'indirizzo che contiene è cambiato perché il codice si è spostato.</p>`
         : c === "rifok" ? `<p>Questo byte è uguale all'originale; nella stessa istruzione sono cambiati gli altri byte, quelli dell'indirizzo.</p>`
         : M !== M0 ? `<p>Uguale alla riga corrispondente del monitor originale.</p>` : "";
+      h += `<div class="row"><button class="b" data-vedi="${i}">Vedi nel listato</button></div>`;
     }
-    h += `<div class="row">${i >= 0 ? `<button class="b" data-vedi="${i}">Vedi nel listato</button>` : ""}<button class="b" data-chiudi="1">Chiudi</button></div>`;
-    $("hxInfo").innerHTML = h; $("hxInfo").hidden = false;
+    $("hxInfo").innerHTML = h;
   }
-  $("hxDump").addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) infoCella(Number(b.dataset.a)); });
+  $("hxDump").addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) { infoCella(Number(b.dataset.a)); $("hxDump").focus({preventScroll: true}); } });
+  // frecce della tastiera per spostarsi fra le celle, come in un editor esadecimale
+  $("hxDump").addEventListener("keydown", e => {
+    const N = telefono() ? 8 : 16, d = {ArrowLeft: -1, ArrowRight: 1, ArrowUp: -N, ArrowDown: N, PageUp: -N * 16, PageDown: N * 16}[e.key];
+    if (d === undefined) return; e.preventDefault();
+    let a = HX.sel + d; a = Math.max(0, Math.min(FW.M.a.bin.length - 1, a));
+    if (!$("hxDump").querySelector(`[data-a="${a}"]`)) return;
+    infoCella(a, true);
+  });
   $("hxInfo").addEventListener("click", e => {
-    if (e.target.closest("[data-chiudi]")) { $("hxInfo").hidden = true; HX.sel = -1; for (const x of $("hxDump").querySelectorAll(".selz")) x.classList.remove("selz"); }
     const v = e.target.closest("[data-vedi]"); if (v) { mostraSotto("studia"); FW.storia.push(lst.scrollTop); $("fwIndietro").disabled = false; scorriA(Number(v.dataset.vedi), true); }
   });
   $("hxSolo").addEventListener("change", disegnaHex);
@@ -2975,8 +3030,8 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   function pcHex() {
     const pc = s.cpu.regs.pc, a = FW.quale && pc < FW.M.a.bin.length ? pc : -1;
     if (a === HX.pc) return;
-    const v = $("hxDump").querySelector(`[data-a="${HX.pc}"]`); if (v) v.classList.remove("pcq");
-    HX.pc = a; const n = $("hxDump").querySelector(`[data-a="${a}"]`); if (n) n.classList.add("pcq");
+    for (const v of $("hxDump").querySelectorAll(".pcq")) v.classList.remove("pcq");
+    HX.pc = a; for (const n of $("hxDump").querySelectorAll(`[data-a="${a}"]`)) n.classList.add("pcq");
   }
 
   // --- sotto-schede
