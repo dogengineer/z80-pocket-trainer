@@ -23,7 +23,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr) minmax(0,1
 @media(max-width:860px){
 main{display:flex;flex-direction:column;gap:14px}main>section.info,main>section.centro,main>section.side{display:contents}
 /* telefono, in colonna: scheda, esempi, guida, registri e fasi, porta, memoria, programma in EEPROM */
-.pcb{order:1}#tEs{order:2}#guida{order:3}#cRegs{order:4}#faseBox{order:5}#busDet{order:6}#didBox{order:7}#cPorta{order:8}#cMem{order:9}#tProg{order:10}}
+.pcb{order:1}#tEs{order:2}#guida{order:3}#cRegs{order:4}#faseBox{order:5}#busDet{order:6}#didBox{order:7}#cPorta{order:8}#cMem{order:9}#tProg{order:10}#tPin{order:11}}
 .guida{border:2px solid var(--acc)}
 .scelte{margin:10px 0}.scelte input{font:16px "Red Hat Mono",monospace;padding:6px 8px;border-radius:8px;border:1px solid var(--mut);background:var(--bg);color:inherit}
 .scelte input[type=number]{width:6.5em}.scelte input[type=text]{width:100%;box-sizing:border-box;margin-top:4px}.scelte .op{font:700 20px "Red Hat Mono",monospace;align-self:center}
@@ -67,6 +67,19 @@ main{display:flex;flex-direction:column;gap:14px}main>section.info,main>section.
 .tendina>summary::after{content:"▾";font-size:20px;color:var(--mut);transition:transform .2s}
 .tendina:not([open])>summary::after{transform:rotate(-90deg)}
 .tendina[open]>summary{margin-bottom:10px}
+/* PINout Z80 */
+.pinwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.pinsvg{width:100%;max-width:340px;justify-self:center;display:block}
+.pinsvg .pin{cursor:pointer;outline:none}.pinsvg .pin:focus-visible rect{stroke:var(--acc);stroke-width:3}.pinsvg .pin rect{stroke:var(--line);stroke-width:1}
+.pinsvg .pin:hover rect,.pinsvg .pin.sel rect{stroke:var(--ink);stroke-width:2}
+.pinsvg text{font:600 11px "Red Hat Mono",monospace;fill:var(--ink)}.pinsvg .num{fill:var(--mut);font-size:10px}
+.pinsvg .ol{text-decoration:overline}
+.g-ind{fill:#3d9be9}.g-dati{fill:#2fae6b}.g-mem{fill:#e0115f}.g-cpu{fill:#f08c2a}.g-bus{fill:#9b6bd6}.g-alim{fill:#8a8f8c}.g-clk{fill:#e3b72a}
+.pinleg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mut)}.pinleg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.pindet{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.pindet h3{margin:0 0 4px;font:700 17px "Red Hat Mono",monospace}.pindet .ol{text-decoration:overline}
+.pindet .verso{font-size:13px;color:var(--mut);margin:0 0 6px}.pindet p{margin:4px 0}.pindet b{font-weight:600}
+.pintab .ol{text-decoration:overline}.pintab tr{cursor:pointer}.pintab tr.sel td{background:var(--bg)}
 .solomob{display:none}@media(max-width:860px){.solomob{display:inline-flex}}
 .gtesta{display:flex;align-items:center;gap:10px;font:600 14px "Red Hat Mono",monospace;color:var(--mut)}
 .gbar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.gbar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
@@ -296,6 +309,18 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
     </div>
       </details>
   </div>
+  <details class="card tendina" id="tPin">
+    <summary><h2>PINout Z80</h2></summary>
+    <p class="hint" style="margin-top:0">Lo Z80 in contenitore DIP a 40 piedini, visto da sopra: la tacca è in alto, il piedino 1 è in alto a sinistra. Tocca un piedino per sapere cosa fa e come è collegato su questa scheda. Una riga sopra il nome (per esempio <span style="text-decoration:overline">RD</span>) vuol dire «attivo basso»: il segnale fa il suo lavoro quando vale 0.</p>
+    <div class="pinwrap">
+      <svg class="pinsvg" id="pinSvg" role="img" aria-label="Piedinatura dello Z80"></svg>
+      <div class="pinleg" id="pinLeg"></div>
+      <div class="pindet" id="pinDet" aria-live="polite"></div>
+    </div>
+    <details class="intdet"><summary>Tutti i 40 piedini in tabella</summary>
+      <div style="overflow-x:auto"><table class="lst pintab"><thead><tr><td>pin</td><td>nome</td><td>verso</td><td>cosa fa</td></tr></thead><tbody id="pinTab"></tbody></table></div>
+    </details>
+  </details>
 </section>
 </main>
 <script src="z80-emulator.js"></script>
@@ -1406,6 +1431,63 @@ function caricaEsempio(manuale) {
 $("esSel").addEventListener("change", () => { try { localStorage.setItem("z80pt-es", $("esSel").value); } catch {} aggiornaScelte(); });
 for (const id of ["esN1", "esN2", "esTesto"]) $(id).addEventListener("input", aggiornaScelte);
 for (const id of ["esN1", "esN2"]) $(id).addEventListener("change", () => { $(id).value = numeroScelto(id, 0); aggiornaScelte(); });
+// --- PINout Z80: piedinatura del DIP-40, con i collegamenti di questa scheda (stessi dati di sim/verifica_netlist.py)
+{
+  const GR = {ind: "indirizzi", dati: "dati", mem: "controllo memoria e I/O", cpu: "controllo CPU", bus: "controllo bus", clk: "clock", alim: "alimentazione"};
+  const VERSO = {u: "uscita: lo Z80 lo comanda", i: "ingresso: lo Z80 lo legge", b: "bidirezionale: a volte esce, a volte entra", a: "alimentazione"};
+  const indir = n => ({g: "ind", v: "u", cosa: `Bit ${n} del bus indirizzi (vale ${2 ** n} = ${(2 ** n).toString(16).toUpperCase()}h). I 16 fili A0-A15 insieme dicono quale cella di memoria (0000-FFFF) o quale porta di I/O (con A0-A7) lo Z80 vuole usare.`,
+    scheda: n === 15 ? "A15 va al 74HCT139 (U5) e sceglie la memoria: A15 = 0 → EEPROM (0000-7FFF), A15 = 1 → SRAM (8000-FFFF). Per questo ognuna delle due memorie vede solo A0-A14." : "Va alla EEPROM (U2) e alla SRAM (U3), sullo stesso piedino di tutte e due: seleziona la cella dentro la memoria."});
+  const dato = n => ({g: "dati", v: "b", cosa: `Bit ${n} del bus dati (vale ${2 ** n}). Gli 8 fili D0-D7 portano un byte: verso lo Z80 quando legge, fuori dallo Z80 quando scrive.`,
+    scheda: "Va a EEPROM e SRAM. " + (n < 5 ? `Con OUT va nel 74HCT273 (U6) e diventa Q${n}, la riga ${n} della tastiera.` : `Con OUT va nel 74HCT273 (U6): Q${n} pilota ${["DIN (i dati)", "CLK (il clock)", "LOAD (il caricamento)"][n - 5]} del MAX7219 che accende il display.`) +
+      (n < 4 ? ` Con IN legge dal 74HCT244 (U7) la colonna ${n} della tastiera.` : " Con IN dal 74HCT244 arriva sempre 0.")});
+  const P = {
+    1: ["A11", indir(11)], 2: ["A12", indir(12)], 3: ["A13", indir(13)], 4: ["A14", indir(14)], 5: ["A15", indir(15)],
+    6: ["CLK", {g: "clk", v: "i", cosa: "Clock: l'onda quadra che dà il ritmo. Ogni fase di un'istruzione dura uno o più colpi di clock (T-state).", scheda: "4 MHz da un quarzo con l'oscillatore 74HCU04 (U9), squadrato dal 74HCT14 (U4) e passato attraverso R9."}],
+    7: ["D4", dato(4)], 8: ["D3", dato(3)], 9: ["D5", dato(5)], 10: ["D6", dato(6)],
+    11: ["+5V", {g: "alim", v: "a", cosa: "Alimentazione positiva, 5 V.", scheda: "Dalla USB-C attraverso il fusibile ripristinabile F1, con un condensatore vicino al chip per filtrare i disturbi."}],
+    12: ["D2", dato(2)], 13: ["D7", dato(7)], 14: ["D0", dato(0)], 15: ["D1", dato(1)],
+    16: ["INT", {low: 1, g: "cpu", v: "i", cosa: "Richiesta di interruzione. Se vale 0 e le interruzioni sono abilitate (EI), alla fine dell'istruzione lo Z80 lascia quello che sta facendo e salta a una routine di servizio.", scheda: "Non usato: la resistenza di pull-up R1 lo tiene a 1."}],
+    17: ["NMI", {low: 1, g: "cpu", v: "i", cosa: "Interruzione non mascherabile: quando passa da 1 a 0 lo Z80 salta sempre a 0066h, anche con le interruzioni disabilitate (DI).", scheda: "Non usato: pull-up R2 a 1."}],
+    18: ["HALT", {low: 1, g: "cpu", v: "u", cosa: "Va a 0 dopo l'istruzione HALT (76): lo Z80 si ferma, continua solo a rinfrescare la memoria e aspetta un'interruzione o un reset.", scheda: "Passa dall'inverter 74HCT14 (U4) e accende il LED HALT."}],
+    19: ["MREQ", {low: 1, g: "mem", v: "u", cosa: "Memory request: vale 0 quando sul bus indirizzi c'è l'indirizzo di una cella di memoria valido.", scheda: "Abilita la prima metà del 74HCT139 (U5) che, guardando A15, accende /ROMCS (EEPROM) o /RAMCS (SRAM)."}],
+    20: ["IORQ", {low: 1, g: "mem", v: "u", cosa: "I/O request: vale 0 durante IN e OUT. In A0-A7 c'è il numero della porta.", scheda: "Abilita la seconda metà del 74HCT139: con /RD diventa /IORD (legge la tastiera dal 74HCT244), con /WR diventa /IOWR (scrive nel 74HCT273)."}],
+    21: ["RD", {low: 1, g: "mem", v: "u", cosa: "Read: vale 0 quando lo Z80 vuole leggere un byte dalla memoria o da una porta.", scheda: "Va al piedino /OE di EEPROM e SRAM (la memoria scelta mette il byte sul bus) e al 74HCT139 per /IORD."}],
+    22: ["WR", {low: 1, g: "mem", v: "u", cosa: "Write: vale 0 quando sul bus dati c'è un byte valido da scrivere.", scheda: "Va al /WE della SRAM e al 74HCT139 per /IOWR. La EEPROM ha /WE fisso a 5 V: da qui non si può scrivere, si programma fuori dalla scheda."}],
+    23: ["BUSACK", {low: 1, g: "bus", v: "u", cosa: "Bus acknowledge: vale 0 quando lo Z80, dopo una richiesta su /BUSREQ, ha lasciato liberi i bus a un altro dispositivo (per esempio un DMA).", scheda: "Non collegato."}],
+    24: ["WAIT", {low: 1, g: "cpu", v: "i", cosa: "Se vale 0 lo Z80 allunga il ciclo di lettura o scrittura e aspetta: serve con memorie o periferiche lente.", scheda: "Non usato: pull-up R3 a 1. Le memorie scelte sono abbastanza veloci per 4 MHz."}],
+    25: ["BUSREQ", {low: 1, g: "bus", v: "i", cosa: "Bus request: un altro dispositivo chiede di usare i bus. Lo Z80 finisce il ciclo, si scollega e risponde con /BUSACK.", scheda: "Non usato: pull-up R4 a 1."}],
+    26: ["RESET", {low: 1, g: "cpu", v: "i", cosa: "Reset: con 0 per almeno 3 colpi di clock lo Z80 si azzera. Quando torna a 1 riparte da 0000h con le interruzioni disabilitate.", scheda: "Circuito RC (R10, C10, diodo D6) e tasto RESET, squadrato da due porte del 74HCT14. Lo stesso segnale azzera anche il 74HCT273."}],
+    27: ["M1", {low: 1, g: "mem", v: "u", cosa: "Machine cycle one: vale 0 mentre lo Z80 legge il primo byte di un'istruzione (fetch). Con /IORQ indica la risposta a un'interruzione.", scheda: "Non collegato."}],
+    28: ["RFSH", {low: 1, g: "mem", v: "u", cosa: "Refresh: vale 0 quando in A0-A6 c'è l'indirizzo di rinfresco per le RAM dinamiche (DRAM), subito dopo il fetch.", scheda: "Non collegato: la SRAM non ha bisogno di rinfresco."}],
+    29: ["GND", {g: "alim", v: "a", cosa: "Massa, 0 V: il riferimento di tutti i segnali.", scheda: "Al piano di massa della scheda."}],
+  };
+  for (let n = 0; n <= 10; n++) P[30 + n] = [`A${n}`, indir(n)];
+  const ol = (n, low) => low ? `<span class="ol">${n}</span>` : n;
+  const W = 300, H = 20 * 19 + 40, x0 = 90, cw = 120;
+  let svg = `<rect x="${x0}" y="10" width="${cw}" height="${H - 20}" rx="6" fill="#222826" stroke="#444"/><path d="M${x0 + cw / 2 - 14} 10a14 14 0 0 0 28 0" fill="var(--card)"/>` +
+    `<text x="${x0 + cw / 2}" y="${H / 2}" text-anchor="middle" transform="rotate(-90 ${x0 + cw / 2} ${H / 2})" style="fill:#aaa;font-size:14px">Z84C00</text>`;
+  for (let k = 1; k <= 40; k++) {
+    const [nome, d] = P[k], sx = k <= 20, row = sx ? k - 1 : 40 - k, y = 22 + row * 19;
+    const px = sx ? x0 - 22 : x0 + cw;
+    svg += `<g class="pin" data-p="${k}" tabindex="0" role="button" aria-label="Piedino ${k}: ${nome}"><rect class="g-${d.g}" x="${px}" y="${y - 6}" width="22" height="12" rx="2"/>` +
+      `<text class="num" x="${sx ? px - 4 : px + 26}" y="${y + 4}" text-anchor="${sx ? "end" : "start"}">${k}</text>` +
+      `<text x="${sx ? x0 + 6 : x0 + cw - 6}" y="${y + 4}" text-anchor="${sx ? "start" : "end"}" style="fill:#e6ece8"${d.low ? ' text-decoration="overline"' : ""}>${nome}</text></g>`;
+  }
+  const sv = $("pinSvg"); sv.setAttribute("viewBox", `0 0 ${W} ${H}`); sv.innerHTML = svg;
+  $("pinLeg").innerHTML = Object.entries(GR).map(([g, t]) => `<span><i class="g-${g}" style="background:currentColor"></i>${t}</span>`).join("");
+  for (const el of $("pinLeg").querySelectorAll("i")) el.style.background = getComputedStyle(el).fill;
+  $("pinTab").innerHTML = Array.from({length: 40}, (_, i) => { const [n, d] = P[i + 1]; return `<tr data-p="${i + 1}"><td>${i + 1}</td><td>${ol(n, d.low)}</td><td>${{u: "uscita", i: "ingresso", b: "bidir.", a: "alim."}[d.v]}</td><td>${d.cosa}</td></tr>`; }).join("");
+  const scegli = k => {
+    const [n, d] = P[k];
+    $("pinDet").innerHTML = `<h3>${k} · ${ol(n, d.low)}</h3><p class="verso">${GR[d.g]} · ${VERSO[d.v]}${d.low ? " · attivo basso" : ""}</p><p><b>Cosa fa.</b> ${d.cosa}</p><p><b>Su questa scheda.</b> ${d.scheda}</p>`;
+    for (const el of document.querySelectorAll("#pinSvg .pin, #pinTab tr")) el.classList.toggle("sel", el.dataset.p == k);
+  };
+  for (const el of document.querySelectorAll("#pinSvg .pin, #pinTab tr")) {
+    el.addEventListener("click", () => scegli(Number(el.dataset.p)));
+    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); scegli(Number(el.dataset.p)); } });
+  }
+  scegli(6);
+}
 $("esCarica").addEventListener("click", () => caricaEsempio(false));
 $("esMano").addEventListener("click", () => caricaEsempio(true));
 $("gRic").addEventListener("click", caricaEsempio);
