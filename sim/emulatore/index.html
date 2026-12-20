@@ -278,6 +278,28 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 .lez:not([open])>summary::after{transform:rotate(-90deg)}
 .lez .asm{border-left:3px solid var(--acc)}
 .lnum{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font:700 14px "Red Hat Display",sans-serif;flex:none}
+
+.fwmob{display:none}
+.fwcome>summary{cursor:pointer;font-weight:600;margin:4px 0 8px}
+@media(max-width:860px){
+  #firmware .statidx{display:contents}
+  #firmware .pcb{order:1}#firmware .statidx>.card:not(#fwCtrl){order:2}#fwCtrl{order:3}
+  #firmware{padding-bottom:84px}
+  #firmware:not([hidden]) .fwmob{display:flex;position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:30;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 6px 24px #0000002e}
+  .fwmob .b{min-height:44px;padding:0 10px;font-size:14px;flex:none;display:inline-flex;align-items:center;justify-content:center}
+  #fwMobPausa{min-width:44px;background:#f2711c;border-color:#f2711c;color:#fff}
+  .tabs{gap:6px;padding-inline:8px}.tabs button{font-size:14px;padding:9px 12px;white-space:nowrap}
+  .fwmobst{flex:1;min-width:0;font:12px/1.3 "Red Hat Mono",monospace;color:var(--mut);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .fwmobst b{color:var(--ink)}
+  .fwsub{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .fwsub::-webkit-scrollbar{display:none}
+  .fwsub button{flex:none}
+  .fwbarra select,#fwVel{font-size:16px}
+  .fwed{height:65vh}
+  .fwed textarea,.fwnum{font-size:16px;line-height:1.5}
+  .fwlst{max-height:62vh}
+  .fwdet{margin-left:0}
+}
 </style>
 </head>
 <body>
@@ -481,6 +503,13 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
   </div>
 </section>
 <section class="statiwrap" id="firmware" hidden>
+  <div class="fwmob" id="fwMob" role="toolbar" aria-label="Controllo rapido">
+    <span class="fwmobst" id="fwMobSt"></span>
+    <button class="b" id="fwMobPausa">Pausa</button>
+    <button class="b" id="fwMobPasso" aria-label="Un'istruzione">Passo</button>
+    <button class="b" id="fwMobSopra" aria-label="CALL tutta insieme">CALL</button>
+    <button class="b" id="fwMobTasti" aria-label="Vai alla tastiera">⌨</button>
+  </div>
   <div class="statidx" id="fwScheda">
     <div class="card" id="fwCtrl">
       <h2>Controllo</h2>
@@ -557,13 +586,14 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 
       <div id="fwModifica" class="fwpan" hidden>
         <p class="hint" style="margin-top:0">Qui c'è tutto il sorgente del monitor e lo puoi cambiare come vuoi. Le modifiche restano salvate in questo browser anche se chiudi la pagina.</p>
+        <details class="fwcome" id="fwCome" open><summary>Come si usa, in 5 passi</summary>
         <ol class="fwpassi">
           <li>Cambia il codice qui sotto.</li>
           <li>Premi <b>«Assembla e prova»</b>: la pagina traduce l'Assembly in byte. Se c'è un errore te lo dice in italiano con il numero di riga.</li>
           <li>Se va tutto bene, il nuovo monitor parte nell'emulatore: prova i tasti, la scritta, il passo-passo.</li>
           <li>Solo quando sei contento, premi <b>«Scarica .bin»</b> e scrivi il file nella EEPROM con il programmatore.</li>
           <li>Hai pasticciato? <b>«Torna all'originale»</b> rimette il monitor di prima.</li>
-        </ol>
+        </ol></details>
         <div class="fwed">
           <pre class="fwnum" id="fwNum" aria-hidden="true"></pre>
           <textarea id="fwTxt" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Sorgente del monitor"></textarea>
@@ -577,7 +607,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
       </div>
 
       <div id="fwHex" class="fwpan" hidden>
-        <p class="hint" style="margin-top:0">Questi sono i byte del monitor che c'è adesso nell'emulatore, cioè esattamente quello che finisce nella EEPROM: 16 celle per riga, a sinistra l'indirizzo della prima. Le celle colorate sono quelle diverse dal monitor originale. Tocca una cella per sapere da quale riga del sorgente viene.</p>
+        <p class="hint" style="margin-top:0">Questi sono i byte del monitor che c'è adesso nell'emulatore, cioè esattamente quello che finisce nella EEPROM: 16 celle per riga (8 sul telefono), a sinistra l'indirizzo della prima. Le celle colorate sono quelle diverse dal monitor originale. Tocca una cella per sapere da quale riga del sorgente viene.</p>
         <div class="hxleg"><span><i class="hb mod"></i>modificata da te</span><span><i class="hb rif"></i>cambiata di conseguenza</span><span><i class="hb"></i>uguale all'originale</span><span><i class="hb pcq"></i>cella che lo Z80 sta leggendo (PC)</span></div>
         <div id="hxRias" class="fwesito"></div>
         <label class="chk"><input type="checkbox" id="hxSolo"> Mostra solo le righe con celle cambiate</label>
@@ -2462,6 +2492,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   function aggiornaFw() {
     const r = s.cpu.regs, pc = r.pc, M = FW.M;
     $("fwPausa").textContent = inPausa ? "Riprendi" : "Pausa";
+    const ic = inPausa ? "play" : "pausa"; if ($("fwMobPausa").dataset.ic !== ic) { $("fwMobPausa").dataset.ic = ic; $("fwMobPausa").innerHTML = inPausa ? '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>' : '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1" fill="currentColor"/><rect x="9.5" y="2.5" width="3" height="11" rx="1" fill="currentColor"/></svg>'; } $("fwMobPausa").setAttribute("aria-label", inPausa ? "Riprendi" : "Pausa");
     $("fwVel").value = $("vel").value;
     if (!inPausa) FW.motivo = "";
     // riga del PC
@@ -2493,7 +2524,13 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
       if (stato) t += ` Stato del monitor: ${stato}.`;
     }
     if (t !== FW.testoStato) { $("fwStato").innerHTML = t; FW.testoStato = t; }
+    const mb = `<b>PC ${hx(pc, 4)}</b>${i >= 0 && M.routine[i] ? " · " + escF(M.routine[i]) : ""}<br>${inPausa ? (FW.motivo === "bp" ? "breakpoint" : "in pausa") : "in esecuzione"}${i >= 0 ? " · riga " + (i + 1) : ""}`;
+    if (mb !== FW.testoMob) { $("fwMobSt").innerHTML = mb; FW.testoMob = mb; }
   }
+  $("fwMobPausa").addEventListener("click", () => $("fwPausa").click());
+  $("fwMobPasso").addEventListener("click", () => $("fwPasso").click());
+  $("fwMobSopra").addEventListener("click", () => $("fwSopra").click());
+  $("fwMobTasti").addEventListener("click", () => $("disp").closest(".pcb").scrollIntoView({behavior: "smooth", block: "start"}));
   $("fwStato").addEventListener("click", e => { const b = e.target.closest("[data-vista]"); if (b) mostraVista(b.dataset.vista); });
   (function giroFw() { if (!$("firmware").hidden) { aggiornaFw(); if (!$("fwHex").hidden) pcHex(); } requestAnimationFrame(giroFw); })();
 
@@ -2731,15 +2768,16 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const cl = C.classe;
     for (let a = 0; a < bin.length; a++) { const c = cl(a); if (c === "mod") nMod++; else if (c === "rif") nRif++; }
     const out = []; let saltate = 0;
-    for (let r = 0; r < bin.length; r += 16) {
+    const N = telefono() ? 8 : 16;
+    for (let r = 0; r < bin.length; r += N) {
       const celle = []; let qualcosa = false;
-      for (let a = r; a < Math.min(r + 16, bin.length); a++) { const c = cl(a); if (c) qualcosa = true; celle.push(`<span class="hb ${c}" data-a="${a}">${hx(bin[a])}</span>`); }
+      for (let a = r; a < Math.min(r + N, bin.length); a++) { const c = cl(a); if (c) qualcosa = true; celle.push(`<span class="hb ${c}" data-a="${a}">${hx(bin[a])}</span>`); }
       if (solo && !qualcosa) { saltate++; continue; }
       if (saltate) { out.push(`<div class="hxr salto">… ${saltate} righe uguali</div>`); saltate = 0; }
       out.push(`<div class="hxr"><span class="ha">${hx(r, 4)}</span>${celle.join("")}</div>`);
     }
     if (saltate) out.push(`<div class="hxr salto">… ${saltate} righe uguali</div>`);
-    const testa = `<div class="hxr hxtesta"><span class="ha">    </span>${Array.from({length: 16}, (_, k) => `<span class="hb">+${hx(k, 1)}</span>`).join("")}</div>`;
+    const testa = `<div class="hxr hxtesta"><span class="ha">    </span>${Array.from({length: N}, (_, k) => `<span class="hb">+${hx(k, 1)}</span>`).join("")}</div>`;
     $("hxDump").innerHTML = testa + out.join("") || `<div class="hxr salto">Nessuna cella cambiata.</div>`;
     HX.pc = -1; if (HX.sel >= bin.length) HX.sel = -1;
     const lung = bin.length === M0.a.bin.length ? `${bin.length} byte, come l'originale` : `${bin.length} byte invece di ${M0.a.bin.length}`;
@@ -2775,6 +2813,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const v = e.target.closest("[data-vedi]"); if (v) { mostraSotto("studia"); FW.storia.push(lst.scrollTop); $("fwIndietro").disabled = false; scorriA(Number(v.dataset.vedi), true); }
   });
   $("hxSolo").addEventListener("change", disegnaHex);
+  matchMedia("(max-width:860px)").addEventListener("change", () => { if (!$("fwHex").hidden) disegnaHex(); });
   // la cella del PC, a ogni fotogramma
   function pcHex() {
     const pc = s.cpu.regs.pc, a = FW.quale && pc < FW.M.a.bin.length ? pc : -1;
@@ -2808,6 +2847,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const v = localStorage.getItem("z80pt-fw-vista"); if (SOTTO[v]) mostraSotto(v);
   } catch { txt.value = ORIG; }
   numeri(); aggiornaScarica(); righeHTML(); riempiVai(); ricalcolaBp(); leggiFacile();
+  if (telefono()) $("fwCome").open = false;
 }
 // schede in alto: emulatore, macchina a stati e firmware condividono la stessa scheda (display e tasti)
 {
