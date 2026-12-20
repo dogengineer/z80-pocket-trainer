@@ -143,7 +143,7 @@
 		(descr "Through hole straight socket strip, 2x20, 2.54mm pitch, double cols (from Kicad 4.0.7), script generated")
 		(tags "Through hole socket strip THT 2x20 2.54mm double row")
 		(property "Reference" "J1"
-			(at -1.27 -2.77 90)
+			(at -5.12825 24.13 0)
 			(layer "F.SilkS")
 			(uuid "a6067e70-5eab-48d0-8bd3-6ed540dff927")
 			(effects
@@ -753,6 +753,7 @@
 		(property "Reference" "H1"
 			(at 0 3.65 0)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "afe7d283-6415-4f83-9923-899a44bf594d")
 			(effects
 				(font
@@ -852,7 +853,7 @@
 		(descr "Through hole straight pin header, 1x02, 2.54mm pitch, single row")
 		(tags "Through hole pin header THT 1x02 2.54mm single row")
 		(property "Reference" "JP1"
-			(at 0 2.38 0)
+			(at -2.5 -1.27 90)
 			(layer "B.SilkS")
 			(uuid "6ac7fc1c-23e1-411b-8be9-849533a2d422")
 			(effects
@@ -1074,7 +1075,7 @@
 		(descr "Diode, DO-41_SOD81 series, Axial, Horizontal, pin pitch=10.16mm, length*diameter=5.2*2.7mm^2, https://www.diodes.com/assets/Package-Files/DO-41-Plastic.pdf")
 		(tags "Diode DO-41_SOD81 series Axial Horizontal pin pitch 10.16mm  length 5.2mm diameter 2.7mm")
 		(property "Reference" "D1"
-			(at 5.16 -2.2 0)
+			(at 5.08 0 0)
 			(layer "B.SilkS")
 			(uuid "0132ad7b-9ea0-408c-9ae3-5f49962bda09")
 			(effects
@@ -1333,7 +1334,7 @@
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=7.62mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 7.62mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R4"
-			(at 3.81 2.37 180)
+			(at 3.81 0 0)
 			(layer "B.SilkS")
 			(uuid "d4c63c09-c5f6-49a7-b728-a59c02c7c6f3")
 			(effects
@@ -1721,6 +1722,7 @@
 		(property "Reference" "H2"
 			(at 0 3.65 0)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "d5826612-d97f-4fc2-8afe-536bf04a1119")
 			(effects
 				(font
@@ -1820,7 +1822,7 @@
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=7.62mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 7.62mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R1"
-			(at 3.81 2.37 180)
+			(at 3.81 0 0)
 			(layer "B.SilkS")
 			(uuid "491d4897-ef05-404a-bb6b-7643c765232a")
 			(effects
@@ -3368,7 +3370,7 @@
 		(descr "14-lead though-hole mounted DIP package, row spacing 7.62mm (300 mils)")
 		(tags "THT DIP DIL PDIP 2.54mm 7.62mm 300mil")
 		(property "Reference" "U4"
-			(at 3.81 2.33 90)
+			(at 3.81 -7.62 0)
 			(layer "B.SilkS")
 			(uuid "0c2683a1-fd8f-4921-befd-ec305a465018")
 			(effects
@@ -3703,7 +3705,7 @@
 		(descr "28-lead though-hole mounted DIP package, row spacing 7.62mm (300 mils)")
 		(tags "THT DIP DIL PDIP 2.54mm 7.62mm 300mil")
 		(property "Reference" "U3"
-			(at 3.81 2.33 90)
+			(at 3.81 -16.51 0)
 			(layer "B.SilkS")
 			(uuid "3dffa406-b6e4-4519-8aaa-2f6500c0a3dd")
 			(effects
@@ -4161,7 +4163,7 @@
 		(descr "C, Disc series, Radial, pin pitch=5.00mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 5.00mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C2"
-			(at 2.5 2.5 90)
+			(at 2.5 0 90)
 			(layer "B.SilkS")
 			(uuid "91aa3f6c-a7be-40c0-a8dc-e2e2c1aa173f")
 			(effects
@@ -4702,7 +4704,7 @@
 		(descr "5-pin Resistor SIP pack")
 		(tags "R")
 		(property "Reference" "RN1"
-			(at 6.35 2.31 180)
+			(at 5.08 -2.5 0)
 			(layer "B.SilkS")
 			(uuid "03ccf9ab-85cd-4714-adef-e421e5c05310")
 			(effects
@@ -4883,7 +4885,7 @@
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=7.62mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 7.62mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R3"
-			(at 3.81 2.37 180)
+			(at 3.81 0 0)
 			(layer "B.SilkS")
 			(uuid "34c9f68f-3de8-4105-ad99-82ad969b13f1")
 			(effects
@@ -5086,7 +5088,7 @@
 		(descr "C, Disc series, Radial, pin pitch=5.00mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 5.00mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C3"
-			(at 2.5 2.5 90)
+			(at 2.5 0 90)
 			(layer "B.SilkS")
 			(uuid "21300123-5929-4358-9173-64b8aec80f8c")
 			(effects
@@ -5269,7 +5271,7 @@
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=7.62mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 7.62mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R5"
-			(at 3.81 2.37 180)
+			(at 3.81 0 0)
 			(layer "B.SilkS")
 			(uuid "10590496-06d0-4611-8dee-4b5fef1b99dd")
 			(effects
@@ -5472,7 +5474,7 @@
 		(descr "28-lead though-hole mounted DIP package, row spacing 7.62mm (300 mils)")
 		(tags "THT DIP DIL PDIP 2.54mm 7.62mm 300mil")
 		(property "Reference" "U2"
-			(at 3.81 2.33 90)
+			(at 3.81 -16.51 0)
 			(layer "B.SilkS")
 			(uuid "befd832d-41bf-4665-bcf6-5bd2a4cc5dfa")
 			(effects
@@ -5932,7 +5934,7 @@
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=7.62mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 7.62mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R2"
-			(at 3.81 2.37 180)
+			(at 3.81 0 0)
 			(layer "B.SilkS")
 			(uuid "08acefa1-8f9f-4b34-ba7e-66e8af12834c")
 			(effects
@@ -6188,52 +6190,81 @@
 		(layer "Edge.Cuts")
 		(uuid "46e1a8e9-9ac3-458c-8537-e3266e359077")
 	)
-	(gr_text "Lato verso la scheda principale (J1 in J3)"
-		(at 123 79.5 0)
+	(gr_text "WP chiuso = scrive"
+		(at 100.6 94 0)
 		(layer "F.SilkS")
-		(uuid "ef5ebd35-5ff2-4027-be61-8cd2786d2f89")
-		(effects
-			(font
-				(size 0.9 0.9)
-				(thickness 0.135)
-			)
-		)
-	)
-	(gr_text "WP: tolto = EEPROM protetta"
-		(at 137 118.6 0)
-		(layer "B.SilkS")
-		(uuid "487930a8-d1a5-4d44-afa8-93773092ca2d")
+		(uuid "7c21842d-daa7-46c0-bb48-0e7909dd846e")
 		(effects
 			(font
 				(size 0.8 0.8)
 				(thickness 0.12)
 			)
-			(justify mirror)
 		)
 	)
-	(gr_text "Questo lato verso lo sportellino"
-		(at 110 120.6 0)
-		(layer "B.SilkS")
-		(uuid "c3d1995e-97a9-4137-a1ba-88030b090cf1")
+	(gr_text "WP aperto = protetta"
+		(at 100.6 96 0)
+		(layer "F.SilkS")
+		(uuid "3ebb95c7-8f9b-4182-b4aa-f057f6d83971")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(gr_text "Lato verso la scheda principale"
+		(at 130 96 0)
+		(layer "F.SilkS")
+		(uuid "2baae5e6-b978-4a8c-b402-bf92b813b990")
 		(effects
 			(font
 				(size 0.9 0.9)
 				(thickness 0.135)
 			)
-			(justify mirror)
 		)
 	)
-	(gr_text "Z80 POCKET TRAINER - PROGRAMMATORE EEPROM rev. B"
-		(at 120.5 78 0)
-		(layer "B.SilkS")
-		(uuid "8fd026ae-047d-4d25-a70a-92d212cd7bcd")
+	(gr_text "(J1 si innesta in J3)"
+		(at 130 98.2 0)
+		(layer "F.SilkS")
+		(uuid "0b6c89aa-b114-4cac-ab00-a176b1fc3468")
 		(effects
 			(font
-				(size 1.1 1.1)
-				(thickness 0.22)
-				(bold yes)
+				(size 0.9 0.9)
+				(thickness 0.135)
 			)
-			(justify mirror)
+		)
+	)
+	(gr_text "Maieron Davide"
+		(at 100.6 90 0)
+		(layer "F.SilkS")
+		(uuid "7e3c5317-ddd1-4fbc-ab35-8f739b33c73a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "PROGRAMMATORE EEPROM"
+		(at 130 85.6 0)
+		(layer "F.SilkS")
+		(uuid "10e38fbe-a18b-4852-aa42-18f5e62dc591")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "Z80 POCKET TRAINER  rev. B"
+		(at 130 83 0)
+		(layer "F.SilkS")
+		(uuid "f297a8d0-222c-4935-938c-550defb7bc81")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.24)
+			)
 		)
 	)
 	(segment
