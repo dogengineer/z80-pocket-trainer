@@ -9902,7 +9902,7 @@
 				(hide yes)
 			)
 		)
-		(property "Note" "Ponticello: tolto = EEPROM protetta"
+		(property "Note" "Ponticello a filo saldato (niente pettine, troppo alto): tagliato = EEPROM protetta"
 			(at 330.2 177.8 0)
 			(effects
 				(font
@@ -10597,6 +10597,24 @@
 				(hide yes)
 			)
 		)
+		(property "MPN" "Nichicon UMA1C100MDD"
+			(at 337.82 99.06 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Note" "Elettrolitico basso: 5 mm x 5 mm (sotto la schedina ci sono 6 mm)"
+			(at 337.82 99.06 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "009a83aa-c79e-5363-bb9f-82021256d309")
 		)
@@ -11091,6 +11109,173 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:C_Polarized")
+		(at 350.52 99.06 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "1d489faa-9d15-5192-ad84-77f443d70dbe")
+		(property "Reference" "C5"
+			(at 351.155 96.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "47u"
+			(at 351.155 101.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
+			(at 350.52 99.06 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 350.52 99.06 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "Nichicon UMA0J470MDD"
+			(at 350.52 99.06 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Note" "Riserva per i picchi del Wi-Fi (circa 350 mA): dopo D1, non si scarica sulla scheda"
+			(at 350.52 99.06 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "107ea93a-ffdc-563c-b1c9-ddfc1534f6ee")
+		)
+		(pin "2"
+			(uuid "8d903f48-6692-54d5-8c33-07381810a954")
+		)
+		(instances
+			(project "programmatore"
+				(path "/aed0a2ee-6d57-53a2-9810-e7a36617ad8e"
+					(reference "C5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 350.52 95.25)
+			(xy 350.52 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c0b2387a-1b7a-5e1c-a514-766744479d89")
+	)
+	(label "5V_XIAO"
+		(at 350.52 92.71 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "45d98bc9-cd9b-5a25-999f-77ae3d905779")
+	)
+	(wire
+		(pts
+			(xy 350.52 102.87)
+			(xy 350.52 105.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "65faa982-da5c-5fd7-9383-cc5b6aa1b9d9")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 350.52 105.41 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(dnp no)
+		(uuid "1c7fac89-d778-5cba-90eb-5d792da63922")
+		(property "Reference" "#PWR042"
+			(at 350.52 111.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 350.52 109.22 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 350.52 105.41 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 350.52 105.41 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "7bd8d4c8-7100-517b-9510-31550127e0cf")
+		)
+		(instances
+			(project "programmatore"
+				(path "/aed0a2ee-6d57-53a2-9810-e7a36617ad8e"
+					(reference "#PWR042")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:PWR_FLAG")
 		(at 20.32 22.86 0)
 		(unit 1)
@@ -11098,7 +11283,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "60036c40-868f-5342-9f50-2e7f9c7c88d5")
+		(uuid "00965b16-14ab-557d-a265-8d74517fa687")
 		(property "Reference" "#FLG01"
 			(at 20.32 20.955 0)
 			(effects
@@ -11135,7 +11320,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "107ea93a-ffdc-563c-b1c9-ddfc1534f6ee")
+			(uuid "54c793f3-1cfe-50d1-9cd9-cf8cacd0e86d")
 		)
 		(instances
 			(project "programmatore"
@@ -11155,7 +11340,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8d903f48-6692-54d5-8c33-07381810a954")
+		(uuid "0f475986-1e79-5347-990a-3397dd23ae14")
 	)
 	(symbol
 		(lib_id "power:+5V")
@@ -11165,8 +11350,8 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "c0b2387a-1b7a-5e1c-a514-766744479d89")
-		(property "Reference" "#PWR042"
+		(uuid "48826abe-b34b-57a1-84f7-9c9fd374b8e5")
+		(property "Reference" "#PWR043"
 			(at 20.32 21.59 0)
 			(effects
 				(font
@@ -11202,12 +11387,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "45d98bc9-cd9b-5a25-999f-77ae3d905779")
+			(uuid "b07499e8-42ed-54ed-923b-3aca0020ea12")
 		)
 		(instances
 			(project "programmatore"
 				(path "/aed0a2ee-6d57-53a2-9810-e7a36617ad8e"
-					(reference "#PWR042")
+					(reference "#PWR043")
 					(unit 1)
 				)
 			)
@@ -11221,7 +11406,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "65faa982-da5c-5fd7-9383-cc5b6aa1b9d9")
+		(uuid "0e212461-a3f8-5340-af5d-6bb4e6908f66")
 		(property "Reference" "#FLG02"
 			(at 33.02 20.955 0)
 			(effects
@@ -11258,7 +11443,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "1c7fac89-d778-5cba-90eb-5d792da63922")
+			(uuid "f95414ee-bc4e-53e2-a35f-ef36f8a87400")
 		)
 		(instances
 			(project "programmatore"
@@ -11278,7 +11463,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7bd8d4c8-7100-517b-9510-31550127e0cf")
+		(uuid "597d328d-075a-545e-a4f3-3c28d57a500b")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -11288,8 +11473,8 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "00965b16-14ab-557d-a265-8d74517fa687")
-		(property "Reference" "#PWR043"
+		(uuid "44d73ef5-f79f-59be-b316-9b3fc057d402")
+		(property "Reference" "#PWR044"
 			(at 33.02 31.75 0)
 			(effects
 				(font
@@ -11325,12 +11510,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "54c793f3-1cfe-50d1-9cd9-cf8cacd0e86d")
+			(uuid "b0c6391b-9922-5b94-9000-d01af74aa57b")
 		)
 		(instances
 			(project "programmatore"
 				(path "/aed0a2ee-6d57-53a2-9810-e7a36617ad8e"
-					(reference "#PWR043")
+					(reference "#PWR044")
 					(unit 1)
 				)
 			)
@@ -11344,7 +11529,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "0f475986-1e79-5347-990a-3397dd23ae14")
+		(uuid "1fc077d1-fc2a-53b1-814f-52d8e9454784")
 		(property "Reference" "#FLG03"
 			(at 45.72 20.955 0)
 			(effects
@@ -11381,7 +11566,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "48826abe-b34b-57a1-84f7-9c9fd374b8e5")
+			(uuid "89cfe3e3-3435-582e-871b-e813ce099804")
 		)
 		(instances
 			(project "programmatore"
@@ -11401,7 +11586,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b07499e8-42ed-54ed-923b-3aca0020ea12")
+		(uuid "1a50f272-04bc-515e-83ea-d48339cb65f6")
 	)
 	(label "5V_XIAO"
 		(at 45.72 25.4 270)
@@ -11412,7 +11597,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "0e212461-a3f8-5340-af5d-6bb4e6908f66")
+		(uuid "a256d5dd-4782-540d-b5c1-8550fa5a2905")
 	)
 	(text "SCHEDINA PROGRAMMATORE EEPROM - si innesta sotto la scheda principale (J1 in J3)"
 		(exclude_from_sim no)
@@ -11423,7 +11608,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "f95414ee-bc4e-53e2-a35f-ef36f8a87400")
+		(uuid "3c509810-1089-54f0-a3b8-e89e189dd856")
 	)
 	(text "ESP32 (XIAO ESP32C3): riceve il .bin via Wi-Fi e lo scrive nella AT28C256.\nSPI software: SCK=D8, MOSI=D10, MISO=D1, CS1=D3 (U2), CS2=D2 (U3)"
 		(exclude_from_sim no)
@@ -11434,7 +11619,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "597d328d-075a-545e-a4f3-3c28d57a500b")
+		(uuid "b7c561fd-eeb8-5fb4-b10d-fe086f0707e6")
 	)
 	(text "U4 74HCT125: porta SCK/MOSI/CS da 3,3 V a 5 V. R3/R4: MISO da 5 V a 3,3 V"
 		(exclude_from_sim no)
@@ -11445,7 +11630,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "44d73ef5-f79f-59be-b316-9b3fc057d402")
+		(uuid "59acad01-cd2f-5c94-80f4-189c373388ed")
 	)
 	(text "Come scrive la EEPROM: U3 abbassa /BUSREQ, aspetta /BUSACK basso (Z80 staccato dal bus),\npilota indirizzi (U2), dati, /MREQ /RD /WR /IORQ e /WE (via JP1), poi rilascia tutto\ne fa ripartire lo Z80 abbassando RST_RC tramite R5"
 		(exclude_from_sim no)
@@ -11456,7 +11641,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "b0c6391b-9922-5b94-9000-d01af74aa57b")
+		(uuid "ebc3de1c-fea8-58d4-981b-c90679e75bd4")
 	)
 	(sheet_instances
 		(path "/"

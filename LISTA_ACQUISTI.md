@@ -166,10 +166,11 @@ Se non monti la schedina, della rev. B servono solo R18 (10k, già nel kit) e ni
 | R3 | 1 | 1k 1/4 W | | kit resistenze | - |
 | R4 | 1 | 2k (o 2,2k) 1/4 W | | kit resistenze | - |
 | R5 | 1 | 330 ohm 1/4 W | | kit resistenze | - |
-| C1-C3 | 3 | 100 nF ceramico passo 5 mm | | kit condensatori | - |
-| C4 | 1 | 10 uF elettrolitico passo 2 mm | | kit condensatori | - |
+| C1-C3 | 3 | 100 nF ceramico passo 5 mm (alto al massimo 5 mm, oppure da montare sdraiato) | | kit condensatori | - |
+| C4 | 1 | 10 uF 16 V elettrolitico **basso, 5 x 5 mm**, passo 2 mm | Nichicon UMA1C100MDD | Mouser | circa 0,20 EUR |
+| C5 | 1 | 47 uF 6,3 V elettrolitico **basso, 5 x 5 mm**, passo 2 mm (riserva per il Wi-Fi) | Nichicon UMA0J470MDD | Mouser | circa 0,20 EUR |
 | D1 | 1 | 1N5819 | | li hai già | - |
-| JP1 | 1 | Strip 1 x 2 maschio + ponticello | | kit strip/ponticelli | - |
+| JP1 | 1 | Ponticello a filo (un reoforo tagliato): il pettine sarebbe troppo alto | | - | - |
 | | 2 | Viti M2,5 x 6 mm per fissare la schedina al fondo | | kit viti | - |
 | PCB | 5 | Schedina programmatore (circa 62 x 52 mm) | JLCPCB, Gerber `programmatore/gerber_JLCPCB_programmatore.zip` | JLCPCB | 5-10 EUR |
 

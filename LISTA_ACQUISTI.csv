@@ -35,7 +35,10 @@ Rev. B programmatore,U4,1,"4 buffer tre stati HCT DIP-14",TI SN74HCT125N,Mouser,
 Rev. B programmatore,J1,1,"Femmina 2 x 20 basso profilo",Samtec CES-120-01-L-D,Mouser/DigiKey,,,6-9,Misurare altezza (alt_connettore nel case)
 Rev. B programmatore,RN1,1,"Rete 4 x 10k bussata SIP-5",Bourns 4605X-101-103LF,Mouser,,,0.30,
 Rev. B programmatore,"R1,R2,R3,R4,R5",5,"10k x2, 1k, 2k, 330 ohm",,kit,,,0,
-Rev. B programmatore,"C1,C2,C3,C4",4,"100 nF x3, 10 uF",,kit,,,0,
-Rev. B programmatore,"D1,JP1",2,"1N5819, strip 1x2 + ponticello",,gia' tuo / kit,,,0,
+Rev. B programmatore,"C1,C2,C3",3,"100 nF ceramici",,kit,,,0,Alti max 5 mm o sdraiati
+Rev. B programmatore,C4,1,"10 uF 16 V elettrolitico 5x5 mm",Nichicon UMA1C100MDD,Mouser,,,0.20,Basso: sotto la schedina ci sono 6 mm
+Rev. B programmatore,C5,1,"47 uF 6,3 V elettrolitico 5x5 mm",Nichicon UMA0J470MDD,Mouser,,,0.20,Riserva per i picchi del Wi-Fi
+Rev. B programmatore,D1,1,"1N5819",,gia' tuo,,,0,
+Rev. B programmatore,JP1,1,"Ponticello a filo (reoforo)",,-,,,0,Niente pettine: troppo alto
 Rev. B programmatore,,2,"Viti M2,5 x 6",,kit,,,0,
 Rev. B programmatore,,5,"PCB schedina programmatore",JLCPCB,JLCPCB,,https://jlcpcb.com,5-10,programmatore/gerber_JLCPCB_programmatore.zip
