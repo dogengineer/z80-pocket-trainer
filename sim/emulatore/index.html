@@ -302,6 +302,15 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
   .fwlst{max-height:62vh}
   .fwdet{margin-left:0}
 }
+
+.fr.mod{background:light-dark(#fde3cf,#4a2a12);border-left-color:#f2711c}.fr.rif{background:light-dark(#fff6d6,#3a3214);border-left-color:#e0b400}
+.fr.mod.pc,.fr.rif.pc{background:light-dark(#fff3b8,#4a4015)}
+.fwlegmod{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 8px;font-size:13.5px}.fwlegmod i{display:inline-block;width:14px;height:14px;border-radius:3px;background:#f2711c;margin-left:6px}.fwlegmod i.rif{background:#ffe27a}
+.fwarea{position:relative;min-width:0;height:100%;overflow:hidden}
+.fwsotto{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#fwSotto{position:relative;will-change:transform}#fwSotto .mk{position:absolute;left:0;right:0;background:light-dark(#fde3cf,#4a2a12);border-left:3px solid #f2711c}
+.fwarea textarea{position:relative;background:transparent}
+.fwnum .mk{color:#f2711c;font-weight:700}
 </style>
 </head>
 <body>
@@ -553,6 +562,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
           <label class="chk"><input type="checkbox" id="fwTrad" checked> Traduzione in italiano</label>
         </div>
         <p class="hint fwleg">Tocca una riga per la spiegazione completa. Le <span class="lab">parole sottolineate</span> sono etichette: toccale per andare dove sono definite. A sinistra: pallino = breakpoint, poi indirizzo e byte che finiscono nella EEPROM.</p>
+        <p class="hint fwlegmod" id="fwLegSt" hidden><i class="mk"></i> righe che hai cambiato o aggiunto <i class="mk rif"></i> righe uguali all'originale ma con byte diversi (l'indirizzo a cui puntano si è spostato)</p>
         <div class="fwlst" id="fwLst" role="list"></div>
       </div>
 
@@ -596,9 +606,10 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
           <li>Solo quando sei contento, premi <b>«Scarica .bin»</b> e scrivi il file nella EEPROM con il programmatore.</li>
           <li>Hai pasticciato? <b>«Torna all'originale»</b> rimette il monitor di prima.</li>
         </ol></details>
+        <p class="hint fwlegmod" id="fwLegEd" hidden><i class="mk"></i> righe diverse dal monitor originale: <span id="fwLegEdN"></span></p>
         <div class="fwed">
           <pre class="fwnum" id="fwNum" aria-hidden="true"></pre>
-          <textarea id="fwTxt" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Sorgente del monitor"></textarea>
+          <div class="fwarea"><div class="fwsotto" aria-hidden="true"><div id="fwSotto"></div></div><textarea id="fwTxt" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Sorgente del monitor"></textarea></div>
         </div>
         <div class="row">
           <button class="b p" id="fwAssembla">Assembla e prova</button>
@@ -2375,12 +2386,29 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   FW.M = M0;
   const lst = $("fwLst");
   const rigaEl = i => lst.querySelector(`.fr[data-i="${i}"]`);
+  // righe uguali fra due testi (sottosequenza comune più lunga): per ogni riga di B, la riga di A che le corrisponde o -1
+  function diffRighe(A, B) {
+    const n = A.length, m = B.length, W = m + 1, L = new Uint16Array((n + 1) * W), coppia = new Int32Array(m).fill(-1);
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i * W + j] = A[i] === B[j] ? L[(i + 1) * W + j + 1] + 1 : Math.max(L[(i + 1) * W + j], L[i * W + j + 1]);
+    let i = 0, j = 0;
+    while (i < n && j < m) { if (A[i] === B[j]) { coppia[j] = i; i++; j++; } else if (L[(i + 1) * W + j] >= L[i * W + j + 1]) i++; else j++; }
+    return coppia;
+  }
+  const normR = r => r.map(x => x.trim().replace(/\s+/g, " "));
+  const RIGHE0 = normR(ORIG.replace(/\r/g, "").split("\n"));
+  // righe cambiate rispetto all'originale: true dove la riga è nuova o diversa (le righe vuote non contano)
+  function righeCambiate(righe) {
+    const B = normR(righe), c = diffRighe(RIGHE0, B);
+    return B.map((x, j) => c[j] < 0 && x !== "");
+  }
   function righeHTML() {
     const M = FW.M, out = [];
+    const cambiata = M === M0 ? [] : righeCambiate(M.righe), rif = M === M0 ? [] : confronto(M).cls;
+    $("fwLegSt").hidden = M === M0;
     M.parti.forEach((p, i) => {
       const inf = M.a.righe[i], byte = inf && inf.byte ? inf.byte : [], istr = p.mn && !DIRETTIVE.has(p.mn), dati = byte.length && !istr;
       const tr = FW.trad && p.mn ? traduci(p, M) : "";
-      const cls = "fr" + (!p.mn && !p.et ? " solocm" : "") + (p.et && p.mn !== "equ" && M.routine[i] === p.et && i > 0 && M.routine[i - 1] !== p.et ? " inizio" : "") + (/^\s*;\s*-{5,}|^\s*;\s*={5,}/.test(M.righe[i]) ? " riga" : "") + (FW.bpRighe.has(i) ? " conbp" : "");
+      const cls = "fr" + (cambiata[i] ? " mod" : rif[i] === "rif" ? " rif" : "") + (!p.mn && !p.et ? " solocm" : "") + (p.et && p.mn !== "equ" && M.routine[i] === p.et && i > 0 && M.routine[i - 1] !== p.et ? " inizio" : "") + (/^\s*;\s*-{5,}|^\s*;\s*={5,}/.test(M.righe[i]) ? " riga" : "") + (FW.bpRighe.has(i) ? " conbp" : "");
       out.push(`<div class="${cls}" data-i="${i}" role="listitem">` +
         (istr && byte.length ? `<button class="bp" aria-label="Breakpoint alla riga ${i + 1}" title="Breakpoint: fermati qui"></button>` : "<span></span>") +
         `<span class="fa">${byte.length ? hx(inf.ind, 4) : ""}</span><span class="fb">${byte.slice(0, 4).map(b => hx(b)).join(" ")}${byte.length > 4 ? " …" : ""}</span>` +
@@ -2670,13 +2698,28 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   // --- editor
   const txt = $("fwTxt"), num = $("fwNum");
   let salvaTimer = 0;
-  function numeri() { const n = txt.value.split("\n").length; let h = ""; for (let k = 1; k <= n; k++) h += k + "\n"; num.textContent = h; num.scrollTop = txt.scrollTop; }
+  let cambiateEd = [], segnaTimer = 0;
+  function numeri() {
+    const n = txt.value.split("\n").length; let h = "";
+    for (let k = 1; k <= n; k++) h += cambiateEd[k - 1] ? `<span class="mk">${k}</span>\n` : k + "\n";
+    num.innerHTML = h; num.scrollTop = txt.scrollTop;
+  }
+  // righe colorate dietro il testo dell'editor
+  function segna() {
+    const righe = txt.value.replace(/\r/g, "").split("\n");
+    cambiateEd = txt.value === ORIG ? [] : righeCambiate(righe);
+    const lh = parseFloat(getComputedStyle(txt).lineHeight) || 19.5, top = parseFloat(getComputedStyle(txt).paddingTop) || 8;
+    let h = "", tot = 0; cambiateEd.forEach((x, k) => { if (x) { tot++; h += `<div class="mk" style="top:${top + k * lh}px;height:${lh}px"></div>`; } });
+    $("fwSotto").innerHTML = h; $("fwSotto").style.transform = `translateY(${-txt.scrollTop}px)`;
+    $("fwLegEd").hidden = !tot; $("fwLegEdN").textContent = tot === 1 ? "1 riga" : tot + " righe";
+    numeri();
+  }
   txt.addEventListener("input", () => {
-    numeri(); clearTimeout(salvaTimer);
+    numeri(); clearTimeout(salvaTimer); clearTimeout(segnaTimer); segnaTimer = setTimeout(segna, 250);
     salvaTimer = setTimeout(() => { try { if (txt.value === ORIG) localStorage.removeItem(K_SRC); else localStorage.setItem(K_SRC, txt.value); } catch {} }, 400);
     aggiornaScarica();
   });
-  txt.addEventListener("scroll", () => { num.scrollTop = txt.scrollTop; });
+  txt.addEventListener("scroll", () => { num.scrollTop = txt.scrollTop; $("fwSotto").style.transform = `translateY(${-txt.scrollTop}px)`; });
   txt.addEventListener("keydown", e => { if (e.key === "Tab" && !e.shiftKey && !e.ctrlKey) { e.preventDefault(); document.execCommand ? document.execCommand("insertText", false, "\t") : null; } });
   function vaiRigaEditor(n) {
     mostraSotto("modifica");
@@ -2769,7 +2812,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   $("fwOriginale").addEventListener("click", () => {
     if (Date.now() - confermaOrig > 4000) { confermaOrig = Date.now(); $("fwOriginale").textContent = "Sicuro? Tocca di nuovo"; setTimeout(() => { $("fwOriginale").textContent = "Torna all'originale"; }, 4000); return; }
     confermaOrig = 0; $("fwOriginale").textContent = "Torna all'originale";
-    txt.value = ORIG; numeri(); try { localStorage.removeItem(K_SRC); } catch {}
+    txt.value = ORIG; segna(); try { localStorage.removeItem(K_SRC); } catch {}
     fwMio = null; FW.srcMio = null; FW.provato = null; FW.binProvato = null;
     $("prog").value = "mon"; $("prog").dispatchEvent(new Event("change")); carica();
     $("fwEsito").innerHTML = `<div class="ok"><b>Rimesso il monitor originale</b>, sia qui sia nell'emulatore.</div>`;
@@ -2838,7 +2881,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   $("fpApplica").addEventListener("click", () => {
     const {testo, cambi} = applicaFacile(txt.value);
     if (!cambi.length) { if (prova(testo, "fpEsito")) $("fpEsito").insertAdjacentHTML("afterbegin", `<div class="ok">Nessun valore è cambiato rispetto al codice attuale: ho solo ricaricato il monitor nell'emulatore.</div>`); return; }
-    txt.value = testo; numeri(); try { if (testo === ORIG) localStorage.removeItem(K_SRC); else localStorage.setItem(K_SRC, testo); } catch {}
+    txt.value = testo; segna(); try { if (testo === ORIG) localStorage.removeItem(K_SRC); else localStorage.setItem(K_SRC, testo); } catch {}
     const ok = prova(testo, "fpEsito");
     if (ok) $("fpEsito").insertAdjacentHTML("afterbegin", `<div class="ok"><b>Righe cambiate nel sorgente</b> (le trovi anche in «Modifica il codice»):` +
       cambi.sort((a, b) => a[0] - b[0]).map(([k, v, n]) => `<pre>riga ${k + 1}, prima:\n${escF(v)}\nadesso:\n${escF(n)}</pre>`).join("") + `Premi RESET sulla scheda per rivedere la scritta. Se ti piace, «Scarica .bin» è in «Modifica il codice».</div>`);
@@ -2940,7 +2983,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   const SOTTO = {studia: ["fwtStudia", "fwStudia"], facile: ["fwtFacile", "fwFacile"], modifica: ["fwtModifica", "fwModifica"], hex: ["fwtHex", "fwHex"], lezioni: ["fwtLezioni", "fwLezioni"]};
   function mostraSotto(v) {
     for (const [k, [t, p]] of Object.entries(SOTTO)) { $(t).setAttribute("aria-selected", k === v); $(p).hidden = k !== v; }
-    if (v === "modifica") numeri();
+    if (v === "modifica") segna();
     if (v === "facile") leggiFacile();
     if (v === "hex") disegnaHex();
     try { localStorage.setItem("z80pt-fw-vista", v); } catch {}
@@ -2960,7 +3003,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     if (sv) { const Mm = modello(sv); if (!Mm.a.errori.length && !controlli(Mm).err.length) { fwMio = Mm.a.bin; FW.srcMio = sv; FW.Mmio = Mm; FW.provato = sv; FW.binProvato = Mm.a.bin; } }
     const v = localStorage.getItem("z80pt-fw-vista"); if (SOTTO[v]) mostraSotto(v);
   } catch { txt.value = ORIG; }
-  numeri(); aggiornaScarica(); righeHTML(); riempiVai(); ricalcolaBp(); leggiFacile();
+  segna(); aggiornaScarica(); righeHTML(); riempiVai(); ricalcolaBp(); leggiFacile();
   if (telefono()) $("fwCome").open = false;
 }
 // schede in alto: emulatore, macchina a stati e firmware condividono la stessa scheda (display e tasti)
