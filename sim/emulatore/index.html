@@ -311,6 +311,22 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 #fwSotto{position:relative;will-change:transform}#fwSotto .mk{position:absolute;left:0;right:0;background:light-dark(#fde3cf,#4a2a12);border-left:3px solid #f2711c}
 .fwarea textarea{position:relative;background:transparent}
 .fwnum .mk{color:#f2711c;font-weight:700}
+.fwnum .av{color:#c89b00;font-weight:700}.fwnum .er{color:#fff;background:#e5484d;border-radius:3px;font-weight:700;padding:0 2px}
+#fwSotto .mk.av{background:light-dark(#fff3c4,#3d3410);border-left-color:#e0b400}
+#fwSotto .mk.er{background:light-dark(#fdd8d8,#4a1616);border-left-color:#e5484d}
+/* righello accanto alla barra di scorrimento, come in VS Code */
+.fwed{grid-template-columns:auto minmax(0,1fr) 14px}
+.righello{position:relative;border-left:1px solid var(--line);background:light-dark(#f3f3f3,#191919);cursor:pointer;touch-action:none;min-height:0}
+.righello i{position:absolute;left:3px;right:3px;min-height:3px;border-radius:1px;background:#f2711c}
+.righello i.rif{background:#e0b400}.righello i.avv{background:#e0b400;left:0;right:7px}.righello i.err{background:#e5484d;left:0;right:0;min-height:5px;z-index:2}
+.righello i.bp{background:#d12f2f;left:4px;right:4px;min-height:6px;border-radius:50%;z-index:1}.righello i.pc{background:#2bb673;left:0;right:0;min-height:4px;z-index:3}
+.righello b{position:absolute;left:0;right:0;background:light-dark(#00000024,#ffffff2e);pointer-events:none;border-radius:2px}
+.conrig{display:grid;grid-template-columns:minmax(0,1fr) 14px;gap:4px;align-items:stretch}.conrig .righello{border:1px solid var(--line);border-radius:6px;max-height:70vh}
+.edbarra{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:6px;padding:5px 10px;border-radius:8px;background:light-dark(#f0f0f0,#1c1c1c);font-size:13.5px;min-height:1.6em}
+.edbarra .pos{margin-left:auto;color:var(--mut);font-family:"Red Hat Mono",monospace;font-size:12.5px}
+.edbarra button{appearance:none;border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;text-decoration:underline dotted}
+.edbarra .e{color:light-dark(#c0262d,#ff7a7e);font-weight:600}.edbarra .w{color:light-dark(#8a6a00,#ffd25e);font-weight:600}.edbarra .m{color:#f2711c;font-weight:600}.edbarra .k{color:light-dark(#16804f,#5fd39a);font-weight:600}
+.edbarra .msg{flex-basis:100%}
 
 /* vista esadecimale come un editor esadecimale */
 .hxwrap{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px;align-items:start;margin-top:6px}
@@ -596,7 +612,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
         </div>
         <p class="hint fwleg">Tocca una riga per la spiegazione completa. Le <span class="lab">parole sottolineate</span> sono etichette: toccale per andare dove sono definite. A sinistra: pallino = breakpoint, poi indirizzo e byte che finiscono nella EEPROM.</p>
         <p class="hint fwlegmod" id="fwLegSt" hidden><i class="mk"></i> righe che hai cambiato o aggiunto <i class="mk rif"></i> righe uguali all'originale ma con byte diversi (l'indirizzo a cui puntano si è spostato)</p>
-        <div class="fwlst" id="fwLst" role="list"></div>
+        <div class="conrig"><div class="fwlst" id="fwLst" role="list"></div><div class="righello" id="fwRigSt" aria-hidden="true" title="Mappa del listato: arancione = righe modificate, giallo = cambiate di conseguenza, rosso = breakpoint, verde = PC. Tocca per andarci."></div></div>
       </div>
 
       <div id="fwFacile" class="fwpan" hidden>
@@ -643,7 +659,9 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
         <div class="fwed">
           <pre class="fwnum" id="fwNum" aria-hidden="true"></pre>
           <div class="fwarea"><div class="fwsotto" aria-hidden="true"><div id="fwSotto"></div></div><textarea id="fwTxt" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Sorgente del monitor"></textarea></div>
+          <div class="righello" id="fwRigEd" aria-hidden="true" title="Mappa del file: arancione = righe modificate, rosso = errori, giallo = zone delicate. Tocca per andarci."></div>
         </div>
+        <div class="edbarra" id="fwBarra" aria-live="polite"></div>
         <div class="row">
           <button class="b p" id="fwAssembla">Assembla e prova</button>
           <button class="b" id="fwScarica" disabled>Scarica .bin</button>
@@ -2441,6 +2459,36 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const B = normR(righe), c = diffRighe(RIGHE0, B);
     return B.map((x, j) => c[j] < 0 && x !== "");
   }
+  // --- righello (come la barra di VS Code): una striscia che rappresenta tutto il file
+  const gruppi = arr => { const g = []; arr.forEach((x, k) => { if (!x) return; const u = g[g.length - 1]; if (u && u[1] === k - 1) u[1] = k; else g.push([k, k]); }); return g; };
+  function segniRighello(el, segni, vista) {
+    el.innerHTML = segni.map(([da, alto, cls, tit, r]) => `<i class="${cls}" style="top:${(da * 100).toFixed(3)}%;height:${(alto * 100).toFixed(3)}%" data-r="${r}" title="${escF(tit)}"></i>`).join("") + `<b style="top:${(vista[0] * 100).toFixed(3)}%;height:${(vista[1] * 100).toFixed(3)}%"></b>`;
+  }
+  const finestra = el => el.scrollHeight > el.clientHeight ? [el.scrollTop / el.scrollHeight, el.clientHeight / el.scrollHeight] : [0, 0];
+  const rigEd = $("fwRigEd"), rigSt = $("fwRigSt");
+  function righelloEd() {
+    const n = txt.value.split("\n").length, seg = [];
+    for (const [a, b] of gruppi(cambiateEd)) seg.push([a / n, (b - a + 1) / n, "", a === b ? `riga ${a + 1} modificata` : `righe ${a + 1}–${b + 1} modificate`, a + 1]);
+    const av = []; avvEd.forEach((m, k) => av[k] = 1);
+    for (const [a, b] of gruppi(av)) seg.push([a / n, (b - a + 1) / n, "avv", `riga ${a + 1}: ${avvEd.get(a)}`, a + 1]);
+    errEd.forEach((m, k) => seg.push([k / n, 1 / n, "err", `riga ${k + 1}: ${m}`, k + 1]));
+    segniRighello(rigEd, seg, finestra(txt));
+  }
+  function vistaRighello(el, sc) { const b = el.querySelector("b"); if (!b) return; const [t, h] = finestra(sc); b.style.top = t * 100 + "%"; b.style.height = h * 100 + "%"; }
+  // tocco sul righello: se c'è un segno ci vado, altrimenti scorro in quel punto (anche trascinando)
+  function attivaRighello(el, sc, vai) {
+    let giu = false;
+    const punta = e => {
+      const r = el.getBoundingClientRect(), y = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+      const vicino = [...el.querySelectorAll("i")].map(x => { const q = x.getBoundingClientRect(); return [Math.abs((q.top + q.bottom) / 2 - e.clientY), x]; }).sort((a, b) => a[0] - b[0])[0];
+      if (vicino && vicino[0] < 6 && e.type === "pointerdown") { vai(Number(vicino[1].dataset.r)); return; }
+      sc.scrollTop = y * sc.scrollHeight - sc.clientHeight / 2;
+    };
+    el.addEventListener("pointerdown", e => { giu = true; el.setPointerCapture(e.pointerId); punta(e); });
+    el.addEventListener("pointermove", e => { if (giu) punta(e); });
+    el.addEventListener("pointerup", () => { giu = false; });
+    el.addEventListener("pointercancel", () => { giu = false; });
+  }
   function righeHTML() {
     const M = FW.M, out = [];
     const cambiata = M === M0 ? [] : righeCambiate(M.righe), rif = M === M0 ? [] : confronto(M).cls;
@@ -2456,7 +2504,24 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     });
     lst.innerHTML = out.join("");
     FW.pcRiga = -1; FW.aperta = -1;
+    requestAnimationFrame(() => righelloSt());
   }
+  // righello del listato: le righe hanno altezze diverse, quindi uso la loro posizione vera
+  function righelloSt() {
+    const tot = lst.scrollHeight; if (!tot || lst.offsetParent === null) return;
+    const M = FW.M, seg = [], cambiata = M === M0 ? [] : righeCambiate(M.righe), rif = M === M0 ? [] : confronto(M).cls;
+    const pos = i => { const el = rigaEl(i); return el ? [el.offsetTop / tot, el.offsetHeight / tot] : null; };
+    const metti = (g, cls, tit) => { for (const [a, b] of g) { const p = pos(a), q = pos(b); if (p && q) seg.push([p[0], q[0] + q[1] - p[0], cls, tit(a, b), a]); } };
+    metti(gruppi(cambiata), "", (a, b) => a === b ? `riga ${a + 1} modificata` : `righe ${a + 1}–${b + 1} modificate`);
+    metti(gruppi(rif.map((x, k) => x === "rif" && !cambiata[k])), "rif", (a, b) => `riga ${a + 1}: cambiata di conseguenza`);
+    for (const i of FW.bpRighe) { const p = pos(i); if (p) seg.push([p[0], p[1], "bp", `breakpoint alla riga ${i + 1}`, i]); }
+    if (FW.pcRiga >= 0) { const p = pos(FW.pcRiga); if (p) seg.push([p[0], p[1], "pc", `qui c'è il PC (riga ${FW.pcRiga + 1})`, FW.pcRiga]); }
+    segniRighello(rigSt, seg, finestra(lst));
+    rigSt.style.height = lst.offsetHeight + "px";
+  }
+  lst.addEventListener("scroll", () => vistaRighello(rigSt, lst));
+  attivaRighello(rigSt, lst, i => scorriA(i, true));
+  new ResizeObserver(() => righelloSt()).observe(lst);
   function riempiVai() {
     const M = FW.M, nomi = Object.keys(M.et).filter(k => !(k in M.equ) && !/^(an_|m8_|lt_|at_|sp_|st_|pr_g|pr_a|pr_s|av_|amm|ag_|p10|mo_|passo_|rientro_|next_r|t_modo|cifra_|an)/.test(k) || ["pr_tasto"].includes(k));
     nomi.sort((x, y) => M.et[x] - M.et[y]);
@@ -2613,6 +2678,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     FW.aperta = i; const el = rigaEl(i); if (!el) return;
     el.classList.add("sel"); el.insertAdjacentHTML("beforeend", dettaglio(i));
   }
+  lst.addEventListener("click", () => setTimeout(righelloSt, 0));
   lst.addEventListener("click", e => {
     const r = e.target.closest(".fr"); if (!r) return; const i = Number(r.dataset.i);
     const az = e.target.closest("[data-az]");
@@ -2636,7 +2702,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   function cambiaBp(i) {
     if (FW.bpRighe.has(i)) FW.bpRighe.delete(i); else FW.bpRighe.add(i);
     const el = rigaEl(i); if (el) el.classList.toggle("conbp", FW.bpRighe.has(i));
-    ricalcolaBp();
+    ricalcolaBp(); righelloSt();
   }
   $("fwBp").addEventListener("click", e => {
     const t = e.target.closest("button"); if (!t) return;
@@ -2682,6 +2748,9 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     if (i !== FW.pcRiga) {
       const v = rigaEl(FW.pcRiga); if (v) v.classList.remove("pc");
       FW.pcRiga = i; const n = rigaEl(i);
+      const pm = rigSt.querySelector("i.pc"); if (pm && !n) pm.remove();
+      if (n && lst.scrollHeight) { let q = rigSt.querySelector("i.pc"); if (!q) { q = document.createElement("i"); q.className = "pc"; rigSt.prepend(q); }
+        q.style.top = n.offsetTop / lst.scrollHeight * 100 + "%"; q.style.height = n.offsetHeight / lst.scrollHeight * 100 + "%"; q.dataset.r = i; q.title = `qui c'è il PC (riga ${i + 1})`; }
       if (n) { n.classList.add("pc");
         const lento = inPausa || $("vel").value[0] === "i";
         if ($("fwSegui").checked && lento && FW.aperta < 0) { const t = n.offsetTop - lst.scrollTop; if (t < 30 || t > lst.clientHeight - 40) lst.scrollTop = n.offsetTop - lst.clientHeight / 3; } }
@@ -2738,28 +2807,81 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   // --- editor
   const txt = $("fwTxt"), num = $("fwNum");
   let salvaTimer = 0;
-  let cambiateEd = [], segnaTimer = 0;
+  let cambiateEd = [], segnaTimer = 0, errEd = new Map(), avvEd = new Map(), controllato = null;
   function numeri() {
     const n = txt.value.split("\n").length; let h = "";
-    for (let k = 1; k <= n; k++) h += cambiateEd[k - 1] ? `<span class="mk">${k}</span>\n` : k + "\n";
+    for (let k = 1; k <= n; k++) h += errEd.has(k - 1) ? `<span class="er">${k}</span>\n` : avvEd.has(k - 1) ? `<span class="av">${k}</span>\n` : cambiateEd[k - 1] ? `<span class="mk">${k}</span>\n` : k + "\n";
     num.innerHTML = h; num.scrollTop = txt.scrollTop;
+  }
+  // --- controllo mentre scrivi: assemblo in silenzio e segno errori e zone delicate
+  function controllaOra() {
+    const testo = txt.value; if (testo === controllato) return; controllato = testo;
+    errEd = new Map(); avvEd = new Map();
+    if (testo !== ORIG) {
+      try {
+        const M = modello(testo);
+        for (const e of M.a.errori) if (e.riga && !errEd.has(e.riga - 1)) errEd.set(e.riga - 1, e.msg);
+        const c = controlli(M);
+        for (const [r, m] of c.err) if (r && !errEd.has(r - 1)) errEd.set(r - 1, m);
+        if (!M.a.errori.length) for (const [da, a, nome, perche] of DELICATE) {
+          if (pezzo(M0, da, a, true) === pezzo(M, da, a, true)) continue;
+          const i = M.et[da]; let j = a ? M.et[a] : M.righe.length; if (i === undefined) continue; if (j === undefined) j = M.righe.length;
+          for (let k = i; k < j; k++) if (cambiateEd[k] && !errEd.has(k)) avvEd.set(k, `zona delicata, ${nome}: ${perche}`);
+        }
+      } catch (e) { console.warn(e); }
+    }
+    disegnaEd();
+  }
+  function rigaCursore() { const a = txt.selectionStart, prima = txt.value.slice(0, a); const k = prima.split("\n").length - 1; return [k, a - prima.lastIndexOf("\n")]; }
+  function barra() {
+    const [k, col] = rigaCursore(), out = [];
+    const mod = cambiateEd.filter(Boolean).length, ne = errEd.size, nw = avvEd.size;
+    if (errEd.has(k)) out.push(`<span class="e">⛔ Riga ${k + 1}: ${escF(errEd.get(k))}</span>`);
+    else if (avvEd.has(k)) out.push(`<span class="w">⚠ Riga ${k + 1}: ${escF(avvEd.get(k))}</span>`);
+    const riass = [];
+    riass.push(ne ? `<button class="e" data-salta="err">⛔ ${ne === 1 ? "1 errore" : ne + " errori"}</button>` : `<span class="k">✓ nessun errore</span>`);
+    if (nw) riass.push(`<button class="w" data-salta="avv">⚠ ${nw === 1 ? "1 riga in zona delicata" : nw + " righe in zone delicate"}</button>`);
+    if (mod) riass.push(`<button class="m" data-salta="mod">● ${mod === 1 ? "1 riga modificata" : mod + " righe modificate"}</button>`);
+    const h = (out.length ? `<span class="msg">${out[0]}</span>` : "") + riass.join("") + `<span class="pos">Riga ${k + 1}, col ${col}</span>`;
+    if ($("fwBarra").innerHTML !== h) $("fwBarra").innerHTML = h;
+  }
+  // il bottone nella barra porta al prossimo errore (o avviso, o modifica) dopo il cursore
+  $("fwBarra").addEventListener("click", e => {
+    const b = e.target.closest("[data-salta]"); if (!b) return;
+    const righe = b.dataset.salta === "err" ? [...errEd.keys()] : b.dataset.salta === "avv" ? [...avvEd.keys()] : cambiateEd.map((x, k) => x ? k : -1).filter(k => k >= 0);
+    righe.sort((a, b) => a - b); const [k] = rigaCursore();
+    const dopo = righe.find(r => r > k) ?? righe[0]; if (dopo !== undefined) vaiRigaEditor(dopo + 1);
+  });
+  function disegnaEd() {
+    const lh = parseFloat(getComputedStyle(txt).lineHeight) || 19.5, top = parseFloat(getComputedStyle(txt).paddingTop) || 8;
+    let h = "";
+    const n = txt.value.split("\n").length;
+    for (let k = 0; k < n; k++) { const c = errEd.has(k) ? " er" : avvEd.has(k) ? " av" : cambiateEd[k] ? "" : null; if (c !== null) h += `<div class="mk${c}" style="top:${top + k * lh}px;height:${lh}px"></div>`; }
+    $("fwSotto").innerHTML = h; $("fwSotto").style.transform = `translateY(${-txt.scrollTop}px)`;
+    numeri(); righelloEd(); barra();
   }
   // righe colorate dietro il testo dell'editor
   function segna() {
     const righe = txt.value.replace(/\r/g, "").split("\n");
     cambiateEd = txt.value === ORIG ? [] : righeCambiate(righe);
-    const lh = parseFloat(getComputedStyle(txt).lineHeight) || 19.5, top = parseFloat(getComputedStyle(txt).paddingTop) || 8;
-    let h = "", tot = 0; cambiateEd.forEach((x, k) => { if (x) { tot++; h += `<div class="mk" style="top:${top + k * lh}px;height:${lh}px"></div>`; } });
-    $("fwSotto").innerHTML = h; $("fwSotto").style.transform = `translateY(${-txt.scrollTop}px)`;
+    const tot = cambiateEd.filter(Boolean).length;
     $("fwLegEd").hidden = !tot; $("fwLegEdN").textContent = tot === 1 ? "1 riga" : tot + " righe";
-    numeri();
+    if (txt.value === controllato) disegnaEd(); else controllaOra();
   }
   txt.addEventListener("input", () => {
-    numeri(); clearTimeout(salvaTimer); clearTimeout(segnaTimer); segnaTimer = setTimeout(segna, 250);
+    numeri(); clearTimeout(salvaTimer); clearTimeout(segnaTimer); segnaTimer = setTimeout(segna, 400);
     salvaTimer = setTimeout(() => { try { if (txt.value === ORIG) localStorage.removeItem(K_SRC); else localStorage.setItem(K_SRC, txt.value); } catch {} }, 400);
     aggiornaScarica();
   });
-  txt.addEventListener("scroll", () => { num.scrollTop = txt.scrollTop; $("fwSotto").style.transform = `translateY(${-txt.scrollTop}px)`; });
+  txt.addEventListener("scroll", () => { num.scrollTop = txt.scrollTop; $("fwSotto").style.transform = `translateY(${-txt.scrollTop}px)`; vistaRighello(rigEd, txt); });
+  for (const ev of ["keyup", "click", "select", "focus"]) txt.addEventListener(ev, barra);
+  // passando col mouse su una riga con errore compare il messaggio
+  txt.addEventListener("mousemove", e => {
+    const lh = parseFloat(getComputedStyle(txt).lineHeight) || 19.5, top = parseFloat(getComputedStyle(txt).paddingTop) || 8;
+    const k = Math.floor((e.offsetY - top + txt.scrollTop) / lh), m = errEd.get(k) ?? avvEd.get(k);
+    const t = m ? `Riga ${k + 1}: ${m}` : ""; if (txt.title !== t) txt.title = t;
+  });
+  attivaRighello(rigEd, txt, r => vaiRigaEditor(r));
   txt.addEventListener("keydown", e => { if (e.key === "Tab" && !e.shiftKey && !e.ctrlKey) { e.preventDefault(); document.execCommand ? document.execCommand("insertText", false, "\t") : null; } });
   function vaiRigaEditor(n) {
     mostraSotto("modifica");
@@ -3066,6 +3188,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   function mostraSotto(v) {
     for (const [k, [t, p]] of Object.entries(SOTTO)) { $(t).setAttribute("aria-selected", k === v); $(p).hidden = k !== v; }
     if (v === "modifica") segna();
+    if (v === "studia") requestAnimationFrame(righelloSt);
     if (v === "facile") leggiFacile();
     if (v === "hex") disegnaHex();
     try { localStorage.setItem("z80pt-fw-vista", v); } catch {}
