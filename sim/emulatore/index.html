@@ -64,6 +64,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr) minmax(0,1
 .tendina>summary::after{content:"▾";font-size:20px;color:var(--mut);transition:transform .2s}
 .tendina:not([open])>summary::after{transform:rotate(-90deg)}
 .tendina[open]>summary{margin-bottom:10px}
+.solomob{display:none}@media(max-width:860px){.solomob{display:inline-flex}}
 .gtesta{display:flex;align-items:center;gap:10px;font:600 14px "Red Hat Mono",monospace;color:var(--mut)}
 .gbar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.gbar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
 .gfai{font:700 19px/1.35 "Red Hat Display",sans-serif;margin:10px 0 6px}
@@ -269,6 +270,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
       <div class="gtesta"><span id="gNum"></span><span class="gbar"><i id="gBar"></i></span></div>
       <p class="gfai" id="gFai" aria-live="polite"></p>
       <p class="gvedi">Sul display vedrai: <code id="gVedi"></code><span id="gOk" hidden>Fatto ✓</span></p>
+      <button class="b solomob" id="gTasti">⌨ Vai alla tastiera</button>
       <div class="gattento" id="gAttento" hidden></div>
       <p class="gmano" id="gMano" hidden>Il tuo programma sta andando a mano: premi «Prossima fase ▶» (riquadro «Che cosa sta facendo lo Z80») finché arriva alla fine. Puoi cambiare velocità in «Registri dello Z80».</p>
       <h3 class="gh">Che cosa significa</h3>
@@ -313,6 +315,9 @@ window.schedaEmulata = s;   // per le prove automatiche
 const $ = id => document.getElementById(id);
 const hx = (v, n=2) => v.toString(16).toUpperCase().padStart(n, "0");
 const ESEMPIO = [0x3E,0x42,0x32,0x00,0x90,0x76];
+// sul telefono la pagina è in colonna: scorro da solo fino alla zona da guardare
+const telefono = () => matchMedia("(max-width:860px)").matches;
+const vaiA = el => { if (telefono()) setTimeout(() => el.scrollIntoView({behavior: "smooth", block: "start"}), 50); };
 let inPausa = false, ultimo = performance.now(), binFile = null, credito = 0, cambiatiLenti = new Set();
 
 // --- display: 6 cifre SVG, segmenti A-G e DP
@@ -366,7 +371,7 @@ const daTasto = e => {
   return MAPPA[k] || null;
 };
 addEventListener("keydown", e => {
-  if (e.key === "Escape") { s.reset(); return; }
+  if (e.key === "Escape") { s.reset(); resetGiu(true); setTimeout(() => resetGiu(false), 150); return; }
   const t = daTasto(e); if (t && !e.repeat) { e.preventDefault(); premi(t, true); }
 });
 addEventListener("keyup", e => { const t = daTasto(e); if (t) premi(t, false); });
@@ -375,6 +380,11 @@ const rilasciaTutti = () => { for (const x of [attivo, ...coda]) if (x) x.su = t
 addEventListener("blur", rilasciaTutti);
 document.addEventListener("visibilitychange", () => { if (document.hidden) rilasciaTutti(); });
 $("kReset").addEventListener("click", () => s.reset());
+// RESET si abbassa come gli altri tasti (anche premendo Esc)
+const resetGiu = giu => $("kReset").classList.toggle("down", giu);
+$("kReset").addEventListener("pointerdown", () => resetGiu(true));
+for (const ev of ["pointerup","pointercancel","pointerleave"]) $("kReset").addEventListener(ev, () => resetGiu(false));
+$("kReset").addEventListener("contextmenu", e => e.preventDefault());
 
 // --- programma
 $("prog").addEventListener("change", () => {
@@ -458,6 +468,7 @@ function disegna() {
     }).join("\n");
   } else $("mem").textContent = t;
   $("portaTit").parentElement.classList.toggle("cambio", did.on && did.cambiati.has("porta"));
+  if ($("faseBox").hidden && fase) vaiA($("faseBox"));   // sul telefono: porta dove si vede cosa fa lo Z80
   $("faseBox").hidden = !fase;
   $("busDet").hidden = !(fase && fase.ciclo);
   if (fase) {
@@ -472,7 +483,9 @@ function disegna() {
   else if (did.on) {
     const pcU = s.cpu.regs.pc;
     const mano = $("didVel").value === "0", premi = mano ? " Premi «Prossima fase ▶»." : "";
-    $("gMano").hidden = !(mano && (did.fasi.length || utente(pcU)) && !$("gPasso").hidden);
+    const manoOra = mano && (did.fasi.length || utente(pcU)) && !$("gPasso").hidden;
+    if (manoOra && $("gMano").hidden && !did.fase) vaiA($("didPasso").closest(".card"));   // telefono: porta a «Prossima fase» e ai registri
+    $("gMano").hidden = !manoOra;
     $("didNext").textContent = did.fasi.length || (fase && utente(pcU)) ? (did.fasi.length ? `Ancora ${did.fasi.length} fasi per questa istruzione.${premi}` : mano ? "Istruzione finita. Premi «Prossima fase ▶» per la prossima." : "Istruzione finita: tra poco parte la prossima.") : did.servizio ? `Il servizio del monitor chiamato da ${hx(did.servizio.pc,4)} è in esecuzione…`
       : utente(pcU) ? `Prossima istruzione: ${hx(pcU,4)}  ${descrivi(pcU).ist}.${premi}` : "Ora sta lavorando il monitor (EEPROM), a velocità piena.";
   }
@@ -1073,8 +1086,8 @@ function controllaGuida() {
     if (!tastiOk || !schema(p.display).test(s.testoDisplay())) return;
   }
   guida.fatto = true; guida.inizio = tastiPremuti.length; $("gOk").hidden = false; $("guida").classList.add("fatto");
-  if (guida.n < guida.passi.length - 1) guida.timer = setTimeout(() => vaiPasso(guida.n + 1, true), 1200);
-  else { $("gBar").style.width = "100%"; $("gNum").textContent = `Esempio finito: ${guida.passi.length} passi su ${guida.passi.length}`; }
+  if (guida.n < guida.passi.length - 1) guida.timer = setTimeout(() => { vaiPasso(guida.n + 1, true); vaiA($("guida")); }, 1200);
+  else { $("gBar").style.width = "100%"; $("gNum").textContent = `Esempio finito: ${guida.passi.length} passi su ${guida.passi.length}`; vaiA($("guida")); }
 }
 // passi per scrivere a mano il programma e i dati, ricavati dal listato
 const cifre = x => x.split("").join(" ");
@@ -1393,6 +1406,7 @@ $("esCarica").addEventListener("click", () => caricaEsempio(false));
 $("esMano").addEventListener("click", () => caricaEsempio(true));
 $("gRic").addEventListener("click", caricaEsempio);
 $("gInd").addEventListener("click", () => vaiPasso(guida.n - 1));
+$("gTasti").addEventListener("click", () => $("disp").closest(".pcb").scrollIntoView({behavior: "smooth", block: "start"}));
 $("gAv").addEventListener("click", () => {
   if (guida.n < guida.passi.length - 1) vaiPasso(guida.n + 1);
   else { guida.fatto = true; $("gBar").style.width = "100%"; $("gNum").textContent = "Esempio finito"; }
