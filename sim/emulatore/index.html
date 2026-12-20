@@ -104,6 +104,9 @@ button.p{background:var(--acc);border-color:var(--acc);color:#fff}
 .regs div.fl{grid-column:span 4}
 .regs div.ombra{grid-column:span 1;flex-direction:column;gap:0;padding:3px 6px;line-height:18px;opacity:.8;font-size:15px}.regs h3{grid-column:1/-1;margin:6px 0 0;font:700 12px "Red Hat Text",sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
 .regs b{color:var(--mut);font:600 13px/16px "Red Hat Text",sans-serif}
+.regs div>b{flex:none}
+@media(max-width:520px){.regs div{gap:4px;padding:5px 6px;font-size:16px}.regs div.ombra{padding:3px 4px;font-size:14px}}
+@media(max-width:380px){.regs div.r16{grid-column:span 4}}
 pre{font:13px/1.45 "Red Hat Mono",monospace;margin:8px 0 0;overflow-x:auto;background:var(--bg);border-radius:8px;padding:8px}
 .hint{font-size:14px;color:var(--mut);margin:8px 0 0}
 .bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;font:13px "Red Hat Mono",monospace;text-align:center}
@@ -431,7 +434,7 @@ function disegna() {
     (insieme.has(n) || (n === "flag" && insieme.has("F")) ? " cambio" : "");
   $("legenda").hidden = !did.on;
   const NOMI = {IX: "registro indice IX", IY: "registro indice IY", SP: "stack pointer: la cima dello stack", PC: "contatore di programma: la prossima istruzione", I: "registro delle interruzioni", R: "registro di rinfresco (refresh)"};
-  $("regs").innerHTML = R.map(([n,v,w]) => (n === "A'" ? `<h3>Registri ombra: copie di riserva, si scambiano con EX ed EXX</h3>` : "") + `<div class="${cm(n)}${n.endsWith("'") ? " ombra" : ""}"${NOMI[n] ? ` title="${NOMI[n]}"` : ""}><b>${n}</b>${hx(v,w)}</div>`).join("") +
+  $("regs").innerHTML = R.map(([n,v,w]) => (n === "A'" ? `<h3>Registri ombra: copie di riserva, si scambiano con EX ed EXX</h3>` : "") + `<div class="${cm(n)}${n.endsWith("'") ? " ombra" : ""}${w === 4 ? " r16" : ""}"${NOMI[n] ? ` title="${NOMI[n]}"` : ""}><b>${n}</b>${hx(v,w)}</div>`).join("") +
     `<div class="fl${cm("flag")}"><b>flag</b>${["S","Z","-","H","-","P","N","C"].map((f,i)=> (r.f>>(7-i))&1 ? f : "·").join("")}</div>`;
   const pc = r.pc;
   $("pc").textContent = `PC ${hx(pc,4)}: ` + Array.from({length:8}, (_, i) => hx(s.readMemory(pc+i))).join(" ");
