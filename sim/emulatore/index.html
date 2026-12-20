@@ -305,7 +305,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 
 .fr.mod{background:light-dark(#fde3cf,#4a2a12);border-left-color:#f2711c}.fr.rif{background:light-dark(#fff6d6,#3a3214);border-left-color:#e0b400}
 .fr.mod.pc,.fr.rif.pc{background:light-dark(#fff3b8,#4a4015)}
-.fwlegmod{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 8px;font-size:13.5px}.fwlegmod i{display:inline-block;width:14px;height:14px;border-radius:3px;background:#f2711c;margin-left:6px}.fwlegmod i.rif{background:#ffe27a}
+.fwlegmod[hidden]{display:none}.fwlegmod{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 8px;font-size:13.5px}.fwlegmod i{display:inline-block;width:14px;height:14px;border-radius:3px;background:#f2711c;margin-left:6px}.fwlegmod i.rif{background:#ffe27a}
 .fwarea{position:relative;min-width:0;height:100%;overflow:hidden}
 .fwsotto{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #fwSotto{position:relative;will-change:transform}#fwSotto .mk{position:absolute;left:0;right:0;background:light-dark(#fde3cf,#4a2a12);border-left:3px solid #f2711c}
@@ -2828,8 +2828,10 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
       esito.innerHTML = out.join(""); return false;
     }
     const uguale = testo === ORIG || (M.a.bin.length === FIRMWARE_MONITOR.length && FIRMWARE_MONITOR.every((x, k) => M.a.bin[k] === x));
-    fwMio = M.a.bin; FW.srcMio = testo; FW.Mmio = M; FW.provato = testo; FW.binProvato = M.a.bin;
-    $("prog").value = "mio"; $("prog").dispatchEvent(new Event("change"));
+    // se il testo è tornato identico all'originale, nell'emulatore rimetto proprio il monitor originale
+    if (testo === ORIG) { fwMio = null; FW.srcMio = null; FW.Mmio = null; FW.provato = testo; FW.binProvato = M0.a.bin; try { localStorage.removeItem(K_SRC); } catch {} }
+    else { fwMio = M.a.bin; FW.srcMio = testo; FW.Mmio = M; FW.provato = testo; FW.binProvato = M.a.bin; }
+    $("prog").value = testo === ORIG ? "mon" : "mio"; $("prog").dispatchEvent(new Event("change"));
     carica();
     const ch = uguale ? [] : cambiateRoutine(M);
     out.push(`<div class="ok"><b>Fatto: il monitor è partito nell'emulatore.</b> Sono ${M.a.bin.length} byte, da 0000 a ${hx(M.a.bin.length - 1, 4)}${uguale ? ", identici all'originale" : ""}. Guarda la scheda e prova i tasti.` +
@@ -2905,14 +2907,17 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   function applicaFacile(testo) {
     const r = testo.split("\n"), P = trovaParam(testo), cambi = [];
     const metti = (k, nuova) => { if (r[k] !== nuova) { cambi.push([k, r[k], nuova]); r[k] = nuova; } };
-    if (P.lum) { const v = Number($("fpLum").value); metti(P.lum.riga, pad(`${P.lum.sp}ld bc,0x0A${hx(v)}`, 33) + `; luminosità ${v} su 15`); }
-    if (P.run) { const v = Number($("fpRun").value); metti(P.run.riga, pad(`${P.run.sp}ld b,${v}`, 33) + `; conta quanto resta premuto (${v} x 10 ms)`); }
-    if (P.vel) { const v = Number($("fpVel").value); metti(P.vel.riga, pad(`${P.vel.sp}ld b,${v}`, 33) + `; ${v} x 10 ms = ${(v / 100).toFixed(2).replace(".", ",")} secondi per passo`); }
+    // se un valore torna quello originale, rimetto la riga originale identica (con il suo commento):
+    // così non resta colorata come «modificata»
+    const R0 = ORIG.split("\n"), P0 = trovaParam(ORIG);
+    if (P.lum) { const v = Number($("fpLum").value); metti(P.lum.riga, v === P0.lum.val ? R0[P0.lum.riga] : pad(`${P.lum.sp}ld bc,0x0A${hx(v)}`, 33) + `; luminosità ${v} su 15`); }
+    if (P.run) { const v = Number($("fpRun").value); metti(P.run.riga, v === P0.run.val ? R0[P0.run.riga] : pad(`${P.run.sp}ld b,${v}`, 33) + `; conta quanto resta premuto (${v} x 10 ms)`); }
+    if (P.vel) { const v = Number($("fpVel").value); metti(P.vel.riga, v === P0.vel.val ? R0[P0.vel.riga] : pad(`${P.vel.sp}ld b,${v}`, 33) + `; ${v} x 10 ms = ${(v / 100).toFixed(2).replace(".", ",")} secondi per passo`); }
     if (P.nome) {
-      const nome = $("fpNome").value.replace(/"/g, "'").slice(0, 40), bs = [...nome].map(seg7), nuove = [`; scritta di presentazione: 6 spazi, "${nome}", 6 spazi`, "txt_nome: defb 0x00,0x00,0x00,0x00,0x00,0x00"];
-      const ch = [...nome];
-      for (let k = 0; k < bs.length; k += 8) nuove.push(pad("          defb " + bs.slice(k, k + 8).map(b => "0x" + hx(b)).join(","), 54) + "; " + ch.slice(k, k + 8).map(c => c === " " ? "spazio" : c).join(" "));
-      nuove.push("          defb 0x00,0x00,0x00,0x00,0x00,0x00");
+      const nome = $("fpNome").value.replace(/"/g, "'").slice(0, 40), bs = [...nome].map(seg7), nuove = nome === P0.nome.val ? R0.slice(P0.nome.da, P0.nome.a) : [`; scritta di presentazione: 6 spazi, "${nome}", 6 spazi`, "txt_nome: defb 0x00,0x00,0x00,0x00,0x00,0x00"];
+      const ch = [...nome], diverso = nome !== P0.nome.val;
+      if (diverso) for (let k = 0; k < bs.length; k += 8) nuove.push(pad("          defb " + bs.slice(k, k + 8).map(b => "0x" + hx(b)).join(","), 54) + "; " + ch.slice(k, k + 8).map(c => c === " " ? "spazio" : c).join(" "));
+      if (diverso) nuove.push("          defb 0x00,0x00,0x00,0x00,0x00,0x00");
       const vecchie = r.slice(P.nome.da, P.nome.a);
       if (vecchie.join("\n") !== nuove.join("\n")) { cambi.push([P.nome.da, vecchie.join("\n"), nuove.join("\n")]); r.splice(P.nome.da, P.nome.a - P.nome.da, ...nuove); }
     }
