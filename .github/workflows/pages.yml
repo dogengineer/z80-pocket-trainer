@@ -32,7 +32,8 @@ jobs:
         run: |
           mkdir sito
           cp sim/emulatore/index.html sim/emulatore/z80-emulator.js \
-             sim/emulatore/scheda.js sim/emulatore/LICENZA-z80-emulator.txt sito/
+             sim/emulatore/scheda.js sim/emulatore/assembler.js \
+             sim/emulatore/LICENZA-z80-emulator.txt sito/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

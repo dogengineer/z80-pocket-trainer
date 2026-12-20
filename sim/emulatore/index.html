@@ -181,6 +181,60 @@ pre{font:13px/1.45 "Red Hat Mono",monospace;margin:8px 0 0;overflow-x:auto;backg
 .lst td:nth-child(4){font-family:"Red Hat Text",sans-serif;color:var(--mut)}
 .lst .et{color:var(--acc);font-weight:600}
 details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin-top:14px;min-height:28px}
+/* scheda Firmware */
+.fwsub{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.fwsub button{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px "Red Hat Text",sans-serif;padding:7px 14px;border-radius:999px;cursor:pointer}
+.fwsub button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.fwpan[hidden]{display:none}
+.fwstato{margin:0 0 8px;font-size:15px;min-height:3em}.fwstato b{color:var(--acc)}
+.fwstato .vai{appearance:none;border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+.fwh3{font:700 15px "Red Hat Display",sans-serif;margin:12px 0 4px}
+.fwregs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 0;font:13px "Red Hat Mono",monospace}
+.fwregs div{background:var(--bg);border-radius:6px;padding:3px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fwregs b{display:block;color:var(--mut);font:600 10.5px "Red Hat Text",sans-serif}
+.fwregs .flag{grid-column:span 4}.fwregs .flag i{font-style:normal;display:inline-block;min-width:1.6em;text-align:center;border-radius:4px;margin-right:2px;opacity:.45}.fwregs .flag i.on{background:#ffe27a;color:#17201c;opacity:1}
+.fwbp{list-style:none;margin:0;padding:0;font:13px "Red Hat Mono",monospace}.fwbp li{display:flex;align-items:center;gap:8px;padding:3px 0;border-top:1px solid var(--line)}
+.fwbp li button{appearance:none;border:0;background:none;color:inherit;cursor:pointer;font:inherit;padding:2px 0;text-align:left}.fwbp li .via{margin-left:auto;color:var(--mut)}
+.fwbarra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}.fwbarra select{width:auto;max-width:100%}.fwbarra .b{min-height:38px;padding:0 12px;font-size:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.fwleg{margin:2px 0 8px;font-size:13.5px}
+.fwlst{position:relative;max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:12.5px/1.45 "Red Hat Mono",monospace}
+.fr{display:grid;grid-template-columns:22px 40px 76px minmax(0,1fr);column-gap:6px;padding:0 8px 0 2px;cursor:pointer;border-left:3px solid transparent}
+.fr:hover{background:light-dark(#eef1ec,#1c2621)}
+.fr .bp{appearance:none;border:0;background:none;padding:0;width:22px;height:19px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.fr .bp::before{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid var(--line)}
+.fr .bp:hover::before{border-color:#d12f2f}
+.fr.conbp .bp::before{background:#d12f2f;border-color:#d12f2f}
+.fr .fa{color:var(--mut)}.fr .fb{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr .fc{white-space:pre-wrap;word-break:break-word}
+.fr .ft{grid-column:4;color:var(--mut);font:13px/1.4 "Red Hat Text",sans-serif;padding:0 0 3px 2ch}
+.fr .ft::before{content:"→ ";color:var(--acc)}
+.fr.solocm .fc{color:var(--mut)}
+.fr.pc{background:light-dark(#fff3b8,#4a4015);border-left-color:#f2711c}
+.fr.sel{box-shadow:inset 0 0 0 1px var(--acc)}
+.fr.lampo{animation:lampo 1.2s}@keyframes lampo{0%,40%{background:#ffe27a}}
+.fwlst .et{color:var(--acc);font-weight:600}.fwlst .cm,.lez .cm{color:var(--mut)}.fwlst .mn{font-weight:700}.fwlst .nu{color:light-dark(#2f6fd6,#6fa4ff)}
+.lab{text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:2px;cursor:pointer;color:inherit}
+.fwdet{grid-column:1/-1;margin:4px 0 8px 22px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;font:15px/1.5 "Red Hat Text",sans-serif;cursor:auto}
+.fwdet h4{margin:0 0 4px;font:700 16px "Red Hat Display",sans-serif}.fwdet p{margin:4px 0}.fwdet .dove{font:13px "Red Hat Mono",monospace;color:var(--mut)}
+.fwdet pre{background:var(--bg);border-radius:8px;padding:6px 8px;margin:6px 0;font:12.5px/1.45 "Red Hat Mono",monospace;white-space:pre-wrap}
+.fwdet .row{margin-top:6px}.fwdet .b{min-height:36px;padding:0 12px;font-size:14px}
+.fwed{display:grid;grid-template-columns:auto minmax(0,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);height:60vh;min-height:320px}
+.fwnum{margin:0;padding:8px 6px 8px 8px;text-align:right;color:var(--mut);font:13px/1.5 "Red Hat Mono",monospace;overflow:hidden;user-select:none;border-right:1px solid var(--line);white-space:pre}
+.fwed textarea{border:0;border-radius:0;margin:0;padding:8px 10px;font:13px/1.5 "Red Hat Mono",monospace;resize:none;background:transparent;color:inherit;white-space:pre;overflow:auto;height:100%;width:100%;tab-size:9;outline:none}
+.fwesito{margin-top:10px;font-size:15px}.fwesito:empty{display:none}
+.fwesito .ok,.fwesito .no,.fwesito .att{border-radius:10px;padding:8px 12px;margin:6px 0}
+.fwesito .ok{background:light-dark(#e3f6ea,#143323);border:1px solid #16804f}.fwesito .no{background:light-dark(#fde7e7,#3a1717);border:1px solid #d12f2f}.fwesito .att{background:light-dark(#fff6d6,#3a3214);border:1px solid #c89b00}
+.fwesito ul,.fwesito ol{margin:4px 0;padding-left:1.4em}.fwesito li{padding:2px 0}.fwesito .riga{appearance:none;border:0;background:none;color:inherit;font:600 14px "Red Hat Mono",monospace;text-decoration:underline;cursor:pointer;padding:0}
+.fwesito pre{font:12.5px/1.45 "Red Hat Mono",monospace;background:var(--bg);border-radius:6px;padding:6px 8px;margin:4px 0;white-space:pre-wrap}
+.fwpassi{margin:0 0 10px;padding-left:1.5em;font-size:15px}.fwpassi li{padding:2px 0}
+.fwpar{border-top:1px solid var(--line);padding:10px 0}.fwpar label{font-weight:600}.fwpar input[type=range]{width:100%;accent-color:var(--acc)}.fwpar p{margin:4px 0 0}
+.fwanteprima{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px;background:#150707;border-radius:8px;padding:8px;min-height:44px}
+.fwanteprima svg{width:22px;height:30px}
+.lez{border-top:1px solid var(--line);padding:6px 0}.lez>summary{cursor:pointer;font:700 16px "Red Hat Display",sans-serif;padding:6px 0}
+.lez ol{padding-left:1.5em;margin:4px 0}.lez li{padding:3px 0}.lez li::marker{font-weight:700;color:var(--acc)}.lez code{font:14px "Red Hat Mono",monospace;background:var(--bg);border-radius:4px;padding:0 4px}
+.lez .asm{max-height:none}.lez .b.vedi{min-height:34px;padding:0 12px;font-size:14px;margin:2px 4px 2px 0}
+@media(max-width:600px){.fr{grid-template-columns:22px 38px minmax(0,1fr)}.fr .fb{display:none}.fr .ft{grid-column:3}.fwregs{grid-template-columns:repeat(3,minmax(0,1fr))}.fwregs .flag{grid-column:span 3}}
 </style>
 </head>
 <body>
@@ -191,6 +245,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 <nav class="tabs" role="tablist" aria-label="Viste">
   <button role="tab" id="tabEmu" aria-selected="true" aria-controls="vistaEmu">Emulatore</button>
   <button role="tab" id="tabStati" aria-selected="false" aria-controls="stati">Macchina a stati</button>
+  <button role="tab" id="tabFw" aria-selected="false" aria-controls="firmware">Firmware</button>
 </nav>
 <main id="vistaEmu">
 <section class="info">
@@ -272,6 +327,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
       <option value="fw">Firmware di collaudo (prova RAM, display, tasti)</option>
       <option value="es">Esempio della guida: 3E 42 32 00 90 76</option>
       <option value="hex">Byte scritti da me (esadecimale)</option>
+      <option value="mio">Monitor modificato da me (scheda Firmware)</option>
       <option value="bin">File .bin dal computer</option>
     </select>
     <div id="monBox" class="hint">
@@ -381,8 +437,239 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
     <div class="card statodet" id="statoDet" aria-live="polite"></div>
   </div>
 </section>
+<section class="statiwrap" id="firmware" hidden>
+  <div class="statidx" id="fwScheda">
+    <div class="card" id="fwCtrl">
+      <h2>Controllo</h2>
+      <p class="fwstato" id="fwStato" aria-live="polite"></p>
+      <div class="row">
+        <button class="b" id="fwPausa">Pausa</button>
+        <button class="b" id="fwPasso" title="Esegue una sola istruzione e si ferma">Un'istruzione</button>
+        <button class="b" id="fwSopra" title="Se l'istruzione è una CALL, esegue tutto il sottoprogramma e si ferma subito dopo">CALL tutta insieme</button>
+      </div>
+      <div class="row" style="align-items:center">
+        <label for="fwVel" style="margin:0">Velocità</label>
+        <select id="fwVel" style="width:auto" autocomplete="off"></select>
+      </div>
+      <label class="chk"><input type="checkbox" id="fwSegui" checked> Segui nel listato la riga che lo Z80 sta eseguendo</label>
+      <div class="fwregs" id="fwRegs"></div>
+      <h3 class="fwh3">Breakpoint</h3>
+      <p class="hint" id="fwBpVuoto">Un breakpoint è un «fermati qui». Nel listato tocca il pallino grigio a sinistra di una riga: quando lo Z80 arriva a quella riga, l'emulatore si mette in pausa e puoi guardare i registri con calma.</p>
+      <ul class="fwbp" id="fwBp"></ul>
+    </div>
+  </div>
+  <div class="statidx">
+    <div class="card">
+      <h2>Firmware del monitor</h2>
+      <p class="hint" style="margin-top:0">Questo è il programma che sta nella EEPROM, scritto in Assembly Z80 (il file <b>sim/firmware/monitor.asm</b>). Qui lo puoi leggere riga per riga in italiano, guardarlo lavorare mentre usi la scheda, e anche cambiarlo e provarlo prima di scaricare il .bin da mettere nella EEPROM vera.</p>
+      <nav class="fwsub" role="tablist" aria-label="Firmware">
+        <button role="tab" id="fwtStudia" aria-selected="true">Studia</button>
+        <button role="tab" id="fwtFacile" aria-selected="false">Impostazioni facili</button>
+        <button role="tab" id="fwtModifica" aria-selected="false">Modifica il codice</button>
+        <button role="tab" id="fwtLezioni" aria-selected="false">Come funziona l'Assembly</button>
+      </nav>
+
+      <div id="fwStudia" class="fwpan">
+        <p class="statinota" id="fwNota" hidden></p>
+        <div class="fwbarra">
+          <label for="fwVai" class="sr">Vai a</label>
+          <select id="fwVai" aria-label="Vai a un'etichetta"></select>
+          <button class="b" id="fwIndietro" disabled title="Torna dov'eri prima dell'ultimo salto">◀ Indietro</button>
+          <label class="chk"><input type="checkbox" id="fwTrad" checked> Traduzione in italiano</label>
+        </div>
+        <p class="hint fwleg">Tocca una riga per la spiegazione completa. Le <span class="lab">parole sottolineate</span> sono etichette: toccale per andare dove sono definite. A sinistra: pallino = breakpoint, poi indirizzo e byte che finiscono nella EEPROM.</p>
+        <div class="fwlst" id="fwLst" role="list"></div>
+      </div>
+
+      <div id="fwFacile" class="fwpan" hidden>
+        <p class="hint" style="margin-top:0">Qui cambi alcune cose del monitor senza scrivere codice. Quando premi «Applica e prova», la pagina modifica le righe giuste del sorgente (te le fa vedere), lo assembla e lo carica nell'emulatore. Le trovi poi anche in «Modifica il codice».</p>
+        <div class="fwpar">
+          <label for="fpNome">1. Scritta che scorre all'accensione</label>
+          <input id="fpNome" maxlength="40" autocomplete="off" spellcheck="false">
+          <div class="fwanteprima" id="fpAnte" aria-label="Anteprima sul display"></div>
+          <p class="hint" id="fpNomeNota"></p>
+        </div>
+        <div class="fwpar">
+          <label for="fpVel">2. Velocità della scritta: <b id="fpVelV"></b></label>
+          <input type="range" id="fpVel" min="5" max="60" step="1">
+          <p class="hint">Quanto resta ferma la scritta prima di spostarsi di una cifra. Nel codice è il numero di pause da 10 millesimi di secondo nella routine «presenta».</p>
+        </div>
+        <div class="fwpar">
+          <label for="fpRun">3. Quanto tenere premuto RUN per far partire il programma: <b id="fpRunV"></b></label>
+          <input type="range" id="fpRun" min="30" max="255" step="5">
+          <p class="hint">Sotto questo tempo RUN esegue una sola istruzione (passo-passo). Nel codice è il contatore della routine «attendi_tasto».</p>
+        </div>
+        <div class="fwpar">
+          <label for="fpLum">4. Luminosità del display: <b id="fpLumV"></b></label>
+          <input type="range" id="fpLum" min="0" max="15" step="1">
+          <p class="hint">Il MAX7219 ha 16 livelli, da 0 (fioco) a 15 (massimo). Nel codice è il registro 0A del MAX7219, scritto da «max_init». Nell'emulatore il display non cambia luce: la differenza la vedrai sulla scheda vera.</p>
+        </div>
+        <div class="row">
+          <button class="b p" id="fpApplica">Applica e prova nell'emulatore</button>
+          <button class="b" id="fpOrig">Valori originali</button>
+        </div>
+        <div id="fpEsito" class="fwesito"></div>
+      </div>
+
+      <div id="fwModifica" class="fwpan" hidden>
+        <p class="hint" style="margin-top:0">Qui c'è tutto il sorgente del monitor e lo puoi cambiare come vuoi. Le modifiche restano salvate in questo browser anche se chiudi la pagina.</p>
+        <ol class="fwpassi">
+          <li>Cambia il codice qui sotto.</li>
+          <li>Premi <b>«Assembla e prova»</b>: la pagina traduce l'Assembly in byte. Se c'è un errore te lo dice in italiano con il numero di riga.</li>
+          <li>Se va tutto bene, il nuovo monitor parte nell'emulatore: prova i tasti, la scritta, il passo-passo.</li>
+          <li>Solo quando sei contento, premi <b>«Scarica .bin»</b> e scrivi il file nella EEPROM con il programmatore.</li>
+          <li>Hai pasticciato? <b>«Torna all'originale»</b> rimette il monitor di prima.</li>
+        </ol>
+        <div class="fwed">
+          <pre class="fwnum" id="fwNum" aria-hidden="true"></pre>
+          <textarea id="fwTxt" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Sorgente del monitor"></textarea>
+        </div>
+        <div class="row">
+          <button class="b p" id="fwAssembla">Assembla e prova</button>
+          <button class="b" id="fwScarica" disabled>Scarica .bin</button>
+          <button class="b" id="fwOriginale">Torna all'originale</button>
+        </div>
+        <div id="fwEsito" class="fwesito" aria-live="polite"></div>
+      </div>
+
+      <div id="fwLezioni" class="fwpan fwlez" hidden>
+        <p class="hint" style="margin-top:0">Nove lezioni brevi, da leggere in ordine. Ogni lezione usa righe vere del monitor: tocca «vedi nel monitor» per trovarle nel listato.</p>
+        <details class="lez" open><summary>1. Lo Z80 legge solo numeri</summary>
+<ol>
+<li>Dentro la EEPROM non ci sono parole: ci sono solo <b>byte</b>, cioè numeri da 0 a 255. Si scrivono quasi sempre in esadecimale, da <code>00</code> a <code>FF</code>.</li>
+<li>Lo Z80 ha un segnalibro, il registro <b>PC</b> (Program Counter). All'accensione vale 0000: lo Z80 legge il byte che sta lì, capisce che cosa deve fare, lo fa, e passa al byte successivo. Per sempre.</li>
+<li>Alcuni byte da soli sono un'istruzione completa: <code>F3</code> vuol dire «non accettare interruzioni». Altri hanno bisogno di byte in più: <code>3E 05</code> vuol dire «metti 5 nel registro A».</li>
+<li>Ricordarsi che <code>3E</code> vuol dire «metti in A» è difficile. Allora ogni istruzione ha un nome breve, il <b>mnemonico</b>: <code>3E 05</code> si scrive <code>ld a,5</code>. Questo modo di scrivere si chiama <b>Assembly</b>.</li>
+<li>Un programma, l'<b>assemblatore</b> (z80asm sul computer, o questa pagina), traduce l'Assembly nei byte. Il risultato è il file <b>.bin</b> che va nella EEPROM.</li>
+</ol>
+<pre class="asm">        di              <span class="cm">; F3        : niente interruzioni</span>
+        jp avvio        <span class="cm">; C3 B7 00  : salta all'indirizzo 00B7, dove c'è «avvio»</span></pre>
+<p>Sono le prime due righe del monitor: occupano 4 byte, da 0000 a 0003. <button class="b vedi" data-l="avvio">vedi «avvio» nel monitor</button></p>
+</details>
+
+<details class="lez"><summary>2. I registri: le caselle dentro lo Z80</summary>
+<ol>
+<li>Lo Z80 non fa i conti direttamente in memoria: prima porta i numeri dentro di sé, in piccole caselle chiamate <b>registri</b>. Ognuna tiene un byte.</li>
+<li><b>A</b> (accumulatore) è la casella principale: quasi tutti i calcoli e i confronti si fanno con A.</li>
+<li><b>B, C, D, E, H, L</b> sono caselle di appoggio. Si possono usare a coppie per tenere numeri da 16 bit (0000-FFFF): <b>BC</b>, <b>DE</b>, <b>HL</b>. HL è la coppia preferita per tenere un indirizzo di memoria.</li>
+<li><b>F</b> contiene i <b>flag</b>: bit che si accendono da soli dopo un calcolo. I più usati: <b>Z</b> (il risultato era zero) e <b>C</b> (c'è stato un riporto, o il numero era più piccolo).</li>
+<li><b>PC</b> è il segnalibro del programma, <b>SP</b> indica la cima dello stack (lezione 7), <b>IX</b> e <b>IY</b> sono altri due registri da 16 bit.</li>
+<li>Esistono anche le copie «ombra» A' F' B' C' D' E' H' L': con <code>exx</code> e <code>ex af,af'</code> si scambiano con quelle normali. Il monitor le usa per salvare i tuoi registri.</li>
+</ol>
+<p>Nella colonna a sinistra vedi i registri cambiare mentre il monitor lavora. Metti la velocità a «1 istruzione al secondo» per seguirli con calma.</p>
+</details>
+
+<details class="lez"><summary>3. La memoria e i numeri esadecimali</summary>
+<ol>
+<li>La memoria è una fila di 65536 celle, numerate da <code>0000</code> a <code>FFFF</code>. Il numero di una cella è il suo <b>indirizzo</b>.</li>
+<li>Su questa scheda da 0000 a 7FFF c'è la <b>EEPROM</b> (il monitor, si può solo leggere) e da 8000 a FFFF la <b>RAM</b> (si legge e si scrive). Il monitor tiene le sue variabili in fondo, da FE00 a FFFF.</li>
+<li>Esadecimale vuol dire contare in base 16: dopo 9 vengono A B C D E F, poi 10. Una cifra esadecimale sono esattamente 4 bit, quindi un byte sono 2 cifre e un indirizzo 4 cifre.</li>
+<li>Nel sorgente lo stesso numero si può scrivere in vari modi: <code>0x1F</code>, <code>1Fh</code> o <code>$1F</code> sono esadecimale; <code>31</code> è decimale; <code>0b00011111</code> è binario.</li>
+<li>Quando un numero da 16 bit finisce in memoria, lo Z80 lo scrive <b>al contrario</b>: prima la metà bassa, poi quella alta. Per questo <code>jp 00B7</code> diventa <code>C3 B7 00</code>.</li>
+</ol>
+<pre class="asm">MODO:    equ 0xFF0A  <span class="cm">; la variabile MODO sta nella cella FF0A della RAM</span></pre>
+<p><button class="b vedi" data-l="MODO">vedi le variabili del monitor</button></p>
+</details>
+
+<details class="lez"><summary>4. Com'è fatta una riga</summary>
+<ol>
+<li>Una riga ha fino a tre parti, tutte facoltative: <code>etichetta:  istruzione  ; commento</code>.</li>
+<li>L'<b>etichetta</b> è un nome per l'indirizzo dove si trova la riga. Si scrive all'inizio e finisce con i due punti. Serve per saltarci o chiamarla senza sapere l'indirizzo vero: ci pensa l'assemblatore.</li>
+<li>L'<b>istruzione</b> è il mnemonico seguito dagli operandi, separati da virgole. Il primo operando è quasi sempre <b>dove va</b> il risultato, il secondo <b>da dove viene</b>: <code>ld a,b</code> vuol dire A ← B.</li>
+<li>Le <b>parentesi</b> vogliono dire «il contenuto della cella». <code>ld hl,INDIR</code> mette in HL il numero FF08. <code>ld hl,(INDIR)</code> mette in HL quello che c'è scritto nelle celle FF08 e FF09.</li>
+<li>Il <b>commento</b> parte dal punto e virgola: lo Z80 non lo vede, serve a chi legge.</li>
+</ol>
+<pre class="asm"><span class="et">pr_giro:</span> push bc                 <span class="cm">; etichetta + istruzione</span>
+         ld b,20                 <span class="cm">; 20 x 10 ms = 0,2 secondi per passo</span></pre>
+<p><button class="b vedi" data-l="presenta">vedi «presenta» nel monitor</button></p>
+</details>
+
+<details class="lez"><summary>5. Spostare numeri e fare i conti</summary>
+<ol>
+<li><code>ld</code> (load, «carica») copia: <code>ld a,5</code> mette 5 in A; <code>ld a,(hl)</code> legge la cella indicata da HL; <code>ld (hl),a</code> la scrive.</li>
+<li><code>add a,b</code> fa A = A + B. <code>sub b</code> fa A = A − B. <code>inc c</code> aggiunge 1 a C, <code>dec c</code> toglie 1.</li>
+<li><code>and</code>, <code>or</code>, <code>xor</code> lavorano sui singoli bit. <code>and 0x0F</code> tiene solo i 4 bit bassi di A; <code>or c</code> accende in A i bit accesi in C; <code>xor a</code> è il modo più corto per azzerare A.</li>
+<li>Il risultato dei conti resta quasi sempre in A, e i flag si aggiornano: Z si accende se il risultato è 0, C se c'è stato un riporto.</li>
+<li>Trucco del monitor: <code>add a,a</code> quattro volte moltiplica per 16, cioè sposta il numero di una cifra esadecimale a sinistra. Così ogni tasto premuto «entra da destra».</li>
+</ol>
+<pre class="asm">         ld a,(hl)               <span class="cm">; A = byte della cella</span>
+         add a,a                 <span class="cm">; x2</span>
+         add a,a                 <span class="cm">; x4</span>
+         add a,a                 <span class="cm">; x8</span>
+         add a,a                 <span class="cm">; x16: la cifra vecchia scivola a sinistra</span>
+         or c                    <span class="cm">; e la nuova cifra (in C) entra a destra</span></pre>
+<p><button class="b vedi" data-l="cifra">vedi «cifra» nel monitor</button></p>
+</details>
+
+<details class="lez"><summary>6. Decidere: confronti, flag e salti</summary>
+<ol>
+<li>Il programma va avanti una riga dopo l'altra, finché non trova un <b>salto</b>. <code>jp etichetta</code> salta sempre. <code>jr</code> è uguale ma occupa un byte in meno e arriva solo a 128 byte di distanza.</li>
+<li>Un salto può avere una <b>condizione</b>: <code>jr z,x</code> salta solo se il flag Z è acceso, <code>jr nz,x</code> solo se è spento. Uguale per <code>c</code> e <code>nc</code> con il flag C.</li>
+<li>Per accendere i flag si usa <code>cp</code> (compare): <code>cp 0xFF</code> fa A − FF senza salvare il risultato. Se A valeva FF il risultato è 0, quindi Z si accende. Se A era più piccolo, si accende C.</li>
+<li><code>djnz x</code> è il ciclo più comodo: toglie 1 da B e salta a x finché B non arriva a zero. Con <code>ld b,20</code> prima, il ciclo gira 20 volte.</li>
+</ol>
+<pre class="asm"><span class="et">attendi_tasto:</span>
+         call leggi_tasto        <span class="cm">; A = tasto premuto, oppure FF</span>
+         cp 0xFF                 <span class="cm">; è FF?</span>
+         jr z,attendi_tasto      <span class="cm">; sì: nessun tasto, riprova</span></pre>
+<p>Tre righe che fanno aspettare il monitor finché non premi un tasto. <button class="b vedi" data-l="attendi_tasto">vedi «attendi_tasto»</button></p>
+</details>
+
+<details class="lez"><summary>7. Sottoprogrammi e stack: CALL, RET, PUSH, POP</summary>
+<ol>
+<li>Un <b>sottoprogramma</b> è un pezzo di codice che si usa da tanti punti diversi, per esempio «aspetta 10 millesimi di secondo» (<b>pausa10</b>).</li>
+<li><code>call pausa10</code> salta al sottoprogramma, ma prima si annota dove tornare. Alla fine del sottoprogramma <code>ret</code> torna alla riga dopo la CALL.</li>
+<li>L'indirizzo di ritorno viene messo nello <b>stack</b> (la pila): una zona di RAM che si riempie dall'alto verso il basso. SP indica la cima della pila. Il monitor la tiene sotto FF00.</li>
+<li><code>push bc</code> mette da parte BC sulla pila, <code>pop bc</code> lo riprende. Si usano per non perdere un registro che il sottoprogramma cambia. Vanno sempre in coppia, e in ordine inverso: l'ultimo messo è il primo ripreso.</li>
+<li>I <b>servizi</b> del monitor (0040 MOSTRA, 0043 PAUSA, 0046 TASTO, 0049 LEGGI, 004C SEGM) sono sottoprogrammi a indirizzo fisso che i tuoi programmi in RAM possono chiamare.</li>
+</ol>
+<pre class="asm"><span class="et">pausa10:</span> push bc                 <span class="cm">; metto da parte BC</span>
+         ld bc,1540              <span class="cm">; conto 1540 giri</span>
+<span class="et">p10:</span>     dec bc
+         ld a,b
+         or c                    <span class="cm">; BC è arrivato a 0?</span>
+         jr nz,p10
+         pop bc                  <span class="cm">; riprendo BC com'era</span>
+         ret                     <span class="cm">; torno da chi mi ha chiamato</span></pre>
+<p><button class="b vedi" data-l="pausa10">vedi «pausa10»</button> <button class="b vedi" data-l="s_pausa">vedi il servizio PAUSA</button></p>
+</details>
+
+<details class="lez"><summary>8. Parlare con il mondo: IN e OUT</summary>
+<ol>
+<li>Per la memoria lo Z80 usa <code>ld</code>. Per tutto il resto (tasti, display) usa le <b>porte</b>: <code>out (PORTA),a</code> manda A fuori, <code>in a,(PORTA)</code> legge dentro A.</li>
+<li>Su questa scheda c'è una porta di uscita, il <b>74HCT273</b>: i suoi bit 0-4 accendono le 5 righe della tastiera, i bit 5-7 (DIN, CLK, LOAD) parlano con il MAX7219 che accende il display.</li>
+<li>La porta di ingresso è il <b>74HCT244</b>: i suoi 4 bit bassi leggono le 4 colonne della tastiera. Un bit a 0 vuol dire «tasto premuto in questa colonna».</li>
+<li>Per leggere la tastiera il monitor attiva una riga alla volta e guarda le colonne: <b>leggi_tasto</b>. Per il display manda al MAX7219 16 bit, uno alla volta, alzando e abbassando CLK: <b>max_8bit</b>.</li>
+</ol>
+<pre class="asm"><span class="et">lt_riga:</span> ld a,b
+         and RIGHE
+         out (PORTA),a           <span class="cm">; attiva una riga di tasti</span>
+         in a,(PORTA)            <span class="cm">; leggi le colonne</span>
+         and 0x0F                <span class="cm">; tieni solo i 4 bit delle colonne</span>
+         cp 0x0F                 <span class="cm">; tutti a 1 = nessun tasto</span></pre>
+<p><button class="b vedi" data-l="leggi_tasto">vedi «leggi_tasto»</button> <button class="b vedi" data-l="max_8bit">vedi «max_8bit»</button></p>
+</details>
+
+<details class="lez"><summary>9. Le direttive e il viaggio verso il .bin</summary>
+<ol>
+<li>Alcune righe non sono istruzioni per lo Z80 ma ordini per l'assemblatore: si chiamano <b>direttive</b>.</li>
+<li><code>org 0x0000</code>: «il codice che segue parte dall'indirizzo 0000».</li>
+<li><code>MODO: equ 0xFF0A</code>: dà un nome a un numero. Non occupa memoria.</li>
+<li><code>defb 0x6D,0x7F</code>: scrive questi byte così come sono. Sono dati, per esempio i segmenti di una scritta. <code>defw</code> fa lo stesso con numeri da 16 bit, <code>defs 8,0</code> riempie 8 byte con 0.</li>
+<li>L'assemblatore legge il file due volte: la prima per sapere a che indirizzo cade ogni etichetta, la seconda per scrivere i byte. Il risultato è un file .bin di 1618 byte: va scritto nella EEPROM da 0000, il resto resta FF.</li>
+</ol>
+<pre class="asm"><span class="et">txt_nome:</span> defb 0x00,0x00,0x00,0x00,0x00,0x00
+          defb 0x6D,0x7F,0x7E,0x00   <span class="cm">; Z 8 0 spazio: un bit per segmento</span></pre>
+<p>Per cambiare la scritta senza fare a mano questi conti usa «Impostazioni facili». <button class="b vedi" data-l="txt_nome">vedi «txt_nome»</button></p>
+</details>
+
+      </div>
+    </div>
+  </div>
+</section>
 <script src="z80-emulator.js"></script>
 <script src="scheda.js"></script>
+<script src="assembler.js"></script>
 <!--FIRMWARE--><script>
 // generato da sim/firmware/crea_js.py
 var FIRMWARE_COLLAUDO = [243,62,31,211,0,33,0,128,125,172,119,35,124,181,32,248,33,0,128,125,172,190,32,31,47,119,190,32,26,35,124,181,32,241,49,0,0,205,227,0,33,152,1,205,64,1,6,100,205,125,1,16,251,24,33,49,0,0,229,205,227,0,225,62,79,50,0,128,62,5,50,1,128,124,17,2,128,205,93,1,125,205,93,1,205,43,1,118,33,8,128,6,6,54,0,35,16,251,205,74,1,205,178,0,254,255,40,249,50,16,128,205,125,1,205,178,0,254,255,32,249,205,125,1,58,16,128,254,16,48,21,245,33,9,128,17,8,128,1,5,0,237,176,241,50,13,128,205,74,1,24,205,254,16,40,188,33,158,1,254,17,40,10,33,164,1,254,18,40,3,33,170,1,205,64,1,24,179,14,0,6,254,120,230,31,211,0,219,0,230,15,254,15,32,15,203,0,12,121,254,5,32,235,62,31,211,0,62,255,201,22,0,15,48,3,20,24,250,62,31,211,0,121,135,135,130,201,1,0,15,205,1,1,1,0,9,205,1,1,1,5,11,205,1,1,1,8,10,205,1,1,1,1,12,195,1,1,120,205,18,1,121,205,18,1,62,159,211,0,62,31,211,0,201,95,22,8,62,31,203,35,48,2,246,32,211,0,246,64,211,0,230,191,211,0,21,32,235,201,33,0,128,6,1,78,229,197,205,1,1,193,225,35,4,120,254,7,32,241,201,17,0,128,1,6,0,237,176,24,225,33,8,128,17,0,128,6,6,126,205,110,1,18,35,19,16,247,24,206,245,15,15,15,15,205,110,1,18,19,241,205,110,1,18,19,201,229,230,15,33,136,1,133,111,62,0,140,103,126,225,201,197,1,4,6,11,120,177,32,251,193,201,126,48,109,121,51,91,95,112,127,123,119,31,78,61,79,71,103,119,91,91,0,0,61,119,15,119,0,0,21,79,0,0,0,0,5,28,21,0,0,0];
@@ -407,6 +694,7 @@ const ESEMPIO = [0x3E,0x42,0x32,0x00,0x90,0x76];
 const telefono = () => matchMedia("(max-width:860px)").matches;
 const vaiA = el => { if (telefono()) setTimeout(() => el.scrollIntoView({behavior: "smooth", block: "start"}), 50); };
 let inPausa = false, ultimo = performance.now(), binFile = null, credito = 0, cambiatiLenti = new Set();
+let fwMio = null, dopoCarica = () => {}, fwMostrata = () => {};   // scheda Firmware: monitor modificato
 
 // --- display: 6 cifre SVG, segmenti A-G e DP
 const SEG = { a:"M14 6h32l-5 6H19z", b:"M48 8v32l-6-4V13z", c:"M48 44v32l-6-5V48z", d:"M14 78h32l-5-6H19z",
@@ -459,7 +747,7 @@ const daTasto = e => {
   return MAPPA[k] || null;
 };
 addEventListener("keydown", e => {
-  if (e.key === "Escape") { s.reset(); resetGiu(true); setTimeout(() => resetGiu(false), 150); return; }
+  if (e.key === "Escape" && !["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)) { s.reset(); resetGiu(true); setTimeout(() => resetGiu(false), 150); return; }
   const t = daTasto(e); if (t && !e.repeat) { e.preventDefault(); premi(t, true); }
 });
 addEventListener("keyup", e => { const t = daTasto(e); if (t) premi(t, false); });
@@ -489,6 +777,7 @@ function programma() {
   if (v === "fw") return FIRMWARE_COLLAUDO;
   if (v === "mon") return FIRMWARE_MONITOR;
   if (v === "es") return ESEMPIO;
+  if (v === "mio") return fwMio || FIRMWARE_MONITOR;
   if (v === "bin") return binFile || [];
   return $("hex").value.trim().split(/[\s,]+/).filter(Boolean).map(x => parseInt(x, 16) & 0xFF);
 }
@@ -500,6 +789,7 @@ function carica() {
   impostaDidattica(false); $("diario").textContent = "";
   inPausa = false; $("pausa").textContent = "Pausa";
   try { localStorage.setItem("z80pt-prog", JSON.stringify({p:$("prog").value, h:$("hex").value})); } catch {}
+  dopoCarica();
 }
 $("carica").addEventListener("click", carica);
 $("pausa").addEventListener("click", () => { inPausa = !inPausa; $("pausa").textContent = inPausa ? "Riprendi" : "Pausa"; });
@@ -1063,7 +1353,7 @@ function avanzaFasi(ora) {
 function eseguiDidattico(secondi) {
   const fine = s.tStateCount + Math.round(secondi * CLOCK_HZ), ora = performance.now();
   while (s.tStateCount < fine) {
-    if (did.fasi.length) return;                  // si aspetta che tutte le fasi siano state mostrate
+    if (did.fasi.length || inPausa) return;       // si aspetta che tutte le fasi siano state mostrate
     const r = s.cpu.regs;
     if (did.servizio && r.pc === did.servizio.ritorno && r.sp === did.servizio.sp) { chiudiServizio(); continue; }
     if (!did.servizio && utente(r.pc) && !r.halted) {
@@ -1109,7 +1399,7 @@ function giro(ora) {
   rilasci(ora);
   if (!inPausa && v[0] === "i") {          // modalità lenta: istruzioni intere
     credito += dt * Number(v.slice(1));
-    while (credito >= 1) {
+    while (credito >= 1 && !inPausa) {
       const prima = fotografia(); s.cpu.step(); credito--;
       cambiatiLenti = differenze(prima, fotografia()).cambiati;   // per colorare i registri che cambiano
     }
@@ -1636,7 +1926,7 @@ for (const id of ["esN1", "esN2"]) $(id).addEventListener("change", () => { $(id
 }
 // --- Macchina a stati del monitor: segue il PC dello Z80 e riconosce in quale parte di monitor.asm si trova
 {
-  const L = MON_ETICHETTE, SRC = MON_SORGENTE.split("\n");
+  let L = MON_ETICHETTE; const SRC = MON_SORGENTE.split("\n");
   const ST = {
     avvio:   {t: "Avvio", sub: "avvio · 0000h", x: 120, y: 50, cosa: "È il punto di partenza. Quando accendi la scheda o premi RESET, lo Z80 comincia sempre dall'indirizzo 0000h. Qui il monitor mette in ordine le sue cose: svuota la sua piccola zona di memoria, decide che si parte dall'indirizzo 8000h e accende il display.", cod: [["avvio", "principale"]]},
     scritta: {t: "Scritta che scorre", sub: "presenta", x: 400, y: 50, cosa: "Il display fa scorrere la scritta «Z80 MAIErOn», una lettera alla volta, per circa 3 secondi e mezzo. Intanto il monitor tiene d'occhio i tasti: se ne premi uno, la scritta si ferma subito e quel tasto conta già come primo comando.", cod: [["presenta", "max_init"]]},
@@ -1721,6 +2011,9 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   const MODI = ["ind", "dat", "reg"];
   const TAST = {t_addr: "ADDR", t_data: "DATA", t_next: "NEXT", t_passo: "RUN breve", t_run: "RUN tenuto", errore: "Err"};
   const punti = new Map();
+  // i punti si ricalcolano se nella scheda Firmware carichi un monitor modificato (etichette spostate)
+  function impostaPunti(E) {
+  L = E; punti.clear();
   punti.set(0, () => vai("avvio", M.stato ? "RESET" : "accensione"));
   punti.set(L.presenta, () => vai("scritta"));
   punti.set(L.pr_tasto, () => { const n = MODI[s.readMemory(0xFF0A)] || "ind"; const ev = M.evento; M.evento = null;
@@ -1728,6 +2021,9 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   punti.set(L.cifra, () => { M.evento = "cifra " + s.cpu.regs.a.toString(16).toUpperCase(); });
   for (const [et, ev] of Object.entries(TAST)) punti.set(L[et], () => { M.evento = ev; if (et === "t_passo") vai("passo", "RUN breve"); if (et === "errore") M.evento = "Err"; });
   punti.set(L.rientro, () => { M.evento = null; vai("rientro", "byte FF"); });
+  }
+  impostaPunti(MON_ETICHETTE);
+  M.etichette = impostaPunti; M.nome = k => ST[k] ? ST[k].t : "";
   // tutti gli step dello Z80 passano di qui: un controllo veloce per istruzione
   const passoOrig = s.cpu.step.bind(s.cpu);
   s.cpu.step = () => {
@@ -1741,7 +2037,8 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     M.sel = k; const n = ST[k];
     const ind = n.cod.length ? hx4(L[n.cod[0][0]]) + "h" : "";
     $("statoDet").innerHTML = `<h3><span class="pall" style="background:${COL[GRP[k]]}"></span>${n.t}</h3><p class="dove">${n.sub}${ind && !n.sub.includes(ind) ? " · da " + ind : ""}</p><p>${n.cosa}</p>` +
-      (n.cod.length ? `<h3 style="font-size:15px;margin-top:12px">Il pezzo di monitor.asm che lo fa</h3><pre class="asm">${codice(n.cod)}</pre>` : `<p class="hint">Questo stato non è codice del monitor: è lo Z80 stesso, fermo dopo HALT.</p>`);
+      (n.cod.length ? `<h3 style="font-size:15px;margin-top:12px">Il pezzo di monitor.asm che lo fa</h3><pre class="asm">${codice(n.cod)}</pre>` : `<p class="hint">Questo stato non è codice del monitor: è lo Z80 stesso, fermo dopo HALT.</p>`) +
+      (n.cod.length ? `<button class="b" data-fw="${n.cod[0][0]}" style="margin-top:8px">Studia questo pezzo nella scheda Firmware</button>` : "");
     for (const el of sv.querySelectorAll(".nodo")) el.classList.toggle("sel", el.dataset.s === k);
   }
   for (const el of sv.querySelectorAll(".nodo")) {
@@ -1771,18 +2068,622 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   for (const el of document.querySelectorAll("#keys .key, #kReset")) el.addEventListener("pointerdown", () => { M.segui = true; });
   addEventListener("keydown", () => { M.segui = true; });
 
-  // schede: l'emulatore e la macchina a stati condividono la stessa scheda (display e tasti)
+  $("statoDet").addEventListener("click", e => { const b = e.target.closest("[data-fw]"); if (b) vaiAlFirmware(b.dataset.fw); });
+}
+// --- Scheda Firmware: studiare e modificare il monitor (sorgente MON_SORGENTE, assemblatore assembler.js)
+{
+  const ORIG = MON_SORGENTE, K_SRC = "z80pt-fw-src";
+  const escF = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const DIRETTIVE = new Set(["org","equ","defb","db","defw","dw","defs","ds","defm","end"]);
+  const REGISTRI = new Set(["a","b","c","d","e","h","l","i","r","af","bc","de","hl","sp","ix","iy","af'","z","nz","nc","po","pe","p","m"]);
+  // --- che cosa fa ogni istruzione: nome, spiegazione, flag, esempio
+  const FL_TUTTI = "cambiano tutti: Z = 1 se il risultato è 0, C = 1 se c'è stato riporto o prestito, S = 1 se il risultato è «negativo» (bit 7 acceso).";
+  const DIZ = {
+    ld:   ["LD = load, «carica»", "Copia un valore in un registro o in una cella di memoria. Il primo operando è dove va, il secondo da dove viene; la sorgente non cambia.", "nessun flag cambia.", "ld a,5        ; A = 5\nld b,a        ; B = A\nld a,(hl)     ; A = cella indicata da HL\nld (0x9000),a ; cella 9000 = A"],
+    push: ["PUSH, «spingi sulla pila»", "Mette da parte una coppia di registri (16 bit) sullo stack: SP scende di 2 e i due byte vanno in cima alla pila.", "nessun flag cambia.", "push bc   ; metto da parte BC\n...       ; qui posso usare B e C\npop bc    ; BC torna com'era"],
+    pop:  ["POP, «togli dalla pila»", "Riprende i due byte in cima allo stack e li mette nella coppia di registri; SP sale di 2. Si riprende sempre l'ultimo messo.", "nessuno (POP AF rimette anche i flag salvati).", "push hl\npush de\npop de    ; prima l'ultimo messo\npop hl"],
+    ex:   ["EX = exchange, «scambia»", "Scambia il contenuto di due registri (o di HL con la cima dello stack).", "nessuno (EX AF,AF' scambia anche i flag con la copia ombra).", "ex de,hl  ; DE prende HL e HL prende DE"],
+    exx:  ["EXX, «scambia tutto»", "Scambia BC, DE e HL con le loro copie ombra BC', DE', HL'. È un modo velocissimo per salvare tre coppie di registri.", "nessun flag cambia.", "exx       ; ora BC DE HL sono quelli ombra"],
+    ldi:  ["LDI, «copia e avanza»", "Copia il byte dalla cella (HL) alla cella (DE), poi HL e DE avanzano di 1 e BC scende di 1.", "P/V = 0 quando BC arriva a 0; H e N si spengono.", "ldi"],
+    ldir: ["LDIR, «copia un blocco»", "Ripete LDI finché BC non arriva a 0: copia BC byte dalla memoria indicata da HL a quella indicata da DE.", "P/V, H e N si spengono alla fine.", "ld hl,sorgente\nld de,destinazione\nld bc,6     ; quanti byte\nldir"],
+    ldd:  ["LDD, «copia e torna indietro»", "Come LDI, ma HL e DE scendono di 1.", "come LDI.", "ldd"],
+    lddr: ["LDDR, «copia un blocco all'indietro»", "Ripete LDD finché BC non arriva a 0.", "come LDIR.", "lddr"],
+    add:  ["ADD, «somma»", "Somma il secondo operando al primo; il risultato resta nel primo (A, oppure HL, IX, IY per i numeri a 16 bit).", "con A " + FL_TUTTI + " Con HL cambia solo C (e H, N).", "ld a,3\nadd a,4   ; A = 7\nadd a,a   ; A = 14 (raddoppia)"],
+    adc:  ["ADC, «somma con riporto»", "Come ADD, ma aggiunge anche il flag C (il riporto dell'operazione di prima). Serve per sommare numeri più grandi di un byte.", FL_TUTTI, "add a,l\nld l,a\nld a,0\nadc a,h   ; H + riporto\nld h,a"],
+    sub:  ["SUB, «sottrai»", "Toglie il valore da A; il risultato resta in A.", FL_TUTTI, "ld a,10\nsub 3     ; A = 7"],
+    sbc:  ["SBC, «sottrai con prestito»", "Come SUB ma toglie anche il flag C. Con HL lavora su 16 bit.", FL_TUTTI, "or a        ; spegne C\nsbc hl,de   ; HL = HL - DE"],
+    and:  ["AND, «e» bit per bit", "Tiene accesi in A solo i bit accesi sia in A sia nell'altro valore. Si usa per «filtrare» dei bit.", "Z = 1 se A diventa 0; C si spegne sempre.", "ld a,0x3C\nand 0x0F  ; A = 0C: tengo i 4 bit bassi"],
+    or:   ["OR, «o» bit per bit", "Accende in A i bit che sono accesi in A oppure nell'altro valore. OR A da solo non cambia A ma aggiorna i flag: è il modo classico per chiedere «A è zero?».", "Z = 1 se A è 0; C si spegne sempre.", "or a      ; A è zero? (Z = 1 se sì)\nor 0x20   ; accendi il bit 5"],
+    xor:  ["XOR, «o esclusivo» bit per bit", "Inverte in A i bit che sono accesi nell'altro valore. XOR A azzera A (un numero XOR se stesso fa sempre 0).", "Z = 1 se A diventa 0; C si spegne sempre.", "xor a     ; A = 0\nxor 0xFF  ; inverte tutti i bit"],
+    cp:   ["CP = compare, «confronta»", "Fa A meno il valore ma non salva il risultato: A resta uguale, cambiano solo i flag. Subito dopo di solito c'è un salto condizionato.", "Z = 1 se A è uguale al valore; C = 1 se A è più piccolo.", "cp 16\njr c,piccolo   ; salta se A < 16\njr z,uguale    ; salta se A = 16"],
+    inc:  ["INC = increment, «aumenta di 1»", "Aggiunge 1 al registro o alla cella. Da FF si passa a 00.", "con un registro da 8 bit cambiano Z e S (C no); con una coppia (BC, HL...) nessun flag cambia.", "inc a\ninc hl    ; cella successiva"],
+    dec:  ["DEC = decrement, «diminuisci di 1»", "Toglie 1 dal registro o dalla cella. Da 00 si passa a FF.", "con un registro da 8 bit cambiano Z e S (C no); con una coppia nessun flag cambia: per sapere se BC è arrivato a 0 si usa LD A,B e OR C.", "dec b\njr nz,giro   ; ripeti finché B non è 0"],
+    daa:  ["DAA, «aggiusta in decimale»", "Corregge A dopo una somma o sottrazione perché si legga come numero decimale BCD (09 + 01 = 10, non 0A).", "cambiano S, Z, H, P e C.", "ld a,0x09\nadd a,1\ndaa       ; A = 0x10"],
+    cpl:  ["CPL = complement, «inverti A»", "Inverte tutti gli 8 bit di A (gli 0 diventano 1 e viceversa).", "si accendono H e N.", "ld a,0x0F\ncpl       ; A = F0"],
+    neg:  ["NEG, «cambia segno»", "A = 0 − A.", FL_TUTTI, "ld a,1\nneg       ; A = FF (cioè -1)"],
+    scf:  ["SCF = set carry flag", "Accende il flag C.", "C = 1.", "scf"],
+    ccf:  ["CCF = complement carry flag", "Inverte il flag C.", "C cambia.", "ccf"],
+    nop:  ["NOP, «niente»", "Non fa niente: lo Z80 passa all'istruzione dopo. Occupa un byte (00) e 4 cicli di clock.", "nessuno.", "nop"],
+    halt: ["HALT, «fermati»", "Ferma lo Z80 finché non arriva un'interruzione o un RESET. Sulla scheda si accende il LED HALT.", "nessuno.", "halt      ; 76"],
+    di:   ["DI = disable interrupts", "Lo Z80 non accetta più interruzioni su /INT. Il monitor lo fa per prima cosa: su questa scheda /INT non è usato.", "nessuno.", "di"],
+    ei:   ["EI = enable interrupts", "Lo Z80 torna ad accettare le interruzioni su /INT.", "nessuno.", "ei"],
+    im:   ["IM = interrupt mode", "Sceglie come lo Z80 risponde a un'interruzione (modo 0, 1 o 2).", "nessuno.", "im 1"],
+    rlca: ["RLCA, «ruota A a sinistra»", "Sposta i bit di A di un posto a sinistra; il bit 7 rientra nel bit 0 e va anche nel flag C.", "C = bit uscito.", "ld a,0x81\nrlca      ; A = 03, C = 1"],
+    rrca: ["RRCA, «ruota A a destra»", "Sposta i bit di A di un posto a destra; il bit 0 rientra nel bit 7 e va anche nel flag C. Quattro RRCA scambiano le due cifre esadecimali di A.", "C = bit uscito.", "ld a,0x12\nrrca\nrrca\nrrca\nrrca      ; A = 21"],
+    rla:  ["RLA, «ruota A a sinistra passando per C»", "Sposta i bit di A a sinistra: nel bit 0 entra il vecchio C, il bit 7 va in C.", "C = bit uscito.", "rla"],
+    rra:  ["RRA, «ruota A a destra passando per C»", "Sposta i bit di A a destra: nel bit 7 entra il vecchio C, il bit 0 va in C.", "C = bit uscito.", "rra"],
+    rlc:  ["RLC, «ruota a sinistra»", "Come RLCA ma su qualsiasi registro o cella.", "C = bit uscito, Z = 1 se il risultato è 0.", "rlc b"],
+    rrc:  ["RRC, «ruota a destra»", "Come RRCA ma su qualsiasi registro o cella.", "C = bit uscito, Z = 1 se il risultato è 0.", "rrc b"],
+    rl:   ["RL, «ruota a sinistra passando per C»", "Come RLA ma su qualsiasi registro.", "C = bit uscito, Z = 1 se il risultato è 0.", "rl c"],
+    rr:   ["RR, «ruota a destra passando per C»", "Come RRA ma su qualsiasi registro.", "C = bit uscito, Z = 1 se il risultato è 0.", "rr c"],
+    sla:  ["SLA, «sposta a sinistra»", "Sposta i bit a sinistra; a destra entra uno 0, il bit 7 esce nel flag C. Vuol dire moltiplicare per 2.", "C = bit uscito, Z = 1 se il risultato è 0.", "ld e,0x81\nsla e     ; E = 02, C = 1"],
+    sra:  ["SRA, «sposta a destra tenendo il segno»", "Sposta i bit a destra; il bit 7 resta com'era, il bit 0 va in C.", "C = bit uscito.", "sra a"],
+    srl:  ["SRL, «sposta a destra»", "Sposta i bit a destra; a sinistra entra 0, il bit 0 va in C. Vuol dire dividere per 2.", "C = bit uscito.", "srl a"],
+    rld:  ["RLD, rotazione di cifre", "Ruota a sinistra le cifre esadecimali fra A e la cella (HL).", "cambiano S, Z, P.", "rld"],
+    rrd:  ["RRD, rotazione di cifre", "Ruota a destra le cifre esadecimali fra A e la cella (HL).", "cambiano S, Z, P.", "rrd"],
+    bit:  ["BIT, «controlla un bit»", "Guarda un solo bit (0-7) di un registro o di una cella senza cambiarlo.", "Z = 1 se quel bit è spento (0).", "bit 7,h\njr z,ram_no   ; salta se il bit 7 di H è 0"],
+    set:  ["SET, «accendi un bit»", "Mette a 1 un bit scelto (0-7).", "nessuno.", "set 0,a   ; accendi il bit 0 di A"],
+    res:  ["RES = reset, «spegni un bit»", "Mette a 0 un bit scelto (0-7).", "nessuno.", "res 7,a"],
+    jp:   ["JP = jump, «salta»", "Il programma continua da un altro indirizzo. Con una condizione (Z, NZ, C, NC...) salta solo se la condizione è vera, altrimenti va avanti.", "nessuno (li legge soltanto).", "jp avvio       ; salta sempre\njp z,uguale    ; solo se Z = 1"],
+    jr:   ["JR = jump relative, «salta vicino»", "Come JP, ma occupa 2 byte invece di 3 e arriva solo a circa 128 byte avanti o indietro. Ammette solo le condizioni Z, NZ, C, NC.", "nessuno (li legge soltanto).", "jr nz,giro"],
+    djnz: ["DJNZ = decrement, jump if not zero", "Toglie 1 da B e, se B non è ancora 0, salta. È il modo più corto per ripetere qualcosa B volte.", "nessun flag cambia.", "ld b,20\ngiro: ...\ndjnz giro     ; ripete 20 volte"],
+    call: ["CALL, «chiama un sottoprogramma»", "Mette sullo stack l'indirizzo dell'istruzione dopo, poi salta al sottoprogramma. Quando il sottoprogramma esegue RET, si torna qui. Può avere una condizione come JP.", "nessuno.", "call pausa10   ; aspetta 10 ms e torna"],
+    ret:  ["RET = return, «torna indietro»", "Riprende dallo stack l'indirizzo messo da CALL e continua da lì. Con una condizione (RET Z, RET NC...) torna solo se è vera.", "nessuno.", "ret"],
+    reti: ["RETI", "Ritorno da un'interruzione.", "nessuno.", "reti"],
+    retn: ["RETN", "Ritorno da un'interruzione NMI.", "nessuno.", "retn"],
+    rst:  ["RST = restart", "Una CALL da un solo byte verso un indirizzo fisso (00, 08, 10, ..., 38). RST 38h è il byte FF: su questa scheda fa tornare al monitor.", "nessuno.", "rst 0x38      ; FF"],
+    in:   ["IN, «leggi da una porta»", "Legge un byte da una porta di ingresso. Su questa scheda la porta è il 74HCT244: i bit 0-3 sono le 4 colonne della tastiera (0 = tasto premuto).", "IN A,(n) non cambia i flag; IN r,(C) cambia Z e S.", "in a,(PORTA)\nand 0x0F"],
+    out:  ["OUT, «scrivi su una porta»", "Manda un byte a una porta di uscita. Su questa scheda è il 74HCT273: bit 0-4 = righe della tastiera, bit 5 DIN, bit 6 CLK, bit 7 LOAD per il MAX7219 del display.", "nessuno.", "ld a,RIGHE\nout (PORTA),a"],
+    cpi:  ["CPI", "Confronta A con la cella (HL), poi HL avanza e BC scende.", "Z = 1 se uguali.", "cpi"],
+    cpir: ["CPIR", "Ripete CPI finché trova A o BC arriva a 0: cerca un byte in un blocco.", "Z = 1 se trovato.", "cpir"],
+    org:  ["ORG, direttiva", "Non è un'istruzione dello Z80: dice all'assemblatore a che indirizzo mettere il codice che segue.", "—", "org 0x0000"],
+    equ:  ["EQU, direttiva", "Dà un nome a un numero. Non occupa memoria: ovunque scrivi il nome, l'assemblatore mette il numero.", "—", "PORTA: equ 0x00\nout (PORTA),a"],
+    defb: ["DEFB, direttiva", "Scrive in memoria questi byte così come sono: sono dati, non istruzioni (per esempio i segmenti di una scritta o una tabella).", "—", "defb 0x6D,0x7F,0x7E   ; «Z80»"],
+    defw: ["DEFW, direttiva", "Scrive numeri da 16 bit, 2 byte ciascuno, prima la metà bassa.", "—", "defw 0x1234    ; byte 34 12"],
+    defs: ["DEFS, direttiva", "Riserva un certo numero di byte, riempiti con un valore (0 se non lo scrivi).", "—", "defs 8,0xFF"],
+    defm: ["DEFM, direttiva", "Scrive i codici ASCII di un testo.", "—", "defm \"CIAO\""],
+  };
+  DIZ.db = DIZ.defb; DIZ.dw = DIZ.defw; DIZ.ds = DIZ.defs; DIZ.cpd = DIZ.cpi; DIZ.cpdr = DIZ.cpir;
+  for (const k of ["ini","inir","ind","indr"]) DIZ[k] = DIZ.in;
+  for (const k of ["outi","otir","outd","otdr"]) DIZ[k] = DIZ.out;
+
+  // una riga: etichetta, mnemonico, operandi, commento
+  function analizzaRiga(t) {
+    let q = null, k = -1;
+    for (let j = 0; j < t.length; j++) { const ch = t[j]; if (q) { if (ch === q) q = null; } else if (ch === '"') q = ch; else if (ch === "'" && /^'.'/.test(t.slice(j))) { j += 2; } else if (ch === ";") { k = j; break; } }
+    const cod = k < 0 ? t : t.slice(0, k), cm = k < 0 ? "" : t.slice(k + 1).trim();
+    const m = /^\s*([A-Za-z_.][\w.]*):/.exec(cod), et = m ? m[1] : null, resto = m ? cod.slice(m[0].length) : cod;
+    const corpo = resto.trim(), [mn0, ...r] = corpo.split(/\s+/), mn = (mn0 || "").toLowerCase(), args = r.join(" ");
+    const ops = args ? args.split(",").map(x => x.trim()) : [];
+    return {cod, cm, cmRaw: k < 0 ? "" : t.slice(k), et, corpo, mn, ops, args};
+  }
+
+  // modello del sorgente: righe, indirizzi, etichette, variabili
+  function modello(src) {
+    const a = Z80Asm.assembla(src), righe = src.replace(/\r/g, "").split("\n");
+    const M = {src, a, righe, parti: righe.map((r, i, R) => analizzaRiga(r)), riga: new Map(), et: {}, equ: {}, routine: []};
+    M.parti.forEach((p, i) => { for (let k = i - 1; k >= 0 && k >= i - 3; k--) if (M.parti[k].mn) { p.prima = M.parti[k]; break; } });
+    let rout = null;
+    // una «routine» comincia con un'etichetta chiamata con CALL o preceduta da una riga vuota o di commento
+    const chiamate = new Set(M.parti.filter(p => p.mn === "call").map(p => p.ops[p.ops.length - 1]));
+    M.parti.forEach((p, i) => {
+      if (p.et) { M.et[p.et] = i; if (p.mn === "equ") M.equ[p.et] = p.cm;
+        else if (!rout || chiamate.has(p.et) || i === 0 || /^\s*(;|$)/.test(M.righe[i - 1])) rout = p.et; }
+      M.routine[i] = rout;
+      const inf = a.righe[i];
+      if (inf && inf.byte && inf.byte.length && p.mn && !DIRETTIVE.has(p.mn) && !M.riga.has(inf.ind)) M.riga.set(inf.ind, i);
+    });
+    return M;
+  }
+  const valore = (e, M) => { try { return Z80Asm.valuta(e, M.a.etichette, 0); } catch { return null; } };
+  const hxh = v => hx(v, v > 255 ? 4 : 2) + "h";
+
+  // nome di un operando, in italiano
+  function nomeOp(o, M) {
+    const t = o.trim(), l = t.toLowerCase(); let m;
+    if (/^[abcdehlir]$/.test(l) || /^(af|bc|de|hl|sp|ix|iy)$/.test(l)) return l.toUpperCase();
+    if (l === "af'") return "AF'";
+    if ((m = /^\((bc|de|hl|sp)\)$/.exec(l))) return `la cella indicata da ${m[1].toUpperCase()}`;
+    if ((m = /^\((i[xy])\s*([+-].*)?\)$/.exec(l))) return `la cella ${m[1].toUpperCase()}${m[2] ? m[2].replace(/\s/g, "") : ""}`;
+    if ((m = /^\((.*)\)$/.exec(t))) {
+      const e = m[1].trim(), v = valore(e, M);
+      if (e in M.equ) return `la variabile ${e} (cella ${hx(v, 4)}${M.equ[e] ? ": " + M.equ[e] : ""})`;
+      return `la cella ${v !== null ? hx(v, 4) : e}${/[A-Za-z_]/.test(e) && v !== null ? " (" + e + ")" : ""}`;
+    }
+    const v = valore(t, M);
+    if (/^[A-Za-z_.][\w.]*$/.test(t)) return t in M.equ ? `${t} (= ${v !== null ? hxh(v) : "?"}${M.equ[t] ? ", " + M.equ[t] : ""})` : `l'indirizzo di «${t}»`;
+    if (v !== null) return /[A-Za-z_]{2,}/.test(t.replace(/0x[0-9a-f]+/gi, "")) ? `${t} (= ${hxh(v)})` : `il numero ${hxh(v)}${v > 9 ? " (" + v + " in decimale)" : ""}`;
+    return `«${t}»`;
+  }
+  const COND = {z: "se il risultato di prima era zero (Z = 1)", nz: "se il risultato di prima non era zero (Z = 0)", c: "se c'è stato riporto o A era più piccolo (C = 1)", nc: "se non c'è stato riporto (C = 0)",
+    pe: "se P/V = 1", po: "se P/V = 0", m: "se il risultato era negativo (S = 1)", p: "se il risultato era positivo (S = 0)"};
+  // traduzione di una riga in italiano semplice
+  function traduci(p, M) {
+    const {mn, ops} = p, O = ops.map(x => x.toLowerCase()), N = x => nomeOp(x, M), lab = x => `«${x}»`;
+    const reg = x => /^[abcdehl]$/.test(x);
+    switch (mn) {
+      case "": return "";
+      case "ld": {
+        const [d, s] = ops; if (!s) break;
+        const imm = !/^\(/.test(s) && !/^(a|b|c|d|e|h|l|i|r|af|bc|de|hl|sp|ix|iy)$/i.test(s);
+        if (/^\(/.test(d) && imm) return `scrivi ${N(s)} in ${N(d)}`;
+        if (/^\(/.test(d)) return `copia ${N(s)} in ${N(d)}`;
+        if (/^\(/.test(s)) return `leggi ${N(s)} e mettilo in ${N(d)}`;
+        if (imm) return `metti in ${N(d)} ${N(s)}`;
+        return `copia in ${N(d)} quello che c'è in ${N(s)}`;
+      }
+      case "push": return `metti da parte ${N(ops[0])} sullo stack`;
+      case "pop": return `riprendi dallo stack l'ultimo valore messo da parte e rimettilo in ${N(ops[0])}`;
+      case "ex": return O[0] === "(sp)" ? `scambia ${N(ops[1])} con il valore in cima allo stack` : `scambia ${N(ops[0])} e ${N(ops[1])}`;
+      case "exx": return "scambia BC, DE e HL con le loro copie ombra";
+      case "ldir": return "copia BC byte dalla memoria indicata da HL a quella indicata da DE";
+      case "add": return O[0] === "a" || ops.length === 1 ? `A = A + ${N(ops[ops.length - 1])}` : `${ops[0].toUpperCase()} = ${ops[0].toUpperCase()} + ${N(ops[1])}`;
+      case "adc": return `${ops.length === 2 ? ops[0].toUpperCase() : "A"} = ${ops.length === 2 ? ops[0].toUpperCase() : "A"} + ${N(ops[ops.length - 1])} + riporto (flag C)`;
+      case "sub": return `A = A − ${N(ops[ops.length - 1])}`;
+      case "sbc": return `${ops.length === 2 ? ops[0].toUpperCase() : "A"} = ${ops.length === 2 ? ops[0].toUpperCase() : "A"} − ${N(ops[ops.length - 1])} − prestito (flag C)`;
+      case "and": return `tieni in A solo i bit accesi anche in ${N(ops[0])}`;
+      case "or": if (p.prima && p.prima.mn === "ld" && p.prima.ops[0].toLowerCase() === "a" && /^[bdhl]$/i.test(p.prima.ops[1] || "")) {
+          const cp = {b: "BC", d: "DE", h: "HL"}[p.prima.ops[1].toLowerCase()];
+          if (cp && O[0] === cp[1].toLowerCase()) return `controlla se ${cp} è arrivato a 0: Z = 1 se ${cp[0]} e ${cp[1]} sono tutti e due 0`; }
+        return O[0] === "a" ? "controlla se A è zero: A non cambia, Z si accende se A vale 0" : `accendi in A i bit accesi in ${N(ops[0])}`;
+      case "xor": return O[0] === "a" ? "azzera A" : `inverti in A i bit accesi in ${N(ops[0])}`;
+      case "cp": return `confronta A con ${N(ops[0])}: Z = 1 se sono uguali, C = 1 se A è più piccolo`;
+      case "inc": return `aggiungi 1 a ${N(ops[0])}`;
+      case "dec": return `togli 1 da ${N(ops[0])}`;
+      case "jp": case "jr":
+        if (O[0] === "(hl)" || O[0] === "(ix)" || O[0] === "(iy)") return `salta all'indirizzo che c'è in ${ops[0].slice(1, -1).toUpperCase()}`;
+        return ops.length === 2 ? `${COND[O[0]] || "se " + ops[0]}, salta a ${lab(ops[1])}; altrimenti vai avanti` : `salta a ${lab(ops[0])}`;
+      case "djnz": return `togli 1 da B; se B non è ancora 0 torna a ${lab(ops[0])}`;
+      case "call": return ops.length === 2 ? `${COND[O[0]] || "se " + ops[0]}, esegui il sottoprogramma ${lab(ops[1])}` : `esegui il sottoprogramma ${lab(ops[0])}, poi torna qui`;
+      case "ret": return ops.length ? `${COND[O[0]] || "se " + ops[0]}, torna a chi ha chiamato questo sottoprogramma` : "torna a chi ha chiamato questo sottoprogramma (riga dopo la CALL)";
+      case "rst": return valore(ops[0], M) === 0x38 ? "salta a 0038h (byte FF): si torna al monitor" : `salta al sottoprogramma fisso ${N(ops[0])}`;
+      case "out": return `manda ${N(ops[1])} alla porta di uscita (74HCT273: righe della tastiera e fili del display)`;
+      case "in": return `leggi la porta di ingresso (74HCT244: colonne della tastiera) e metti il valore in ${N(ops[0])}`;
+      case "rrca": return "ruota A di un bit a destra (il bit 0 va nel bit 7 e nel flag C)";
+      case "rlca": return "ruota A di un bit a sinistra (il bit 7 va nel bit 0 e nel flag C)";
+      case "rla": return "ruota A a sinistra passando per il flag C";
+      case "rra": return "ruota A a destra passando per il flag C";
+      case "rlc": return `ruota ${N(ops[0])} di un bit a sinistra (il bit 7 va nel bit 0 e in C)`;
+      case "rrc": return `ruota ${N(ops[0])} di un bit a destra`;
+      case "sla": return `sposta ${N(ops[0])} di un bit a sinistra (×2); il bit uscito va nel flag C`;
+      case "srl": return `sposta ${N(ops[0])} di un bit a destra (÷2); il bit uscito va nel flag C`;
+      case "bit": return `controlla il bit ${ops[0]} di ${N(ops[1])}: Z = 1 se è spento`;
+      case "set": return `accendi il bit ${ops[0]} di ${N(ops[1])}`;
+      case "res": return `spegni il bit ${ops[0]} di ${N(ops[1])}`;
+      case "di": return "non accettare interruzioni";
+      case "ei": return "accetta di nuovo le interruzioni";
+      case "halt": return "ferma lo Z80 (LED HALT acceso)";
+      case "nop": return "non fare niente";
+      case "scf": return "accendi il flag C";
+      case "ccf": return "inverti il flag C";
+      case "cpl": return "inverti tutti i bit di A";
+      case "neg": return "A = 0 − A";
+      case "daa": return "sistema A perché si legga in decimale";
+      case "org": return `il codice che segue parte dall'indirizzo ${hx(valore(p.args, M) ?? 0, 4)}`;
+      case "equ": { const v = valore(p.args, M); return `${p.et} è un nome per il numero ${v !== null ? hxh(v) : p.args}: non occupa memoria`; }
+      case "defb": case "db": return `dati: ${ops.length} byte scritti così come sono, non sono istruzioni`;
+      case "defw": case "dw": return `dati: ${ops.length} numer${ops.length === 1 ? "o" : "i"} da 16 bit (prima la metà bassa)`;
+      case "defs": case "ds": return `riempi ${valore(ops[0], M) ?? ops[0]} byte con ${ops[1] ? N(ops[1]) : "0"}`;
+    }
+    const d = DIZ[mn]; return d ? d[1].split(".")[0].toLowerCase() : "";
+  }
+  // codice colorato, con le etichette cliccabili
+  function colora(p, M) {
+    let h = "", cod = p.cod;
+    const m = /^(\s*)([A-Za-z_.][\w.]*:)/.exec(cod);
+    if (m) { h += escF(m[1]) + `<span class="et">${escF(m[2])}</span>`; cod = cod.slice(m[0].length); }
+    const mm = /^(\s*)([A-Za-z]+)/.exec(cod);
+    if (mm) { h += escF(mm[1]) + `<span class="mn">${escF(mm[2])}</span>`; cod = cod.slice(mm[0].length); }
+    h += escF(cod).replace(/([A-Za-z_.][\w.]*'?)|(0x[0-9a-f]+|\$[0-9a-f]+|\b[0-9][0-9a-f]*h\b|\b\d+\b)/gi, (x, id, nu) => {
+      if (id) return !REGISTRI.has(id.toLowerCase()) && id in M.et ? `<span class="lab" data-l="${id}">${id}</span>` : id;
+      return `<span class="nu">${nu}</span>`;
+    });
+    if (p.cmRaw) h += `<span class="cm">${escF(p.cmRaw)}</span>`;
+    return h;
+  }
+
+  // --- stato della scheda Firmware
+  const FW = {M: null, quale: null, bpRighe: new Set(), bpInd: new Set(), tmp: null, fermoA: null, motivo: "", aperta: -1, storia: [], pcRiga: -1,
+    trad: true, srcMio: null, provato: null, binProvato: null, testoStato: "", testoRegs: ""};
+  const M0 = modello(ORIG);
+  if (FIRMWARE_MONITOR.some((b, i) => M0.a.bin[i] !== b) || M0.a.bin.length !== FIRMWARE_MONITOR.length) console.warn("assemblatore: monitor diverso da monitor.bin");
+  FW.M = M0;
+  const lst = $("fwLst");
+  const rigaEl = i => lst.querySelector(`.fr[data-i="${i}"]`);
+  function righeHTML() {
+    const M = FW.M, out = [];
+    M.parti.forEach((p, i) => {
+      const inf = M.a.righe[i], byte = inf && inf.byte ? inf.byte : [], istr = p.mn && !DIRETTIVE.has(p.mn), dati = byte.length && !istr;
+      const tr = FW.trad && p.mn ? traduci(p, M) : "";
+      const cls = "fr" + (!p.mn && !p.et ? " solocm" : "") + (FW.bpRighe.has(i) ? " conbp" : "");
+      out.push(`<div class="${cls}" data-i="${i}" role="listitem">` +
+        (istr && byte.length ? `<button class="bp" aria-label="Breakpoint alla riga ${i + 1}" title="Breakpoint: fermati qui"></button>` : "<span></span>") +
+        `<span class="fa">${byte.length ? hx(inf.ind, 4) : ""}</span><span class="fb">${byte.slice(0, 4).map(b => hx(b)).join(" ")}${byte.length > 4 ? " …" : ""}</span>` +
+        `<span class="fc">${colora(p, M) || " "}</span>` + (tr ? `<span class="ft">${escF(tr)}</span>` : "") + `</div>`);
+    });
+    lst.innerHTML = out.join("");
+    FW.pcRiga = -1; FW.aperta = -1;
+  }
+  function riempiVai() {
+    const M = FW.M, nomi = Object.keys(M.et).filter(k => !(k in M.equ) && !/^(an_|m8_|lt_|at_|sp_|st_|pr_g|pr_a|pr_s|av_|amm|ag_|p10|mo_|passo_|rientro_|next_r|t_modo|cifra_|an)/.test(k) || ["pr_tasto"].includes(k));
+    nomi.sort((x, y) => M.et[x] - M.et[y]);
+    $("fwVai").innerHTML = `<option value="">Vai a una routine…</option><option value="@var">variabili del monitor (equ)</option>` + nomi.map(k => `<option value="${k}">${k} · riga ${M.et[k] + 1}</option>`).join("");
+  }
+  function scorriA(i, lampo) {
+    const el = rigaEl(i); if (!el) return;
+    lst.scrollTop = el.offsetTop - lst.clientHeight / 3;
+    if (lampo) { for (const x of lst.querySelectorAll(".lampo")) x.classList.remove("lampo"); void el.offsetWidth; el.classList.add("lampo"); }
+  }
+  function vaiEtichetta(nome, ricorda = true) {
+    const M = FW.M; let i = M.et[nome];
+    if (i === undefined) { const k = Object.keys(M.et).find(x => x.toLowerCase() === String(nome).toLowerCase()); if (k) i = M.et[k]; }
+    if (i === undefined) return false;
+    if (ricorda) { FW.storia.push(lst.scrollTop); $("fwIndietro").disabled = false; }
+    scorriA(i, true); return true;
+  }
+  $("fwIndietro").addEventListener("click", () => { if (!FW.storia.length) return; lst.scrollTop = FW.storia.pop(); $("fwIndietro").disabled = !FW.storia.length; });
+  $("fwVai").addEventListener("change", () => {
+    const v = $("fwVai").value; $("fwVai").value = "";
+    if (v === "@var") { const i = FW.M.parti.findIndex(p => p.mn === "equ"); FW.storia.push(lst.scrollTop); $("fwIndietro").disabled = false; scorriA(i, true); }
+    else if (v) vaiEtichetta(v);
+  });
+  $("fwTrad").addEventListener("change", () => { FW.trad = $("fwTrad").checked; const st = lst.scrollTop; righeHTML(); lst.scrollTop = st; });
+
+  // spiegazione completa di una riga
+  function dettaglio(i) {
+    const M = FW.M, p = M.parti[i], inf = M.a.righe[i], byte = inf && inf.byte ? inf.byte : [], d = DIZ[p.mn], istr = p.mn && !DIRETTIVE.has(p.mn);
+    let h = `<div class="fwdet"><h4>Riga ${i + 1}${p.et ? ` · etichetta «${escF(p.et)}»` : ""}</h4>`;
+    if (byte.length) h += `<p class="dove">indirizzo ${hx(inf.ind, 4)} · byte ${byte.slice(0, 16).map(b => hx(b)).join(" ")}${byte.length > 16 ? " …" : ""} (${byte.length} byte nella EEPROM)</p>`;
+    if (M.routine[i] && M.routine[i] !== p.et) h += `<p class="dove">fa parte di «${escF(M.routine[i])}»</p>`;
+    if (p.mn) h += `<p><b>In parole semplici:</b> ${escF(traduci(p, M))}.</p>`;
+    else if (p.et) h += `<p>Questa riga dà solo un nome, «${escF(p.et)}», all'indirizzo ${hx(inf ? inf.ind : 0, 4)}: è la prima istruzione qui sotto. Le altre righe possono saltarci o chiamarla usando questo nome.</p>`;
+    if (p.cm) h += `<p><b>Commento nel sorgente:</b> ${escF(p.cm)}</p>`;
+    if (d) h += `<h4 style="margin-top:10px">L'istruzione ${p.mn.toUpperCase()}</h4><p><b>${escF(d[0])}.</b> ${escF(d[1])}</p><p><b>Flag:</b> ${escF(d[2])}</p><p><b>Esempio:</b></p><pre>${escF(d[3])}</pre>`;
+    if (istr && byte.length >= 2 && !/^(jr|djnz)$/.test(p.mn) && byte.length <= 4) h += `<p class="hint">Il primo byte (${hx(byte[0])}${[0xCB,0xDD,0xED,0xFD].includes(byte[0]) ? " " + hx(byte[1]) : ""}) dice allo Z80 che cosa fare; ${byte.length - ([0xCB,0xDD,0xED,0xFD].includes(byte[0]) ? 2 : 1) === 2 ? "gli ultimi due sono un numero da 16 bit scritto al contrario: prima la metà bassa, poi quella alta" : "il resto è il numero da usare"}.</p>`;
+    h += `<div class="row">` + (istr && byte.length ? `<button class="b" data-az="bp">${FW.bpRighe.has(i) ? "Togli il breakpoint" : "● Breakpoint qui"}</button>` : "") +
+      `<button class="b" data-az="mod">✎ Modifica questa riga</button><button class="b" data-az="chiudi">Chiudi</button></div></div>`;
+    return h;
+  }
+  function apriDettaglio(i) {
+    const vecchio = lst.querySelector(".fwdet"); if (vecchio) { vecchio.parentNode.classList.remove("sel"); vecchio.remove(); }
+    if (FW.aperta === i) { FW.aperta = -1; return; }
+    FW.aperta = i; const el = rigaEl(i); if (!el) return;
+    el.classList.add("sel"); el.insertAdjacentHTML("beforeend", dettaglio(i));
+  }
+  lst.addEventListener("click", e => {
+    const r = e.target.closest(".fr"); if (!r) return; const i = Number(r.dataset.i);
+    const az = e.target.closest("[data-az]");
+    if (az) { e.stopPropagation(); if (az.dataset.az === "bp") { cambiaBp(i); apriDettaglio(i); apriDettaglio(i); } else if (az.dataset.az === "mod") modificaRiga(i); else apriDettaglio(i); return; }
+    if (e.target.closest(".fwdet")) return;
+    if (e.target.classList.contains("bp")) { cambiaBp(i); return; }
+    const l = e.target.closest(".lab"); if (l) { vaiEtichetta(l.dataset.l); return; }
+    apriDettaglio(i);
+  });
+
+  // --- breakpoint: stanno sulle righe; gli indirizzi si ricalcolano dopo ogni assemblaggio
+  function ricalcolaBp() {
+    FW.bpInd = new Set();
+    for (const i of [...FW.bpRighe]) { const inf = FW.M.a.righe[i], p = FW.M.parti[i]; if (inf && inf.byte && inf.byte.length && p.mn && !DIRETTIVE.has(p.mn)) FW.bpInd.add(inf.ind); else FW.bpRighe.delete(i); }
+    const ul = $("fwBp"), M = FW.M;
+    ul.innerHTML = [...FW.bpRighe].sort((a, b) => a - b).map(i => `<li><button data-r="${i}">riga ${i + 1} · ${hx(M.a.righe[i].ind, 4)} · ${escF(M.parti[i].corpo)}</button><span class="via"><button data-tog="${i}" aria-label="Togli il breakpoint">✕</button></span></li>`).join("");
+    $("fwBpVuoto").hidden = FW.bpRighe.size > 0;
+  }
+  function cambiaBp(i) {
+    if (FW.bpRighe.has(i)) FW.bpRighe.delete(i); else FW.bpRighe.add(i);
+    const el = rigaEl(i); if (el) el.classList.toggle("conbp", FW.bpRighe.has(i));
+    ricalcolaBp();
+  }
+  $("fwBp").addEventListener("click", e => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.tog) cambiaBp(Number(t.dataset.tog)); else { FW.storia.push(lst.scrollTop); $("fwIndietro").disabled = false; scorriA(Number(t.dataset.r), true); }
+  });
+  const ferma = motivo => { inPausa = true; $("pausa").textContent = "Riprendi"; FW.motivo = motivo; };
+  // ogni istruzione passa di qui: ci si ferma su un breakpoint (solo se in EEPROM c'è il sorgente del listato)
+  const passoPrima = s.cpu.step.bind(s.cpu);
+  s.cpu.step = () => {
+    const r = s.cpu.regs, pc = r.pc;
+    if (!inPausa && FW.quale && (FW.bpInd.has(pc) || FW.tmp === pc) && FW.fermoA !== pc && !r.halted) {
+      const fine = FW.tmp === pc; FW.tmp = null; FW.fermoA = pc;
+      ferma(fine ? "fine" : "bp"); return 0;
+    }
+    FW.fermoA = null;
+    return passoPrima();
+  };
+  s.esegui = sec => { const fine = s.tStateCount + Math.round(sec * CLOCK_HZ); while (s.tStateCount < fine && !inPausa) s.cpu.step(); };
+  // ripartendo dalla pausa non ci si ferma subito sullo stesso breakpoint
+  $("pausa").addEventListener("click", () => { if (!inPausa) { FW.fermoA = s.cpu.regs.pc; FW.motivo = ""; } });
+  $("fwPausa").addEventListener("click", () => $("pausa").click());
+  $("fwPasso").addEventListener("click", () => { FW.motivo = ""; $("passo").click(); FW.segui = true; });
+  $("fwSopra").addEventListener("click", () => {
+    const pc = s.cpu.regs.pc, op = s.readMemory(pc);
+    if (!inPausa) { ferma(""); return; }
+    const chiamata = [0xCD,0xC4,0xCC,0xD4,0xDC,0xE4,0xEC,0xF4,0xFC].includes(op), rst = (op & 0xC7) === 0xC7 && op !== 0xFF;
+    if (!chiamata && !rst) { $("fwPasso").click(); return; }
+    FW.tmp = (pc + (chiamata ? 3 : 1)) & 0xFFFF; FW.motivo = ""; $("pausa").click();
+  });
+  $("fwVel").innerHTML = $("vel").innerHTML;
+  $("fwVel").addEventListener("change", () => { $("vel").value = $("fwVel").value; $("vel").dispatchEvent(new Event("change")); });
+
+  // --- aggiornamento a ogni fotogramma (solo con la scheda Firmware aperta)
+  const FLAGN = [["S",0x80],["Z",0x40],["H",0x10],["P/V",0x04],["N",0x02],["C",0x01]];
+  function aggiornaFw() {
+    const r = s.cpu.regs, pc = r.pc, M = FW.M;
+    $("fwPausa").textContent = inPausa ? "Riprendi" : "Pausa";
+    $("fwVel").value = $("vel").value;
+    if (!inPausa) FW.motivo = "";
+    // riga del PC
+    const i = FW.quale && pc < 0x8000 ? M.riga.get(pc) ?? -1 : -1;
+    if (i !== FW.pcRiga) {
+      const v = rigaEl(FW.pcRiga); if (v) v.classList.remove("pc");
+      FW.pcRiga = i; const n = rigaEl(i);
+      if (n) { n.classList.add("pc");
+        const lento = inPausa || $("vel").value[0] === "i";
+        if ($("fwSegui").checked && lento && FW.aperta < 0) { const t = n.offsetTop - lst.scrollTop; if (t < 30 || t > lst.clientHeight - 40) lst.scrollTop = n.offsetTop - lst.clientHeight / 3; } }
+    }
+    // registri
+    const w = (n, v, k = 4) => `<div><b>${n}</b>${hx(v, k)}</div>`;
+    const rg = w("PC", pc) + w("SP", r.sp) + w("A", r.a, 2) + w("BC", r.bc) + w("DE", r.de) + w("HL", r.hl) + w("IX", r.ix) + w("IY", r.iy) +
+      `<div class="flag"><b>flag (registro F = ${hx(r.f)})</b>${FLAGN.map(([n, m]) => `<i class="${r.f & m ? "on" : ""}">${n}</i>`).join("")}</div>`;
+    if (rg !== FW.testoRegs) { $("fwRegs").innerHTML = rg; FW.testoRegs = rg; }
+    // dove siamo
+    let t;
+    const ms = window.macchinaStati, stato = ms && ms.stato && ms.nome ? `<button class="vai" data-vista="stati">${escF(ms.nome(ms.stato))}</button>` : "";
+    if (!FW.quale) t = "In EEPROM adesso non c'è questo monitor, quindi il listato non corrisponde a quello che fa lo Z80. Nella scheda «Emulatore», in «Programma in EEPROM», carica il monitor.";
+    else if (r.halted) t = "Lo Z80 è fermo su HALT: premi RESET sulla scheda.";
+    else if (pc >= 0x8000) t = `Lo Z80 sta eseguendo il tuo programma in RAM (PC = ${hx(pc, 4)}), fuori dal monitor. Tornerà qui quando trova un byte FF.`;
+    else {
+      const rr = i >= 0 ? i : null, nome = rr !== null && M.routine[rr] ? `«${escF(M.routine[rr])}»` : "";
+      if (inPausa && FW.motivo === "bp") t = `<b>Fermo al breakpoint</b>, riga ${rr + 1} ${nome}. Guarda i registri, poi premi «Un'istruzione» per avanzare di una riga o «Riprendi».`;
+      else if (inPausa && FW.motivo === "fine") t = `<b>Sottoprogramma finito</b>: fermo alla riga ${rr + 1} ${nome}, subito dopo la CALL.`;
+      else if (inPausa) t = `<b>In pausa</b>${rr !== null ? `, riga ${rr + 1} ${nome}` : ` a ${hx(pc, 4)}`}. «Un'istruzione» esegue la riga evidenziata in giallo.`;
+      else t = `In esecuzione${nome ? `, ora dentro ${nome}` : ""}.`;
+      if (stato) t += ` Stato del monitor: ${stato}.`;
+    }
+    if (t !== FW.testoStato) { $("fwStato").innerHTML = t; FW.testoStato = t; }
+  }
+  $("fwStato").addEventListener("click", e => { const b = e.target.closest("[data-vista]"); if (b) mostraVista(b.dataset.vista); });
+  (function giroFw() { if (!$("firmware").hidden) aggiornaFw(); requestAnimationFrame(giroFw); })();
+
+  // --- quale sorgente c'è in EEPROM: il listato, i breakpoint e la macchina a stati seguono quello
+  function usaModello(M) {
+    const cambia = M !== FW.M; FW.M = M;
+    if (cambia || !lst.children.length) { righeHTML(); riempiVai(); }
+    ricalcolaBp();
+    const E = {}; for (const [k, v] of Object.entries(M.a.etichette)) E[k.toLowerCase()] = v;
+    if (window.macchinaStati && window.macchinaStati.etichette) window.macchinaStati.etichette(E);
+    if (E.scrivi_cifra !== undefined) MON_SCRIVI_CIFRA = E.scrivi_cifra;
+  }
+  dopoCarica = () => {
+    const v = $("prog").value;
+    FW.quale = v === "mio" && fwMio ? "mio" : v === "mon" || v === "mio" ? "orig" : null;
+    if (FW.quale === "mio" && (!FW.Mmio || FW.Mmio.src !== FW.srcMio)) FW.Mmio = modello(FW.srcMio);
+    usaModello(FW.quale === "mio" ? FW.Mmio : M0);
+    $("fwNota").hidden = !!FW.quale;
+    $("fwNota").textContent = FW.quale ? "" : "In EEPROM adesso non c'è il monitor: questo è il suo sorgente, ma lo Z80 sta eseguendo un altro programma. Per vederlo lavorare, nella scheda «Emulatore» carica il monitor.";
+    FW.pcRiga = -2;
+  };
+
+  // --- editor
+  const txt = $("fwTxt"), num = $("fwNum");
+  let salvaTimer = 0;
+  function numeri() { const n = txt.value.split("\n").length; let h = ""; for (let k = 1; k <= n; k++) h += k + "\n"; num.textContent = h; num.scrollTop = txt.scrollTop; }
+  txt.addEventListener("input", () => {
+    numeri(); clearTimeout(salvaTimer);
+    salvaTimer = setTimeout(() => { try { if (txt.value === ORIG) localStorage.removeItem(K_SRC); else localStorage.setItem(K_SRC, txt.value); } catch {} }, 400);
+    aggiornaScarica();
+  });
+  txt.addEventListener("scroll", () => { num.scrollTop = txt.scrollTop; });
+  txt.addEventListener("keydown", e => { if (e.key === "Tab" && !e.shiftKey && !e.ctrlKey) { e.preventDefault(); document.execCommand ? document.execCommand("insertText", false, "\t") : null; } });
+  function vaiRigaEditor(n) {
+    mostraSotto("modifica");
+    const r = txt.value.split("\n"); n = Math.max(1, Math.min(n, r.length));
+    let a = 0; for (let k = 0; k < n - 1; k++) a += r[k].length + 1;
+    txt.focus({preventScroll: true}); txt.setSelectionRange(a, a + r[n - 1].length);
+    const lh = parseFloat(getComputedStyle(txt).lineHeight) || 19.5;
+    txt.scrollTop = (n - 1) * lh - txt.clientHeight / 3; num.scrollTop = txt.scrollTop;
+    txt.closest(".fwed").scrollIntoView({block: "nearest", behavior: "smooth"});
+  }
+  function modificaRiga(i) {
+    const cerca = FW.M.righe[i], r = txt.value.split("\n");
+    let best = -1; for (let k = 0; k < r.length; k++) if (r[k] === cerca && (best < 0 || Math.abs(k - i) < Math.abs(best - i))) best = k;
+    vaiRigaEditor((best < 0 ? i : best) + 1);
+  }
+  function aggiornaScarica() {
+    const ok = FW.provato !== null && FW.provato === txt.value;
+    $("fwScarica").disabled = !ok;
+    $("fwScarica").title = ok ? "Scarica il .bin provato nell'emulatore" : "Prima premi «Assembla e prova»: si scarica solo un monitor già provato";
+  }
+
+  // controlli sul monitor nuovo: indirizzi fissi e zone delicate
+  const DELICATE = [
+    ["rientro", "avvio", "il rientro al monitor (rientro)", "riceve il controllo quando un programma finisce con FF e salva i registri: se si rompe, i programmi non tornano più al monitor e il passo-passo non funziona"],
+    ["riprendi", "aggiorna", "il passo-passo (riprendi, analizza)", "fa ripartire il tuo programma e calcola dove mettere le trappole del passo-passo (RUN breve)"],
+    ["attendi_tasto", "s_mostra", "la lettura dei tasti (attendi_tasto, leggi_tasto)", "legge la tastiera: se si rompe, nessun tasto funziona più"],
+    ["s_mostra", "presenta", "i servizi del monitor (s_mostra … s_segm)", "sono i servizi MOSTRA, PAUSA, TASTO, LEGGI, SEGM che usano i programmi di esempio: devono continuare a conservare BC, DE e HL"],
+    ["max_init", "mostra", "il comando del display (max_init, max_scrivi, max_8bit)", "parla con il MAX7219: se si rompe, il display resta spento o mostra cose strane"],
+    ["pausa10", "font", "la pausa di 10 ms (pausa10)", "dà il tempo a tutto il monitor (scritta, antirimbalzo dei tasti, RUN tenuto)"],
+    ["tab_lung", null, "la tabella tab_lung", "è la tabella delle lunghezze delle istruzioni usata dal passo-passo"],
+  ];
+  function pezzo(M, da, a, norm) {
+    const i = M.et[da]; if (i === undefined) return null;
+    let j = a ? M.et[a] : M.righe.length; if (j === undefined) j = M.righe.length;
+    return M.parti.slice(i, j).map(p => p.cod.trim().replace(/\s+/g, " ").replace(norm ? /^ld b,\d+$/i : /^$/, "ld b,#").replace(norm ? /^ld bc,0x0A[0-9a-f]{2}$/i : /^$/, "ld bc,0x0A#")).filter(Boolean).join("\n");
+  }
+  function controlli(M) {
+    const err = [], att = [], b = M.a.bin, E = M.a.etichette, w = k => b[k + 1] | b[k + 2] << 8;
+    const fuori = M.parti.findIndex((p, i) => { const f = M.a.righe[i]; return f && f.byte && f.byte.length && f.ind + f.byte.length > 0x8000; });
+    if (fuori >= 0) err.push([fuori + 1, "il codice va oltre l'indirizzo 7FFF, dove finisce la EEPROM: da 8000 in poi c'è la RAM, che si cancella quando spegni"]);
+    if (!b.length) err.push([0, "non c'è nemmeno un byte da scrivere"]);
+    if (b.length > 0x3A && !(b[0x38] === 0xC3 && E.rientro !== undefined && w(0x38) === E.rientro)) att.push("All'indirizzo 0038 non c'è più «jp rientro». Lo Z80 salta lì ogni volta che trova il byte FF: senza, i programmi non tornano più al monitor.");
+    const SV = [[0x40, "s_mostra", "MOSTRA"], [0x43, "s_pausa", "PAUSA"], [0x46, "s_tasto", "TASTO"], [0x49, "s_leggi", "LEGGI"], [0x4C, "s_segm", "SEGM"]];
+    const persi = SV.filter(([a, et]) => !(b[a] === 0xC3 && E[et] !== undefined && w(a) === E[et])).map(x => `${hx(x[0], 4)} ${x[2]}`);
+    if (persi.length) att.push(`I servizi a indirizzo fisso sono cambiati (${persi.join(", ")}): i programmi di esempio li chiamano proprio a quegli indirizzi e non funzionerebbero più.`);
+    for (const [da, a, nome, perche] of DELICATE) { const p0 = pezzo(M0, da, a, true), p1 = pezzo(M, da, a, true); if (p0 !== p1) att.push(`Hai cambiato ${nome}: ${perche}. Provalo bene nell'emulatore prima di scaricare il .bin.`); }
+    const manca = ["presenta", "pr_tasto", "cifra", "t_addr", "t_data", "t_next", "t_passo", "t_run", "rientro"].filter(k => E[k] === undefined);
+    if (manca.length) att.push(`La «Macchina a stati» riconosce gli stati da alcune etichette che non trovo più (${manca.join(", ")}): il diagramma potrebbe non seguire bene il nuovo monitor.`);
+    return {err, att};
+  }
+  function cambiateRoutine(M) {
+    const nomi = []; let ult = null;
+    for (const k of Object.keys(M0.et)) { if (k in M0.equ) continue; const i0 = M0.et[k], j0 = Object.values(M0.et).filter(x => x > i0).sort((a, b) => a - b)[0];
+      const nx = Object.keys(M0.et).find(x => M0.et[x] === j0); if (pezzo(M0, k, nx) !== pezzo(M, k, nx)) nomi.push(M0.routine[i0] || k); }
+    return [...new Set(nomi)].filter(x => x !== ult);
+  }
+  // assembla, controlla e carica nell'emulatore
+  function prova(testo, dove) {
+    const M = modello(testo), out = [], esito = $(dove);
+    const errori = M.a.errori.map(e => [e.riga, e.msg]), c = controlli(M);
+    errori.push(...c.err);
+    if (errori.length) {
+      out.push(`<div class="no"><b>Non l'ho caricato: ${errori.length === 1 ? "c'è un errore" : `ci sono ${errori.length} errori`}.</b> Tocca il numero di riga per andarci. Il monitor nell'emulatore resta quello di prima.<ul>` +
+        errori.slice(0, 30).map(([r, m]) => `<li>${r ? `<button class="riga" data-riga="${r}">riga ${r}</button>: ` : ""}${escF(m)}${r && M.righe[r - 1] !== undefined ? `<pre>${escF(M.righe[r - 1].trim())}</pre>` : ""}</li>`).join("") +
+        (errori.length > 30 ? `<li>… e altri ${errori.length - 30}</li>` : "") + `</ul></div>`);
+      esito.innerHTML = out.join(""); return false;
+    }
+    const uguale = testo === ORIG || (M.a.bin.length === FIRMWARE_MONITOR.length && FIRMWARE_MONITOR.every((x, k) => M.a.bin[k] === x));
+    fwMio = M.a.bin; FW.srcMio = testo; FW.Mmio = M; FW.provato = testo; FW.binProvato = M.a.bin;
+    $("prog").value = "mio"; $("prog").dispatchEvent(new Event("change"));
+    carica();
+    const ch = uguale ? [] : cambiateRoutine(M);
+    out.push(`<div class="ok"><b>Fatto: il monitor è partito nell'emulatore.</b> Sono ${M.a.bin.length} byte, da 0000 a ${hx(M.a.bin.length - 1, 4)}${uguale ? ", identici all'originale" : ""}. Guarda la scheda e prova i tasti.` +
+      (ch.length ? `<br>Parti cambiate rispetto all'originale: ${ch.slice(0, 12).map(x => `«${escF(x)}»`).join(", ")}${ch.length > 12 ? " …" : ""}.` : "") + `</div>`);
+    if (c.att.length) out.push(`<div class="att"><b>Attenzione, zone delicate:</b><ol>${c.att.map(x => `<li>${escF(x)}</li>`).join("")}</ol>Se qualcosa non va: RESET sulla scheda, oppure «Torna all'originale».</div>`);
+    esito.innerHTML = out.join("");
+    aggiornaScarica();
+    return true;
+  }
+  for (const id of ["fwEsito", "fpEsito"]) $(id).addEventListener("click", e => { const b = e.target.closest("[data-riga]"); if (b) vaiRigaEditor(Number(b.dataset.riga)); });
+  $("fwAssembla").addEventListener("click", () => prova(txt.value, "fwEsito"));
+  $("fwScarica").addEventListener("click", () => {
+    if (FW.provato !== txt.value || !FW.binProvato) return;
+    const u = URL.createObjectURL(new Blob([FW.binProvato], {type: "application/octet-stream"}));
+    const a = document.createElement("a"); a.href = u; a.download = "monitor_modificato.bin"; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 5000);
+    $("fwEsito").insertAdjacentHTML("beforeend", `<div class="ok">Scaricato <b>monitor_modificato.bin</b> (${FW.binProvato.length} byte). Nel programmatore scrivilo nella EEPROM partendo da 0000: il resto della EEPROM resta FF. Se il download non parte, apri la pagina pubblica su GitHub Pages.</div>`);
+  });
+  let confermaOrig = 0;
+  $("fwOriginale").addEventListener("click", () => {
+    if (Date.now() - confermaOrig > 4000) { confermaOrig = Date.now(); $("fwOriginale").textContent = "Sicuro? Tocca di nuovo"; setTimeout(() => { $("fwOriginale").textContent = "Torna all'originale"; }, 4000); return; }
+    confermaOrig = 0; $("fwOriginale").textContent = "Torna all'originale";
+    txt.value = ORIG; numeri(); try { localStorage.removeItem(K_SRC); } catch {}
+    fwMio = null; FW.srcMio = null; FW.provato = null; FW.binProvato = null;
+    $("prog").value = "mon"; $("prog").dispatchEvent(new Event("change")); carica();
+    $("fwEsito").innerHTML = `<div class="ok"><b>Rimesso il monitor originale</b>, sia qui sia nell'emulatore.</div>`;
+    aggiornaScarica(); leggiFacile();
+  });
+
+  // --- impostazioni facili: cambiano righe precise del sorgente
+  const FONT7 = {" ": 0, "0": 0x7E, "1": 0x30, "2": 0x6D, "3": 0x79, "4": 0x33, "5": 0x5B, "6": 0x5F, "7": 0x70, "8": 0x7F, "9": 0x7B,
+    A: 0x77, B: 0x1F, C: 0x4E, D: 0x3D, E: 0x4F, F: 0x47, G: 0x5E, H: 0x37, I: 0x06, J: 0x3C, K: 0x57, L: 0x0E, M: 0x76, N: 0x15, O: 0x7E, P: 0x67, Q: 0x73, R: 0x05, S: 0x5B, T: 0x0F, U: 0x3E, V: 0x3E, W: 0x2A, X: 0x37, Y: 0x3B, Z: 0x6D,
+    a: 0x7D, b: 0x1F, c: 0x0D, d: 0x3D, e: 0x6F, f: 0x47, g: 0x7B, h: 0x17, i: 0x10, j: 0x38, k: 0x57, l: 0x06, m: 0x76, n: 0x15, o: 0x1D, p: 0x67, q: 0x73, r: 0x05, s: 0x5B, t: 0x0F, u: 0x1C, v: 0x1C, w: 0x2A, x: 0x37, y: 0x3B, z: 0x6D,
+    "-": 0x01, "_": 0x08, "=": 0x09, ".": 0x80, "'": 0x20, "?": 0x65, "!": 0xB0, "°": 0x63};
+  const DIFFICILI = new Set([..."KkMmVvWwXx"]);
+  const seg7 = ch => FONT7[ch] ?? FONT7[ch.toUpperCase()] ?? 0;
+  const svgCifra = v => `<svg viewBox="0 0 64 86" aria-hidden="true">${ORD.map((k, j) => `<path d="${SEG[k]}" fill="${(v >> (6 - j)) & 1 ? "#ff2a2a" : "#2a1010"}"/>`).join("")}<circle cx="56" cy="78" r="4" fill="${v & 0x80 ? "#ff2a2a" : "#2a1010"}"/></svg>`;
+  function trovaParam(testo) {
+    const r = testo.split("\n"), P = {};
+    const dopo = (et, re, max = 25) => { const i = r.findIndex(x => new RegExp("^" + et + ":").test(x)); if (i < 0) return -1; for (let k = i; k < Math.min(r.length, i + max); k++) if (re.test(r[k])) return k; return -1; };
+    const iNome = r.findIndex(x => /^txt_nome:/.test(x)), iFine = r.findIndex(x => /^NOME_PASSI:/.test(x));
+    if (iNome > 0 && iFine > iNome) { const m = /"(.*)"/.exec(r[iNome - 1]); P.nome = {da: /^;/.test(r[iNome - 1]) ? iNome - 1 : iNome, a: iFine, val: m ? m[1] : ""}; }
+    const iTesto = dopo("presenta", /call testo/);
+    if (iTesto >= 0) { for (let k = iTesto; k < iTesto + 4; k++) { const m = /^(\s*)ld b,(\d+)/.exec(r[k]); if (m) { P.vel = {riga: k, val: Number(m[2]), sp: m[1]}; break; } } }
+    const iRun = dopo("attendi_tasto", /^\s*ld b,\d+/);
+    if (iRun >= 0) P.run = {riga: iRun, val: Number(/ld b,(\d+)/.exec(r[iRun])[1]), sp: /^(\s*)/.exec(r[iRun])[1]};
+    const iLum = dopo("max_init", /^\s*ld bc,0x0A[0-9A-Fa-f]{2}/i);
+    if (iLum >= 0) P.lum = {riga: iLum, val: parseInt(/0x0A([0-9A-Fa-f]{2})/i.exec(r[iLum])[1], 16) & 15, sp: /^(\s*)/.exec(r[iLum])[1]};
+    return P;
+  }
+  const pad = (s, n) => s + " ".repeat(Math.max(1, n - s.length));
+  const secondi = cs => (cs / 100).toFixed(2).replace(".", ",") + " s";
+  function aggiornaEtichetteFacili() {
+    const nome = $("fpNome").value.replace(/"/g, "'"), v = Number($("fpVel").value);
+    $("fpAnte").innerHTML = [...nome].map(ch => svgCifra(seg7(ch))).join("") || `<span class="hint" style="color:#ccc">(nessuna scritta)</span>`;
+    const diff = [...new Set([...nome].filter(ch => DIFFICILI.has(ch)))], ignote = [...new Set([...nome].filter(ch => FONT7[ch] === undefined && FONT7[ch.toUpperCase()] === undefined))];
+    $("fpNomeNota").textContent = `Massimo 40 caratteri. Con 7 segmenti alcune lettere vengono solo approssimate${diff.length ? ` (qui: ${diff.join(" ")})` : " (K, M, V, W, X)"}.${ignote.length ? ` Questi caratteri non si possono mostrare e diventano spazi: ${ignote.join(" ")}.` : ""} La scritta dura circa ${secondi((nome.length + 7) * v).replace(" s", "")} secondi.`;
+    $("fpVelV").textContent = `${secondi(v)} per cifra`;
+    $("fpRunV").textContent = secondi(Number($("fpRun").value));
+    $("fpLumV").textContent = `${$("fpLum").value} su 15`;
+  }
+  function leggiFacile(testo = txt.value) {
+    const P = trovaParam(testo);
+    $("fpNome").value = P.nome ? P.nome.val : ""; $("fpNome").disabled = !P.nome;
+    $("fpVel").value = P.vel ? P.vel.val : 20; $("fpVel").disabled = !P.vel;
+    $("fpRun").value = P.run ? P.run.val : 100; $("fpRun").disabled = !P.run;
+    $("fpLum").value = P.lum ? P.lum.val : 8; $("fpLum").disabled = !P.lum;
+    const mancano = [["la scritta", P.nome], ["la velocità", P.vel], ["il tempo di RUN", P.run], ["la luminosità", P.lum]].filter(x => !x[1]).map(x => x[0]);
+    $("fpEsito").innerHTML = mancano.length ? `<div class="att">Nel codice modificato non trovo più le righe per ${mancano.join(", ")}: forse le hai cambiate a mano. «Valori originali» rimette quelle del monitor originale.</div>` : "";
+    aggiornaEtichetteFacili();
+  }
+  for (const id of ["fpNome", "fpVel", "fpRun", "fpLum"]) $(id).addEventListener("input", aggiornaEtichetteFacili);
+  function applicaFacile(testo) {
+    const r = testo.split("\n"), P = trovaParam(testo), cambi = [];
+    const metti = (k, nuova) => { if (r[k] !== nuova) { cambi.push([k, r[k], nuova]); r[k] = nuova; } };
+    if (P.lum) { const v = Number($("fpLum").value); metti(P.lum.riga, pad(`${P.lum.sp}ld bc,0x0A${hx(v)}`, 33) + `; luminosità ${v} su 15`); }
+    if (P.run) { const v = Number($("fpRun").value); metti(P.run.riga, pad(`${P.run.sp}ld b,${v}`, 33) + `; conta quanto resta premuto (${v} x 10 ms)`); }
+    if (P.vel) { const v = Number($("fpVel").value); metti(P.vel.riga, pad(`${P.vel.sp}ld b,${v}`, 33) + `; ${v} x 10 ms = ${(v / 100).toFixed(2).replace(".", ",")} secondi per passo`); }
+    if (P.nome) {
+      const nome = $("fpNome").value.replace(/"/g, "'").slice(0, 40), bs = [...nome].map(seg7), nuove = [`; scritta di presentazione: 6 spazi, "${nome}", 6 spazi`, "txt_nome: defb 0x00,0x00,0x00,0x00,0x00,0x00"];
+      const ch = [...nome];
+      for (let k = 0; k < bs.length; k += 8) nuove.push(pad("          defb " + bs.slice(k, k + 8).map(b => "0x" + hx(b)).join(","), 54) + "; " + ch.slice(k, k + 8).map(c => c === " " ? "spazio" : c).join(" "));
+      nuove.push("          defb 0x00,0x00,0x00,0x00,0x00,0x00");
+      const vecchie = r.slice(P.nome.da, P.nome.a);
+      if (vecchie.join("\n") !== nuove.join("\n")) { cambi.push([P.nome.da, vecchie.join("\n"), nuove.join("\n")]); r.splice(P.nome.da, P.nome.a - P.nome.da, ...nuove); }
+    }
+    return {testo: r.join("\n"), cambi};
+  }
+  $("fpApplica").addEventListener("click", () => {
+    const {testo, cambi} = applicaFacile(txt.value);
+    if (!cambi.length) { if (prova(testo, "fpEsito")) $("fpEsito").insertAdjacentHTML("afterbegin", `<div class="ok">Nessun valore è cambiato rispetto al codice attuale: ho solo ricaricato il monitor nell'emulatore.</div>`); return; }
+    txt.value = testo; numeri(); try { if (testo === ORIG) localStorage.removeItem(K_SRC); else localStorage.setItem(K_SRC, testo); } catch {}
+    const ok = prova(testo, "fpEsito");
+    if (ok) $("fpEsito").insertAdjacentHTML("afterbegin", `<div class="ok"><b>Righe cambiate nel sorgente</b> (le trovi anche in «Modifica il codice»):` +
+      cambi.sort((a, b) => a[0] - b[0]).map(([k, v, n]) => `<pre>riga ${k + 1}, prima:\n${escF(v)}\nadesso:\n${escF(n)}</pre>`).join("") + `Premi RESET sulla scheda per rivedere la scritta. Se ti piace, «Scarica .bin» è in «Modifica il codice».</div>`);
+  });
+  $("fpOrig").addEventListener("click", () => {
+    const P = trovaParam(ORIG);
+    $("fpNome").value = P.nome.val; $("fpVel").value = P.vel.val; $("fpRun").value = P.run.val; $("fpLum").value = P.lum.val;
+    for (const id of ["fpNome", "fpVel", "fpRun", "fpLum"]) $(id).disabled = false;
+    aggiornaEtichetteFacili();
+  });
+
+  // --- sotto-schede
+  const SOTTO = {studia: ["fwtStudia", "fwStudia"], facile: ["fwtFacile", "fwFacile"], modifica: ["fwtModifica", "fwModifica"], lezioni: ["fwtLezioni", "fwLezioni"]};
+  function mostraSotto(v) {
+    for (const [k, [t, p]] of Object.entries(SOTTO)) { $(t).setAttribute("aria-selected", k === v); $(p).hidden = k !== v; }
+    if (v === "modifica") numeri();
+    if (v === "facile") leggiFacile();
+    try { localStorage.setItem("z80pt-fw-vista", v); } catch {}
+  }
+  for (const k in SOTTO) $(SOTTO[k][0]).addEventListener("click", () => mostraSotto(k));
+  $("fwLezioni").addEventListener("click", e => { const b = e.target.closest(".vedi"); if (!b) return; mostraSotto("studia"); vaiEtichetta(b.dataset.l); $("fwLst").scrollIntoView({block: "nearest", behavior: "smooth"}); });
+  // dalla macchina a stati (o da altre parti) si apre il listato su un'etichetta
+  window.vaiAlFirmware = et => { mostraVista("fw"); mostraSotto("studia"); setTimeout(() => { vaiEtichetta(et); $("fwLst").scrollIntoView({block: "nearest", behavior: "smooth"}); }, 30); };
+  window.firmwareStudio = FW;   // per le prove automatiche
+  FW.primaVolta = true;
+  fwMostrata = () => { if (FW.primaVolta) { FW.primaVolta = false; const i = FW.M.riga.get(s.cpu.regs.pc); if (i !== undefined) scorriA(i); } };
+
+  // all'avvio: il monitor modificato salvato in questo browser
+  try {
+    const sv = localStorage.getItem(K_SRC);
+    txt.value = sv || ORIG;
+    if (sv) { const Mm = modello(sv); if (!Mm.a.errori.length && !controlli(Mm).err.length) { fwMio = Mm.a.bin; FW.srcMio = sv; FW.Mmio = Mm; FW.provato = sv; FW.binProvato = Mm.a.bin; } }
+    const v = localStorage.getItem("z80pt-fw-vista"); if (SOTTO[v]) mostraSotto(v);
+  } catch { txt.value = ORIG; }
+  numeri(); aggiornaScarica(); righeHTML(); riempiVai(); ricalcolaBp(); leggiFacile();
+}
+// schede in alto: emulatore, macchina a stati e firmware condividono la stessa scheda (display e tasti)
+{
   const pcb = document.querySelector(".pcb"), posto = document.createComment("pcb");
   pcb.before(posto);
-  function scheda(stati) {
-    $("tabEmu").setAttribute("aria-selected", !stati); $("tabStati").setAttribute("aria-selected", stati);
-    $("vistaEmu").hidden = stati; $("stati").hidden = !stati;
-    if (stati) $("statiScheda").prepend(pcb); else posto.after(pcb);
-    try { localStorage.setItem("z80pt-vista", stati ? "stati" : "emu"); } catch {}
-  }
-  $("tabEmu").addEventListener("click", () => scheda(false));
-  $("tabStati").addEventListener("click", () => scheda(true));
-  try { if (localStorage.getItem("z80pt-vista") === "stati") scheda(true); } catch {}
+  const V = {emu: ["tabEmu", "vistaEmu"], stati: ["tabStati", "stati"], fw: ["tabFw", "firmware"]};
+  window.mostraVista = v => {
+    for (const [k, [b, p]] of Object.entries(V)) { $(b).setAttribute("aria-selected", k === v); $(p).hidden = k !== v; }
+    if (v === "stati") $("statiScheda").prepend(pcb); else if (v === "fw") $("fwScheda").prepend(pcb); else posto.after(pcb);
+    try { localStorage.setItem("z80pt-vista", v); } catch {}
+    if (v === "fw") fwMostrata();
+  };
+  for (const k in V) $(V[k][0]).addEventListener("click", () => mostraVista(k));
+  try { const v = localStorage.getItem("z80pt-vista"); if (V[v] && v !== "emu") mostraVista(v); } catch {}
 }
 $("esCarica").addEventListener("click", () => caricaEsempio(false));
 $("esMano").addEventListener("click", () => caricaEsempio(true));

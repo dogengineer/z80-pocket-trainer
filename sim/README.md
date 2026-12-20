@@ -47,6 +47,12 @@ Kesteloot (licenza MIT, file `LICENZA-z80-emulator.txt`), che supera la suite
 di test z80-test. Il resto della scheda (memorie, porte, tastiera, MAX7219) è
 in `emulatore/scheda.js`.
 
+La scheda **Firmware** della pagina mostra il sorgente del monitor riga per
+riga in italiano, con breakpoint e passo-passo, e permette di modificarlo:
+l'assemblatore dentro la pagina (`emulatore/assembler.js`) produce gli stessi
+byte di z80asm, poi il nuovo monitor si prova nell'emulatore e si scarica come
+.bin da scrivere nella EEPROM.
+
 ## 3. Firmware di collaudo
 
 ```

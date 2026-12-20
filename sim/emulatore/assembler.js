@@ -109,6 +109,7 @@
     }
     return null;
   }
+  const nomina = (e, v) => /^(0x[0-9a-f]+|\d+|[0-9a-f]+h|\$[0-9a-f]+)$/i.test(e.trim()) ? `il numero ${e.trim()}${/^\d+$/.test(e.trim()) ? "" : " (" + v + ")"}` : `${e.trim()} = ${v}`;
   const lung = enc => enc.reduce((n, x) => n + (x === "nn" ? 2 : 1), 0);
 
   function assembla(testo) {
@@ -139,7 +140,7 @@
             for (const a of dividi(args)) {
               if (/^["'].*["']$/.test(a) && a.length > 3) { for (const ch of a.slice(1, -1)) byte.push(ch.charCodeAt(0) & 0xFF); continue; }
               const v = valuta(a, simboli, pc, passo === 1 ? [] : null);
-              if (passo === 2 && (v < -128 || v > 255)) throw `${a} = ${v} non sta in un byte (0-255)`;
+              if (passo === 2 && (v < -128 || v > 255)) throw `${nomina(a, v)} non sta in un byte (0-255)`;
               byte.push(v & 0xFF);
             }
           } else if (mn === "defw" || mn === "dw") {
@@ -160,7 +161,7 @@
             for (const x of t.enc) {
               if (typeof x === "number") { byte.push(x); continue; }
               const op = t.val[k++], v = valuta(op.e, simboli, inizio);
-              if (x === "n") { if (v < -128 || v > 255) throw `${op.e} = ${v} non sta in un byte (0-255)`; byte.push(v & 0xFF); }
+              if (x === "n") { if (v < -128 || v > 255) throw `${nomina(op.e, v)} non sta in un byte (0-255)`; byte.push(v & 0xFF); }
               else if (x === "nn") { if (v < -32768 || v > 65535) throw `${op.e} non sta in 16 bit`; byte.push(v & 0xFF, (v >> 8) & 0xFF); }
               else if (x === "d") { if (v < -128 || v > 127) throw `lo spostamento ${v} deve stare tra -128 e +127`; byte.push(v & 0xFF); }
               else if (x === "e") { const dd = v - (inizio + L); if (dd < -128 || dd > 127) throw `il salto relativo arriva solo a 128 byte: qui servono ${dd}. Usa JP al posto di JR`; byte.push(dd & 0xFF); }
