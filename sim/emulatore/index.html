@@ -336,6 +336,14 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 @media(max-width:1320px){.hxwrap{grid-template-columns:minmax(0,1fr)}.hxinfo{position:static}}
 .hxtab td{white-space:nowrap}.hxtab td .nota{display:block;white-space:normal;line-height:1.3}.hxinfo code{word-break:break-all}
 @media(max-width:860px){.hxr{padding:0 6px}.hxr .hts{margin-left:8px;padding-left:8px}.hxdump{max-height:50vh;font-size:12px}}
+
+.hxopz{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}.hxsel{display:flex;align-items:center;gap:8px;font-size:14px;margin:0}.hxsel select{width:auto;font:14px "Red Hat Text",sans-serif;padding:6px 8px}
+#hxCodNota{margin:2px 0 6px;font-size:13.5px}
+.hxr .hc.g{width:11px;height:15px;margin-right:1px;padding:1px 0}.hc.g svg{display:block;width:100%;height:100%}
+.hc.g path,.hc.g circle,.hxgl path,.hxgl circle{fill:var(--mut);opacity:.13}.hc.g .on,.hxgl .on{fill:#e0115f;opacity:1}
+.hc.g.mod .on{fill:#fff}.hc.g.selz .on{fill:#fff}
+.hxgl{display:inline-block;width:22px;height:30px;background:#150707;border-radius:4px;padding:2px;vertical-align:middle}.hxgl svg{width:100%;height:100%}.hxgl .on{fill:#ff2a2a}.hxgl path,.hxgl circle{fill:#3a1414;opacity:1}
+@media(max-width:860px){.hxsel select{font-size:16px}.hxr .hc.g{width:10px}}
 </style>
 </head>
 <body>
@@ -648,7 +656,12 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
         <p class="hint" style="margin-top:0">Questi sono i byte del monitor che c'è adesso nell'emulatore, cioè esattamente quello che finisce nella EEPROM: 16 celle per riga (8 sul telefono), a sinistra l'indirizzo della prima. Le celle colorate sono quelle diverse dal monitor originale. Tocca una cella (o spostati con le frecce): a destra l'<b>ispettore dati</b> la legge in tutti i modi e ti dice da quale riga del sorgente viene.</p>
         <div class="hxleg"><span><i class="hb mod"></i>modificata da te</span><span><i class="hb rif"></i>cambiata di conseguenza</span><span><i class="hb"></i>uguale all'originale</span><span><i class="hb pcq"></i>cella che lo Z80 sta leggendo (PC)</span></div>
         <div id="hxRias" class="fwesito"></div>
-        <label class="chk"><input type="checkbox" id="hxSolo"> Mostra solo le righe con celle cambiate</label>
+        <div class="hxopz">
+          <label class="chk"><input type="checkbox" id="hxSolo"> Mostra solo le righe con celle cambiate</label>
+          <label class="hxsel">Testo decodificato:
+            <select id="hxCod" autocomplete="off"><option value="seg">come sul display (7 segmenti)</option><option value="ascii">ASCII (come VS Code)</option></select></label>
+        </div>
+        <p class="hint" id="hxCodNota"></p>
         <div class="hxwrap">
           <div class="hxdump" id="hxDump" tabindex="0" aria-label="Byte del monitor: usa le frecce per spostarti"></div>
           <div id="hxInfo" class="hxinfo" aria-live="polite"></div>
@@ -2948,6 +2961,9 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   const HX = {sel: 0, pc: -1, C: null};
   // carattere ASCII di un byte, come la colonna «testo decodificato» degli editor esadecimali
   const car = v => v >= 0x20 && v < 0x7F ? String.fromCharCode(v) : "·";
+  // un byte disegnato come una cifra del display: bit 6..0 = segmenti A..G, bit 7 = punto
+  const glifo = v => `<svg viewBox="0 0 64 86" aria-hidden="true">${ORD.map((k, j) => `<path d="${SEG[k]}" class="${(v >> (6 - j)) & 1 ? "on" : ""}"/>`).join("")}<circle cx="56" cy="78" r="5" class="${v & 0x80 ? "on" : ""}"/></svg>`;
+  const segMode = () => $("hxCod").value === "seg";
   function disegnaHex() {
     const M = FW.M, bin = M.a.bin, C = HX.C = confronto(M), solo = $("hxSolo").checked;
     let nMod = 0, nRif = 0;
@@ -2961,16 +2977,19 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
         if (a >= bin.length) { celle.push(`<span class="hb vuota"></span>`); continue; }
         const c = cl(a); if (c) qualcosa = true;
         celle.push(`<span class="hb ${c}" data-a="${a}">${hx(bin[a])}</span>`);
-        testo.push(`<span class="hc ${c}" data-a="${a}">${escF(car(bin[a]))}</span>`);
+        testo.push(segMode() ? `<span class="hc g ${c}" data-a="${a}">${glifo(bin[a])}</span>` : `<span class="hc ${c}" data-a="${a}">${escF(car(bin[a]))}</span>`);
       }
       if (solo && !qualcosa) { saltate++; continue; }
       if (saltate) { out.push(`<div class="hxr salto">… ${saltate} righe uguali all'originale</div>`); saltate = 0; }
       out.push(`<div class="hxr"><span class="ha">${hx(r, 4)}</span><span class="hbs">${celle.join("")}</span><span class="hts">${testo.join("")}</span></div>`);
     }
     if (saltate) out.push(`<div class="hxr salto">… ${saltate} righe uguali all'originale</div>`);
-    const testa = `<div class="hxr hxtesta"><span class="ha">Indir.</span><span class="hbs">${Array.from({length: N}, (_, k) => `<span class="hb">${hx(k)}</span>`).join("")}</span><span class="hts">${N === 8 ? "Testo" : "Testo decodificato"}</span></div>`;
+    const testa = `<div class="hxr hxtesta"><span class="ha">Indir.</span><span class="hbs">${Array.from({length: N}, (_, k) => `<span class="hb">${hx(k)}</span>`).join("")}</span><span class="hts">${N === 8 ? (segMode() ? "Display" : "Testo") : segMode() ? "Come sul display" : "Testo ASCII"}</span></div>`;
     $("hxDump").innerHTML = testa + (out.join("") || `<div class="hxr salto">Nessuna cella cambiata.</div>`);
     HX.pc = -1; if (HX.sel >= bin.length) HX.sel = 0;
+    $("hxCodNota").innerHTML = segMode()
+      ? "A destra ogni byte è disegnato come lo mostrerebbe il display: ogni bit accende un segmento (bit 6 = A … bit 0 = G, bit 7 = punto). Così leggi le scritte del monitor, per esempio quella di avvio verso 0540. Per i byte che sono istruzioni il disegno non vuol dire niente."
+      : "A destra ogni byte è letto come una lettera ASCII, il codice dei computer (41 = «A»). Il monitor però non usa l'ASCII: le sue scritte sono disegni dei 7 segmenti, quindi qui sembrano lettere a caso. I puntini sono byte che non sono lettere stampabili.";
     const lung = bin.length === M0.a.bin.length ? `${bin.length} byte, come l'originale` : `${bin.length} byte invece di ${M0.a.bin.length}`;
     $("hxRias").innerHTML = !FW.quale ? `<div class="att">In EEPROM adesso non c'è il monitor: qui vedi i byte del monitor originale.</div>`
       : M === M0 ? `<div class="ok">È il monitor originale: nessuna cella è cambiata (${bin.length} byte, da 0000 a ${hx(bin.length - 1, 4)}).</div>`
@@ -2992,6 +3011,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
       riga("esadecimale", hx(v)) + riga("binario", v.toString(2).padStart(8, "0").replace(/(\d{4})/, "$1 ")) + riga("ottale", v.toString(8).padStart(3, "0")) +
       riga("uint8", v, "senza segno, 0…255") + riga("int8", s8, "con segno, −128…127") +
       (w !== null ? riga("uint16", `${w} <span class="nota">(${hx(w, 4)})</span>`, `con la cella ${hx(a + 1, 4)}, prima la metà bassa`) + riga("int16", s16) : "") +
+      riga("display", `<span class="hxgl">${glifo(v)}</span>`, `segmenti accesi: ${[..."ABCDEFG"].filter((x, j) => (v >> (6 - j)) & 1).join(" ") || "nessuno"}${v & 0x80 ? " + punto" : ""}`) +
       riga("ASCII", v >= 0x20 && v < 0x7F ? `«${escF(car(v))}»` : "—", v >= 0x20 && v < 0x7F ? "" : "non è una lettera stampabile") +
       `</table>`;
     if (i < 0) h += `<p>Nessuna riga del sorgente scrive questa cella: è riempimento.</p>`;
@@ -3025,6 +3045,8 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const v = e.target.closest("[data-vedi]"); if (v) { mostraSotto("studia"); FW.storia.push(lst.scrollTop); $("fwIndietro").disabled = false; scorriA(Number(v.dataset.vedi), true); }
   });
   $("hxSolo").addEventListener("change", disegnaHex);
+  $("hxCod").addEventListener("change", () => { try { localStorage.setItem("z80pt-hxcod", $("hxCod").value); } catch {} disegnaHex(); });
+  try { const v = localStorage.getItem("z80pt-hxcod"); if (v === "seg" || v === "ascii") $("hxCod").value = v; } catch {}
   matchMedia("(max-width:860px)").addEventListener("change", () => { if (!$("fwHex").hidden) disegnaHex(); });
   // la cella del PC, a ogni fotogramma
   function pcHex() {
