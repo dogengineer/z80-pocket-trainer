@@ -182,6 +182,11 @@ pre{font:13px/1.45 "Red Hat Mono",monospace;margin:8px 0 0;overflow-x:auto;backg
 .lst .et{color:var(--acc);font-weight:600}
 details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin-top:14px;min-height:28px}
 /* scheda Firmware */
+.hxleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--mut);margin:0 0 6px}.hxleg i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;border:1px solid var(--line)}
+.hxdump{max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:6px 8px;font:13px/1.7 "Red Hat Mono",monospace;margin-top:6px}
+.hxr{white-space:nowrap}.hxr .ha{color:var(--mut);margin-right:10px}.hxr .hb{display:inline-block;width:2.4ch;text-align:center;border-radius:3px;cursor:pointer;margin-right:2px}.hxr .hb:nth-child(9){margin-right:10px}
+.hb.mod{background:#f2711c;color:#fff;font-weight:700}.hb.rif{background:#ffe27a;color:#17201c}.hb.pcq{outline:2px solid var(--acc);outline-offset:-1px}.hb.selz{box-shadow:0 0 0 2px var(--ink)}
+.hxleg .hb.pcq{outline:2px solid var(--acc)}.hxr.salto{color:var(--mut);font-style:italic}
 .fwsub{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
 .fwsub button{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px "Red Hat Text",sans-serif;padding:7px 14px;border-radius:999px;cursor:pointer}
 .fwsub button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
@@ -235,6 +240,44 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 .lez ol{padding-left:1.5em;margin:4px 0}.lez li{padding:3px 0}.lez li::marker{font-weight:700;color:var(--acc)}.lez code{font:14px "Red Hat Mono",monospace;background:var(--bg);border-radius:4px;padding:0 4px}
 .lez .asm{max-height:none}.lez .b.vedi{min-height:34px;padding:0 12px;font-size:14px;margin:2px 4px 2px 0}
 @media(max-width:600px){.fr{grid-template-columns:22px 38px minmax(0,1fr)}.fr .fb{display:none}.fr .ft{grid-column:3}.fwregs{grid-template-columns:repeat(3,minmax(0,1fr))}.fwregs .flag{grid-column:span 3}}
+
+/* rifinitura grafica scheda Firmware */
+#firmware .card{border-radius:14px;box-shadow:0 1px 2px #0000000a,0 6px 18px #0000000d}
+.fwsub{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.fwsub button{border:0;background:transparent;border-radius:10px;padding:7px 9px;font-size:13.5px;white-space:nowrap;color:var(--mut);transition:background .15s,color .15s}
+.fwsub button:hover{color:var(--ink);background:light-dark(#e8ebe6,#222c27)}
+.fwsub button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0000001f,inset 0 -2px 0 var(--acc)}
+.fwstato{background:var(--bg);border-radius:10px;padding:8px 12px;border-left:4px solid #16804f}
+.fwstato:has(b){border-left-color:#f2711c}
+#fwCtrl .row .b{flex:1 1 auto}
+#fwPasso,#fwSopra{border-color:#f2711c66}
+.fwregs div{border:1px solid var(--line);background:var(--card)}
+.fwbarra select{font:600 14px "Red Hat Text",sans-serif;min-height:38px;padding:6px 10px}
+.fwlst{box-shadow:inset 0 1px 3px #0000000d}
+.fr{border-bottom:1px solid light-dark(#0000000a,#ffffff08)}
+.fr .fa,.fr .fb{font-size:11.5px;padding-top:1px}
+.fr.solocm .fc{font-style:italic}
+.fr.riga .fc{color:var(--line)}
+.fr.inizio{margin-top:10px;border-top:2px solid light-dark(#e0115f33,#e0115f55);background:light-dark(#e0115f08,#e0115f10)}
+.fr .ft{font-size:12.5px}
+.fwdet{box-shadow:0 4px 14px #0000001a;border-left:4px solid var(--acc)}
+.fwpar{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.fwpar label{display:block;margin-bottom:6px}
+.fwanteprima{box-shadow:inset 0 0 0 2px #2a0b0b;justify-content:center}
+.fwed{box-shadow:inset 0 1px 3px #0000000d}
+.fwpassi{background:var(--bg);border-radius:10px;padding:10px 12px 10px 2.2em}
+.hxtesta{position:sticky;top:-6px;background:var(--bg);color:var(--mut);font-size:11px;z-index:1;border-bottom:1px solid var(--line)}
+.hxtesta .hb{cursor:default}
+.hxr:not(.hxtesta):hover{background:light-dark(#eef1ec,#1c2621)}
+.hb:not(.mod):not(.rif):hover{background:light-dark(#dfe5dd,#2a3530)}
+.lez{border:1px solid var(--line);border-radius:12px;padding:4px 14px;margin:8px 0;background:var(--card)}
+.lez[open]{box-shadow:0 4px 14px #00000012}
+.lez>summary{list-style:none;display:flex;align-items:center;gap:10px}
+.lez>summary::-webkit-details-marker{display:none}
+.lez>summary::after{content:"▾";margin-left:auto;color:var(--mut);transition:transform .2s}
+.lez:not([open])>summary::after{transform:rotate(-90deg)}
+.lez .asm{border-left:3px solid var(--acc)}
+.lnum{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font:700 14px "Red Hat Display",sans-serif;flex:none}
 </style>
 </head>
 <body>
@@ -463,10 +506,11 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
       <h2>Firmware del monitor</h2>
       <p class="hint" style="margin-top:0">Questo è il programma che sta nella EEPROM, scritto in Assembly Z80 (il file <b>sim/firmware/monitor.asm</b>). Qui lo puoi leggere riga per riga in italiano, guardarlo lavorare mentre usi la scheda, e anche cambiarlo e provarlo prima di scaricare il .bin da mettere nella EEPROM vera.</p>
       <nav class="fwsub" role="tablist" aria-label="Firmware">
-        <button role="tab" id="fwtStudia" aria-selected="true">Studia</button>
-        <button role="tab" id="fwtFacile" aria-selected="false">Impostazioni facili</button>
-        <button role="tab" id="fwtModifica" aria-selected="false">Modifica il codice</button>
-        <button role="tab" id="fwtLezioni" aria-selected="false">Come funziona l'Assembly</button>
+        <button role="tab" id="fwtStudia" aria-selected="true"><span aria-hidden="true">📖</span> Studia</button>
+        <button role="tab" id="fwtFacile" aria-selected="false"><span aria-hidden="true">🎛️</span> Impostazioni facili</button>
+        <button role="tab" id="fwtModifica" aria-selected="false"><span aria-hidden="true">✏️</span> Modifica il codice</button>
+        <button role="tab" id="fwtHex" aria-selected="false"><span aria-hidden="true">🔢</span> Il .bin in esadecimale</button>
+        <button role="tab" id="fwtLezioni" aria-selected="false"><span aria-hidden="true">🎓</span> Come funziona l'Assembly</button>
       </nav>
 
       <div id="fwStudia" class="fwpan">
@@ -532,9 +576,18 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
         <div id="fwEsito" class="fwesito" aria-live="polite"></div>
       </div>
 
+      <div id="fwHex" class="fwpan" hidden>
+        <p class="hint" style="margin-top:0">Questi sono i byte del monitor che c'è adesso nell'emulatore, cioè esattamente quello che finisce nella EEPROM: 16 celle per riga, a sinistra l'indirizzo della prima. Le celle colorate sono quelle diverse dal monitor originale. Tocca una cella per sapere da quale riga del sorgente viene.</p>
+        <div class="hxleg"><span><i class="hb mod"></i>modificata da te</span><span><i class="hb rif"></i>cambiata di conseguenza</span><span><i class="hb"></i>uguale all'originale</span><span><i class="hb pcq"></i>cella che lo Z80 sta leggendo (PC)</span></div>
+        <div id="hxRias" class="fwesito"></div>
+        <label class="chk"><input type="checkbox" id="hxSolo"> Mostra solo le righe con celle cambiate</label>
+        <div class="hxdump" id="hxDump"></div>
+        <div id="hxInfo" class="fwdet" hidden></div>
+      </div>
+
       <div id="fwLezioni" class="fwpan fwlez" hidden>
         <p class="hint" style="margin-top:0">Nove lezioni brevi, da leggere in ordine. Ogni lezione usa righe vere del monitor: tocca «vedi nel monitor» per trovarle nel listato.</p>
-        <details class="lez" open><summary>1. Lo Z80 legge solo numeri</summary>
+        <details class="lez" open><summary><span class="lnum">1</span>Lo Z80 legge solo numeri</summary>
 <ol>
 <li>Dentro la EEPROM non ci sono parole: ci sono solo <b>byte</b>, cioè numeri da 0 a 255. Si scrivono quasi sempre in esadecimale, da <code>00</code> a <code>FF</code>.</li>
 <li>Lo Z80 ha un segnalibro, il registro <b>PC</b> (Program Counter). All'accensione vale 0000: lo Z80 legge il byte che sta lì, capisce che cosa deve fare, lo fa, e passa al byte successivo. Per sempre.</li>
@@ -547,7 +600,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 <p>Sono le prime due righe del monitor: occupano 4 byte, da 0000 a 0003. <button class="b vedi" data-l="avvio">vedi «avvio» nel monitor</button></p>
 </details>
 
-<details class="lez"><summary>2. I registri: le caselle dentro lo Z80</summary>
+<details class="lez"><summary><span class="lnum">2</span>I registri: le caselle dentro lo Z80</summary>
 <ol>
 <li>Lo Z80 non fa i conti direttamente in memoria: prima porta i numeri dentro di sé, in piccole caselle chiamate <b>registri</b>. Ognuna tiene un byte.</li>
 <li><b>A</b> (accumulatore) è la casella principale: quasi tutti i calcoli e i confronti si fanno con A.</li>
@@ -559,7 +612,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 <p>Nella colonna a sinistra vedi i registri cambiare mentre il monitor lavora. Metti la velocità a «1 istruzione al secondo» per seguirli con calma.</p>
 </details>
 
-<details class="lez"><summary>3. La memoria e i numeri esadecimali</summary>
+<details class="lez"><summary><span class="lnum">3</span>La memoria e i numeri esadecimali</summary>
 <ol>
 <li>La memoria è una fila di 65536 celle, numerate da <code>0000</code> a <code>FFFF</code>. Il numero di una cella è il suo <b>indirizzo</b>.</li>
 <li>Su questa scheda da 0000 a 7FFF c'è la <b>EEPROM</b> (il monitor, si può solo leggere) e da 8000 a FFFF la <b>RAM</b> (si legge e si scrive). Il monitor tiene le sue variabili in fondo, da FE00 a FFFF.</li>
@@ -571,7 +624,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 <p><button class="b vedi" data-l="MODO">vedi le variabili del monitor</button></p>
 </details>
 
-<details class="lez"><summary>4. Com'è fatta una riga</summary>
+<details class="lez"><summary><span class="lnum">4</span>Com'è fatta una riga</summary>
 <ol>
 <li>Una riga ha fino a tre parti, tutte facoltative: <code>etichetta:  istruzione  ; commento</code>.</li>
 <li>L'<b>etichetta</b> è un nome per l'indirizzo dove si trova la riga. Si scrive all'inizio e finisce con i due punti. Serve per saltarci o chiamarla senza sapere l'indirizzo vero: ci pensa l'assemblatore.</li>
@@ -584,7 +637,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 <p><button class="b vedi" data-l="presenta">vedi «presenta» nel monitor</button></p>
 </details>
 
-<details class="lez"><summary>5. Spostare numeri e fare i conti</summary>
+<details class="lez"><summary><span class="lnum">5</span>Spostare numeri e fare i conti</summary>
 <ol>
 <li><code>ld</code> (load, «carica») copia: <code>ld a,5</code> mette 5 in A; <code>ld a,(hl)</code> legge la cella indicata da HL; <code>ld (hl),a</code> la scrive.</li>
 <li><code>add a,b</code> fa A = A + B. <code>sub b</code> fa A = A − B. <code>inc c</code> aggiunge 1 a C, <code>dec c</code> toglie 1.</li>
@@ -601,7 +654,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 <p><button class="b vedi" data-l="cifra">vedi «cifra» nel monitor</button></p>
 </details>
 
-<details class="lez"><summary>6. Decidere: confronti, flag e salti</summary>
+<details class="lez"><summary><span class="lnum">6</span>Decidere: confronti, flag e salti</summary>
 <ol>
 <li>Il programma va avanti una riga dopo l'altra, finché non trova un <b>salto</b>. <code>jp etichetta</code> salta sempre. <code>jr</code> è uguale ma occupa un byte in meno e arriva solo a 128 byte di distanza.</li>
 <li>Un salto può avere una <b>condizione</b>: <code>jr z,x</code> salta solo se il flag Z è acceso, <code>jr nz,x</code> solo se è spento. Uguale per <code>c</code> e <code>nc</code> con il flag C.</li>
@@ -615,7 +668,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 <p>Tre righe che fanno aspettare il monitor finché non premi un tasto. <button class="b vedi" data-l="attendi_tasto">vedi «attendi_tasto»</button></p>
 </details>
 
-<details class="lez"><summary>7. Sottoprogrammi e stack: CALL, RET, PUSH, POP</summary>
+<details class="lez"><summary><span class="lnum">7</span>Sottoprogrammi e stack: CALL, RET, PUSH, POP</summary>
 <ol>
 <li>Un <b>sottoprogramma</b> è un pezzo di codice che si usa da tanti punti diversi, per esempio «aspetta 10 millesimi di secondo» (<b>pausa10</b>).</li>
 <li><code>call pausa10</code> salta al sottoprogramma, ma prima si annota dove tornare. Alla fine del sottoprogramma <code>ret</code> torna alla riga dopo la CALL.</li>
@@ -634,7 +687,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 <p><button class="b vedi" data-l="pausa10">vedi «pausa10»</button> <button class="b vedi" data-l="s_pausa">vedi il servizio PAUSA</button></p>
 </details>
 
-<details class="lez"><summary>8. Parlare con il mondo: IN e OUT</summary>
+<details class="lez"><summary><span class="lnum">8</span>Parlare con il mondo: IN e OUT</summary>
 <ol>
 <li>Per la memoria lo Z80 usa <code>ld</code>. Per tutto il resto (tasti, display) usa le <b>porte</b>: <code>out (PORTA),a</code> manda A fuori, <code>in a,(PORTA)</code> legge dentro A.</li>
 <li>Su questa scheda c'è una porta di uscita, il <b>74HCT273</b>: i suoi bit 0-4 accendono le 5 righe della tastiera, i bit 5-7 (DIN, CLK, LOAD) parlano con il MAX7219 che accende il display.</li>
@@ -650,7 +703,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 <p><button class="b vedi" data-l="leggi_tasto">vedi «leggi_tasto»</button> <button class="b vedi" data-l="max_8bit">vedi «max_8bit»</button></p>
 </details>
 
-<details class="lez"><summary>9. Le direttive e il viaggio verso il .bin</summary>
+<details class="lez"><summary><span class="lnum">9</span>Le direttive e il viaggio verso il .bin</summary>
 <ol>
 <li>Alcune righe non sono istruzioni per lo Z80 ma ordini per l'assemblatore: si chiamano <b>direttive</b>.</li>
 <li><code>org 0x0000</code>: «il codice che segue parte dall'indirizzo 0000».</li>
@@ -2295,7 +2348,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     M.parti.forEach((p, i) => {
       const inf = M.a.righe[i], byte = inf && inf.byte ? inf.byte : [], istr = p.mn && !DIRETTIVE.has(p.mn), dati = byte.length && !istr;
       const tr = FW.trad && p.mn ? traduci(p, M) : "";
-      const cls = "fr" + (!p.mn && !p.et ? " solocm" : "") + (FW.bpRighe.has(i) ? " conbp" : "");
+      const cls = "fr" + (!p.mn && !p.et ? " solocm" : "") + (p.et && p.mn !== "equ" && M.routine[i] === p.et && i > 0 && M.routine[i - 1] !== p.et ? " inizio" : "") + (/^\s*;\s*-{5,}|^\s*;\s*={5,}/.test(M.righe[i]) ? " riga" : "") + (FW.bpRighe.has(i) ? " conbp" : "");
       out.push(`<div class="${cls}" data-i="${i}" role="listitem">` +
         (istr && byte.length ? `<button class="bp" aria-label="Breakpoint alla riga ${i + 1}" title="Breakpoint: fermati qui"></button>` : "<span></span>") +
         `<span class="fa">${byte.length ? hx(inf.ind, 4) : ""}</span><span class="fb">${byte.slice(0, 4).map(b => hx(b)).join(" ")}${byte.length > 4 ? " …" : ""}</span>` +
@@ -2442,12 +2495,12 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     if (t !== FW.testoStato) { $("fwStato").innerHTML = t; FW.testoStato = t; }
   }
   $("fwStato").addEventListener("click", e => { const b = e.target.closest("[data-vista]"); if (b) mostraVista(b.dataset.vista); });
-  (function giroFw() { if (!$("firmware").hidden) aggiornaFw(); requestAnimationFrame(giroFw); })();
+  (function giroFw() { if (!$("firmware").hidden) { aggiornaFw(); if (!$("fwHex").hidden) pcHex(); } requestAnimationFrame(giroFw); })();
 
   // --- quale sorgente c'è in EEPROM: il listato, i breakpoint e la macchina a stati seguono quello
   function usaModello(M) {
     const cambia = M !== FW.M; FW.M = M;
-    if (cambia || !lst.children.length) { righeHTML(); riempiVai(); }
+    if (cambia || !lst.children.length) { righeHTML(); riempiVai(); if (!$("fwHex").hidden) disegnaHex(); }
     ricalcolaBp();
     const E = {}; for (const [k, v] of Object.entries(M.a.etichette)) E[k.toLowerCase()] = v;
     if (window.macchinaStati && window.macchinaStati.etichette) window.macchinaStati.etichette(E);
@@ -2646,12 +2699,97 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     aggiornaEtichetteFacili();
   });
 
+  // --- il .bin in esadecimale, con le celle diverse dall'originale colorate
+  // confronto riga per riga (sottosequenza comune più lunga): una riga nuova o cambiata = «mod»;
+  // una riga uguale ma con byte diversi (es. un salto a un'etichetta che si è spostata) = «rif»
+  function confronto(M) {
+    const own = new Int32Array(M.a.bin.length).fill(-1), cls = new Array(M.righe.length).fill(""), prima = new Array(M.righe.length).fill(null);
+    M.parti.forEach((p, i) => { const f = M.a.righe[i]; if (f && f.byte) for (let k = 0; k < f.byte.length; k++) if (f.ind + k < own.length) own[f.ind + k] = i; });
+    let righeMod = 0, tolte = 0;
+    if (M !== M0) {
+      const A = M0.parti.map(p => p.cod.trim().replace(/\s+/g, " ")), B = M.parti.map(p => p.cod.trim().replace(/\s+/g, " "));
+      const n = A.length, m = B.length, L = new Uint16Array((n + 1) * (m + 1)), W = m + 1;
+      for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i * W + j] = A[i] === B[j] ? L[(i + 1) * W + j + 1] + 1 : Math.max(L[(i + 1) * W + j], L[i * W + j + 1]);
+      let i = 0, j = 0; const coppia = new Array(m).fill(-1);
+      while (i < n && j < m) { if (A[i] === B[j]) { coppia[j] = i; i++; j++; } else if (L[(i + 1) * W + j] >= L[i * W + j + 1]) { i++; tolte++; } else j++; }
+      tolte += n - i;
+      for (let j2 = 0; j2 < m; j2++) {
+        const f = M.a.righe[j2], b = f && f.byte ? f.byte : [];
+        if (coppia[j2] < 0) { if (B[j2]) { cls[j2] = "mod"; righeMod++; } continue; }
+        const f0 = M0.a.righe[coppia[j2]], b0 = f0 && f0.byte ? f0.byte : [];
+        if (b.length !== b0.length || b.some((x, k) => x !== b0[k])) { cls[j2] = "rif"; prima[j2] = b0; }
+      }
+    }
+    // una cella «rif» è gialla solo se il suo byte è diverso da quello della riga originale
+    const classe = a => { const i = own[a]; if (i < 0 || !cls[i]) return ""; if (cls[i] === "mod") return "mod"; const k = a - M.a.righe[i].ind; return prima[i][k] === M.a.bin[a] ? "" : "rif"; };
+    return {own, cls, righeMod, tolte, classe};
+  }
+  const HX = {sel: -1, pc: -1, C: null};
+  function disegnaHex() {
+    const M = FW.M, bin = M.a.bin, C = HX.C = confronto(M), solo = $("hxSolo").checked;
+    let nMod = 0, nRif = 0;
+    const cl = C.classe;
+    for (let a = 0; a < bin.length; a++) { const c = cl(a); if (c === "mod") nMod++; else if (c === "rif") nRif++; }
+    const out = []; let saltate = 0;
+    for (let r = 0; r < bin.length; r += 16) {
+      const celle = []; let qualcosa = false;
+      for (let a = r; a < Math.min(r + 16, bin.length); a++) { const c = cl(a); if (c) qualcosa = true; celle.push(`<span class="hb ${c}" data-a="${a}">${hx(bin[a])}</span>`); }
+      if (solo && !qualcosa) { saltate++; continue; }
+      if (saltate) { out.push(`<div class="hxr salto">… ${saltate} righe uguali</div>`); saltate = 0; }
+      out.push(`<div class="hxr"><span class="ha">${hx(r, 4)}</span>${celle.join("")}</div>`);
+    }
+    if (saltate) out.push(`<div class="hxr salto">… ${saltate} righe uguali</div>`);
+    const testa = `<div class="hxr hxtesta"><span class="ha">    </span>${Array.from({length: 16}, (_, k) => `<span class="hb">+${hx(k, 1)}</span>`).join("")}</div>`;
+    $("hxDump").innerHTML = testa + out.join("") || `<div class="hxr salto">Nessuna cella cambiata.</div>`;
+    HX.pc = -1; if (HX.sel >= bin.length) HX.sel = -1;
+    const lung = bin.length === M0.a.bin.length ? `${bin.length} byte, come l'originale` : `${bin.length} byte invece di ${M0.a.bin.length}`;
+    $("hxRias").innerHTML = !FW.quale ? `<div class="att">In EEPROM adesso non c'è il monitor: qui vedi i byte del monitor originale.</div>`
+      : M === M0 ? `<div class="ok">È il monitor originale: nessuna cella è cambiata (${bin.length} byte, da 0000 a ${hx(bin.length - 1, 4)}).</div>`
+      : `<div class="ok"><b>${nMod} celle modificate</b> (arancio), in ${C.righeMod} righe nuove o cambiate del sorgente${C.tolte ? `, più ${C.tolte === 1 ? "1 riga tolta" : C.tolte + " righe tolte"}` : ""}.` +
+        (nRif ? ` <b>${nRif} celle cambiate di conseguenza</b> (giallo): sono pezzi di istruzioni che non hai toccato, ma contengono un indirizzo diverso perché saltano o puntano a un'etichetta che adesso ha un altro indirizzo (hai aggiunto o tolto byte prima).` : "") + ` In tutto ${lung}.</div>`;
+    if (HX.sel >= 0) infoCella(HX.sel);
+  }
+  function infoCella(a) {
+    const M = FW.M, C = HX.C, i = C.own[a], v = M.a.bin[a];
+    for (const x of $("hxDump").querySelectorAll(".selz")) x.classList.remove("selz");
+    const el = $("hxDump").querySelector(`[data-a="${a}"]`); if (el) el.classList.add("selz");
+    HX.sel = a;
+    let h = `<h4>Cella ${hx(a, 4)} = ${hx(v)}</h4><p class="dove">${v} in decimale · ${v.toString(2).padStart(8, "0")} in binario</p>`;
+    if (i < 0) h += `<p>Nessuna riga del sorgente scrive questa cella: è riempimento.</p>`;
+    else {
+      const p = M.parti[i], f = M.a.righe[i], k = a - f.ind;
+      h += `<p>Viene dalla <b>riga ${i + 1}</b>${M.routine[i] ? ` (in «${escF(M.routine[i])}»)` : ""}: <code>${escF(p.corpo)}</code>${f.byte.length > 1 ? `, byte ${k + 1} di ${f.byte.length}` : ""}.</p>`;
+      if (p.mn) h += `<p>${escF(traduci(p, M))}.</p>`;
+      const c = C.classe(a) || (C.cls[i] === "rif" ? "rifok" : ""), v0 = a < M0.a.bin.length ? M0.a.bin[a] : null;
+      h += c === "mod" ? `<p><b>Modificata da te:</b> questa riga non c'è nel monitor originale, o l'hai cambiata.${v0 !== null && v0 !== v ? ` Nell'originale questa cella valeva ${hx(v0)}.` : ""}</p>`
+        : c === "rif" ? `<p><b>Cambiata di conseguenza:</b> la riga è uguale all'originale, ma l'indirizzo che contiene è cambiato perché il codice si è spostato.</p>`
+        : c === "rifok" ? `<p>Questo byte è uguale all'originale; nella stessa istruzione sono cambiati gli altri byte, quelli dell'indirizzo.</p>`
+        : M !== M0 ? `<p>Uguale alla riga corrispondente del monitor originale.</p>` : "";
+    }
+    h += `<div class="row">${i >= 0 ? `<button class="b" data-vedi="${i}">Vedi nel listato</button>` : ""}<button class="b" data-chiudi="1">Chiudi</button></div>`;
+    $("hxInfo").innerHTML = h; $("hxInfo").hidden = false;
+  }
+  $("hxDump").addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) infoCella(Number(b.dataset.a)); });
+  $("hxInfo").addEventListener("click", e => {
+    if (e.target.closest("[data-chiudi]")) { $("hxInfo").hidden = true; HX.sel = -1; for (const x of $("hxDump").querySelectorAll(".selz")) x.classList.remove("selz"); }
+    const v = e.target.closest("[data-vedi]"); if (v) { mostraSotto("studia"); FW.storia.push(lst.scrollTop); $("fwIndietro").disabled = false; scorriA(Number(v.dataset.vedi), true); }
+  });
+  $("hxSolo").addEventListener("change", disegnaHex);
+  // la cella del PC, a ogni fotogramma
+  function pcHex() {
+    const pc = s.cpu.regs.pc, a = FW.quale && pc < FW.M.a.bin.length ? pc : -1;
+    if (a === HX.pc) return;
+    const v = $("hxDump").querySelector(`[data-a="${HX.pc}"]`); if (v) v.classList.remove("pcq");
+    HX.pc = a; const n = $("hxDump").querySelector(`[data-a="${a}"]`); if (n) n.classList.add("pcq");
+  }
+
   // --- sotto-schede
-  const SOTTO = {studia: ["fwtStudia", "fwStudia"], facile: ["fwtFacile", "fwFacile"], modifica: ["fwtModifica", "fwModifica"], lezioni: ["fwtLezioni", "fwLezioni"]};
+  const SOTTO = {studia: ["fwtStudia", "fwStudia"], facile: ["fwtFacile", "fwFacile"], modifica: ["fwtModifica", "fwModifica"], hex: ["fwtHex", "fwHex"], lezioni: ["fwtLezioni", "fwLezioni"]};
   function mostraSotto(v) {
     for (const [k, [t, p]] of Object.entries(SOTTO)) { $(t).setAttribute("aria-selected", k === v); $(p).hidden = k !== v; }
     if (v === "modifica") numeri();
     if (v === "facile") leggiFacile();
+    if (v === "hex") disegnaHex();
     try { localStorage.setItem("z80pt-fw-vista", v); } catch {}
   }
   for (const k in SOTTO) $(SOTTO[k][0]).addEventListener("click", () => mostraSotto(k));
