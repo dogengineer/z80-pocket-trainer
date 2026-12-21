@@ -6,7 +6,6 @@ Comment,Designator,Footprint,LCSC Part #
 1N5819 DO-41,"D1,D2,D3,D4,D5",D_DO-41_SOD81_P10.16mm_Horizontal,C2474
 1N4148 DO-35,D6,D_DO-35_SOD27_P7.62mm_Horizontal,C116001
 PTC 500mA hold radiale (Bourns MF-R050),F1,Fuse_Bourns_MF-RHT050,C6591183
-USB-C GCT USB4085-GF-A,J1,USB_C_Receptacle_GCT_USB4085,C7095263
 Pin header 1x8 2.54mm,J2,PinHeader_1x08_P2.54mm_Vertical,C492407
 LED 3mm verde,L1,LED_D3.0mm,C2895476
 LED 3mm rosso,L2,LED_D3.0mm,C2895470

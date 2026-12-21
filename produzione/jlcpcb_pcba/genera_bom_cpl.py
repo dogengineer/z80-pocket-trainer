@@ -25,7 +25,7 @@ metti(['C13', 'C14'], '22pF 50V C0G radiale P5.08', 'C123150')
 metti([f'D{i}' for i in range(1, 6)], '1N5819 DO-41', 'C2474')
 metti(['D6'], '1N4148 DO-35', 'C116001')
 metti(['F1'], 'PTC 500mA hold radiale (Bourns MF-R050)', 'C6591183')
-metti(['J1'], 'USB-C GCT USB4085-GF-A', 'C7095263')
+# J1 (USB-C) non montata: la scheda e' alimentata dalla schedina con la batteria. L'impronta resta.
 metti(['J2'], 'Pin header 1x8 2.54mm', 'C492407')
 metti(['L1'], 'LED 3mm verde', 'C2895476')
 metti(['L2'], 'LED 3mm rosso', 'C2895470')

@@ -111,7 +111,7 @@ nella foto con la tabella dei valori che ci siano 33, 5,1k e 62k. Alternativa pi
 | Rif. | Qtà | Descrizione | Codice | Dove comprare | Prezzo indicativo |
 | --- | --- | --- | --- | --- | --- |
 | SW1-SW21 | 21 | Pulsante tattile 6 x 6 mm, THT 4 pin | Omron B3F-1000 o equivalente | [Amazon 100 pz 6 x 6 x 6 mm](https://www.amazon.it/dp/B08MTRP6QS) | 6-8 EUR |
-| J1 | 1 | Connettore USB-C 2.0, THT, 16 pin | GCT USB4085-GF-A | [Farnell 2924867](https://it.farnell.com/gct-global-connector-technology/usb4085-gf-a/usb-connector-2-0-type-c-rcpt/dp/2924865) | 1,15 EUR |
+| J1 (facoltativa, **non montata**: la scheda prende i 5 V dalla schedina con la batteria; serve solo per usare la principale da sola) | 1 | Connettore USB-C 2.0, THT, 16 pin | GCT USB4085-GF-A | [Farnell 2924867](https://it.farnell.com/gct-global-connector-technology/usb4085-gf-a/usb-connector-2-0-type-c-rcpt/dp/2924865) | 1,15 EUR |
 | J2 | 1 | Pin header 1 x 8, passo 2,54 mm | Generico | [Amazon strip da 40 pin](https://www.amazon.it/dp/B01MQ5HJYQ) (si taglia un pezzo da 8) | 6-8 EUR |
 | F1 | 1 | Fusibile PTC 500 mA, radiale, passo 5,1 mm | Bourns MF-RHT050-0 | [Farnell 2671596](https://it.farnell.com/bourns/mf-rht050-0/x/dp/2671596) (confezione minima 5 pz) | 3,95 EUR per 5 |
 
@@ -172,7 +172,16 @@ Se non monti la schedina, della rev. B servono solo R18 (10k, già nel kit) e ni
 | D1 | 1 | 1N5819 | | li hai già | - |
 | JP1 | 1 | Ponticello a filo (un reoforo tagliato): il pettine sarebbe troppo alto | | - | - |
 | | 2 | Viti M2,5 x 6 mm per fissare la schedina al fondo | | kit viti | - |
-| PCB | 5 | Schedina programmatore (circa 62 x 52 mm) | JLCPCB, Gerber `programmatore/gerber_JLCPCB_programmatore.zip` | JLCPCB | 5-10 EUR |
+| U5, L1, C6-C11, R6-R8, Q1 | 1 serie | IP5306, bobina 1 uH, condensatori e resistenze SMD, 2N7002 (sezione batteria) | file `programmatore/jlcpcb_pcba/` | **montati da JLCPCB** (PCBA, lato sotto) | circa 3-5 EUR di parti + montaggio |
+| D2 | 1 | 1N5819 | | li hai già | - |
+| J2, J3, J4 | 3 | Connettore JST PH 2 poli orizzontale | JST S2B-PH-K-S | Mouser | circa 0,15 EUR l'uno |
+| | 1 kit | Cavetti JST PH 2,0 a 2 poli già crimpati (con la spina PHR-2) | | Amazon | 5-8 EUR |
+| | 1 | Cella 18650 **protetta** 3,7 V circa 3000 mAh (con la protezione è lunga circa 69-70 mm) | es. Samsung 30Q / Panasonic NCR18650B protetta | negozi di batterie, Amazon | 8-12 EUR |
+| | 1 coppia | Contatti a molla per il vano 18650 stampato (molla per il -, piastrina per il +) | Keystone 209 + 5204 (o contatti da portapile) | Mouser, Amazon | 1-2 EUR |
+| | 1 | Modulo presa USB-C femmina a 2 poli con resistenze 5,1k (solo ricarica e alimentazione) | «USB-C 2 pin modulo» | Amazon | 3-5 EUR (5 pezzi) |
+| | 1 | Interruttore a bilanciere piccolo (foro 13 x 8,7 mm) | KCD11 | Amazon | 3-5 EUR (5 pezzi) |
+| J5 | - | Non montato (pulsante KEY facoltativo) | | - | - |
+| PCB | 5 | Schedina programmatore (circa 62 x 67 mm) | JLCPCB, Gerber `programmatore/gerber_JLCPCB_programmatore.zip` | JLCPCB | 5-10 EUR |
 
 Totale in più: circa 30-40 EUR. Con la rev. B il programmatore T48 non serve più: anche la prima scrittura del monitor
 su una EEPROM vuota si fa con la schedina, perché lo Z80 viene fermato e non deve eseguire nulla.

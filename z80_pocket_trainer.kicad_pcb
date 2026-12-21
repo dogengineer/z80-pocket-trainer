@@ -10998,7 +10998,7 @@
 			)
 		)
 		(path "/1f79842c-7541-5294-a0db-1489e4b406ae")
-		(attr through_hole)
+		(attr through_hole dnp)
 		(fp_line
 			(start -1.62 2.4)
 			(end -1.62 3.3)

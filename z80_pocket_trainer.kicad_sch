@@ -24350,7 +24350,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "1f79842c-7541-5294-a0db-1489e4b406ae")
 		(property "Reference" "J1"
 			(at 35.56 41.275 0)

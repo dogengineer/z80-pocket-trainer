@@ -14,7 +14,17 @@
 //  Collegamenti (vedi programmatore/schema_programmatore.pdf):
 //    D8  = SCK    D10 = MOSI   D1 = MISO   (tramite 74HCT125 e partitore)
 //    D3  = /CS di U2 (indirizzi A0-A15)
-//    D2  = /CS di U3 (dati D0-D7 e segnali di controllo)
+//    D4  = /CS di U3 (dati D0-D7 e segnali di controllo)
+//    D2  = meta' della tensione della batteria (partitore R6/R7)
+//    D5  = tramite Q1 "preme" il tasto KEY dell'IP5306 (tiene accesa o spegne la scheda)
+//
+//  Batteria e Wi-Fi:
+//    - il Wi-Fi resta acceso 10 minuti dall'accensione o dall'ultimo uso della
+//      pagina, poi si spegne per far durare di piu' la batteria; per riaccenderlo
+//      basta spegnere e riaccendere il trainer con l'interruttore;
+//    - ogni 20 s un tocco breve su KEY tiene acceso l'IP5306 anche quando la
+//      scheda consuma poco (da solo si spegnerebbe sotto i 45 mA);
+//    - la pagina mostra la carica della batteria e ha il pulsante "Spegni".
 //
 //  Si carica con l'IDE Arduino: scheda "XIAO_ESP32C3" (pacchetto esp32 di
 //  Espressif), cavo USB-C nella fessura sul lato sinistro del case.
@@ -36,7 +46,9 @@ const int P_SCK = 8;    // D8
 const int P_MISO = 3;   // D1  (D9 non si usa: e' il tasto BOOT)
 const int P_MOSI = 10;  // D10
 const int P_CS_IND = 5; // D3 -> U2
-const int P_CS_CTL = 4; // D2 -> U3
+const int P_CS_CTL = 6; // D4 -> U3
+const int P_BAT = 4;    // D2: batteria / 2 (ingresso analogico)
+const int P_KEY = 7;    // D5: gate di Q1 (alto = tasto KEY premuto)
 
 // ---- MCP23S17 (BANK = 0) ----
 const uint8_t IODIRA = 0x00, IODIRB = 0x01, IOCON = 0x0A, GPIOA = 0x12, GPIOB = 0x13, OLATA = 0x14, OLATB = 0x15;
@@ -277,6 +289,7 @@ h1{font-size:1.3em}button,input{font-size:1em;margin:.3em 0}button{padding:.5em 
 <button id="scrivi" disabled>Scrivi nella EEPROM</button>
 <button id="leggi">Scarica il contenuto attuale</button>
 <p id="info">Nessun file.</p><div id="esito"></div>
+<p id="batt">Batteria: ...</p><button id="spegni">Spegni il trainer</button>
 <script>
 let dati=null,nome='';
 const $=i=>document.getElementById(i);
@@ -292,6 +305,9 @@ $('leggi').onclick=()=>{location.href='/leggi';};
 window.addEventListener('message',e=>{const m=e.data||{};if(m.tipo==='bin'){pronto(m.dati,m.nome||'emulatore.bin');if(m.scrivi)$('scrivi').click();}});
 if(window.opener)window.opener.postMessage({tipo:'pronto'},'*');
 fetch('/stato').then(r=>r.json()).then(s=>{$('esito').textContent='Ultima operazione: '+s.esito;});
+function batt(){fetch('/batteria').then(r=>r.json()).then(b=>{$('batt').textContent=b.mv<2500?'Batteria: non collegata (alimentato da USB)':'Batteria: '+(b.mv/1000).toFixed(2)+' V, circa '+b.pc+'%';});}
+batt();setInterval(batt,15000);
+$('spegni').onclick=()=>{if(confirm('Spegnere il trainer? Per riaccenderlo usa l\'interruttore.'))fetch('/spegni',{method:'POST'}).then(()=>{$('esito').textContent='Spento.';});};
 </script></body></html>)HTML";
 
 uint32_t ricevuti = 0;
@@ -308,8 +324,26 @@ void ricevi() {   // upload a pezzi del file .bin
   else if (u.status == UPLOAD_FILE_ABORTED) lunghezza = 0;   // file arrivato a meta': non si scrive
 }
 
+// ----------------------------- BATTERIA E ACCENSIONE ----------------
+const uint32_t WIFI_ACCESO_MS = 10UL * 60 * 1000;   // poi il Wi-Fi si spegne
+uint32_t ultimoUso = 0, ultimoTocco = 0;
+bool wifiAcceso = true;
+
+void tocca(uint16_t ms) { digitalWrite(P_KEY, HIGH); delay(ms); digitalWrite(P_KEY, LOW); }
+uint32_t batteriaMv() {                               // R6/R7 dimezzano la tensione
+  uint32_t s = 0;
+  for (int i = 0; i < 8; i++) s += analogReadMilliVolts(P_BAT);
+  return s / 8 * 2;
+}
+int batteriaPercento(uint32_t mv) {                   // cella al litio: 3,3 V vuota, 4,15 V piena
+  long p = ((long)mv - 3300) * 100 / (4150 - 3300);
+  return p < 0 ? 0 : p > 100 ? 100 : (int)p;
+}
+
 void setup() {
   Serial.begin(115200);
+  pinMode(P_KEY, OUTPUT); digitalWrite(P_KEY, LOW);   // Q1 spento: nessun tasto premuto
+  analogSetPinAttenuation(P_BAT, ADC_11db);
   pinMode(P_CS_IND, OUTPUT); digitalWrite(P_CS_IND, HIGH);
   pinMode(P_CS_CTL, OUTPUT); digitalWrite(P_CS_CTL, HIGH);
   SPI.begin(P_SCK, P_MISO, P_MOSI, -1);
@@ -333,17 +367,26 @@ void setup() {
   Serial.printf("Programmatore pronto su http://%s (o http://z80.local)\n",
                 (casa ? WiFi.localIP() : WiFi.softAPIP()).toString().c_str());
 
-  server.on("/", HTTP_GET, [] { server.send_P(200, "text/html", PAGINA_HTML); });
-  server.on("/stato", HTTP_GET, [] {
+  server.on("/", HTTP_GET, [] { ultimoUso = millis(); server.send_P(200, "text/html", PAGINA_HTML); });
+  server.on("/batteria", HTTP_GET, [] { ultimoUso = millis();
+    uint32_t mv = batteriaMv();
+    server.send(200, "application/json", "{\"mv\":" + String(mv) + ",\"pc\":" + String(batteriaPercento(mv)) + "}");
+  });
+  server.on("/spegni", HTTP_POST, [] { ultimoUso = millis();               // doppio tocco breve su KEY = l'IP5306 spegne l'uscita
+    server.send(200, "text/plain", "spengo");
+    delay(200);
+    tocca(100); delay(300); tocca(100);
+  });
+  server.on("/stato", HTTP_GET, [] { ultimoUso = millis();
     server.send(200, "application/json", "{\"esito\":\"" + ultimoEsito + "\",\"byte\":" + String(lunghezza) + "}");
   });
-  server.on("/scrivi", HTTP_POST, [] {
+  server.on("/scrivi", HTTP_POST, [] { ultimoUso = millis();
     if (troppoGrande) ultimoEsito = "file troppo grande: la EEPROM contiene al massimo 32768 byte";
     else if (occupato) ultimoEsito = "c'e' gia' una scrittura in corso";
     else { occupato = true; ultimoEsito = programma(); occupato = false; }
     server.send(ultimoEsito.startsWith("ok") ? 200 : 500, "text/plain", ultimoEsito);
   }, ricevi);
-  server.on("/leggi", HTTP_GET, [] {
+  server.on("/leggi", HTTP_GET, [] { ultimoUso = millis();
     if (occupato || !prendiBus()) { server.send(500, "text/plain", "lo Z80 non lascia il bus (o c'e' una scrittura in corso)"); return; }
     datiUscita(false);
     for (uint32_t p = 0; p < DIM_EEPROM; p += PAGINA) leggiBlocco(p, p + PAGINA, buf + p);
@@ -355,4 +398,17 @@ void setup() {
   server.begin();
 }
 
-void loop() { server.handleClient(); }
+void loop() {
+  uint32_t ora = millis();
+  if (wifiAcceso) {
+    server.handleClient();
+    if (WiFi.getMode() == WIFI_AP && WiFi.softAPgetStationNum() > 0) ultimoUso = ora;   // un telefono e' collegato
+    if (ora - ultimoUso > WIFI_ACCESO_MS && !occupato) {   // nessuno usa la pagina: Wi-Fi spento
+      server.stop(); MDNS.end();
+      WiFi.softAPdisconnect(true); WiFi.disconnect(true); WiFi.mode(WIFI_OFF);
+      wifiAcceso = false;
+      Serial.println("Wi-Fi spento per risparmiare la batteria (spegni e riaccendi per riaverlo)");
+    }
+  } else delay(50);
+  if (ora - ultimoTocco > 20000) { ultimoTocco = ora; tocca(100); }   // tiene sveglio l'IP5306
+}

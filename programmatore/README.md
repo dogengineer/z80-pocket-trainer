@@ -51,9 +51,32 @@ tra i display e lo Z80; sulla schedina è una femmina a basso profilo (Samtec CE
 Sulla principale /ROMWE ha una resistenza di pull-up (R18, 10k): **senza schedina la EEPROM è protetta in
 scrittura**, come nella rev. A.
 
+## Batteria, ricarica e accensione
+
+Il trainer va a batteria: una cella **18650 protetta** (3,7 V) sta nel vano stampato nel case, con le
+mollette, ed è collegata con due cavetti al connettore **J2 BATT** della schedina.
+
+- **U5 IP5306** fa tutto da solo: carica la cella quando colleghi la USB-C (fino a 2,1 A) e alza la sua
+  tensione a 5 V per tutto il trainer. Lo montano già i robot di JLCPCB insieme alla bobina L1 e ai
+  condensatori C6-C10 (sono SMD, vedi `jlcpcb_pcba/`).
+- **J3 USB IN**: due cavetti dalla presa USB-C sul fianco del case (un modulino «USB-C femmina 2 pin» con le
+  resistenze da 5,1k già montate: così qualsiasi caricatore USB-C dà i 5 V).
+- **J4 ON/OFF**: due cavetti verso l'interruttore sul case. Interrompe i 5 V che escono dall'IP5306.
+- **D2** (1N5819) separa la batteria da un alimentatore collegato alla scheda principale: la principale ha
+  ancora l'impronta della sua USB-C J1 (non montata), così si può usare anche da sola, senza schedina.
+- **R6/R7** dimezzano la tensione della batteria per l'ESP32 (piedino D2): la pagina web mostra la carica.
+- **Q1** (2N7002): l'ESP32, dal piedino D5, «preme» il tasto KEY dell'IP5306. Un tocco ogni 20 s lo tiene
+  acceso anche quando il trainer consuma poco (sotto i 45 mA si spegnerebbe da solo dopo 32 s); due tocchi
+  veloci lo spengono (pulsante «Spegni il trainer» nella pagina). **J5 KEY** (non montato) serve solo se un
+  giorno vuoi un pulsante esterno.
+
+Durata: la scheda consuma circa 100-150 mA a 5 V; una 18650 da 3000 mAh dura circa **15-20 ore** (meno con
+il Wi-Fi sempre acceso e i display al massimo).
+
 ## Alimentazione dell'ESP32
 
-Lo XIAO è sempre acceso insieme al trainer: prende i 5 V dal connettore (pin 31 e 33) attraverso il diodo D1
+Lo XIAO è sempre acceso insieme al trainer: prende i 5 V della schedina (gli stessi che vanno alla principale
+dai pin 31 e 33 del connettore) attraverso il diodo D1
 (1N5819) e li porta al suo piedino 5V. Dentro lo XIAO un regolatore li abbassa a 3,3 V per l'ESP32: non serve
 un regolatore in più. Il diodo è quello che chiede Seeed quando si alimenta lo XIAO dal piedino 5V, e impedisce
 che la USB dello XIAO (quando la colleghi per caricare il firmware) alimenti la scheda principale.
@@ -87,6 +110,9 @@ le sigle in serigrafia sono su quel lato. Niente zoccoli: XIAO e integrati si sa
 | C4, C5 | elettrolitici **bassi, 5 mm** (Nichicon serie UMA): quelli normali sono alti 11 mm e non ci stanno |
 | XIAO | **a raso**, appoggiato direttamente sulla schedina (circa 4,5 mm con la presa USB-C) |
 | JP1 | ponticello a filo, niente pettine |
+| U5, L1, C6-C11, R6-R8, Q1 | SMD, li monta JLCPCB (file in `jlcpcb_pcba/`) |
+| D2 | sdraiato come D1 |
+| J2, J3, J4 | JST PH orizzontali (circa 5 mm), con l'apertura verso il bordo |
 
 1. Resistenze, diodo D1 (la fascetta verso il segno sulla serigrafia), RN1 (il puntino è il pin 1), condensatori
    (C4 e C5: la gamba lunga, il +, nel foro col segno +).
@@ -151,7 +177,10 @@ direttamente con un indirizzo http di casa. La pagina dell'ESP32 riceve il file 
 
 ## Note
 
-- Lo XIAO consuma circa 80-100 mA in Wi-Fi: con la scheda principale si resta sotto il fusibile da 500 mA.
+- Lo XIAO consuma circa 80-100 mA in Wi-Fi. Il Wi-Fi resta acceso 10 minuti dall'accensione (o dall'ultimo
+  uso della pagina), poi si spegne per far durare di più la batteria: per riaverlo spegni e riaccendi il
+  trainer.
+- Piedini dello XIAO: D8 SCK, D10 MOSI, D1 MISO, D3 /CS di U2, **D4 /CS di U3**, D2 batteria, D5 tasto KEY.
 - Mentre la EEPROM viene scritta lo Z80 è fermo: dopo la scrittura riparte da solo.
 - Verifiche: ERC 0 errori, DRC 0 errori e 0 collegamenti mancanti.
 
@@ -162,5 +191,6 @@ direttamente con un indirizzo http di casa. La pagina dell'ESP32 riceve il file 
 | `programmatore.kicad_pro`, `.kicad_sch`, `.kicad_pcb` | progetto KiCad 9 della schedina |
 | `lib/` | simbolo e impronta dello XIAO ESP32-C3 |
 | `gerber_JLCPCB_programmatore.zip` | Gerber e forature per JLCPCB |
-| `schema_programmatore.pdf` | schema in PDF |
+| `schema_programmatore.pdf` | schema in PDF (con i fili, diviso in blocchi) |
+| `jlcpcb_pcba/` | BOM e CPL per far montare a JLCPCB le parti SMD (rigenerali con `genera_bom_cpl.py`) |
 | `firmware/` | programma Arduino per l'ESP32 e la prova simulata |
