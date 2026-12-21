@@ -50,4 +50,4 @@ Rev. B batteria,,1,"Cella 18650 protetta 3000 mAh",Samsung 30Q / NCR18650B prote
 Rev. B batteria,,1,"Contatti molla + piastrina per 18650",Keystone 209 + 5204,Mouser/Amazon,,,1-2,Per il vano stampato
 Rev. B batteria,,1,"Modulo USB-C femmina 2 poli con 5,1k",,Amazon,,,3-5,Ricarica dalla parete davanti del case
 Rev. B batteria,,1,"Interruttore a bilanciere KCD11",KCD11,Amazon,,,3-5,Foro 13 x 8,7 mm
-Rev. B batteria,"R9, D3",2,"LED verde 3 mm + resistenza 1k 1/4 W (LED di ricarica, fuori scheda)",Generico,Amazon,,,-,"Dai kit LED e resistenze; saldati sul modulino USB-C"
+Rev. B batteria,D3,1,"LED verde 3 mm (LED di ricarica, fuori scheda, due fili da J6)",Generico,Amazon,,,-,"Dal kit LED; R9 1k la monta JLCPCB"

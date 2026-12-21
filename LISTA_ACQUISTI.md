@@ -172,7 +172,7 @@ Se non monti la schedina, della rev. B servono solo R18 (10k, già nel kit) e ni
 | D1 | 1 | 1N5819 | | li hai già | - |
 | JP1 | 1 | Ponticello a filo (un reoforo tagliato): il pettine sarebbe troppo alto | | - | - |
 | | 2 | Viti M2,5 x 6 mm per fissare la schedina al fondo | | kit viti | - |
-| U5, L1, C6-C11, R6-R8, Q1, F1, F2 | 1 serie | IP5306, bobina 1 uH, condensatori e resistenze SMD, 2N7002, due fusibili ripristinabili 3 A 1812 (Ruilon SMD1812P300TF, LCSC C21004) sull'ingresso USB e sulla batteria (sezione batteria) | file `programmatore/jlcpcb_pcba/` | **montati da JLCPCB** (PCBA, lato sotto) | circa 3-5 EUR di parti + montaggio |
+| U5, L1, C6-C11, R6-R9, Q1, F1, F2 | 1 serie | IP5306, bobina 1 uH, condensatori e resistenze SMD, 2N7002, due fusibili ripristinabili 3 A 1812 (Ruilon SMD1812P300TF, LCSC C21004) sull'ingresso USB e sulla batteria (sezione batteria) | file `programmatore/jlcpcb_pcba/` | **montati da JLCPCB** (PCBA, lato sotto) | circa 3-5 EUR di parti + montaggio |
 | D2 | 1 | 1N5819 | | li hai già | - |
 | J2, J3, J4 | 3 | Connettore JST PH 2 poli orizzontale | JST S2B-PH-K-S | Mouser | circa 0,15 EUR l'uno |
 | | 1 kit | Cavetti JST PH 2,0 a 2 poli già crimpati (con la spina PHR-2) | | Amazon | 5-8 EUR |
@@ -180,7 +180,7 @@ Se non monti la schedina, della rev. B servono solo R18 (10k, già nel kit) e ni
 | | 1 coppia | Contatti a molla per il vano 18650 stampato (molla per il -, piastrina per il +) | Keystone 209 + 5204 (o contatti da portapile) | Mouser, Amazon | 1-2 EUR |
 | | 1 | Modulo presa USB-C femmina a 2 poli con resistenze 5,1k (solo ricarica e alimentazione) | «USB-C 2 pin modulo» | Amazon | 3-5 EUR (5 pezzi) |
 | | 1 | Interruttore a bilanciere piccolo (foro 13 x 8,7 mm) | KCD11 | Amazon | 3-5 EUR (5 pezzi) |
-| R9, D3 | 1 + 1 | LED di ricarica **fuori scheda**: LED verde 3 mm e resistenza 1k 1/4 W, saldati sui fili + e − del modulino USB-C (il LED entra nel forellino accanto alla presa) | | kit LED e kit resistenze | - |
+| D3 | 1 | LED verde 3 mm per la ricarica, **fuori scheda**: due fili dai forellini di J6 (la resistenza R9 da 1k la monta JLCPCB), il LED entra nel forellino accanto alla presa | | kit LED | - |
 | J5 | - | Non montato (pulsante KEY facoltativo) | | - | - |
 | PCB | 5 | Schedina programmatore (circa 62 x 67 mm) | JLCPCB, Gerber `programmatore/gerber_JLCPCB_programmatore.zip` | JLCPCB | 5-10 EUR |
 

@@ -17456,7 +17456,7 @@
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
-		(on_board no)
+		(on_board yes)
 		(dnp no)
 		(uuid "5043aada-b299-4f58-8288-99569af848dd")
 		(property "Reference" "R9"
@@ -17475,7 +17475,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 320.04 207.01 0)
 			(effects
 				(font
@@ -17493,7 +17493,16 @@
 				(hide yes)
 			)
 		)
-		(property "Note" "Fuori scheda: saldata sul modulino USB-C insieme al LED D3"
+		(property "LCSC" "C21190"
+			(at 320.04 207.01 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Note" "Limita la corrente del LED di ricarica (circa 3 mA)"
 			(at 320.04 207.01 0)
 			(effects
 				(font
@@ -17590,7 +17599,7 @@
 				(hide yes)
 			)
 		)
-		(property "Note" "Fuori scheda: nel forellino accanto alla presa USB-C del case, si accende col caricatore collegato"
+		(property "Note" "Fuori scheda: nel forellino accanto alla presa USB-C del case, due fili verso J6"
 			(at 334.01 213.36 0)
 			(effects
 				(font
@@ -17690,7 +17699,7 @@
 			)
 		)
 	)
-	(text "LED di ricarica (fuori scheda): R9 e D3 si saldano ai fili + e - del modulino USB-C.\nSi accende quando il caricatore e' collegato."
+	(text "LED di ricarica: R9 sulla schedina, D3 fuori scheda nel forellino del case,\ncollegato con due fili ai forellini di J6. Si accende quando il caricatore e' collegato."
 		(exclude_from_sim no)
 		(at 305.0 195.0 0)
 		(effects
@@ -17700,6 +17709,179 @@
 			(justify left bottom)
 		)
 		(uuid "ffa380e1-0494-4c58-8800-52be716fda88")
+	)
+	(wire
+		(pts
+			(xy 320.04 228.6) (xy 317.5 228.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1be294e1-38cd-4d62-a9da-dd69ca9fa426")
+	)
+	(label "LED_CARICA"
+		(at 307.34000000000003 228.6 0)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "19c192c6-561d-48b3-8755-78b683c9be08")
+	)
+	(wire
+		(pts
+			(xy 317.5 228.6) (xy 307.34000000000003 228.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4b9482bd-0845-401b-824e-31b3b2e39883")
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x02")
+		(at 325.12 228.6 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "73edd604-3c3b-4e6e-82f0-3cd8ef414713")
+		(property "Reference" "J6"
+			(at 327.66 228.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "LED"
+			(at 327.66 231.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+			(at 325.12 228.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 325.12 228.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Note" "Due forellini: fili verso il LED D3 (1 = gamba lunga, 2 = gamba corta)"
+			(at 325.12 228.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "2e739f63-2920-4395-bdd8-33ad1a323ec7")
+		)
+		(pin "2"
+			(uuid "1a8ad008-a45f-4ab7-95f1-4addfbdc6d26")
+		)
+		(instances
+			(project "programmatore"
+				(path "/aed0a2ee-6d57-53a2-9810-e7a36617ad8e"
+					(reference "J6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 320.04 231.14) (xy 314.96000000000004 231.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "319c0e2b-c18e-45e9-9585-caadd5516343")
+	)
+	(wire
+		(pts
+			(xy 314.96000000000004 231.14) (xy 314.96000000000004 233.68)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3953317c-442a-49d4-8e83-aa75bab28274")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 314.96000000000004 233.68 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(dnp no)
+		(uuid "af315140-9a53-486d-bf74-7c74ec23dc6b")
+		(property "Reference" "#PWR062"
+			(at 314.96000000000004 240.03 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 314.96000000000004 237.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 314.96000000000004 233.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 314.96000000000004 233.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "56b42337-7f13-44ae-a667-e131f94c003a")
+		)
+		(instances
+			(project "programmatore"
+				(path "/aed0a2ee-6d57-53a2-9810-e7a36617ad8e"
+					(reference "#PWR062")
+					(unit 1)
+				)
+			)
+		)
 	)
 	(sheet_instances
 		(path "/"

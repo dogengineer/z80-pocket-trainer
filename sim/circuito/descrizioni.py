@@ -539,17 +539,26 @@ def programmatore():
         "Porta i 5 volt dell'alzatensione (dopo l'interruttore J4) sui 5 volt della scheda principale. Se un giorno monti la presa "
         "USB-C J1 della principale, impedisce che quei 5 volt tornino indietro dentro U5.",
         "È uno Schottky: fa cadere solo circa 0,3 volt. È a fori passanti, si salda a mano.")
-    d['R9'] = voce("Resistenza 1 kΩ del LED di ricarica (fuori scheda)",
-        "Fa da «rubinetto» per il LED D3: lascia passare solo un filo di corrente, così il LED non si brucia.",
-        "Non sta sulla schedina: si salda con il LED direttamente sui due fili + e − del modulino USB-C, dentro il case. "
-        "Con 5 volt dal caricatore passano circa 3 milliampere, abbastanza per vedere bene il LED.",
-        "Conto: (5 V − 2 V che «mangia» il LED) / 1000 Ω = 3 mA. Mettila dentro un pezzetto di guaina termorestringente.")
+    d['R9'] = voce("Resistenza 1 kΩ del LED di ricarica",
+        "Fa da «rubinetto» per il LED di ricarica: lascia passare solo un filo di corrente, così il LED non si brucia.",
+        "È una resistenza piccolissima (SMD) montata da JLCPCB vicino al connettore J3 USB IN. Prende i 5 volt del caricatore e li "
+        "manda, «frenati», al forellino 1 di J6, da cui parte il filo verso il LED. Con il caricatore collegato passano circa "
+        "3 milliampere, abbastanza per vedere bene il LED.",
+        "Conto: (5 V − 2 V che «mangia» il LED) / 1000 Ω = 3 mA. Sta prima del fusibile F1, ma non è un problema: anche se i "
+        "fili del LED si toccassero, R9 lascerebbe passare al massimo 5 mA.")
+    d['J6'] = voce("Due forellini per il LED di ricarica (J6)",
+        "Sono due buchini nella schedina dove saldi i due fili che vanno al LED di ricarica, nel forellino del case accanto "
+        "alla presa USB-C.",
+        "Forellino 1: filo verso la gamba lunga del LED (anodo, +), che riceve la corrente da R9. Forellino 2: filo verso la gamba "
+        "corta (catodo, −), che va a massa.",
+        "Non serve montare un connettore: i fili si saldano direttamente. Sono a passo 2,54 mm, quindi se preferisci puoi "
+        "metterci un pettine a 2 pin e usare un cavetto con la femmina.")
     d['D3'] = voce("LED di ricarica (fuori scheda)",
         "È la lucina accanto alla presa USB-C: si accende quando colleghi il caricatore.",
-        "Sta nel forellino da 3 mm della parete davanti del case, a sinistra della presa. È collegato ai 5 volt del caricatore "
-        "attraverso R9, quindi si accende anche a trainer spento, mentre la batteria si ricarica.",
-        "Dice solo che il caricatore è collegato, non se la batteria è già piena. La gamba lunga (anodo, +) va verso R9, "
-        "quella corta (catodo, −) al − del modulino.")
+        "Sta nel forellino da 3 mm della parete davanti del case, a sinistra della presa. È collegato con due fili ai forellini "
+        "di J6 e riceve la corrente attraverso R9, quindi si accende anche a trainer spento, mentre la batteria si ricarica.",
+        "Dice solo che il caricatore è collegato, non se la batteria è già piena. La gamba lunga (anodo, +) va al forellino 1 "
+        "di J6, quella corta (catodo, −) al forellino 2.")
     d['F1'] = voce("Fusibile ripristinabile 3 A sull'ingresso USB",
         "È una protezione, come il «salvavita» di casa: se passa troppa corrente, stacca. Questo protegge la strada che arriva dalla "
         "presa USB-C al centro della parete davanti del case.",
@@ -1035,7 +1044,8 @@ def reti_programmatore():
         "Le piste di questi fili sono larghe 0,8 mm, perché durante la ricarica passano circa 2 A.")
     d['LED_CARICA'] = _rete("Filo tra R9 e il LED di ricarica (LED_CARICA)",
         "È il pezzetto di filo che porta la corrente, già «frenata» da R9, al LED D3.",
-        "Sta fuori dalla schedina, vicino alla presa USB-C: quando il caricatore è collegato qui ci sono circa 2 volt e il LED è acceso.",
+        "Va da R9 al forellino 1 di J6 e da lì, con un filo, alla gamba lunga del LED nel case. Con il caricatore collegato qui ci "
+        "sono circa 2 volt e il LED è acceso.",
         None)
     d['VBUS_IN'] = _rete("5 V del caricatore (VBUS_IN)",
         "È l'energia del caricatore, dopo il fusibile F1.",

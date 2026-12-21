@@ -61,10 +61,10 @@ mollette, ed è collegata con due cavetti al connettore **J2 BATT** della schedi
   condensatori C6-C10 e ai fusibili F1-F2 (sono SMD, vedi `jlcpcb_pcba/`).
 - **J3 USB IN**: due cavetti dalla presa USB-C al centro della parete davanti del case (un modulino «USB-C
   femmina 2 pin» con le resistenze da 5,1k già montate: così qualsiasi caricatore USB-C dà i 5 V).
-- **LED di ricarica (R9 e D3, fuori scheda)**: un LED verde da 3 mm con in serie una resistenza da 1k, saldati
-  direttamente sui due fili + e − del modulino USB-C (gamba lunga del LED verso la resistenza e il +, gamba corta
-  al −; copri le saldature con la guaina termorestringente). Il LED entra nel forellino accanto alla presa e si
-  accende quando il caricatore è collegato, anche a trainer spento. Nello schema ci sono, ma non sulla PCB.
+- **LED di ricarica (R9, J6 e D3)**: la resistenza R9 da 1k (SMD, montata da JLCPCB) prende i 5 V della USB
+  subito dopo J3 e li porta ai due forellini di **J6 LED**. Lì saldi due fili verso un LED verde da 3 mm (D3,
+  fuori scheda): forellino 1 alla gamba lunga, forellino 2 alla gamba corta. Il LED entra nel forellino del case
+  accanto alla presa USB-C e si accende quando il caricatore è collegato, anche a trainer spento.
 - **J4 ON/OFF**: due cavetti verso l'interruttore sul case. Interrompe i 5 V che escono dall'IP5306.
 - **F1 e F2**: due fusibili ripristinabili (PTC 1812, 3 A di tenuta, scattano verso 5 A; Ruilon SMD1812P300TF,
   LCSC C21004), montati da JLCPCB. F1 è sull'ingresso USB (subito dopo J3), F2 sul + della batteria (subito
@@ -119,9 +119,10 @@ le sigle in serigrafia sono su quel lato. Niente zoccoli: XIAO e integrati si sa
 | C4, C5 | elettrolitici **bassi, 5 mm** (Nichicon serie UMA): quelli normali sono alti 11 mm e non ci stanno |
 | XIAO | **a raso**, appoggiato direttamente sulla schedina (circa 4,5 mm con la presa USB-C) |
 | JP1 | ponticello a filo, niente pettine |
-| U5, L1, C6-C11, R6-R8, Q1, F1, F2 | SMD, li monta JLCPCB (file in `jlcpcb_pcba/`) |
+| U5, L1, C6-C11, R6-R9, Q1, F1, F2 | SMD, li monta JLCPCB (file in `jlcpcb_pcba/`) |
 | D2 | sdraiato come D1 |
 | J2, J3, J4 | JST PH orizzontali (circa 5 mm), con l'apertura verso il bordo |
+| J6 LED | niente connettore: due fili saldati direttamente nei forellini, verso il LED nel case |
 
 1. Resistenze, diodo D1 (la fascetta verso il segno sulla serigrafia), RN1 (il puntino è il pin 1), condensatori
    (C4 e C5: la gamba lunga, il +, nel foro col segno +).
