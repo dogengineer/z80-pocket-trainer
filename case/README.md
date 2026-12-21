@@ -11,10 +11,10 @@ posizioni reali dei componenti nel file `z80_pocket_trainer.kicad_pcb`.
 | Display | coperchio **tutto piatto**: i display sono alzati su zoccoli (strip femmina alte 8,5 mm) e la loro faccia è a raso con il piano |
 | Z80 | finestra sopra la CPU, solo estetica |
 | EEPROM | finestra con 5 mm liberi alle estremità dello zoccolo: si estrae con l'estrattore o con un cacciavite piatto senza aprire il case |
-| Forma | pensato **da tenere in mano**: il fondo ha i bordi in basso molto arrotondati (12 mm sui fianchi, 14 mm dietro, 4 mm davanti dove ci sono presa e interruttore), angoli e bordo superiore del coperchio arrotondati, solco sottile dove si incontrano coperchio e fondo, cornice incisa attorno ai display |
+| Forma | pensato **da tenere in mano**: il fondo ha i bordi in basso molto arrotondati (**24 mm sul fianco destro**, il massimo possibile, dove la mano lo regge e il pollice arriva ai tasti anche con una mano piccola; 12 mm a sinistra, 14 mm dietro, 4 mm davanti dove ci sono presa e interruttore), angoli e bordo superiore del coperchio arrotondati (5 mm a destra, 3 mm altrove), finestre con gli angoli arrotondati e il bordo smussato, fori dei tasti e dei LED smussati, tocco anni '80 (tre righe incise tutto intorno al fianco del coperchio e strisce di spessore crescente accanto alla finestra della EEPROM), solco sottile dove si incontrano coperchio e fondo, cornice incisa attorno ai display |
 | Tasti | cappucci più grandi (8,2 mm) con la cima smussata e la scritta incisa; le cifre 0-F e i comandi (ADDR, DATA, NEXT, RUN, RESET) sono in due file separati, così li stampi in **due colori**; il RESET sporge meno per non premerlo per sbaglio |
 | Altro | fori per i LED PWR e HALT, fessura per l'header DEBUG. La presa USB-C della scheda principale non è più montata: niente apertura (si rimette con `usb_principale = true`) |
-| Batteria (rev. B) | **vano per una 18650 stampato nel fondo**, sotto i tasti 0/4/8/C: culla con le sponde, due testate con le fessure per i contatti a molla, la cella affonda 1,2 mm nel pavimento. Sulla parete davanti: presa **USB-C di ricarica** (modulino a 2 poli su un piedistallo) e foro per l'**interruttore** KCD11 |
+| Batteria (rev. B) | **vano per una 18650 stampato nel fondo**, sotto i tasti 0/4/8/C: culla con le sponde, due testate con le fessure per i contatti a molla, la cella affonda 1,2 mm nel pavimento. Sulla parete davanti: presa **USB-C di ricarica** al centro della parete, come sui telefoni (modulino a 2 poli su un piedistallo) e foro per l'**interruttore** KCD11 |
 | Programmatore (rev. B) | sotto la PCB ci sono 15,1 mm per la schedina con lo XIAO ESP32-C3: due colonnine per avvitarla, uno **sportellino a scatto** nel fondo proprio sotto lo XIAO e una fessura nel fianco sinistro per il cavo USB-C. Si spegne tutto con `con_programmatore = false` |
 | Sotto | senza programmatore restano 6 mm liberi sotto la PCB. Il vano per un power bank piatto c'è già nel disegno ma è spento: si accende con `con_powerbank = true` |
 
@@ -30,6 +30,7 @@ posizioni reali dei componenti nel file `z80_pocket_trainer.kicad_pcb`.
 | `genera_stl.sh` | rifà quote, STL e immagini in un colpo solo |
 | `stl/coperchio.stl`, `stl/fondo.stl`, `stl/sportellino.stl` | i pezzi del case, già orientati |
 | `stl/tasti_cifre.stl`, `stl/tasti_comandi.stl` | i 16 tasti 0-F e i 5 tasti di comando (stampali in due colori) |
+| `stl/assieme.stl` | tutto montato in un pezzo solo (case, tasti, scheda, batteria): **solo da guardare**, non si stampa |
 | `stl/prova.stl` | piastrina di prova (15 minuti di stampa) per scegliere il gioco giusto dei display |
 | `render/` | immagini di anteprima |
 
@@ -57,7 +58,7 @@ coperchio torna alto con la fascia dei display ribassata.
 - **Contatti**: nelle fessure delle due testate si infilano dall'alto le lamelle dei contatti (molla per il
   polo -, piastrina per il +, per esempio Keystone 209 e 5204, o quelli di un portapile). I fili passano sotto
   le testate e arrivano al connettore J2 BATT della schedina (cavetto JST PH: rosso al +).
-- **Presa USB-C**: il modulino a 2 poli si appoggia sul piedistallo dietro la parete davanti (a sinistra) con la
+- **Presa USB-C**: il modulino a 2 poli si appoggia sul piedistallo dietro la parete davanti (al centro) con la
   presa nel foro; fermalo con una goccia di colla a caldo. I suoi due fili vanno a J3 USB IN della schedina.
 - **Interruttore**: il KCD11 si infila da fuori nel foro accanto (la parete lì è assottigliata a 1,5 mm per lo
   scatto). I due fili vanno a J4 ON/OFF.
@@ -149,6 +150,10 @@ Servono i 4 distanziali M2,5 maschio-femmina da 10 mm e 4 viti M2,5 da 6 mm (son
   ed ergonomia** del Customizer. Con arrotondamenti del fondo più grandi lo sportellino dello XIAO si
   restringe, perché deve stare nella parte piatta. Gli angoli non vanno oltre 4,5 mm di raggio: la PCB ha gli angoli vivi e la parete
   lì diventerebbe troppo sottile.
+- A destra il raccordo del fondo è al massimo (`raggio_fondo_destra = 24`): la curva parte dall'appoggio e
+  finisce appena sotto la PCB, che deve restare dentro la parete. Il bordo superiore a destra (5 mm) è al
+  massimo perché i fori dei tasti arrivano a 5 mm dal bordo. La batteria è spostata di 1,8 mm a destra
+  (`batt_cx = 77`) per lasciare la presa USB-C al centro: oltre toccherebbe le colonnine sotto la tastiera.
 - I tasti sono cappucci separati che passano in fori quadrati (non ruotano) e premono il pulsante con uno
   stelo. Una flangia sotto il coperchio impedisce che escano.
 - Sotto la zona dei tasti il fondo ha 4 colonnine sottili che reggono la PCB quando premi i tasti. Sono messe

@@ -56,13 +56,16 @@ batt_diam = 18.6;
 batt_lung = 70;
 // spazio per i due contatti (molla compressa + piastrina)
 spazio_contatti = 8;
-// centro del vano (X) e inizio (Y): sotto la zona dei tasti 0/4/8/C, accanto alla schedina
-batt_cx = 75.2;
+// centro del vano (X) e inizio (Y): sotto la zona dei tasti 0/4/8/C, accanto alla schedina.
+// 77 = spostata a destra quanto basta per lasciare la presa USB-C al centro della parete davanti
+// (oltre tocca le colonnine sotto la tastiera, X 88,25)
+batt_cx = 77;
 batt_y0 = 6;
 // quanto la cella affonda nel pavimento (il pavimento resta di 0,8 mm sotto la cella)
 batt_affondo = 1.2;
-// presa USB-C di ricarica (modulino a 2 poli) e interruttore KCD11 sulla parete davanti
-usb_batt_cx = 17;
+// presa USB-C di ricarica (modulino a 2 poli) e interruttore KCD11 sulla parete davanti.
+// La presa e' al centro della parete, come sui telefoni (centro del case = 60)
+usb_batt_cx = 60;
 usb_mod = [12.6, 10, 1.6];          // modulino: larghezza, profondita', spessore della sua PCB
 interruttore_cx = 33.5;
 foro_interruttore = [13.2, 8.9];    // foro per KCD11 (13 x 8,7)
@@ -103,9 +106,15 @@ bordino = 2;
 /* [Forma ed ergonomia] */
 // arrotondamento del bordo superiore del coperchio
 raggio_bordo = 3;
-// arrotondamento dei bordi inferiori del fondo, per tenerlo comodo in mano (lati, dietro, davanti).
+// sul lato destro (dove passa il pollice per i tasti) il bordo superiore e' piu' tondo:
+// 5 mm e' il massimo, i fori dei tasti arrivano a 117,65 e il bordo e' a 122,7
+raggio_bordo_destra = 5;
+// arrotondamento dei bordi inferiori del fondo, per tenerlo comodo in mano (sinistra, destra, dietro, davanti).
+// A destra e' al massimo: la curva occupa quasi tutta l'altezza del fondo e finisce appena sotto la PCB,
+// cosi' il fianco destro riempie il palmo e il pollice arriva ai tasti anche con una mano piccola.
 // Davanti e' piu' piccolo perche' li' ci sono presa USB-C, interruttore e la testata della batteria.
 raggio_fondo_lati = 12;
+raggio_fondo_destra = 24;
 raggio_fondo_dietro = 14;
 raggio_fondo_davanti = 4;
 // solco decorativo dove si incontrano coperchio e fondo (profondita' dello smusso su ciascun pezzo)
@@ -117,6 +126,14 @@ tasto_lato = 8.2;
 smusso_tasto = 0.5;
 // solco inciso attorno ai display, come una cornice
 cornice_display = true;
+// smusso sul bordo dei fori dei tasti e dei LED
+smusso_fori = 0.5;
+// raggio degli angoli delle finestre (Z80, EEPROM, DEBUG)
+raggio_finestre = 1.5;
+// tocco anni '80: righe incise tutto intorno al fianco del coperchio (quote in mm sopra la PCB)
+righe_fianco = [4, 6, 8];
+// tocco anni '80: strisce incise di spessore crescente accanto alla finestra EEPROM (spessori dall'alto)
+strisce = [0.6, 0.9, 1.2, 1.5, 1.8, 2.1];
 
 /* [Scritte] */
 carattere = "Liberation Sans:style=Bold";
@@ -200,6 +217,19 @@ module guscio(z0, z1, s0 = 0, r1 = 0, s1 = 0) {
         else { if (s1 > 0) fetta(z1 - s1, 0); fetta(z1 - eps, s1); }
     }
 }
+// guscio del coperchio: solco sotto, bordo superiore arrotondato (piu' tondo a destra)
+function arco(r, d) = d >= r ? 0 : r - sqrt(r * r - (r - d) * (r - d));
+module guscio_coperchio() hull() {
+    fetta(0, solco);
+    for (d = concat([for (i = [0 : 12]) raggio_bordo_destra * (1 - sin(90 * i / 12))],
+                    [for (i = [0 : 8]) raggio_bordo * (1 - sin(90 * i / 8))])) {
+        z = quota_cima - d;
+        a = arco(raggio_bordo, d); b = arco(raggio_bordo_destra, d);
+        p0 = [ext0[0] + a, ext0[1] + a]; p1 = [ext1[0] - b, ext1[1] - a];
+        translate([0, 0, min(z, quota_cima - eps)]) linear_extrude(eps)
+            rett_arrotondato(p0, p1, max(0.5, raggio_angoli - max(a, b) * 0.5));
+    }
+}
 module fetta(z, rientro) translate([0, 0, z]) linear_extrude(eps) offset(delta = -rientro) contorno_esterno();
 module prisma(z0, z1) translate([0, 0, z0]) linear_extrude(z1 - z0) children();
 module box(b, z0, z1) translate([b[0], b[1], z0]) cube([b[2] - b[0], b[3] - b[1], z1 - z0]);
@@ -227,7 +257,7 @@ module coperchio() {
         union() {
             difference() {
                 // pieno esterno, alto fino alla cima
-                guscio(0, quota_cima, s0 = solco, r1 = raggio_bordo);
+                guscio_coperchio();
                 // cavita' sotto il piano alto
                 prisma(-eps, quota_cielo) difference() {
                     contorno_interno();
@@ -266,10 +296,18 @@ module coperchio() {
         // fori dei tasti (quadrati, cosi' i cappucci non ruotano)
         for (t = tasti) translate([t[0], t[1], quota_cielo - 1])
             linear_extrude(10) offset(r = 1) square(tasto_lato + 2 * gioco_tasti - 2, center = true);
+        // smusso sul bordo dei fori dei tasti
+        for (t = tasti) translate([t[0], t[1], 0]) hull() {
+            translate([0, 0, quota_cima - smusso_fori]) linear_extrude(eps) offset(r = 1) square(tasto_lato + 2 * gioco_tasti - 2, center = true);
+            translate([0, 0, quota_cima]) linear_extrude(eps) offset(r = 1 + smusso_fori) square(tasto_lato + 2 * gioco_tasti - 2, center = true);
+        }
         // LED
-        for (l = [led_pwr, led_halt]) translate([l[0], l[1], 0]) cylinder(d = 3.4, h = 50);
+        for (l = [led_pwr, led_halt]) translate([l[0], l[1], 0]) {
+            cylinder(d = 3.4, h = 50);
+            translate([0, 0, quota_cima - smusso_fori]) cylinder(d1 = 3.4, d2 = 3.4 + 2 * smusso_fori + 2 * eps, h = smusso_fori + eps);
+        }
         // fessura header DEBUG
-        box(fessura_j2, 0, quota_cima + 1);
+        finestra_smussata(fessura_j2, 0, 0.6);
         // USB-C: apertura per la spina del cavo
         if (usb_principale) apertura_usb();
         // sede del bordino del fondo (parte interna della parete, in basso)
@@ -282,6 +320,8 @@ module coperchio() {
         }
         // scritte incise
         incisioni();
+        // righe sul fianco e strisce sul piano (stile anni '80)
+        decorazioni();
         // cornice incisa attorno ai display
         if (cornice_display) translate([0, 0, quota_cima - 0.4]) linear_extrude(1) difference() {
             offset(r = 2.2) offset(delta = -0.01) cornice2d();
@@ -290,14 +330,33 @@ module coperchio() {
     }
 }
 
+module decorazioni() {
+    // righe incise tutto intorno al fianco (0,6 mm alte, 0,4 profonde)
+    for (z = righe_fianco) prisma(z - 0.3, z + 0.3) difference() {
+        offset(delta = 1) contorno_esterno();
+        offset(delta = -0.4) contorno_esterno();
+    }
+    // strisce: dal bordo della finestra EEPROM fino quasi ai tasti, piu' spesse in basso
+    x0 = finestra_eeprom[2] + 4; x1 = 75; y_cima = finestra_eeprom[3] - 1.5; passo = 1.6;
+    if (len(strisce) > 0) for (i = [0 : len(strisce) - 1]) {
+        y = y_cima - i * passo - (i > 0 ? sum_fino(strisce, i - 1) : 0);
+        translate([x0, y - strisce[i], quota_cima - profondita_incisione]) linear_extrude(1)
+            offset(r = min(0.3, strisce[i] / 2 - 0.01)) offset(delta = -min(0.3, strisce[i] / 2 - 0.01))
+                square([x1 - x0, strisce[i]]);
+    }
+}
+function sum_fino(v, i) = i < 0 ? 0 : v[i] + sum_fino(v, i - 1);
+
 module cornice2d() translate([display[0][0], display[0][1]]) square([display[5][2] - display[0][0], display[0][3] - display[0][1]]);
 
-module finestra_smussata(b) {
-    box(b, quota_cielo - 1, quota_cima + 1);
-    // smusso di 1 mm sul bordo superiore
+// finestra con gli angoli arrotondati e lo smusso sul bordo superiore
+module finestra_smussata(b, z0 = quota_cielo - 1, s = 1) {
+    r = min(raggio_finestre, (b[2] - b[0]) / 2 - eps, (b[3] - b[1]) / 2 - eps);
+    module pianta(m) rett_arrotondato([b[0] - m, b[1] - m], [b[2] + m, b[3] + m], r + m);
+    translate([0, 0, z0]) linear_extrude(quota_cima + 1 - z0) pianta(0);
     hull() {
-        box(b, quota_cima - 1, quota_cima - 1 + eps);
-        box(allarga(b, 1), quota_cima, quota_cima + eps);
+        translate([0, 0, quota_cima - s]) linear_extrude(eps) pianta(0);
+        translate([0, 0, quota_cima]) linear_extrude(eps) pianta(s);
     }
 }
 
@@ -350,7 +409,10 @@ module fondo() {
             // guide del power bank
             if (con_powerbank) guide_powerbank();
             // culla della 18650, supporto della presa USB-C
-            if (con_batteria) { culla_batteria(); supporto_usb_batt(); }
+            if (con_batteria) {
+                difference() { culla_batteria(); spazio_modulino(); }
+                difference() { supporto_usb_batt(); sede_batteria_pavimento(); }
+            }
             // colonnine della schedina programmatore
             if (con_programmatore) for (f = prog_fori) translate([f[0], f[1], quota_pavimento - eps])
                 cylinder(d = 6, h = quota_prog_sotto - quota_pavimento + eps);
@@ -381,8 +443,8 @@ module fondo() {
         // sedi dei gommini adesivi, dentro la parte piatta del fondo
         for (p = pos_piedini()) translate([p[0], p[1], quota_base - eps]) cylinder(d = diam_piedino + 0.4, h = 0.6);
         // scritta sotto
-        translate([con_programmatore ? 76 : pcb_larg / 2, pcb_alt / 2, quota_base - eps]) mirror([1, 0, 0])
-            scritta("Z80 POCKET TRAINER - rev. B", con_programmatore ? 3.8 : 5);
+        translate([con_programmatore ? 64 : pcb_larg / 2, pcb_alt / 2 - 6, quota_base - eps]) mirror([1, 0, 0])
+            scritta("Z80 POCKET TRAINER - rev. B", con_programmatore ? 3.6 : 5);
     }
 }
 
@@ -421,6 +483,11 @@ module supporto_usb_batt() {
         // sede del modulino (aperta sopra)
         translate([1.6 - 0.2, -eps, sotto - quota_pavimento]) cube([usb_mod[0] + 0.4, usb_mod[1] + 2, 10]);
     }
+}
+// spazio del modulino USB-C, tolto alla testata della culla che gli sta accanto
+module spazio_modulino() {
+    sotto = usb_batt_cz - 1.65 - usb_mod[2];
+    translate([usb_batt_cx - usb_mod[0] / 2 - 0.2, int0[1] - 1, sotto - 0.2]) cube([usb_mod[0] + 0.4, usb_mod[1] + 1.4, 8]);
 }
 module aperture_batteria() {
     // presa USB-C di ricarica: foro per la presa e incavo per la spina
@@ -504,16 +571,17 @@ function rientro_int(r, h) = h >= r ? parete : r - sqrt(max(0, (r - parete) * (r
 module fetta_fondo(z, interna = false) {
     h = z - quota_base;
     il = interna ? rientro_int(raggio_fondo_lati, h) : rientro(raggio_fondo_lati, h);
+    ir = interna ? rientro_int(raggio_fondo_destra, h) : rientro(raggio_fondo_destra, h);
     ib = interna ? rientro_int(raggio_fondo_dietro, h) : rientro(raggio_fondo_dietro, h);
     iff = interna ? rientro_int(raggio_fondo_davanti, h) : rientro(raggio_fondo_davanti, h);
     // in alto: piccolo smusso del solco tra coperchio e fondo
     is = interna ? 0 : max(0, solco - (0 - z));
     p0 = [ext0[0] + max(il, is), ext0[1] + max(iff, is)];
-    p1 = [ext1[0] - max(il, is), ext1[1] - max(ib, is)];
+    p1 = [ext1[0] - max(ir, is), ext1[1] - max(ib, is)];
     rc = interna ? raggio_angoli_interno : max(0.5, raggio_angoli - is);
     translate([0, 0, z]) linear_extrude(eps) rett_arrotondato(p0, p1, min(rc, (p1[0] - p0[0]) / 2 - eps, (p1[1] - p0[1]) / 2 - eps));
 }
-function quote_fondo(z0, z1) = let(rm = max(raggio_fondo_lati, raggio_fondo_dietro, raggio_fondo_davanti))
+function quote_fondo(z0, z1) = let(rm = max(raggio_fondo_lati, raggio_fondo_destra, raggio_fondo_dietro, raggio_fondo_davanti))
     concat([for (i = [0 : 16]) z0 + rm * (1 - cos(90 * i / 16))], [z1]);
 module guscio_fondo() hull() {
     for (z = quote_fondo(quota_base, -solco)) if (z <= -solco) fetta_fondo(z);
@@ -526,7 +594,7 @@ module cavita_fondo() hull() {
 }
 // gommini: nella parte piatta sotto il fondo
 function pos_piedini() = [for (y = [ext0[1] + raggio_fondo_davanti + 8, ext1[1] - raggio_fondo_dietro - 8])
-    for (x = [ext0[0] + raggio_fondo_lati + 8, ext1[0] - raggio_fondo_lati - 8]) [x, y]];
+    for (x = [ext0[0] + raggio_fondo_lati + 8, ext1[0] - raggio_fondo_destra - 6]) [x, y]];
 
 // ----------------------------- TASTI ---------------------------------
 module cappuccio(scritta_tasto, sporgenza) {
