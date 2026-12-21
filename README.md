@@ -37,10 +37,11 @@ Stato verifiche: ERC 0 errori, DRC 0 errori e 0 collegamenti mancanti.
 - /WE della EEPROM non più fisso a +5 V: va al connettore, con pull-up R18 da 10k (senza schedina la EEPROM resta protetta come prima).
 - /BUSACK dello Z80 portato al connettore (nella rev. A era scollegato).
 - Sbroglio rifatto; ERC 0 errori, DRC 0 errori e 0 collegamenti mancanti.
-- Case più alto (circa 34 mm invece di 25) per far stare la schedina sotto.
+- Case più alto (circa 40 mm invece di 25) per far stare sotto la schedina e la batteria 18650.
+- Alimentazione dalla schedina: batteria 18650 con caricatore IP5306, presa USB-C di ricarica e interruttore sul case.
 
-La scheda funziona anche senza schedina: basta non montare J3.
+La scheda funziona anche senza schedina, ma allora va alimentata dalla sua presa USB-C: in quel caso monta J1, R12, R13 e F1 (nella rev. B sono segnati «non montare» perché la corrente arriva dalla schedina) e puoi lasciare vuoto J3.
 
 ## Stato
 
-Revisione A preliminare: il firmware monitor in Assembly Z80 è da scrivere e la scheda va provata su un prototipo.
+Revisione B, pronta per il primo prototipo. Verificato al computer: ERC e DRC senza errori su tutte e due le schede, collegamenti controllati chip per chip, firmware monitor e programmi d'esempio provati nell'emulatore, firmware della schedina ESP32 provato in simulazione. Resta da provare la scheda vera.

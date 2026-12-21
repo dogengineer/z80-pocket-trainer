@@ -563,10 +563,10 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
       <option value="bin">File .bin dal computer</option>
     </select>
     <div id="monBox" class="hint">
-      <b>Monitor.</b> Display: indirizzo e contenuto, il punto indica cosa stai scrivendo.
-      ADDR = scrivi l'indirizzo · DATA = scrivi il byte · NEXT = cella successiva (o registro successivo: PC AF bC dE HL SP, IH = IX, IY, poi i registri ombra con due punti A.F. b.C. d.E. H.L.) ·
-      RUN = esegue una istruzione e mostra i registri · RUN tenuto 1 secondo = esegue tutto · DATA tenuto 1 secondo = luminosità del display (4 livelli).
-      Finisci i programmi con FF (non 76) per tornare al monitor.
+      <b>Monitor.</b> Le prime 4 cifre del display sono l'indirizzo, le ultime 2 il byte che c'è in quella cella. Il punto acceso ti dice cosa stai scrivendo.
+      <b>ADDR</b>: scrivi un indirizzo. <b>DATA</b>: scrivi il byte nella cella. <b>NEXT</b>: passi alla cella dopo (quando guardi i registri, passi al registro dopo: PC, AF, bC, dE, HL, SP, IH che è IX perché la X sul display non si può fare, IY e poi i registri ombra, quelli con due punti).
+      <b>RUN</b>: esegue una sola istruzione e ti mostra i registri. Se lo tieni premuto 1 secondo esegue tutto il programma. <b>DATA</b> tenuto premuto 1 secondo cambia la luminosità del display (4 livelli).
+      Per tornare al monitor alla fine di un programma scrivi FF (e non 76, che invece ferma lo Z80).
     </div>
     <div id="hexBox" hidden style="margin-top:10px">
       <label for="hex">Byte in esadecimale, separati da spazi</label>
@@ -594,7 +594,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
   </details>
   <details class="card tendina" id="tEs" open>
     <summary><h2>Esempi spiegati</h2></summary>
-    <label for="esSel">Scegli un esempio: carica il monitor e mette il programma in RAM da 8000</label>
+    <label for="esSel">Scegli un esempio: con «Carica nella RAM» il programma va in memoria a partire dall'indirizzo 8000</label>
     <select id="esSel"></select>
     <div id="esNumeri" class="scelte" hidden>
       <p class="hint">I tuoi numeri, in decimale (da 0 a 255):</p>
@@ -1135,7 +1135,7 @@ function disegna() {
     (insieme.has(n) || (n === "flag" && insieme.has("F")) ? " cambio" : "");
   $("legenda").hidden = !did.on;
   const NOMI = {IX: "registro indice IX", IY: "registro indice IY", SP: "stack pointer: la cima dello stack", PC: "contatore di programma: la prossima istruzione", I: "registro delle interruzioni", R: "registro di rinfresco (refresh)"};
-  $("regs").innerHTML = R.map(([n,v,w]) => (n === "A'" ? `<h3>Registri ombra: copie di riserva, si scambiano con EX ed EXX</h3>` : "") + `<div class="${cm(n)}${n.endsWith("'") ? " ombra" : ""}${w === 4 ? " r16" : ""}"${NOMI[n] ? ` title="${NOMI[n]}"` : ""}><b>${n}</b>${hx(v,w)}</div>`).join("") +
+  $("regs").innerHTML = R.map(([n,v,w]) => (n === "A'" ? `<h3>Registri ombra: una seconda serie di registri, si scambia con quella normale usando EX AF,AF' ed EXX</h3>` : "") + `<div class="${cm(n)}${n.endsWith("'") ? " ombra" : ""}${w === 4 ? " r16" : ""}"${NOMI[n] ? ` title="${NOMI[n]}"` : ""}><b>${n}</b>${hx(v,w)}</div>`).join("") +
     `<div class="fl${cm("flag")}"><b>flag</b>${["S","Z","-","H","-","P","N","C"].map((f,i)=> (r.f>>(7-i))&1 ? f : "·").join("")}</div>`;
   const pc = r.pc;
   $("pc").textContent = `PC ${hx(pc,4)}: ` + Array.from({length:8}, (_, i) => hx(s.readMemory(pc+i))).join(" ");

@@ -37,7 +37,7 @@ Z80 = {  # Z84C00, DIP-40
     7: "/D4", 8: "/D3", 9: "/D5", 10: "/D6", 11: "+5V", 12: "/D2",
     13: "/D7", 14: "/D0", 15: "/D1", 16: "/~{INT}", 17: "/~{NMI}",
     18: "/~{HALT}", 19: "/~{MREQ}", 20: "/~{IORQ}", 21: "/~{RD}",
-    22: "/~{WR}", 23: None, 24: "/~{WAIT}", 25: "/~{BUSREQ}",
+    22: "/~{WR}", 23: "/~{BUSACK}", 24: "/~{WAIT}", 25: "/~{BUSREQ}",
     26: "/~{RESET}", 27: None, 28: None, 29: "GND",
     30: "/A0", 31: "/A1", 32: "/A2", 33: "/A3", 34: "/A4", 35: "/A5",
     36: "/A6", 37: "/A7", 38: "/A8", 39: "/A9", 40: "/A10",
@@ -50,7 +50,7 @@ MEM_COMUNE = {
     21: "/A10", 22: "/~{RD}", 23: "/A11", 24: "/A9", 25: "/A8", 26: "/A13",
     28: "+5V",
 }
-EEPROM = {**MEM_COMUNE, 20: "/~{ROMCS}", 27: "+5V"}  # /WE fisso alto
+EEPROM = {**MEM_COMUNE, 20: "/~{ROMCS}", 27: "/~{ROMWE}"}  # rev. B: /WE al connettore PROG, pull-up R18
 SRAM = {**MEM_COMUNE, 20: "/~{RAMCS}", 27: "/~{WR}"}
 HCT139 = {  # 1E 1A0 1A1 1Y0..1Y3 GND 2Y3..2Y0 2A1 2A0 2E VCC
     1: "/~{MREQ}", 2: "/A15", 3: "GND", 4: "/~{ROMCS}", 5: "/~{RAMCS}",

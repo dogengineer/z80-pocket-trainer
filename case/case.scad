@@ -685,7 +685,7 @@ module prova() {
         translate([48, 14.5, -1]) linear_extrude(spessore_piano + guida_tasti + 2)
             offset(r = 1) square(tasto_lato + 2 * gioco_tasti - 2, center = true);
     }
-    // la stessa guida del coperchio (qui rivolta in su, come quando stampi il coperchio capovolto)
+    // la stessa guida del coperchio, qui rivolta in su cosi' la piastrina si stampa senza supporti
     translate([48, 14.5, spessore_piano - eps]) linear_extrude(guida_tasti + eps) difference() {
         offset(r = 1 + parete_guida) square(tasto_lato + 2 * gioco_tasti - 2, center = true);
         offset(r = 1) square(tasto_lato + 2 * gioco_tasti - 2, center = true);

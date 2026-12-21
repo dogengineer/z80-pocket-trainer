@@ -7,7 +7,7 @@ posizioni reali dei componenti nel file `z80_pocket_trainer.kicad_pcb`.
 
 | | |
 | --- | --- |
-| Misure esterne | 125,4 x 105,4 mm, alto circa **39,9 mm** con programmatore e batteria della rev. B (34,2 mm con `con_batteria = false`, 25,1 mm senza programmatore) |
+| Misure esterne | 125,4 x 105,4 mm alla giunzione, 126,2 x 106,3 mm in cima (i fianchi si allargano di 2° salendo), alto circa **39,9 mm** con programmatore e batteria della rev. B (34,2 mm con `con_batteria = false`, 25,1 mm senza programmatore) |
 | Display | coperchio **tutto piatto**: i display sono alzati su zoccoli (strip femmina alte 8,5 mm) e la loro faccia è a raso con il piano |
 | Z80 | finestra sopra la CPU, solo estetica |
 | EEPROM | finestra con 5 mm liberi alle estremità dello zoccolo: si estrae con l'estrattore o con un cacciavite piatto senza aprire il case |
@@ -111,7 +111,7 @@ In alternativa, da terminale nella cartella `case`: `sh genera_stl.sh` (rifà tu
 | Tasti (due file) | già capovolti (scritta sul piatto) | no | 0,12-0,16 mm per scritte nitide; per esempio cifre arancioni e comandi grigio scuro. Puoi ripassare le scritte con un pennarello o colore acrilico |
 | Prova | così com'è | no | |
 
-PLA o PETG vanno bene. Il coperchio misura 125 x 105 mm e sta su qualsiasi piatto da 180 mm in su.
+PLA o PETG vanno bene. Il coperchio misura 126 x 106 mm e sta su qualsiasi piatto da 180 mm in su.
 
 ## Montaggio
 
