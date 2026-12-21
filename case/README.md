@@ -7,11 +7,11 @@ posizioni reali dei componenti nel file `z80_pocket_trainer.kicad_pcb`.
 
 | | |
 | --- | --- |
-| Misure esterne | 125,4 x 105,4 mm, alto circa **39,9 mm** con programmatore e batteria della rev. B (34,2 mm con `con_batteria = false`, 25,1 mm senza programmatore). Con i piedini il davanti si alza di 3 mm e il retro di circa 14 mm |
+| Misure esterne | 125,4 x 105,4 mm, alto circa **39,9 mm** con programmatore e batteria della rev. B (34,2 mm con `con_batteria = false`, 25,1 mm senza programmatore) |
 | Display | coperchio **tutto piatto**: i display sono alzati su zoccoli (strip femmina alte 8,5 mm) e la loro faccia è a raso con il piano |
 | Z80 | finestra sopra la CPU, solo estetica |
 | EEPROM | finestra con 5 mm liberi alle estremità dello zoccolo: si estrae con l'estrattore o con un cacciavite piatto senza aprire il case |
-| Forma | **inclinato di 8 gradi** verso chi lo usa (piedini stampati: due tondi davanti, una barra dietro), angoli arrotondati, bordo superiore arrotondato, solco sottile dove si incontrano coperchio e fondo, cornice incisa attorno ai display |
+| Forma | pensato **da tenere in mano**: il fondo ha i bordi in basso molto arrotondati (12 mm sui fianchi, 14 mm dietro, 4 mm davanti dove ci sono presa e interruttore), angoli e bordo superiore del coperchio arrotondati, solco sottile dove si incontrano coperchio e fondo, cornice incisa attorno ai display |
 | Tasti | cappucci più grandi (8,2 mm) con la cima smussata e la scritta incisa; le cifre 0-F e i comandi (ADDR, DATA, NEXT, RUN, RESET) sono in due file separati, così li stampi in **due colori**; il RESET sporge meno per non premerlo per sbaglio |
 | Altro | fori per i LED PWR e HALT, fessura per l'header DEBUG. La presa USB-C della scheda principale non è più montata: niente apertura (si rimette con `usb_principale = true`) |
 | Batteria (rev. B) | **vano per una 18650 stampato nel fondo**, sotto i tasti 0/4/8/C: culla con le sponde, due testate con le fessure per i contatti a molla, la cella affonda 1,2 mm nel pavimento. Sulla parete davanti: presa **USB-C di ricarica** (modulino a 2 poli su un piedistallo) e foro per l'**interruttore** KCD11 |
@@ -30,7 +30,6 @@ posizioni reali dei componenti nel file `z80_pocket_trainer.kicad_pcb`.
 | `genera_stl.sh` | rifà quote, STL e immagini in un colpo solo |
 | `stl/coperchio.stl`, `stl/fondo.stl`, `stl/sportellino.stl` | i pezzi del case, già orientati |
 | `stl/tasti_cifre.stl`, `stl/tasti_comandi.stl` | i 16 tasti 0-F e i 5 tasti di comando (stampali in due colori) |
-| `stl/piedini.stl` | 2 piedini davanti e la barra dietro che danno l'inclinazione |
 | `stl/prova.stl` | piastrina di prova (15 minuti di stampa) per scegliere il gioco giusto dei display |
 | `render/` | immagini di anteprima |
 
@@ -107,9 +106,8 @@ In alternativa, da terminale nella cartella `case`: `sh genera_stl.sh` (rifà tu
 | Pezzo | Come metterlo sul piatto | Supporti | Note |
 | --- | --- | --- | --- |
 | Coperchio | così com'è (bordi sul piatto, faccia superiore in alto) | sì, **ad albero**, solo dal piatto: servono sotto il soffitto interno | così le facce che si vedono escono lisce; 0,2 mm, 3 perimetri |
-| Fondo | così com'è (pavimento sul piatto) | no | |
+| Fondo | così com'è (pavimento sul piatto) | no | la parte bassa della curva è uno smusso a 45 gradi apposta: così si stampa senza supporti |
 | Tasti (due file) | già capovolti (scritta sul piatto) | no | 0,12-0,16 mm per scritte nitide; per esempio cifre arancioni e comandi grigio scuro. Puoi ripassare le scritte con un pennarello o colore acrilico |
-| Piedini | già orientati (la barra sul suo fianco posteriore) | no | meglio in TPU, o in PLA/PETG con 4 gommini adesivi da 8 mm negli incavi sotto |
 | Prova | così com'è | no | |
 
 PLA o PETG vanno bene. Il coperchio misura 125 x 105 mm e sta su qualsiasi piatto da 180 mm in su.
@@ -138,9 +136,7 @@ Servono i 4 distanziali M2,5 maschio-femmina da 10 mm e 4 viti M2,5 da 6 mm (son
 6. Accendi con l'interruttore; per ricaricare collega un caricatore USB-C alla presa davanti. (Senza batteria
    della rev. B: alimenta la scheda dalla sua presa USB-C con il caricatore del telefono.) Con il vano power bank attivo, invece,
    colleghi il power bank alla presa della scheda con un cavo USB-C corto con gli spinotti a 90 gradi.
-7. Incolla i piedini nelle 4 sedi sotto il fondo (colla cianoacrilica): i due tondi davanti (lato presa USB-C
-   e interruttore), la barra dietro (lato display), con la faccia inclinata verso il tavolo. Se non vuoi
-   l'inclinazione metti `inclinazione = 0` e nelle sedi vanno anche 4 piedini adesivi in gomma da 12 mm.
+7. Sotto il fondo ci sono 4 sedi da 10 mm per piedini adesivi in gomma, se lo appoggi spesso sul tavolo.
 
 ![Vista esplosa](render/esploso.png)
 
@@ -149,8 +145,9 @@ Servono i 4 distanziali M2,5 maschio-femmina da 10 mm e 4 viti M2,5 da 6 mm (son
 - Il piano del coperchio sta alla quota della faccia dei display (zoccolo + display = 15,5 mm sopra la PCB).
   Senza zoccoli (`zoccoli_display = false`) il coperchio è alto `interno` + 2 mm e sopra i display c'è una
   fascia ribassata alla loro quota.
-- La forma esterna (angoli, bordo arrotondato, solco, inclinazione) si cambia nel gruppo **Forma ed
-  ergonomia** del Customizer. Gli angoli non vanno oltre 4,5 mm di raggio: la PCB ha gli angoli vivi e la parete
+- La forma esterna (angoli, bordo arrotondato, arrotondamenti del fondo, solco) si cambia nel gruppo **Forma
+  ed ergonomia** del Customizer. Con arrotondamenti del fondo più grandi lo sportellino dello XIAO si
+  restringe, perché deve stare nella parte piatta. Gli angoli non vanno oltre 4,5 mm di raggio: la PCB ha gli angoli vivi e la parete
   lì diventerebbe troppo sottile.
 - I tasti sono cappucci separati che passano in fori quadrati (non ruotano) e premono il pulsante con uno
   stelo. Una flangia sotto il coperchio impedisce che escano.

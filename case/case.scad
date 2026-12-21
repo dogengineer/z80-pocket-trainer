@@ -16,7 +16,7 @@ include <quote_pcb.scad>
 
 /* [Cosa mostrare] */
 // tutto = montato; esploso = parti separate in verticale; le altre = una parte sola, gia' orientata per la stampa
-parte = "tutto"; // [tutto, esploso, sezione, coperchio, fondo, sportellino, tasti_cifre, tasti_comandi, tasti, piedini, prova]
+parte = "tutto"; // [tutto, esploso, sezione, coperchio, fondo, sportellino, tasti_cifre, tasti_comandi, tasti, prova]
 // mostra una PCB finta con i componenti (solo per tutto/esploso)
 mostra_pcb = true;
 
@@ -103,15 +103,15 @@ bordino = 2;
 /* [Forma ed ergonomia] */
 // arrotondamento del bordo superiore del coperchio
 raggio_bordo = 3;
-// smusso del bordo inferiore del fondo
-smusso_base = 1.5;
+// arrotondamento dei bordi inferiori del fondo, per tenerlo comodo in mano (lati, dietro, davanti).
+// Davanti e' piu' piccolo perche' li' ci sono presa USB-C, interruttore e la testata della batteria.
+raggio_fondo_lati = 12;
+raggio_fondo_dietro = 14;
+raggio_fondo_davanti = 4;
 // solco decorativo dove si incontrano coperchio e fondo (profondita' dello smusso su ciascun pezzo)
 solco = 0.8;
-// inclinazione verso chi usa la scheda, data dai piedini stampati (0 = niente piedini)
-inclinazione = 8;
-// altezza dei piedini davanti (quelli dietro sono piu' alti per dare l'inclinazione)
-piedino_davanti = 3;
-diam_piedino = 12;
+// gommini adesivi sotto il fondo (sedi profonde 0,6 mm)
+diam_piedino = 10;
 // cappucci dei tasti (lato) e smusso sul bordo della cima
 tasto_lato = 8.2;
 smusso_tasto = 0.5;
@@ -159,7 +159,7 @@ quota_base = quota_pavimento - spessore_fondo;   // appoggio sul tavolo
 quota_prog_sopra = quota_pcb_sotto - alt_connettore;
 quota_prog_sotto = quota_prog_sopra - spessore_pcb;
 // sportellino sotto lo XIAO (apertura nel fondo) e fessura per la spina USB-C nella parete sinistra
-apertura_sportellino = [max(int0x() + 1.5, prog_xiao[0] - 1), prog_xiao[1] - 2, prog_xiao[2] + 3.5, prog_xiao[3] + 2.5];
+apertura_sportellino = [max(int0x() + 1.5, prog_xiao[0] - 1, -gioco_pcb - parete + 0.5858 * raggio_fondo_lati + 2.5), prog_xiao[1] - 2, prog_xiao[2] + 3.5, prog_xiao[3] + 2.5];
 function int0x() = -gioco_pcb;
 bordo_sportellino = 2;            // battuta tutto intorno all'apertura
 spessore_sportellino = 1;         // il resto del fondo (1 mm) fa da battuta
@@ -327,11 +327,11 @@ module incisioni() {
 // ----------------------------- FONDO ---------------------------------
 module fondo() {
     difference() {
-        union() {
+        intersection() { guscio_fondo(); union() {
             // pavimento + pareti fino alla faccia superiore della PCB
             difference() {
-                guscio(quota_base, 0, s0 = smusso_base, s1 = solco);
-                prisma(quota_pavimento, 1) contorno_interno();
+                guscio_fondo();
+                cavita_fondo();
             }
             // bordino che entra nel coperchio
             prisma(-eps, bordino) difference() {
@@ -354,7 +354,7 @@ module fondo() {
             // colonnine della schedina programmatore
             if (con_programmatore) for (f = prog_fori) translate([f[0], f[1], quota_pavimento - eps])
                 cylinder(d = 6, h = quota_prog_sotto - quota_pavimento + eps);
-        }
+        } }
         // foro per il filetto maschio del distanziale (si autofilettta nella plastica)
         for (f = fori) translate([f[0], f[1], quota_pcb_sotto - 7]) cylinder(d = 2.2, h = 8);
         // USB-C della scheda
@@ -378,8 +378,8 @@ module fondo() {
             translate([powerbank_pos[0] + powerbank_porta_x - 8, ext0[1] - 1,
                        quota_pavimento + powerbank_porta_z - 4.5])
                 cube([16, parete + 2, 9]);
-        // sedi dei piedini (stampati, o in gomma adesivi se non vuoi l'inclinazione): profonde 1 mm
-        for (p = pos_piedini()) translate([p[0], p[1], quota_base - eps]) cylinder(d = diam_piedino + 0.4, h = 1);
+        // sedi dei gommini adesivi, dentro la parte piatta del fondo
+        for (p = pos_piedini()) translate([p[0], p[1], quota_base - eps]) cylinder(d = diam_piedino + 0.4, h = 0.6);
         // scritta sotto
         translate([con_programmatore ? 76 : pcb_larg / 2, pcb_alt / 2, quota_base - eps]) mirror([1, 0, 0])
             scritta("Z80 POCKET TRAINER - rev. B", con_programmatore ? 3.8 : 5);
@@ -493,49 +493,40 @@ module schedina_finta() {
     }
 }
 
-// ----------------------------- PIEDINI -------------------------------
-function pos_piedini() = [for (y = [ext0[1] + 12, ext1[1] - 12]) for (x = [ext0[0] + 12, ext1[0] - 12]) [x, y]];
-distanza_piedini = (ext1[1] - 12) - (ext0[1] + 12);   // da centro a centro, davanti-dietro
-function altezza_piedino(dietro) = piedino_davanti + (dietro ? distanza_piedini * tan(inclinazione) : 0);
-// Davanti: due piedini tondi bassi. Dietro: una barra larga quanto il case che da' l'inclinazione.
-// Entrambi hanno i perni da 0,9 mm che entrano nelle sedi del fondo (si incollano) e la faccia
-// d'appoggio inclinata, che sta piatta sul tavolo; sotto ci sono gli incavi per i gommini adesivi.
-x_piedini = [ext0[0] + 12, ext1[0] - 12];
-y_davanti = ext0[1] + 12;
-y_dietro = ext1[1] - 12;
-barra_prof = 14;
-module piedino_davanti() {
-    h = altezza_piedino(false);
-    difference() {
-        union() {
-            cylinder(d = diam_piedino, h = 0.9);
-            translate([0, 0, -h]) cylinder(d1 = diam_piedino + 2, d2 = diam_piedino + 1, h = h, $fn = 64);
-        }
-        taglio_appoggio(h);
-        translate([0, 0, -h]) rotate([-inclinazione, 0, 0]) translate([0, 0, -eps]) cylinder(d = 8.4, h = 0.6);
-    }
+// ----------------------------- FORMA DEL FONDO ----------------------
+// Il fondo e' un "guscio" con i bordi in basso arrotondati: raggio diverso per lato.
+// rientro(r, h) = di quanto il bordo esterno rientra all'altezza h sopra l'appoggio.
+// Sotto il punto in cui la curva e' a 45 gradi diventa uno smusso dritto a 45 gradi: cosi' il fondo,
+// stampato col pavimento sul piatto, non ha sbalzi e non servono supporti.
+function rientro(r, h) = h >= r ? 0 : h < 0.2929 * r ? 0.5858 * r - h : r - sqrt(r * r - (r - h) * (r - h));
+// stesso arrotondamento visto dall'interno (parete di spessore costante)
+function rientro_int(r, h) = h >= r ? parete : r - sqrt(max(0, (r - parete) * (r - parete) - (r - h) * (r - h)));
+module fetta_fondo(z, interna = false) {
+    h = z - quota_base;
+    il = interna ? rientro_int(raggio_fondo_lati, h) : rientro(raggio_fondo_lati, h);
+    ib = interna ? rientro_int(raggio_fondo_dietro, h) : rientro(raggio_fondo_dietro, h);
+    iff = interna ? rientro_int(raggio_fondo_davanti, h) : rientro(raggio_fondo_davanti, h);
+    // in alto: piccolo smusso del solco tra coperchio e fondo
+    is = interna ? 0 : max(0, solco - (0 - z));
+    p0 = [ext0[0] + max(il, is), ext0[1] + max(iff, is)];
+    p1 = [ext1[0] - max(il, is), ext1[1] - max(ib, is)];
+    rc = interna ? raggio_angoli_interno : max(0.5, raggio_angoli - is);
+    translate([0, 0, z]) linear_extrude(eps) rett_arrotondato(p0, p1, min(rc, (p1[0] - p0[0]) / 2 - eps, (p1[1] - p0[1]) / 2 - eps));
 }
-module barra_dietro() {
-    h = altezza_piedino(true); x0 = ext0[0] + 5; x1 = ext1[0] - 5;
-    difference() {
-        union() {
-            for (x = x_piedini) translate([x, y_dietro, 0]) cylinder(d = diam_piedino, h = 0.9);
-            // corpo con gli angoli arrotondati
-            translate([0, 0, -h]) hull() for (x = [x0 + 4, x1 - 4], y = [y_dietro - barra_prof / 2 + 4, y_dietro + barra_prof / 2 - 4])
-                translate([x, y, 0]) cylinder(r = 4, h = h, $fn = 40);
-        }
-        translate([0, y_dietro, 0]) taglio_appoggio(h);
-        for (x = x_piedini) translate([x, y_dietro, -h]) rotate([-inclinazione, 0, 0]) translate([0, 0, -eps]) cylinder(d = 8.4, h = 0.6);
-    }
+function quote_fondo(z0, z1) = let(rm = max(raggio_fondo_lati, raggio_fondo_dietro, raggio_fondo_davanti))
+    concat([for (i = [0 : 16]) z0 + rm * (1 - cos(90 * i / 16))], [z1]);
+module guscio_fondo() hull() {
+    for (z = quote_fondo(quota_base, -solco)) if (z <= -solco) fetta_fondo(z);
+    fetta_fondo(-eps);
 }
-// toglie tutto quello che sta sotto il piano del tavolo (inclinato rispetto al case)
-module taglio_appoggio(h) translate([0, 0, -h]) rotate([-inclinazione, 0, 0]) translate([-200, -20, -40]) cube([400, 40, 40]);
-
-module piedini_per_stampa() {
-    // piedini davanti capovolti (perno sul piatto); la barra appoggiata sul suo fianco posteriore
-    for (i = [0 : 1]) translate([i * 18, -14, 0.9]) rotate([180, 0, 0]) piedino_davanti();
-    translate([0, 0, 0]) rotate([-90, 0, 0]) translate([0, -(y_dietro + barra_prof / 2), 0]) barra_dietro();
+module cavita_fondo() hull() {
+    for (z = quote_fondo(quota_base, 1)) if (z >= quota_pavimento) fetta_fondo(z, true);
+    fetta_fondo(quota_pavimento, true);
+    fetta_fondo(1, true);
 }
+// gommini: nella parte piatta sotto il fondo
+function pos_piedini() = [for (y = [ext0[1] + raggio_fondo_davanti + 8, ext1[1] - raggio_fondo_dietro - 8])
+    for (x = [ext0[0] + raggio_fondo_lati + 8, ext1[0] - raggio_fondo_lati - 8]) [x, y]];
 
 // ----------------------------- TASTI ---------------------------------
 module cappuccio(scritta_tasto, sporgenza) {
@@ -647,33 +638,23 @@ module powerbank_finto() {
 module taglio() intersection() { children(); translate([-50, -50, -50]) cube([300, (display[0][1] + display[0][3]) / 2 + 50, 150]); }
 
 // ----------------------------- SCELTA PARTE --------------------------
-module piedini_montati() color([0.2, 0.2, 0.22]) translate([0, 0, quota_base]) {
-    for (x = x_piedini) translate([x, y_davanti, 0]) piedino_davanti();
-    barra_dietro();
-}
 module tasti_montati() for (t = tasti) color(e_comando(t) ? colore_comandi : colore_cifre)
     translate([t[0], t[1], 0]) cappuccio(t[2], sporgenza_di(t));
 colore_cifre = [0.92, 0.55, 0.12];
 colore_comandi = [0.25, 0.25, 0.28];
 
 if (parte == "tutto") {
-    // appoggiato sui piedini: inclinato verso chi lo usa
-    translate([0, 0, altezza_piedino(false) - quota_base])
-    translate([0, ext0[1] + 12, 0]) rotate([inclinazione, 0, 0]) translate([0, -(ext0[1] + 12), 0]) {
     color([0.93, 0.93, 0.9]) coperchio();
     color([0.35, 0.35, 0.38]) fondo();
-    piedini_montati();
     tasti_montati();
     if (mostra_pcb) pcb_finta();
     if (con_programmatore && mostra_pcb) schedina_finta();
     if (con_programmatore) color([0.25, 0.25, 0.28]) sportellino();
     if (con_powerbank && mostra_pcb) powerbank_finto();
     if (con_batteria && mostra_pcb) batteria_finta();
-    }
 } else if (parte == "esploso") {
     translate([0, 0, 45]) color([0.93, 0.93, 0.9]) coperchio();
     translate([0, 0, 25]) tasti_montati();
-    translate([0, 0, -38]) piedini_montati();
     translate([0, 0, -25]) color([0.35, 0.35, 0.38]) fondo();
     if (con_programmatore) translate([0, 0, -45]) color([0.25, 0.25, 0.28]) sportellino();
     if (mostra_pcb) pcb_finta();
@@ -699,8 +680,7 @@ if (parte == "tutto") {
     tasti_per_stampa("cifre");
 } else if (parte == "tasti_comandi") {
     tasti_per_stampa("comandi");
-} else if (parte == "piedini") {
-    piedini_per_stampa();
+
 } else if (parte == "prova") {
     prova();
 }
