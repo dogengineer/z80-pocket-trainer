@@ -15,3 +15,4 @@ fp-info-cache
 production/
 *.rpt
 sim/spice/*.dat
+__pycache__/

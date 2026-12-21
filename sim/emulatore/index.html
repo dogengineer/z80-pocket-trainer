@@ -90,6 +90,73 @@ main{display:flex;flex-direction:column;gap:14px}main>section.info,main>section.
 @media(max-width:860px){.statiwrap{grid-template-columns:minmax(0,1fr)}}
 .statidx{display:grid;gap:14px}
 .diawrap{overflow-x:auto;margin-top:6px}
+/* scheda «Circuito scheda»: schema elettrico e scheda vera, con i componenti da toccare */
+.circwrap{max-width:1560px;margin:0 auto;padding:14px max(16px,3vw) 40px;display:grid;gap:14px}
+.circwrap[hidden]{display:none!important}
+.cibar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg button{appearance:none;border:0;background:none;color:var(--ink);font:600 14px "Red Hat Text",sans-serif;padding:8px 14px;border-radius:999px;cursor:pointer;min-height:38px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.cicerca{position:relative;flex:1;max-width:420px;min-width:220px}
+.cicerca input{padding-left:36px;border-radius:999px;background:var(--card);font-family:"Red Hat Text",sans-serif}
+.cicerca::before{content:"";position:absolute;left:13px;top:50%;width:11px;height:11px;border:2px solid var(--mut);border-radius:50%;transform:translateY(-62%)}
+.cicerca::after{content:"";position:absolute;left:25px;top:58%;width:6px;height:2px;background:var(--mut);transform:rotate(45deg)}
+.cigrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+.civ{padding:10px 10px 8px;display:flex;flex-direction:column;gap:6px}
+.civ h2{margin:0;font-size:17px}
+.cihead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 0}
+.cihead small{color:var(--mut);font:13px "Red Hat Text",sans-serif;font-weight:400;margin-left:6px}
+.cizoom{display:flex;gap:4px}
+.cizoom button{appearance:none;width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 18px/1 "Red Hat Text",sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
+.cipan{position:relative;overflow:hidden;height:clamp(340px,62vh,760px);border-radius:9px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;outline:none}
+.cipan.trascina{cursor:grabbing}
+.cipan.foglio{background:#fdfdfb;border:1px solid var(--line)}
+.cipan.pcbv{background:radial-gradient(ellipse at 50% 35%,light-dark(#f1f4f6,#26313c),light-dark(#c9d1d8,#0e1318))}
+.cicont{position:absolute;left:0;top:0;transform-origin:0 0}
+.cicont img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+.pcbv .cicont img{filter:drop-shadow(0 6px 10px #0006)}
+.cicont svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cicont .hit{fill:transparent;stroke:none;cursor:pointer}
+.cicont .hit:hover,.cicont .hit.sopra{fill:#e0115f14;stroke:#e0115f;stroke-width:1.5;stroke-dasharray:5 3}
+.cicont .scuro{fill:#0b0f0d;opacity:0;transition:opacity .25s;pointer-events:none}
+.foglio .cicont .scuro{fill:#fdfdfb}
+.cicont.sel .scuro{opacity:.5}.foglio .cicont.sel .scuro{opacity:.62}
+.cicont .scelto{fill:none;stroke:#e0115f;stroke-width:3;pointer-events:none;filter:drop-shadow(0 0 4px #e0115f99)}
+.ciaiuto{font-size:13px;color:var(--mut);margin:0 4px}
+.cifum{position:absolute;pointer-events:none;background:#17201cee;color:#fff;font:600 13px "Red Hat Text",sans-serif;padding:5px 9px;border-radius:7px;white-space:nowrap;transform:translate(-50%,-140%);z-index:2;display:none}
+.cifum b{font-family:"Red Hat Mono",monospace;color:#ffb3cf;margin-right:6px}
+.ciinfo{min-height:120px}
+.cititolo{display:flex;gap:12px;align-items:flex-start}
+.ciref{flex:none;font:700 17px "Red Hat Mono",monospace;background:var(--acc);color:#fff;border-radius:8px;padding:4px 10px;min-width:3.2em;text-align:center}
+.cititolo h2{margin:2px 0 2px}
+.cimeta{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.cimeta span{font:13px "Red Hat Text",sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--mut)}
+.cimeta b{color:var(--ink);font-weight:600}
+.citesto p{margin:10px 0 0;max-width:75ch}
+.cinav{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.cinav .vai{display:none}
+.cilista h2{display:flex;justify-content:space-between;align-items:baseline}
+.cilista h2 small{font:13px "Red Hat Text",sans-serif;color:var(--mut)}
+.cigruppo{margin:10px 0 0}
+.cigruppo h3{font:700 12px "Red Hat Text",sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 6px}
+.cichips{display:flex;flex-wrap:wrap;gap:6px}
+.cichips button{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:5px 9px;font:600 13px "Red Hat Mono",monospace;cursor:pointer;min-height:34px}
+.cichips button:hover{border-color:var(--acc)}
+.cichips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.cichips button span{font:400 12px "Red Hat Text",sans-serif;color:var(--mut);margin-left:5px}
+.cichips button[aria-pressed=true] span{color:#ffe0ec}
+.cilegg ul{margin:6px 0 0;padding-left:1.2em;font-size:14px}.cilegg li{margin:0 0 5px}
+.cilegg summary{cursor:pointer;font-weight:600;font-size:14px}
+.cinulla{color:var(--mut);font-size:14px;margin:8px 0 0}
+@media(max-width:1000px){.cigrid{grid-template-columns:minmax(0,1fr)}
+  .cigrid.solo-schema #ciVScheda,.cigrid.solo-scheda #ciVSchema{display:none}
+  .cinav .vai{display:inline-flex;align-items:center}
+  .cipan{height:min(58vh,560px)}.cipan.pcbv{height:auto;aspect-ratio:var(--ar,1.2);max-height:70vh}
+  #ciVista{display:inline-flex}}
+@media(min-width:1001px){#ciVista{display:none}}
+@media(max-width:860px){.tabs{justify-content:safe center;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:none}}
+@media(max-width:520px){nav.tabs{gap:4px;padding-inline:6px}nav.tabs button{font-size:12.5px;padding:8px 9px}.cicerca{max-width:none;flex-basis:100%}.seg button{padding:8px 11px;font-size:13px}}
+
 .statisvg{display:block;width:100%;min-width:640px;height:auto}
 .statisvg{--on:light-dark(#2f6fd6,#6fa4ff);--att:light-dark(#16804f,#3ccf8a);--run:light-dark(#8a4fd1,#b98cff);--halt:light-dark(#d12f2f,#ff6b6b);--gr:light-dark(#dfe3de,#26302b)}
 .statisvg .griglia{fill:var(--gr)}
@@ -380,6 +447,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
   <button role="tab" id="tabEmu" aria-selected="true" aria-controls="vistaEmu">Emulatore</button>
   <button role="tab" id="tabStati" aria-selected="false" aria-controls="stati">Macchina a stati</button>
   <button role="tab" id="tabFw" aria-selected="false" aria-controls="firmware">Firmware</button>
+  <button role="tab" id="tabCirc" aria-selected="false" aria-controls="circuito">Circuito scheda</button>
 </nav>
 <main id="vistaEmu">
 <section class="info">
@@ -834,6 +902,35 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 
       </div>
     </div>
+  </div>
+</section>
+<section class="circwrap" id="circuito" hidden>
+  <div class="cibar">
+    <div class="seg" id="ciSchede" role="group" aria-label="Quale scheda"></div>
+    <div class="seg" id="ciVista" role="group" aria-label="Cosa guardare"><button aria-pressed="true" data-v="scheda">Scheda</button><button aria-pressed="false" data-v="schema">Schema</button></div>
+    <label class="cicerca" aria-label="Cerca un componente"><input type="search" id="ciCerca" placeholder="Cerca: U1, quarzo, RESET, EEPROM…" autocomplete="off"></label>
+  </div>
+  <div class="cigrid solo-scheda" id="ciGrid">
+    <div class="card civ" id="ciVSchema">
+      <div class="cihead"><h2>Schema elettrico</h2><div class="cizoom"><button data-z="-1" aria-label="Rimpicciolisci">−</button><button data-z="1" aria-label="Ingrandisci">+</button><button data-z="0" aria-label="Mostra tutto">⤢</button></div></div>
+      <div class="cipan foglio" id="ciSchema" tabindex="0" aria-label="Schema elettrico: tocca un componente"></div>
+      <p class="ciaiuto">Trascina per spostarti, rotellina o due dita per ingrandire, tocca un componente per sapere cos'è.</p>
+      <details class="cilegg"><summary>Come si legge uno schema elettrico</summary><ul>
+        <li>Ogni <b>riquadro</b> o simbolo è un componente; accanto c'è la sua sigla (U1, R5, C3…) e il valore.</li>
+        <li>Le <b>linee verdi</b> sono fili: dove si incrociano con un <b>pallino</b> sono collegati, senza pallino si scavalcano soltanto.</li>
+        <li>Le <b>scritte sui fili</b> (A0, D3, CLK…) sono etichette: due fili con lo stesso nome sono collegati anche se la linea non si vede, così il disegno resta pulito.</li>
+        <li><b>+5V</b> e il simbolo di <b>massa</b> (GND) sono l'alimentazione: tutti i +5V sono lo stesso filo, e così tutte le masse.</li>
+        <li>Una <b>barra sopra il nome</b> (come RD) vuol dire «attivo basso»: il segnale fa il suo lavoro quando è a 0 V.</li>
+        <li>I <b>numeri rossi</b> vicino ai piedini sono il numero del piedino sul chip vero; una <b>×</b> blu indica un piedino lasciato libero apposta.</li>
+      </ul></details>
+    </div>
+    <div class="card civ" id="ciVScheda">
+      <div class="cihead"><h2>La scheda <small id="ciLato"></small></h2><div class="cizoom"><button data-z="-1" aria-label="Rimpicciolisci">−</button><button data-z="1" aria-label="Ingrandisci">+</button><button data-z="0" aria-label="Mostra tutto">⤢</button></div></div>
+      <div class="cipan pcbv" id="ciScheda" tabindex="0" aria-label="Scheda: tocca un componente"></div>
+      <p class="ciaiuto">La stessa scheda che vedi nel visualizzatore 3D di KiCad, vista dall'alto. Tocca un pezzo per sapere cos'è.</p>
+    </div>
+    <div class="card ciinfo" id="ciInfo" aria-live="polite"></div>
+    <div class="card cilista"><h2>Tutti i componenti <small id="ciConta"></small></h2><div id="ciLista"></div></div>
   </div>
 </section>
 <script src="z80-emulator.js"></script>
@@ -3274,16 +3371,260 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   vistaEd(false); segna(); aggiornaScarica(); righeHTML(); riempiVai(); ricalcolaBp(); leggiFacile();
   if (telefono()) $("fwCome").open = false;
 }
+// scheda «Circuito scheda»: i dati (posizioni e spiegazioni) sono in circuito.js, creato da sim/circuito/crea_circuito.py
+{
+  const GRUPPI = [["U", "Integrati"], ["DS", "Display"], ["SW", "Tasti"], ["R", "Resistenze"], ["RN", "Reti di resistenze"], ["C", "Condensatori"],
+    ["D", "Diodi"], ["L", "LED"], ["Y", "Quarzo"], ["F", "Fusibile"], ["J", "Connettori"], ["JP", "Ponticelli"], ["H", "Fori di fissaggio"]];
+  const pref = r => r.replace(/\d.*$/, "");
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.append(e); return e; };
+  let D = null, scheda = "principale", scelto = null, vSchema = null, vScheda = null, pronto = false;
+
+  // un riquadro che si sposta e si ingrandisce (dito, mouse, rotellina, tasti)
+  class Vista {
+    constructor(pan, src, W, H, vb, maxPx) {
+      this.pan = pan; this.W = W; this.H = H; this.maxPx = maxPx; this.k = 1; this.x = 0; this.y = 0;
+      pan.replaceChildren();
+      this.c = document.createElement("div"); this.c.className = "cicont";
+      const img = new Image(); img.src = src; img.alt = ""; img.decoding = "async"; img.draggable = false;
+      this.svg = el("svg", {viewBox: vb.join(" "), preserveAspectRatio: "none"});
+      this.c.append(img, this.svg); pan.append(this.c);
+      this.fum = document.createElement("div"); this.fum.className = "cifum"; pan.append(this.fum);
+      this.vb = vb; this.anim = 0;
+      this.gesti();
+    }
+    get pw() { return this.pan.clientWidth; } get ph() { return this.pan.clientHeight; }
+    minK() { return Math.min(this.pw / this.W, this.ph / this.H) * 0.96; }
+    limita() {
+      const k = this.k, w = this.W * k, h = this.H * k, pw = this.pw, ph = this.ph;
+      this.x = w <= pw ? (pw - w) / 2 : Math.min(pw * 0.25, Math.max(pw * 0.75 - w, this.x));
+      this.y = h <= ph ? (ph - h) / 2 : Math.min(ph * 0.25, Math.max(ph * 0.75 - h, this.y));
+    }
+    metti() {
+      this.limita();
+      this.c.style.width = this.W * this.k + "px"; this.c.style.height = this.H * this.k + "px";
+      this.c.style.transform = `translate(${this.x}px,${this.y}px)`;
+    }
+    tutto() { cancelAnimationFrame(this.anim); this.k = this.minK(); this.metti(); }
+    zoom(f, px = this.pw / 2, py = this.ph / 2) {
+      cancelAnimationFrame(this.anim);
+      const k2 = Math.max(this.minK(), Math.min(this.maxPx, this.k * f));
+      this.x = px - (px - this.x) * k2 / this.k; this.y = py - (py - this.y) * k2 / this.k; this.k = k2; this.metti();
+    }
+    // centra un rettangolo (in unità del disegno) con un'animazione breve
+    mostra(r, lento = true) {
+      const [bx, by, bw, bh] = r, pw = this.pw, ph = this.ph;
+      if (!pw) return;
+      let k2 = Math.min(pw / bw * 0.42, ph / bh * 0.42, Math.max(pw / bw, ph / bh) * 0.2);
+      k2 = Math.max(k2, this.minK() * 1.6);
+      k2 = Math.max(this.minK(), Math.min(this.maxPx * 0.75, k2));
+      const x2 = pw / 2 - (bx + bw / 2 - this.vb[0]) * k2, y2 = ph / 2 - (by + bh / 2 - this.vb[1]) * k2;
+      const a = {k: this.k, x: this.x, y: this.y}, t0 = performance.now(), T = lento && !matchMedia("(prefers-reduced-motion: reduce)").matches ? 380 : 0;
+      cancelAnimationFrame(this.anim);
+      const passo = t => {
+        const u = T ? Math.min(1, (t - t0) / T) : 1, e = 1 - Math.pow(1 - u, 3);
+        this.k = a.k + (k2 - a.k) * e; this.x = a.x + (x2 - a.x) * e; this.y = a.y + (y2 - a.y) * e; this.metti();
+        if (u < 1) this.anim = requestAnimationFrame(passo);
+      };
+      this.anim = requestAnimationFrame(passo);
+    }
+    gesti() {
+      const pan = this.pan, punti = new Map();
+      let inizio = null, mosso = false, dist0 = 0, k0 = 1;
+      pan.addEventListener("wheel", e => { e.preventDefault(); const r = pan.getBoundingClientRect(); this.zoom(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0025)), e.clientX - r.left, e.clientY - r.top); }, {passive: false});
+      pan.addEventListener("pointerdown", e => {
+        if (e.button > 0) return;
+        cancelAnimationFrame(this.anim);
+        punti.set(e.pointerId, [e.clientX, e.clientY]);
+        if (punti.size === 1) { inizio = [e.clientX, e.clientY, this.x, this.y]; mosso = false; }
+        if (punti.size === 2) { const [p, q] = [...punti.values()]; dist0 = Math.hypot(p[0] - q[0], p[1] - q[1]); k0 = this.k; mosso = true; }
+      });
+      pan.addEventListener("pointermove", e => {
+        if (!punti.has(e.pointerId)) return;
+        punti.set(e.pointerId, [e.clientX, e.clientY]);
+        if (punti.size === 1 && inizio) {
+          const dx = e.clientX - inizio[0], dy = e.clientY - inizio[1];
+          if (!mosso && Math.hypot(dx, dy) > 6) { mosso = true; pan.classList.add("trascina"); try { pan.setPointerCapture(e.pointerId); } catch {} this.nascondiFum(); }
+          if (mosso) { this.x = inizio[2] + dx; this.y = inizio[3] + dy; this.metti(); }
+        } else if (punti.size === 2) {
+          const [p, q] = [...punti.values()], r = pan.getBoundingClientRect();
+          const d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+          this.zoom(k0 * d / dist0 / this.k, (p[0] + q[0]) / 2 - r.left, (p[1] + q[1]) / 2 - r.top);
+        }
+      });
+      const fine = e => {
+        if (!punti.has(e.pointerId)) return;
+        punti.delete(e.pointerId);
+        if (punti.size === 0) {
+          pan.classList.remove("trascina");
+          if (!mosso && e.type === "pointerup") { const h = document.elementFromPoint(e.clientX, e.clientY); if (h && h.dataset && h.dataset.r) scegli(h.dataset.r, {da: this}); }
+          inizio = null;
+        } else if (punti.size === 1) { const [p] = punti.values(); inizio = [p[0], p[1], this.x, this.y]; }
+      };
+      pan.addEventListener("pointerup", fine); pan.addEventListener("pointercancel", fine);
+      pan.addEventListener("pointerover", e => { if (e.pointerType === "mouse" && e.target.dataset.r && !punti.size) this.mostraFum(e.target.dataset.r, e); });
+      pan.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && !punti.size) { if (e.target.dataset.r) this.mostraFum(e.target.dataset.r, e); else this.nascondiFum(); } });
+      pan.addEventListener("pointerleave", () => this.nascondiFum());
+      pan.addEventListener("keydown", e => {
+        const m = {ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40]}[e.key];
+        if (m) { e.preventDefault(); this.x += m[0]; this.y += m[1]; this.metti(); }
+        else if (e.key === "+" || e.key === "=") this.zoom(1.3); else if (e.key === "-") this.zoom(1 / 1.3); else if (e.key === "0") this.tutto();
+      });
+      new ResizeObserver(() => { if (this.pw) { if (!this.visto) { this.visto = true; this.tutto(); if (scelto) evidenzia(); } else this.metti(); } }).observe(pan);
+    }
+    mostraFum(r, e) {
+      const c = comp(r); if (!c) return;
+      const b = this.pan.getBoundingClientRect();
+      this.fum.innerHTML = `<b>${r}</b>${c.t.split(" (")[0]}`;
+      this.fum.style.display = "block"; this.fum.style.left = Math.max(this.fum.offsetWidth / 2 + 4, Math.min(b.width - this.fum.offsetWidth / 2 - 4, e.clientX - b.left)) + "px"; this.fum.style.top = e.clientY - b.top + "px";
+    }
+    nascondiFum() { this.fum.style.display = "none"; }
+    // rettangoli da toccare (i più piccoli sopra) + velo scuro con il buco sul componente scelto
+    riquadri(lista) {
+      this.svg.replaceChildren();
+      this.velo = el("path", {class: "scuro", "fill-rule": "evenodd"}, this.svg);
+      const tutti = [];
+      for (const c of lista) for (const r of c.rr) tutti.push([r, c.r]);
+      tutti.sort((a, b) => b[0][2] * b[0][3] - a[0][2] * a[0][3]);
+      this.hit = new Map();
+      for (const [r, ref] of tutti) {
+        const h = el("rect", {class: "hit", x: r[0], y: r[1], width: r[2], height: r[3], rx: Math.min(r[2], r[3]) * 0.08, "vector-effect": "non-scaling-stroke", "data-r": ref}, this.svg);
+        if (!this.hit.has(ref)) this.hit.set(ref, []);
+        this.hit.get(ref).push(h);
+      }
+      this.cornice = el("g", {}, this.svg);
+    }
+    segna(rr) {
+      const [x, y, w, h] = this.vb;
+      let d = `M${x - w} ${y - h}h${w * 3}v${h * 3}h${-w * 3}z`;
+      this.cornice.replaceChildren();
+      for (const r of rr || []) {
+        const m = Math.max(r[2], r[3]) * 0.06;
+        d += `M${r[0] - m} ${r[1] - m}v${r[3] + 2 * m}h${r[2] + 2 * m}v${-r[3] - 2 * m}z`;
+        el("rect", {class: "scelto", x: r[0] - m, y: r[1] - m, width: r[2] + 2 * m, height: r[3] + 2 * m, rx: 1.2 * m + 0.5, "vector-effect": "non-scaling-stroke"}, this.cornice);
+      }
+      this.velo.setAttribute("d", d);
+      this.c.classList.toggle("sel", !!(rr && rr.length));
+    }
+  }
+
+  const comp = r => D && D[scheda].comp.find(c => c.r === r);
+  const unisci = rr => { const x0 = Math.min(...rr.map(r => r[0])), y0 = Math.min(...rr.map(r => r[1])); return [x0, y0, Math.max(...rr.map(r => r[0] + r[2])) - x0, Math.max(...rr.map(r => r[1] + r[3])) - y0]; };
+  const esc = t => t.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"})[c]);
+
+  function evidenzia(lento) {
+    const c = scelto && comp(scelto);
+    vSchema.segna(c ? c.s : null); vScheda.segna(c ? [c.p] : null);
+    if (c) {
+      if (c.s.length) vSchema.mostra(c.s[0], lento);
+      vScheda.mostra(c.p, lento);
+    }
+  }
+  function info() {
+    const box = $("ciInfo"), lista = D[scheda].comp, c = scelto && comp(scelto);
+    if (!c) {
+      box.innerHTML = `<h2>Tocca un componente</h2><p class="hint" style="margin-top:0">Qui sopra hai lo <b>schema elettrico</b> (il disegno dei collegamenti) e la <b>scheda vera</b> con tutti i pezzi montati. Tocca un componente in uno dei due, oppure sceglilo dall'elenco o cercalo per nome: si illumina in tutti e due i disegni e qui trovi cos'è e cosa fa.</p>
+        <div class="cinav">${["U1", "U2", "Y1", "U3"].map(comp).filter(Boolean).slice(0, 3).map(c => `<button class="b" data-r="${c.r}">${c.r} · ${esc(corto(c))}</button>`).join("")}</div>`;
+      return;
+    }
+    const i = lista.indexOf(c), prec = lista[(i - 1 + lista.length) % lista.length], succ = lista[(i + 1) % lista.length];
+    const tit = c.t.match(/^(.*?)(?: \((.*)\))?$/);
+    box.innerHTML = `<div class="cititolo"><span class="ciref">${c.r}</span><div><h2>${esc(tit[1])}</h2>${tit[2] ? `<div class="hint" style="margin:0">${esc(tit[2])}</div>` : ""}</div></div>
+      <div class="cimeta"><span>Valore <b>${esc(c.v)}</b></span><span>Lato <b>${c.l === "B" ? "sotto" : "sopra"}</b></span><span>Impronta <b>${esc(c.f.replace(/_/g, " "))}</b></span></div>
+      <div class="citesto">${c.d.split(/\n\n/).map(p => `<p>${esc(p)}</p>`).join("")}</div>
+      <div class="cinav"><button class="b" data-r="${prec.r}">‹ ${prec.r}</button><button class="b" data-r="${succ.r}">${succ.r} ›</button>
+        <button class="b vai" data-vai="schema">Vedi nello schema</button><button class="b vai" data-vai="scheda">Vedi sulla scheda</button><button class="b" data-r="">Togli selezione</button></div>`;
+  }
+  function elenco() {
+    const q = $("ciCerca").value.trim().toLowerCase(), lista = D[scheda].comp;
+    const ok = c => !q || c.r.toLowerCase() === q || (q.length > 1 && (c.r.toLowerCase().startsWith(q) || (c.t + " " + c.v + " " + c.d).toLowerCase().includes(q)));
+    let n = 0, h = "";
+    const usati = new Set();
+    for (const [p, nome] of GRUPPI) {
+      const cc = lista.filter(c => pref(c.r) === p && ok(c));
+      cc.forEach(c => usati.add(c.r));
+      if (!cc.length) continue; n += cc.length;
+      h += `<div class="cigruppo"><h3>${nome}</h3><div class="cichips">${cc.map(c => `<button data-r="${c.r}" aria-pressed="${c.r === scelto}" title="${esc(c.t)}">${c.r}${p === "SW" || p === "U" || p === "J" ? `<span>${esc(corto(c))}</span>` : ""}</button>`).join("")}</div></div>`;
+    }
+    const altri = lista.filter(c => !usati.has(c.r) && ok(c));
+    if (altri.length) { n += altri.length; h += `<div class="cigruppo"><h3>Altri</h3><div class="cichips">${altri.map(c => `<button data-r="${c.r}" aria-pressed="${c.r === scelto}" title="${esc(c.t)}">${c.r}</button>`).join("")}</div></div>`; }
+    $("ciLista").innerHTML = h || `<p class="cinulla">Nessun componente corrisponde a «${esc(q)}».</p>`;
+    $("ciConta").textContent = q ? `${n} di ${lista.length}` : `${lista.length}`;
+    return n;
+  }
+  const corto = c => { const t = c.t.split(" (")[0].split(":")[0].replace(/^(Tasto|Pulsante) /, ""); return t.length > 22 ? t.slice(0, 21) + "…" : t; };
+
+  function scegli(r, o = {}) {
+    scelto = r && comp(r) ? r : null;
+    for (const b of $("ciLista").querySelectorAll("button[data-r]")) b.setAttribute("aria-pressed", b.dataset.r === scelto);
+    info(); evidenzia(true);
+    try { localStorage.setItem("z80pt-circ", JSON.stringify({s: scheda, r: scelto})); } catch {}
+    if (scelto && o.da === undefined && o.scorri) $("ciGrid").scrollIntoView({behavior: "smooth", block: "start"});
+  }
+  function vista(v) {
+    $("ciGrid").classList.toggle("solo-schema", v === "schema"); $("ciGrid").classList.toggle("solo-scheda", v === "scheda");
+    for (const b of $("ciVista").children) b.setAttribute("aria-pressed", b.dataset.v === v);
+    requestAnimationFrame(() => evidenzia(false));
+  }
+  function apriScheda(id) {
+    scheda = id; const S = D[id];
+    for (const b of $("ciSchede").children) b.setAttribute("aria-pressed", b.dataset.s === id);
+    const vb = S.schema.vb;
+    vSchema = new Vista($("ciSchema"), S.schema.src, vb[2], vb[3], vb, 40);
+    $("ciScheda").style.setProperty("--ar", (S.scheda.w / S.scheda.h).toFixed(3));
+    vScheda = new Vista($("ciScheda"), S.scheda.src, S.scheda.w, S.scheda.h, [0, 0, S.scheda.w, S.scheda.h], 2.5);
+    vSchema.riquadri(S.comp.map(c => ({r: c.r, rr: c.s})));
+    vScheda.riquadri(S.comp.map(c => ({r: c.r, rr: [c.p]})));
+    $("ciLato").textContent = S.scheda.sotto ? "· vista da sotto" : "· vista dall'alto";
+    $("ciScheda").nextElementSibling.textContent = S.scheda.sotto
+      ? "La schedina vista da sotto, come la vedi aprendo lo sportellino del case: i chip guardano verso il basso. Tocca un pezzo per sapere cos'è."
+      : "La stessa scheda che vedi nel visualizzatore 3D di KiCad, vista dall'alto. Tocca un pezzo per sapere cos'è.";
+    $("ciCerca").value = ""; elenco();
+    scelto = null; info();
+  }
+  function avvia() {
+    D = window.CIRCUITO;
+    $("ciSchede").innerHTML = Object.entries(D).map(([k, v]) => `<button data-s="${k}" aria-pressed="false">${v.nome}</button>`).join("");
+    $("ciSchede").addEventListener("click", e => { const b = e.target.closest("button[data-s]"); if (b && b.dataset.s !== scheda) { apriScheda(b.dataset.s); try { localStorage.setItem("z80pt-circ", JSON.stringify({s: scheda, r: null})); } catch {} } });
+    $("ciVista").addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if (b) vista(b.dataset.v); });
+    $("ciCerca").addEventListener("input", () => { const n = elenco(); const q = $("ciCerca").value.trim(); if (n === 1 && q.length > 1) { const b = $("ciLista").querySelector("button[data-r]"); if (b && b.dataset.r !== scelto) scegli(b.dataset.r); } });
+    $("ciCerca").addEventListener("keydown", e => { if (e.key === "Enter") { const b = $("ciLista").querySelector("button[data-r]"); if (b) scegli(b.dataset.r); } });
+    $("ciLista").addEventListener("click", e => { const b = e.target.closest("button[data-r]"); if (b) scegli(b.dataset.r, {scorri: true}); });
+    $("ciInfo").addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.vai) { vista(b.dataset.vai); $("ciGrid").scrollIntoView({behavior: "smooth", block: "start"}); }
+      else if ("r" in b.dataset) scegli(b.dataset.r);
+    });
+    for (const [pan, v] of [["ciSchema", () => vSchema], ["ciScheda", () => vScheda]])
+      $(pan).previousElementSibling.querySelector(".cizoom").addEventListener("click", e => { const z = e.target.closest("button"); if (!z) return; const z0 = +z.dataset.z; if (!z0) v().tutto(); else v().zoom(z0 > 0 ? 1.5 : 1 / 1.5); });
+    let st = {};
+    try { st = JSON.parse(localStorage.getItem("z80pt-circ") || "{}") || {}; } catch {}
+    apriScheda(D[st.s] ? st.s : Object.keys(D)[0]);
+    if (st.r && comp(st.r)) { scelto = st.r; info(); elenco(); }
+    pronto = true;
+  }
+  window.circuitoMostrato = () => {
+    if (pronto || window.circuitoCarica) return;
+    if (window.CIRCUITO) { avvia(); return; }
+    window.circuitoCarica = true;
+    $("ciInfo").innerHTML = `<p class="hint" style="margin:0">Carico lo schema e la scheda…</p>`;
+    const s = document.createElement("script"); s.src = "circuito.js";
+    s.onload = () => { window.circuitoCarica = false; avvia(); };
+    s.onerror = () => { window.circuitoCarica = false; $("ciInfo").innerHTML = `<p class="hint" style="margin:0">Non riesco a caricare circuito.js: ricarica la pagina.</p>`; };
+    document.head.append(s);
+  };
+}
 // schede in alto: emulatore, macchina a stati e firmware condividono la stessa scheda (display e tasti)
 {
   const pcb = document.querySelector(".pcb"), posto = document.createComment("pcb");
   pcb.before(posto);
-  const V = {emu: ["tabEmu", "vistaEmu"], stati: ["tabStati", "stati"], fw: ["tabFw", "firmware"]};
+  const V = {emu: ["tabEmu", "vistaEmu"], stati: ["tabStati", "stati"], fw: ["tabFw", "firmware"], circ: ["tabCirc", "circuito"]};
   window.mostraVista = v => {
     for (const [k, [b, p]] of Object.entries(V)) { $(b).setAttribute("aria-selected", k === v); $(p).hidden = k !== v; }
     if (v === "stati") $("statiScheda").prepend(pcb); else if (v === "fw") $("fwScheda").prepend(pcb); else posto.after(pcb);
     try { localStorage.setItem("z80pt-vista", v); } catch {}
     if (v === "fw") fwMostrata();
+    if (v === "circ") circuitoMostrato();
   };
   for (const k in V) $(V[k][0]).addEventListener("click", () => mostraVista(k));
   try { const v = localStorage.getItem("z80pt-vista"); if (V[v] && v !== "emu") mostraVista(v); } catch {}
