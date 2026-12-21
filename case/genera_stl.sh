@@ -5,14 +5,15 @@ set -e
 cd "$(dirname "$0")"
 python3 genera_quote.py
 mkdir -p stl render
-for p in coperchio fondo sportellino tasti prova; do
+for p in coperchio fondo sportellino tasti_cifre tasti_comandi piedini prova; do
     echo "STL: $p"
     xvfb-run -a openscad -D "parte=\"$p\"" -o "stl/$p.stl" case.scad
 done
 # immagini (su un PC senza schermo serve xvfb-run davanti a openscad)
 img() { xvfb-run -a openscad -o "render/$1.png" --imgsize=1600,1200 --colorscheme=Tomorrow -D "parte=\"$2\"" --camera=$3 case.scad; }
-img montato   tutto     60,50,-5,50,0,-25,300
+img montato   tutto     60,50,15,55,0,-25,320
 img esploso   esploso   60,50,10,62,0,-30,400
-img display   tutto     40,85,14,55,0,200,170
+img display   tutto     40,85,40,50,0,200,190
 img fondo     fondo     60,50,10,45,0,-25,280
+img fianco    tutto     60,50,20,90,0,90,280
 xvfb-run -a openscad -o render/dall_alto.png --imgsize=1600,1200 --colorscheme=Tomorrow -D 'parte="tutto"' --camera=60,50,0,0,0,0,300 --projection=o case.scad
