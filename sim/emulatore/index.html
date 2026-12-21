@@ -121,6 +121,34 @@ main{display:flex;flex-direction:column;gap:14px}main>section.info,main>section.
 .cicont .scuro{fill:#0b0f0d;opacity:0;transition:opacity .25s;pointer-events:none}
 .foglio .cicont .scuro{fill:#0b0f0d}
 .cicont.sel .scuro{opacity:.5}.foglio .cicont.sel .scuro{opacity:.4}
+.cicont .filo{fill:none;stroke:transparent;stroke-width:9px;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:pointer}
+.cicont .vfilo{fill:none;stroke:transparent;stroke-width:2.2px;vector-effect:non-scaling-stroke;pointer-events:none;stroke-linecap:round;stroke-linejoin:round}
+.cicont .vfilo.bus{stroke-width:3.6px}
+@media(hover:hover){.cicont .filo:hover{stroke:#ffd23f55}}
+.segnali .cicont .vfilo[data-l="1"]{stroke:#ff6159}
+.segnali .cicont .vfilo[data-l="0"]{stroke:#4d9bff}
+.segnali .cicont .vfilo[data-l="2"]{stroke:#ffd23f;stroke-dasharray:5 4}
+@media(prefers-reduced-motion:no-preference){.segnali .cicont .vfilo[data-l="2"]{animation:ciscorri .45s linear infinite}@keyframes ciscorri{to{stroke-dashoffset:-9}}}
+.cicont .vfilo.sel{stroke-width:3.4px;filter:drop-shadow(0 0 3px #ffd23fcc)}
+#ciSchema:not(.segnali) .cicont .vfilo.sel{stroke:#ffd23f}
+.cicont .vfilo.bus.sel{stroke-width:5px}
+.cicont.selfilo .scuro{opacity:.45}
+.cisegbtn[aria-pressed="true"]{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
+.cisegbtn{width:auto!important;padding:0 10px!important;font-size:13px!important}
+.cileg{display:flex;flex-wrap:wrap;gap:4px 14px;font:13px "Red Hat Text",sans-serif;color:var(--mut);margin:0 4px}
+.cileg i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.cileg[hidden]{display:none}
+.cianal{grid-column:1/-1;padding:12px 14px}
+.cianal[hidden]{display:none}
+.cianal h2{margin:0;font-size:17px}
+.cianal .scorre{overflow-x:auto;margin-top:8px}
+.cianal svg{min-width:760px;width:100%;height:auto;display:block;font:11px "Red Hat Mono",monospace}
+.cianal .riga{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.cireti{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cireti button{appearance:none;font:600 13px "Red Hat Mono",monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
+.cireti button span{font:400 12px "Red Hat Text",sans-serif;color:var(--mut);margin-left:6px}
+.cilivello{display:inline-block;font:700 13px "Red Hat Mono",monospace;border-radius:6px;padding:2px 8px;margin-left:6px}
+.ol{text-decoration:overline}
 .cicont .scelto{fill:none;stroke:#e0115f;stroke-width:3;pointer-events:none;filter:drop-shadow(0 0 4px #e0115f99)}
 .ciaiuto{font-size:13px;color:var(--mut);margin:0 4px}
 .cifum{position:absolute;pointer-events:none;background:#17201cee;color:#fff;font:600 13px "Red Hat Text",sans-serif;padding:5px 9px;border-radius:7px;white-space:nowrap;transform:translate(-50%,-140%);z-index:2;display:none}
@@ -609,6 +637,8 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
     <h3>In pratica</h3><div id="esPratica"></div>
     <h3>Il programma riga per riga</h3>
       <div style="overflow-x:auto"><table class="lst"><thead><tr><td>indirizzo</td><td>byte</td><td>istruzione</td><td>cosa fa</td></tr></thead><tbody id="esLst"></tbody></table></div>
+    <h3>I segnali sulla scheda</h3><div id="esSegTesto"></div>
+    <div class="row"><button class="b p" id="esSegnali">Guarda i segnali nello schema</button></div>
     </div>
       </details>
   </div>
@@ -914,12 +944,15 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
   </div>
   <div class="cigrid solo-scheda" id="ciGrid">
     <div class="card civ" id="ciVSchema">
-      <div class="cihead"><h2>Schema elettrico</h2><div class="cizoom"><button data-z="-1" aria-label="Rimpicciolisci">−</button><button data-z="1" aria-label="Ingrandisci">+</button><button data-z="0" aria-label="Mostra tutto">⤢</button></div></div>
+      <div class="cihead"><h2>Schema elettrico</h2><div class="cizoom"><button class="cisegbtn" id="ciSegnali" aria-pressed="false" title="Colora i fili con i segnali dello Z80 che sta lavorando nell'emulatore">Segnali dal vivo</button><button data-z="-1" aria-label="Rimpicciolisci">−</button><button data-z="1" aria-label="Ingrandisci">+</button><button data-z="0" aria-label="Mostra tutto">⤢</button></div></div>
       <div class="cipan foglio" id="ciSchema" tabindex="0" aria-label="Schema elettrico: tocca un componente"></div>
-      <p class="ciaiuto">Trascina per spostarti, rotellina o due dita per ingrandire, tocca un componente per sapere cos'è.</p>
+      <p class="cileg" id="ciLeg" hidden><span><i style="background:#ff6159"></i>1 (5 V)</span><span><i style="background:#4d9bff"></i>0 (0 V)</span><span><i style="background:repeating-linear-gradient(90deg,#ffd23f 0 5px,transparent 5px 9px)"></i>cambia di continuo</span><span id="ciLegNota"></span></p>
+      <p class="ciaiuto">Trascina per spostarti, rotellina o due dita per ingrandire, tocca un componente o un filo per sapere cos'è.</p>
       <details class="cilegg"><summary>Come si legge uno schema elettrico</summary><ul>
         <li>Ogni <b>riquadro</b> o simbolo è un componente; accanto c'è la sua sigla (U1, R5, C3…) e il valore.</li>
         <li>Le <b>linee verdi</b> sono fili: dove si incrociano con un <b>pallino</b> sono collegati, senza pallino si scavalcano soltanto.</li>
+        <li><b>Tocca un filo</b>: si illumina tutto il segnale, anche i pezzi lontani, e qui accanto leggi cos'è e quali piedini collega. Le <b>linee spesse</b> sono bus: tanti fili disegnati come uno solo.</li>
+        <li>Con <b>Segnali dal vivo</b> i fili si colorano con quello che sta facendo lo Z80 dell'emulatore: rosso = 1, blu = 0, giallo che scorre = cambia di continuo. Sotto compare l'analizzatore logico.</li>
         <li>Le <b>scritte sui fili</b> (A0, D3, CLK…) sono etichette: due fili con lo stesso nome sono collegati anche se la linea non si vede, così il disegno resta pulito.</li>
         <li><b>+5V</b> e il simbolo di <b>massa</b> (GND) sono l'alimentazione: tutti i +5V sono lo stesso filo, e così tutte le masse.</li>
         <li>Una <b>barra sopra il nome</b> (come RD) vuol dire «attivo basso»: il segnale fa il suo lavoro quando è a 0 V.</li>
@@ -932,6 +965,12 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
       <p class="ciaiuto">La stessa scheda che vedi nel visualizzatore 3D di KiCad, vista dall'alto. Tocca un pezzo per sapere cos'è.</p>
     </div>
     <div class="card ciinfo" id="ciInfo" aria-live="polite"></div>
+    <div class="card cianal" id="ciAnal" hidden>
+      <h2>Analizzatore logico: gli ultimi cicli di bus</h2>
+      <p class="hint" style="margin:4px 0 0">Come una sonda su ogni filo: il tempo scorre da sinistra a destra, in alto = 1 (5 V), in basso = 0. Ogni colonna è un ciclo di bus dello Z80, con i segnali che arrivano a memorie e porte. Un colpo di clock (T) dura 250 ns.</p>
+      <div class="scorre"><svg id="ciAnalSvg" role="img" aria-label="Forme d'onda dei segnali del bus"></svg></div>
+      <div class="riga"><button class="b" id="ciAnalFerma">Ferma l'immagine</button><button class="b" id="ciAnalVai" hidden>Fai girare l'emulatore</button><span class="hint" id="ciAnalStato" style="margin:0"></span></div>
+    </div>
     <div class="card cilista"><h2>Tutti i componenti <small id="ciConta"></small></h2><div id="ciLista"></div></div>
   </div>
 </section>
@@ -1685,7 +1724,16 @@ function giro(ora) {
 // --- esempi spiegati e guida passo passo (dati in ESEMPI, da sim/esempi/crea_esempi.py)
 $("esSel").innerHTML = ESEMPI.map((e, i) => `<option value="${i}"></option>`).join("");
 ESEMPI.forEach((e, i) => $("esSel").options[i].textContent = `${i+1}. ${e.titolo}`);
+// per ogni esempio: quale filo guardare nello schema mentre gira, e perché
+const ES_SEGNALI = {
+  aritm: ["~{RAMCS}", "Il programma legge i due numeri dalla RAM (9000h e 9001h) e scrive il risultato in 9002h: guarda /RAMCS (la RAM risponde quando A15 = 1), /RD e /WR. Nell'analizzatore vedi i cicli di «lettura» e «scrittura» con l'indirizzo 9000h, 9001h, 9002h, e i cicli M1 in cui lo Z80 prende le istruzioni dalla RAM (8000h e seguenti)."],
+  "5_contatore": ["MAX_DIN", "Per mostrare il numero il monitor manda comandi al MAX7219 un bit alla volta: tante istruzioni OUT verso il 74HCT273, che muovono i fili MAX_DIN, MAX_CLK e MAX_LOAD. Nell'analizzatore compaiono i cicli «OUT» con /IORQ e /WR bassi, e /IOWR che li fa entrare nel 273."],
+  "6_tasti": ["COL0", "Il programma aspetta un tasto: il monitor accende una riga alla volta (ROWQ0-ROWQ4 a 0) con OUT e legge le colonne COL0-COL3 con IN. Tieni premuto un tasto sulla scheda: la sua colonna diventa blu (0) quando la sua riga è accesa. Nell'analizzatore si alternano cicli «OUT» e «IN»."],
+  "7_scritta": ["MAX_DIN", "La scritta scorre perché il programma riscrive di continuo le 6 cifre: guarda MAX_DIN, MAX_CLK e MAX_LOAD che cambiano, e i fili SEG e DIG dei display che il MAX7219 accende a turno."],
+};
+const segnaliEsempio = e => ES_SEGNALI[e.id] || (/^[1-4]_/.test(e.id) ? ES_SEGNALI.aritm : ["~{MREQ}", "Guarda /MREQ, /RD e /WR e i cicli nell'analizzatore."]);
 function mostraEsempio(e) {
+  { const [, t] = segnaliEsempio(e); $("esSegTesto").innerHTML = `<p>${t}</p><p class="hint" style="margin:0">Lo schema si apre con i fili colorati: rosso = 1 (5 V), blu = 0, giallo che scorre = cambia di continuo. Sotto c'è l'analizzatore logico con gli ultimi cicli di bus.</p>`; }
   $("esCosa").innerHTML = testoElenco(e.cosa); $("esMate").innerHTML = testoElenco(e.mate); $("esPratica").innerHTML = testoElenco(e.pratica);
   const tb = $("esLst"); tb.textContent = "";
   for (const [ind, byte, et, cod, com] of e.righe) {
@@ -2171,6 +2219,7 @@ for (const id of ["esN1", "esN2"]) $(id).addEventListener("change", () => { $(id
       scheda: "Al piano di massa della scheda."}],
   };
   for (let n = 0; n <= 10; n++) P[30 + n] = [`A${n}`, indir(n)];
+  window.PINOUT_Z80 = P;
   const ol = (n, low) => low ? `<span class="ol">${n}</span>` : n;
   const W = 300, H = 20 * 19 + 40, x0 = 90, cw = 120;
   let svg = `<rect x="${x0}" y="10" width="${cw}" height="${H - 20}" rx="6" fill="#222826" stroke="#444"/><path d="M${x0 + cw / 2 - 14} 10a14 14 0 0 0 28 0" fill="var(--card)"/>` +
@@ -3470,13 +3519,16 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
         punti.delete(e.pointerId);
         if (punti.size === 0) {
           pan.classList.remove("trascina");
-          if (!mosso && e.type === "pointerup") { const h = document.elementFromPoint(e.clientX, e.clientY); if (h && h.dataset && h.dataset.r) scegli(h.dataset.r, {da: this}); }
+          if (!mosso && e.type === "pointerup") { const h = document.elementFromPoint(e.clientX, e.clientY);
+            if (h && h.dataset && (h.dataset.n || h.dataset.b)) scegliFilo(h.dataset.n || "bus:" + h.dataset.b, {da: this});
+            else if (h && h.dataset && h.dataset.r) scegli(h.dataset.r, {da: this}); }
           inizio = null;
         } else if (punti.size === 1) { const [p] = punti.values(); inizio = [p[0], p[1], this.x, this.y]; }
       };
       pan.addEventListener("pointerup", fine); pan.addEventListener("pointercancel", fine);
-      pan.addEventListener("pointerover", e => { if (e.pointerType === "mouse" && e.target.dataset.r && !punti.size) this.mostraFum(e.target.dataset.r, e); });
-      pan.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && !punti.size) { if (e.target.dataset.r) this.mostraFum(e.target.dataset.r, e); else this.nascondiFum(); } });
+      const fum = e => { const t = e.target.dataset; if (t.n || t.b) this.mostraFum(null, e, t.n || "bus:" + t.b); else if (t.r) this.mostraFum(t.r, e); else this.nascondiFum(); };
+      pan.addEventListener("pointerover", e => { if (e.pointerType === "mouse" && !punti.size) fum(e); });
+      pan.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && !punti.size) fum(e); });
       pan.addEventListener("pointerleave", () => this.nascondiFum());
       pan.addEventListener("keydown", e => {
         const m = {ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40]}[e.key];
@@ -3485,10 +3537,10 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
       });
       new ResizeObserver(() => { if (this.pw) { if (!this.visto) { this.visto = true; this.tutto(); if (scelto) evidenzia(); } else this.metti(); } }).observe(pan);
     }
-    mostraFum(r, e) {
-      const c = comp(r); if (!c) return;
+    mostraFum(r, e, n) {
+      const c = r && comp(r), f = n && rete(n); if (!c && !f) return;
       const b = this.pan.getBoundingClientRect();
-      this.fum.innerHTML = `<b>${r}</b>${c.t.split(" (")[0]}`;
+      this.fum.innerHTML = c ? `<b>${r}</b>${c.t.split(" (")[0]}` : `<b>${nomeRete(n)}</b>${esc(f.t)}${livelloTesto(n)}`;
       this.fum.style.display = "block"; this.fum.style.left = Math.max(this.fum.offsetWidth / 2 + 4, Math.min(b.width - this.fum.offsetWidth / 2 - 4, e.clientX - b.left)) + "px"; this.fum.style.top = e.clientY - b.top + "px";
     }
     nascondiFum() { this.fum.style.display = "none"; }
@@ -3507,6 +3559,28 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
       }
       this.cornice = el("g", {}, this.svg);
     }
+    // i fili dello schema, per rete: uno visibile (colori e selezione) e uno largo e invisibile da toccare
+    fili(R, B) {
+      const gv = el("g", {}, this.svg), gt = el("g", {}, this.svg);
+      this.vis = new Map();
+      const d = ss => ss.map(q => `M${q[0]} ${q[1]}L${q[2]} ${q[3]}`).join("");
+      for (const b of B || []) {
+        this.vis.set("bus:" + b.n, el("path", {class: "vfilo bus", d: d(b.s)}, gv));
+        el("path", {class: "filo", d: d(b.s), "data-b": b.n}, gt);
+      }
+      for (const [n, r] of Object.entries(R || {})) {
+        if (!r.s.length) continue;
+        this.vis.set(n, el("path", {class: "vfilo", d: d(r.s)}, gv));
+        el("path", {class: "filo", d: d(r.s), "data-n": n}, gt);
+      }
+    }
+    segnaFilo(nn) {
+      const [x, y, w, h] = this.vb;
+      this.cornice.replaceChildren();
+      this.velo.setAttribute("d", `M${x - w} ${y - h}h${w * 3}v${h * 3}h${-w * 3}z`);
+      this.c.classList.toggle("selfilo", !!nn.length); this.c.classList.remove("sel");
+      for (const [k, p] of this.vis || []) p.classList.toggle("sel", nn.includes(k));
+    }
     segna(rr) {
       const [x, y, w, h] = this.vb;
       let d = `M${x - w} ${y - h}h${w * 3}v${h * 3}h${-w * 3}z`;
@@ -3522,10 +3596,44 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   }
 
   const comp = r => D && D[scheda].comp.find(c => c.r === r);
+  let filo = null, segnali = false;
+  // rete (filo) o bus per nome; "bus:A[0..15]" = un bus
+  const rete = n => { if (!D || !n) return null; const S = D[scheda];
+    if (n.startsWith("bus:")) { const b = S.bus.find(x => x.n === n.slice(4)); return b && {t: nomeBus(b.n), d: "", bus: b}; }
+    return S.reti[n] || null; };
+  const nomeBus = n => n.startsWith("A[") ? "Bus indirizzi A0-A15" : n.startsWith("D[") ? "Bus dati D0-D7" : n.includes("SEG_") ? "Bus dei segmenti dei display" : "Bus " + n;
+  const nomeRete = n => n.startsWith("bus:") ? esc(n.slice(4).replace(/^\{.*\}$/, "SEG_A…SEG_DP")) : esc(n).replace(/~\{([^}]*)\}/g, '<span class="ol">$1</span>');
+  const filoBox = ss => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const q of ss) { x0 = Math.min(x0, q[0], q[2]); y0 = Math.min(y0, q[1], q[3]); x1 = Math.max(x1, q[0], q[2]); y1 = Math.max(y1, q[1], q[3]); } return [x0 - 4, y0 - 4, x1 - x0 + 8, y1 - y0 + 8]; };
+  // scheda del PINout dello Z80 per i segnali che escono dalla CPU
+  const pinZ80 = n => { const P = window.PINOUT_Z80; if (!P || scheda !== "principale") return null;
+    const k = n.replace(/^~\{(.*)\}$/, "$1"); for (const [num, [nome, d]] of Object.entries(P)) if (nome === k && !["+5V", "GND"].includes(k)) return [num, d]; return null; };
+  function livelloTesto(n) {
+    if (!segnali || !LIV) return "";
+    const l = LIV[n]; if (l === undefined) return "";
+    return ` <span class="cilivello" style="background:${l === 2 ? "#ffd23f" : l ? "#ff6159" : "#4d9bff"};color:#111">${l === 2 ? "cambia" : l ? "1" : "0"}</span>`;
+  }
+  function scegliFilo(n, o = {}) {
+    const f = rete(n); if (!f) return;
+    filo = n; scelto = null;
+    for (const b of $("ciLista").querySelectorAll("button[data-r]")) b.setAttribute("aria-pressed", "false");
+    info(); evidenzia(true);
+  }
   const unisci = rr => { const x0 = Math.min(...rr.map(r => r[0])), y0 = Math.min(...rr.map(r => r[1])); return [x0, y0, Math.max(...rr.map(r => r[0] + r[2])) - x0, Math.max(...rr.map(r => r[1] + r[3])) - y0]; };
   const esc = t => t.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"})[c]);
 
   function evidenzia(lento) {
+    if (filo && rete(filo)) {
+      const f = rete(filo), nn = [filo, ...(f.bus ? f.bus.m : [])];
+      vSchema.segnaFilo(nn);
+      const ss = f.bus ? f.bus.s : f.s; if (ss.length) vSchema.mostra(filoBox(ss), lento);
+      // sulla scheda: i componenti collegati a questo filo
+      const refs = new Set((f.bus ? f.bus.m.flatMap(m => (D[scheda].reti[m] || {p: []}).p) : f.p).map(p => p[0]));
+      const box = [...refs].map(comp).filter(Boolean).map(c => c.p);
+      vScheda.segna(box.length && box.length < 30 ? box : null);
+      if (box.length && box.length < 30) vScheda.mostra(unisci(box), lento);
+      return;
+    }
+    vSchema.segnaFilo([]);
     const c = scelto && comp(scelto);
     vSchema.segna(c ? c.s : null); vScheda.segna(c ? [c.p] : null);
     if (c) {
@@ -3535,6 +3643,18 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   }
   function info() {
     const box = $("ciInfo"), lista = D[scheda].comp, c = scelto && comp(scelto);
+    const f = !c && filo && rete(filo);
+    if (f) {
+      const pz = f.bus ? null : pinZ80(filo);
+      const chip = p => { const cc = comp(p[0]); return `<button data-r="${p[0]}">${p[0]}·${esc(p[1])}${p[2] && p[2] !== p[1] && p[2] !== "~" ? `<span>${esc(p[2].replace(/~\{([^}]*)\}/g, "/$1"))}</span>` : cc ? `<span>${esc(corto(cc))}</span>` : ""}</button>`; };
+      box.innerHTML = `<div class="cititolo"><span class="ciref" style="background:#c99a00">${f.bus ? "BUS" : "FILO"}</span><div><h2>${nomeRete(filo)}<span id="ciLiv">${livelloTesto(filo)}</span></h2><div class="hint" style="margin:0">${esc(f.t)}</div></div></div>
+        <div class="citesto">${f.d ? `<p>${esc(f.d)}</p>` : ""}${f.bus ? `<p>Un bus è un gruppo di fili disegnato come una linea sola, più spessa: ogni filo entra ed esce con una piccola diagonale e il suo nome. Tocca un filo qui sotto per seguirlo.</p>` : ""}
+        ${pz ? `<h3>Sul piedino ${pz[0]} dello Z80</h3><p>${pz[1].cosa}</p><p><b>Quando:</b> ${pz[1].quando}</p>` : ""}</div>
+        ${f.bus ? `<h3 style="font:700 13px 'Red Hat Text',sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--acc);margin:14px 0 0">I fili del bus</h3><div class="cireti">${f.bus.m.map(m => `<button data-f="${esc(m)}">${nomeRete(m)}</button>`).join("")}</div>`
+               : `<h3 style="font:700 13px 'Red Hat Text',sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--acc);margin:14px 0 0">Collega ${f.p.length} piedini</h3><div class="cireti">${f.p.map(chip).join("")}</div>`}
+        <div class="cinav"><button class="b vai" data-vai="schema">Vedi nello schema</button><button class="b vai" data-vai="scheda">Componenti sulla scheda</button><button class="b" data-r="">Togli selezione</button></div>`;
+      return;
+    }
     if (!c) {
       box.innerHTML = `<h2>Tocca un componente</h2><p class="hint" style="margin-top:0">Qui sopra hai lo <b>schema elettrico</b> (il disegno dei collegamenti) e la <b>scheda vera</b> con tutti i pezzi montati. Tocca un componente in uno dei due, oppure sceglilo dall'elenco o cercalo per nome: si illumina in tutti e due i disegni e qui trovi cos'è e cosa fa.</p>
         <h3 style="font:700 13px 'Red Hat Text',sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--acc);margin:14px 0 0">Le parole da sapere</h3>
@@ -3577,7 +3697,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   const corto = c => { const t = c.t.split(" (")[0].split(":")[0].replace(/^(Tasto|Pulsante) /, ""); return t.length > 22 ? t.slice(0, 21) + "…" : t; };
 
   function scegli(r, o = {}) {
-    scelto = r && comp(r) ? r : null;
+    scelto = r && comp(r) ? r : null; filo = null;
     for (const b of $("ciLista").querySelectorAll("button[data-r]")) b.setAttribute("aria-pressed", b.dataset.r === scelto);
     info(); evidenzia(true);
     try { localStorage.setItem("z80pt-circ", JSON.stringify({s: scheda, r: scelto})); } catch {}
@@ -3596,6 +3716,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     $("ciScheda").style.setProperty("--ar", (S.scheda.w / S.scheda.h).toFixed(3));
     vScheda = new Vista($("ciScheda"), S.scheda.src, S.scheda.w, S.scheda.h, [0, 0, S.scheda.w, S.scheda.h], 2.5);
     vSchema.riquadri(S.comp.map(c => ({r: c.r, rr: c.s})));
+    vSchema.fili(S.reti, S.bus); filo = null; LIV = null; aggiornaSegnali(true);
     vScheda.riquadri(S.comp.map(c => ({r: c.r, rr: [c.p]})));
     $("ciLato").textContent = S.scheda.sotto ? "· vista da sotto" : "· vista dall'alto";
     $("ciScheda").nextElementSibling.textContent = S.scheda.sotto
@@ -3609,23 +3730,153 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     $("ciSchede").innerHTML = Object.entries(D).map(([k, v]) => `<button data-s="${k}" aria-pressed="false">${v.nome}</button>`).join("");
     $("ciSchede").addEventListener("click", e => { const b = e.target.closest("button[data-s]"); if (b && b.dataset.s !== scheda) { apriScheda(b.dataset.s); try { localStorage.setItem("z80pt-circ", JSON.stringify({s: scheda, r: null})); } catch {} } });
     $("ciVista").addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if (b) vista(b.dataset.v); });
+    $("ciSegnali").addEventListener("click", () => { segnali = !segnali; $("ciLegNota").textContent = ""; aggiornaSegnali(); });
+    $("ciAnalFerma").addEventListener("click", () => { analFermo = !analFermo; $("ciAnalFerma").textContent = analFermo ? "Riprendi l'immagine" : "Ferma l'immagine"; if (!analFermo) disegnaAnal(); });
+    $("ciAnalVai").addEventListener("click", () => { if (typeof did !== "undefined" && did.on) impostaDidattica(false); inPausa = false; $("pausa").textContent = "Pausa"; });
     $("ciCerca").addEventListener("input", () => { const n = elenco(); const q = $("ciCerca").value.trim(); if (n === 1 && q.length > 1) { const b = $("ciLista").querySelector("button[data-r]"); if (b && b.dataset.r !== scelto) scegli(b.dataset.r); } });
     $("ciCerca").addEventListener("keydown", e => { if (e.key === "Enter") { const b = $("ciLista").querySelector("button[data-r]"); if (b) scegli(b.dataset.r); } });
     $("ciLista").addEventListener("click", e => { const b = e.target.closest("button[data-r]"); if (b) scegli(b.dataset.r, {scorri: true}); });
     $("ciInfo").addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.vai) { vista(b.dataset.vai); $("ciGrid").scrollIntoView({behavior: "smooth", block: "start"}); }
+      else if (b.dataset.f) scegliFilo(b.dataset.f);
       else if ("r" in b.dataset) scegli(b.dataset.r);
     });
     for (const [pan, v] of [["ciSchema", () => vSchema], ["ciScheda", () => vScheda]])
-      $(pan).previousElementSibling.querySelector(".cizoom").addEventListener("click", e => { const z = e.target.closest("button"); if (!z) return; const z0 = +z.dataset.z; if (!z0) v().tutto(); else v().zoom(z0 > 0 ? 1.5 : 1 / 1.5); });
+      $(pan).previousElementSibling.querySelector(".cizoom").addEventListener("click", e => { const z = e.target.closest("button[data-z]"); if (!z) return; const z0 = +z.dataset.z; if (!z0) v().tutto(); else v().zoom(z0 > 0 ? 1.5 : 1 / 1.5); });
     let st = {};
     try { st = JSON.parse(localStorage.getItem("z80pt-circ") || "{}") || {}; } catch {}
     apriScheda(D[st.s] ? st.s : Object.keys(D)[0]);
     if (st.r && comp(st.r)) { scelto = st.r; info(); elenco(); }
     pronto = true;
   }
+  // --- segnali dal vivo: i fili colorati con quello che sta facendo lo Z80 dell'emulatore
+  let LIV = null, contaPrima = null, ultimoLiv = 0, ultimoAnal = 0, analFermo = false;
+  const SEGS = ["SEG_DP", "SEG_A", "SEG_B", "SEG_C", "SEG_D", "SEG_E", "SEG_F", "SEG_G"];
+  function calcolaLivelli() {
+    const c = s.conta, p = contaPrima || c, d = i => c[i] - p[i];
+    contaPrima = Float64Array.from(c);
+    const L = {}, gira = !inPausa, at = x => x > 0 ? 2 : 1;   // usato in questo intervallo: cambia di continuo; se no a riposo (1)
+    L["+5V"] = 1; L.GND = 0; L.PWR_LED_A = 1; L.VBUS = 0;
+    for (const n of ["XTAL_IN", "XTAL_OUT", "OSC_OUT", "CLK_BUF", "CLK"]) L[n] = gira ? 2 : 0;
+    const m1 = d(0), rd = d(1), wr = d(2), inn = d(3), out = d(4), ram = d(5), mem = m1 + rd + wr;
+    Object.assign(L, {"~{MREQ}": at(mem), "~{IORQ}": at(inn + out), "~{RD}": at(m1 + rd + inn), "~{WR}": at(wr + out),
+      "~{RAMCS}": at(ram), "~{ROMCS}": at(mem - ram), "~{IORD}": at(inn), "~{IOWR}": at(out)});
+    const h = s.haltAcceso;
+    Object.assign(L, {"~{RESET}": 1, RST_RC: 1, RST_INV: 0, "~{HALT}": h ? 0 : 1, HALT_DRV: h ? 1 : 0, HALT_LED_A: h ? 1 : 0,
+      "~{INT}": 1, "~{NMI}": 1, "~{WAIT}": 1, "~{BUSREQ}": 1, "~{BUSACK}": 1, "~{ROMWE}": 1});
+    const q = s.latch;
+    for (let r = 0; r < 5; r++) L["ROWQ" + r] = L["ROW" + r] = (q >> r) & 1;
+    for (let k = 0; k < 4; k++) { let v = 1; for (let r = 0; r < 5; r++) if (!((q >> r) & 1) && s.premuti.has(TASTI[r][k])) v = 0; L["COL" + k] = v; }
+    ["MAX_DIN", "MAX_CLK", "MAX_LOAD"].forEach((n, i) => L[n] = out ? 2 : (q >> (5 + i)) & 1);
+    const acceso = !s.max.shutdown;
+    let or = 0; for (let i = 0; i < 6; i++) or |= s.max.segmenti(i);
+    SEGS.forEach((n, j) => L[n] = acceso && (or >> (7 - j)) & 1 ? 2 : 0);
+    for (let i = 0; i < 6; i++) L["DIG" + i] = acceso ? 2 : 1;
+    const r = s.traccia;
+    if (r && r.n) {   // bus indirizzi e dati: i bit fermi negli ultimi cicli hanno un livello, gli altri cambiano
+      const k = mem + inn + out ? Math.min(r.n, 24) : 1;
+      let aA = 0xFFFF, oA = 0, aD = 0xFF, oD = 0;
+      for (let j = 0; j < k; j++) { const i = (r.n - 1 - j) % r.N; aA &= r.a[i]; oA |= r.a[i]; aD &= r.v[i]; oD |= r.v[i]; }
+      for (let b = 0; b < 16; b++) L["A" + b] = (aA >> b) & 1 ? 1 : (oA >> b) & 1 ? 2 : 0;
+      for (let b = 0; b < 8; b++) L["D" + b] = (aD >> b) & 1 ? 1 : (oD >> b) & 1 ? 2 : 0;
+    }
+    for (const b of D.principale.bus) L["bus:" + b.n] = b.m.some(m => L[m] === 2) ? 2 : undefined;
+    return L;
+  }
+  function coloraFili() {
+    for (const [n, p] of vSchema.vis || []) {
+      const l = segnali && LIV ? LIV[n] : undefined;
+      if (l === undefined) { if (p.hasAttribute("data-l")) p.removeAttribute("data-l"); }
+      else if (p.getAttribute("data-l") !== String(l)) p.setAttribute("data-l", l);
+    }
+    const lv = document.getElementById("ciLiv"); if (lv && filo) lv.innerHTML = livelloTesto(filo);
+  }
+  const TIPO = ["M1", "lettura", "scrittura", "IN", "OUT"];
+  function disegnaAnal() {
+    const r = s.traccia, sv = $("ciAnalSvg");
+    if (!r || !r.n) { sv.innerHTML = ""; $("ciAnalStato").textContent = "Nessun ciclo di bus ancora: fai girare l'emulatore."; return; }
+    const K = Math.min(12, r.n), cicli = [];
+    for (let j = K - 1; j >= 0; j--) { const i = (r.n - 1 - j) % r.N; cicli.push({t: r.t[i], a: r.a[i], v: r.v[i]}); }
+    const righe = ["CLK", "A0-A15", "D0-D7", "/M1", "/MREQ", "/RD", "/WR", "/IORQ", "/ROMCS", "/RAMCS", "/IORD", "/IOWR"];
+    const X0 = 64, HH = 11, R = 20, top = 30, alto = 4, basso = 14;
+    let x = X0, g = "";
+    const Y = (riga, v) => top + riga * R + (v ? alto : basso);
+    for (const c of cicli) {
+      const n = c.t === 0 ? 8 : c.t <= 2 ? 6 : 8, mem = c.t <= 2, io = !mem;
+      const lv = {
+        "/M1": c.t === 0 ? [0,0,0,0,1,1,1,1] : Array(n).fill(1),
+        "/MREQ": mem ? (c.t === 0 ? [1,0,0,0,1,1,1,1] : [1,0,0,0,0,1]) : Array(n).fill(1),
+        "/RD": c.t === 0 ? [1,0,0,0,1,1,1,1] : c.t === 1 ? [1,0,0,0,0,1] : c.t === 3 ? [1,1,0,0,0,0,0,1] : Array(n).fill(1),
+        "/WR": c.t === 2 ? [1,1,1,0,0,1] : c.t === 4 ? [1,1,0,0,0,0,0,1] : Array(n).fill(1),
+        "/IORQ": io ? [1,1,0,0,0,0,0,1] : Array(n).fill(1)};
+      lv["/ROMCS"] = mem && !(c.a & 0x8000) ? lv["/MREQ"] : Array(n).fill(1);
+      lv["/RAMCS"] = mem && (c.a & 0x8000) ? lv["/MREQ"] : Array(n).fill(1);
+      lv["/IORD"] = c.t === 3 ? lv["/IORQ"] : Array(n).fill(1);
+      lv["/IOWR"] = c.t === 4 ? lv["/IORQ"] : Array(n).fill(1);
+      const bus = {"A0-A15": c.t === 0 ? [[0, 4, hx(c.a, 4)]] : [[0, n, io ? hx(c.a & 0xFF) + "h" : hx(c.a, 4)]],
+                   "D0-D7": c.t === 0 ? [[2, 5, hx(c.v)]] : c.t === 1 ? [[3, 6, hx(c.v)]] : c.t === 2 ? [[1, 6, hx(c.v)]] : c.t === 3 ? [[4, 7, hx(c.v)]] : [[1, 8, hx(c.v)]]};
+      const xs = h => x + h * HH, W = n * HH;
+      g += `<rect x="${x}" y="${top - 4}" width="${W}" height="${righe.length * R + 4}" fill="${c.t === 0 ? "#2f6fd6" : c.t <= 2 ? "#16804f" : "#8a4fd1"}" fill-opacity=".09"/>`;
+      g += `<text x="${x + W / 2}" y="${top - 16}" text-anchor="middle" fill="currentColor" font-weight="700">${TIPO[c.t]}</text>`;
+      g += `<text x="${x + W / 2}" y="${top - 6}" text-anchor="middle" fill="currentColor" fill-opacity=".6">${c.t >= 3 ? "porta " + hx(c.a & 0xFF) : hx(c.a, 4)}</text>`;
+      righe.forEach((nome, k) => {
+        let d = "";
+        if (nome === "CLK") for (let h = 0; h < n; h++) d += `${h ? "L" : "M"}${xs(h)},${Y(k, h % 2 === 0)} L${xs(h + 1)},${Y(k, h % 2 === 0)} `;
+        else if (lv[nome]) lv[nome].forEach((v, h) => { d += `${h ? "L" : "M"}${xs(h)},${Y(k, v)} L${xs(h + 1)},${Y(k, v)} `; });
+        if (d) { const att = lv[nome] && lv[nome].includes(0); g += `<path d="${d}" fill="none" stroke="${att ? "#ffd23f" : "currentColor"}" stroke-opacity="${att ? 1 : .55}" stroke-width="1.5"/>`; return; }
+        const m = top + k * R + 9; let da = 0;
+        for (const [a, b, t] of bus[nome]) {
+          if (a > da) g += `<line x1="${xs(da)}" y1="${m}" x2="${xs(a)}" y2="${m}" stroke="currentColor" stroke-dasharray="2 3" stroke-opacity=".5"/>`;
+          g += `<path d="M${xs(a)},${m} L${xs(a) + 3},${Y(k, 1)} L${xs(b) - 3},${Y(k, 1)} L${xs(b)},${m} L${xs(b) - 3},${Y(k, 0)} L${xs(a) + 3},${Y(k, 0)} Z" fill="#ffe27a" fill-opacity=".85" stroke="currentColor" stroke-width="1"/>`;
+          if (xs(b) - xs(a) > 26) g += `<text x="${(xs(a) + xs(b)) / 2}" y="${m + 4}" text-anchor="middle" fill="#17201c" font-weight="700" font-size="10">${t}</text>`;
+          da = b;
+        }
+        if (da < n) g += `<line x1="${xs(da)}" y1="${m}" x2="${xs(n)}" y2="${m}" stroke="currentColor" stroke-dasharray="2 3" stroke-opacity=".5"/>`;
+      });
+      x += W + 6;
+    }
+    righe.forEach((nome, k) => g = `<text x="0" y="${top + k * R + 13}" fill="currentColor">${nome.startsWith("/") ? `<tspan text-decoration="overline">${nome.slice(1)}</tspan>` : nome}</text>` + g);
+    const sc = sv.parentElement, allaFine = !sc.dataset.visto || sc.scrollLeft + sc.clientWidth >= sc.scrollWidth - 12;
+    sv.setAttribute("viewBox", `0 0 ${x + 4} ${top + righe.length * R + 4}`); sv.innerHTML = g;
+    if (allaFine) { sc.scrollLeft = sc.scrollWidth; sc.dataset.visto = 1; }   // i cicli più recenti sono a destra
+    const ult = cicli[cicli.length - 1];
+    $("ciAnalStato").textContent = (inPausa ? "Emulatore in pausa. " : "") + `Ultimo ciclo: ${TIPO[ult.t]} ${ult.t >= 3 ? "porta " + hx(ult.a & 0xFF) : "a " + hx(ult.a, 4)}, dato ${hx(ult.v)}.`;
+  }
+  function giroSegnali(ora) {
+    if (!segnali || $("circuito").hidden) { giroSegnali.attivo = false; return; }
+    if (ora - ultimoLiv > 120) { ultimoLiv = ora; LIV = calcolaLivelli(); coloraFili(); }
+    if (!analFermo && ora - ultimoAnal > 400) { ultimoAnal = ora; disegnaAnal(); }
+    $("ciAnalVai").hidden = !(inPausa || (typeof did !== "undefined" && did.on));
+    requestAnimationFrame(giroSegnali);
+  }
+  function aggiornaSegnali() {
+    if (!D) return;
+    const ok = scheda === "principale";
+    $("ciSegnali").disabled = !ok;
+    const on = segnali && ok;
+    $("ciSchema").classList.toggle("segnali", on);
+    $("ciLeg").hidden = !on; $("ciAnal").hidden = !on;
+    $("ciSegnali").setAttribute("aria-pressed", on);
+    s.tracciaBus(on ? 64 : 0);
+    if (!on) { LIV = null; if (vSchema) coloraFili(); return; }
+    contaPrima = null; LIV = calcolaLivelli(); coloraFili(); disegnaAnal();
+    if (!giroSegnali.attivo) { giroSegnali.attivo = true; requestAnimationFrame(giroSegnali); }
+  }
+  // dalla scheda Emulatore: apre lo schema con i segnali accesi (e un filo da guardare)
+  window.apriSegnali = (n, nota) => {
+    const fai = () => {
+      if (scheda !== "principale") apriScheda("principale");
+      vista("schema"); segnali = true; aggiornaSegnali();
+      $("ciLegNota").textContent = nota || "";
+      if (n && rete(n)) scegliFilo(n);
+      requestAnimationFrame(() => $("ciVSchema").scrollIntoView({behavior: "smooth", block: "start"}));
+    };
+    mostraVista("circ");
+    if (pronto) fai(); else { const t = setInterval(() => { if (pronto) { clearInterval(t); fai(); } }, 50); setTimeout(() => clearInterval(t), 10000); }
+  };
   window.circuitoMostrato = () => {
+    if (pronto && segnali) aggiornaSegnali();
     if (pronto || window.circuitoCarica) return;
     if (window.CIRCUITO) { avvia(); return; }
     window.circuitoCarica = true;
@@ -3652,6 +3903,11 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   try { const v = localStorage.getItem("z80pt-vista"); if (V[v] && v !== "emu") mostraVista(v); } catch {}
 }
 $("esCarica").addEventListener("click", () => caricaEsempio(false));
+$("esSegnali").addEventListener("click", () => {
+  const e = guida.es || ESEMPI[$("esSel").value];
+  const [n, t] = segnaliEsempio(e);
+  apriSegnali(n, `${e.titolo}: ${t.split(":")[0]}.`);
+});
 $("esMano").addEventListener("click", () => caricaEsempio(true));
 $("gRic").addEventListener("click", caricaEsempio);
 $("gInd").addEventListener("click", () => vaiPasso(guida.n - 1));

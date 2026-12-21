@@ -102,7 +102,27 @@
       this.premuti = new Set();      // tasti tenuti premuti, es. "A", "RUN"
       this.tStateCount = 0;           // richiesto dall'interfaccia Hal
       this.cpu = new Z80Lib.Z80(this);
+      // per i «segnali dal vivo»: quanti cicli di bus di ogni tipo (0 M1, 1 lettura, 2 scrittura,
+      // 3 IN, 4 OUT, 5 accessi alla RAM) e, se attiva, la traccia degli ultimi cicli
+      this.conta = new Float64Array(6);
+      this.traccia = null;
+      this.m1 = false;
+      const passo = this.cpu.step.bind(this.cpu);
+      // contano solo i cicli fatti dallo Z80 (non le letture dell'interfaccia per mostrare la memoria)
+      this.dentro = false;
+      this.cpu.step = () => { this.m1 = true; this.dentro = true; try { return passo(); } finally { this.dentro = false; } };
       this.accendi();
+    }
+
+    // traccia degli ultimi n cicli di bus (per l'analizzatore logico); null = spenta
+    tracciaBus(n) {
+      this.traccia = n ? {t: new Uint8Array(n), a: new Uint16Array(n), v: new Uint8Array(n), ts: new Float64Array(n), n: 0, N: n} : null;
+    }
+    ciclo(t, a, v) {
+      if (!this.dentro) return;
+      this.conta[t]++;
+      const r = this.traccia;
+      if (r) { const i = r.n++ % r.N; r.t[i] = t; r.a[i] = a; r.v[i] = v; r.ts[i] = this.tStateCount; }
     }
 
     // --- caricamento del programma nella EEPROM (come col programmatore) ---
@@ -132,14 +152,23 @@
     // --- interfaccia Hal del core Z80 ---
     readMemory(a) {
       a &= 0xFFFF;
-      return (a & 0x8000) ? this.sram[a & 0x7FFF] : this.eeprom[a];
+      const v = (a & 0x8000) ? this.sram[a & 0x7FFF] : this.eeprom[a];
+      if ((a & 0x8000) && this.dentro) this.conta[5]++;
+      this.ciclo(this.m1 ? 0 : 1, a, v); this.m1 = false;
+      return v;
     }
     writeMemory(a, v) {
       a &= 0xFFFF;
-      if (a & 0x8000) this.sram[a & 0x7FFF] = v & 0xFF;
+      this.ciclo(2, a, v & 0xFF);
+      if (a & 0x8000) { if (this.dentro) this.conta[5]++; this.sram[a & 0x7FFF] = v & 0xFF; }
       else this.scrittureEeprom++;      // /WE della EEPROM e' fisso a +5V
     }
-    readPort() {
+    readPort(a) {
+      const v = this.leggiPorta();
+      this.ciclo(3, a & 0xFFFF, v);
+      return v;
+    }
+    leggiPorta() {
       this.inEseguiti++;
       let col = 0x0F;                  // pull-up R5-R8: colonne alte
       for (let q = 0; q < 5; q++) {
@@ -151,6 +180,7 @@
       return col;                       // 2A0-2A3 a massa: D4-D7 = 0
     }
     writePort(a, v) {
+      this.ciclo(4, a & 0xFFFF, v & 0xFF);
       this.outEseguiti++;
       this.latch = v & 0xFF;            // fronte di salita di /IOWR sul 273
       this.max.piedini((v >> 5) & 1, (v >> 6) & 1, (v >> 7) & 1);

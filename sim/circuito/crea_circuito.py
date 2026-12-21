@@ -22,13 +22,14 @@ REPO = os.path.abspath(os.path.join(QUI, '..', '..'))
 USCITA = os.path.join(REPO, 'sim', 'emulatore')
 sys.path.insert(0, QUI)
 from svg_leggero import alleggerisci, scurisci
+from reti import reti
 import descrizioni
 
 SCHEDE = [
     dict(id='principale', nome='Scheda principale', cartella='.', file='z80_pocket_trainer',
-         lato='top', desc=descrizioni.principale),
+         lato='top', desc=descrizioni.principale, reti=descrizioni.reti_principale),
     dict(id='programmatore', nome='Programmatore ESP32', cartella='programmatore', file='programmatore',
-         lato='bottom', desc=descrizioni.programmatore),
+         lato='bottom', desc=descrizioni.programmatore, reti=descrizioni.reti_programmatore),
 ]
 PX_MM = 16          # risoluzione dell'immagine della scheda (pixel per millimetro)
 MARGINE = 2.5       # mm attorno al bordo della scheda (connettori che sporgono)
@@ -227,7 +228,16 @@ def main():
                 comp.append(dict(r=ref, t=t, d=d, v=c['valore'], f=c['impronta'], l=c['lato'],
                                  s=[[round(v, 2) for v in b] for b in dati['schema_box'].get(ref, [])],
                                  p=riquadro(c['box'])))
-            tutto[sc['id']] = dict(nome=sc['nome'], schema=sch, scheda=imm, comp=comp)
+            # i fili di ogni rete, per poterli toccare nello schema
+            kicad(sc['cartella'], 'kicad-cli', 'sch', 'export', 'netlist', '-o', tmp + '/' + sc['id'] + '.net',
+                  sc['file'] + '.kicad_sch', tmp=tmp)
+            rr = reti(os.path.join(REPO, sc['cartella'], sc['file'] + '.kicad_sch'), os.path.join(tmp, sc['id'] + '.net'))
+            dr = sc['reti']()
+            mancano = sorted(n for n in rr['reti'] if n not in dr)
+            if mancano:
+                sys.exit('Mancano le spiegazioni dei fili (reti_%s in descrizioni.py) di: %s' % (sc['id'], ', '.join(mancano)))
+            for n, r in rr['reti'].items(): r['t'], r['d'] = dr[n]
+            tutto[sc['id']] = dict(nome=sc['nome'], schema=sch, scheda=imm, comp=comp, reti=rr['reti'], bus=rr['bus'])
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     testa = ('// Creato da sim/circuito/crea_circuito.py a partire dai file KiCad: non modificarlo a mano,\n'

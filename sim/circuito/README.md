@@ -21,6 +21,7 @@ Su Ubuntu, se `python3` non vede il modulo `pcbnew`, usare `KICAD_PYTHON=/usr/bi
 | `crea_circuito.py` | esporta schema (SVG) e render 3D, ritaglia l'immagine, scrive `sim/emulatore/circuito.js` e `sim/emulatore/circuito/` |
 | `estrai.py` | (gira dentro KiCad) legge dove sta ogni componente nello schema e sulla PCB |
 | `svg_leggero.py` | alleggerisce lo schema: testo vero al posto delle scritte a tratti, barre sopra i segnali attivi bassi |
+| `reti.py` | raggruppa i fili dello schema per rete (segnale): servono per toccare un filo e per i segnali dal vivo |
 | `descrizioni.py` | la spiegazione in italiano di ogni componente |
 
 La schedina programmatore è mostrata **da sotto**, come si vede aprendo lo sportellino; il modulo
