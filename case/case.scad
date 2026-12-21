@@ -60,7 +60,7 @@ spazio_contatti = 8;
 // 77 = spostata a destra quanto basta per lasciare la presa USB-C al centro della parete davanti
 // (oltre tocca le colonnine sotto la tastiera, X 88,25)
 batt_cx = 77;
-batt_y0 = 6;
+batt_y0 = 10;   // 10: lascia posto al raccordo davanti (14 mm)
 // quanto la cella affonda nel pavimento (il pavimento resta di 0,8 mm sotto la cella)
 batt_affondo = 1.2;
 // presa USB-C di ricarica (modulino a 2 poli) e interruttore KCD11 sulla parete davanti.
@@ -112,7 +112,7 @@ raggio_bordo_destra = 5;
 // arrotondamento dei bordi inferiori del fondo, per tenerlo comodo in mano (sinistra, destra, dietro, davanti).
 // A destra e' al massimo: la curva occupa quasi tutta l'altezza del fondo e finisce appena sotto la PCB,
 // cosi' il fianco destro riempie il palmo e il pollice arriva ai tasti anche con una mano piccola.
-// Davanti e' piu' piccolo perche' li' ci sono presa USB-C, interruttore e la testata della batteria.
+// Davanti e' uguale a dietro (14): presa USB-C e interruttore stanno piu' in alto, sopra la curva.
 raggio_fondo_lati = 12;
 raggio_fondo_destra = 24;
 // raccordi morbidi: la curva arriva tangente all'appoggio (true) invece di finire con uno smusso a 45 gradi (false).
@@ -122,7 +122,10 @@ fondo_morbido = true;
 // resta abbastanza largo da arrivare ai tastini RESET e BOOT
 larghezza_raccordo_sinistra = 7;
 raggio_fondo_dietro = 14;
-raggio_fondo_davanti = 4;
+raggio_fondo_davanti = 14;
+// fianchi leggermente inclinati (gradi): il case si allarga salendo, sia il coperchio sia il fondo,
+// con la stessa pendenza, cosi' la linea scende continua dal bordo superiore fino ai raccordi
+inclinazione_fianchi = 2;
 // solco decorativo dove si incontrano coperchio e fondo (profondita' dello smusso su ciascun pezzo)
 solco = 0.8;
 // gommini adesivi sotto il fondo (sedi profonde 0,6 mm)
@@ -188,7 +191,7 @@ quota_base = quota_pavimento - spessore_fondo;   // appoggio sul tavolo
 quota_prog_sopra = quota_pcb_sotto - alt_connettore;
 quota_prog_sotto = quota_prog_sopra - spessore_pcb;
 // sportellino sotto lo XIAO (apertura nel fondo) e fessura per la spina USB-C nella parete sinistra
-apertura_sportellino = [max(int0x() + 1.5, prog_xiao[0] - 1, -gioco_pcb - parete + (fondo_morbido ? larghezza_raccordo_sinistra : 0.5858 * raggio_fondo_lati) + 2.5), prog_xiao[1] - 2, prog_xiao[2] + 3.5, prog_xiao[3] + 2.5];
+apertura_sportellino = [max(int0x() + 1.5, prog_xiao[0] - 1, -gioco_pcb - parete + (fondo_morbido ? larghezza_raccordo_sinistra : 0.5858 * raggio_fondo_lati) + 3.4), prog_xiao[1] - 2, prog_xiao[2] + 3.5, prog_xiao[3] + 2.5];
 function int0x() = -gioco_pcb;
 bordo_sportellino = 2;            // battuta tutto intorno all'apertura
 spessore_sportellino = 1;         // il resto del fondo (1 mm) fa da battuta
@@ -237,9 +240,10 @@ module guscio_coperchio() hull() {
                     [for (i = [0 : 8]) raggio_bordo * (1 - sin(90 * i / 8))])) {
         z = quota_cima - d;
         a = arco(raggio_bordo, d); b = arco(raggio_bordo_destra, d);
-        p0 = [ext0[0] + a, ext0[1] + a]; p1 = [ext1[0] - b, ext1[1] - a];
+        k = z * tan(inclinazione_fianchi);   // il fianco si allarga salendo
+        p0 = [ext0[0] + a - k, ext0[1] + a - k]; p1 = [ext1[0] - b + k, ext1[1] - a + k];
         translate([0, 0, min(z, quota_cima - eps)]) linear_extrude(eps)
-            rett_arrotondato(p0, p1, max(0.5, raggio_angoli - max(a, b) * 0.5));
+            rett_arrotondato(p0, p1, max(0.5, raggio_angoli + k - max(a, b) * 0.5));
     }
 }
 module fetta(z, rientro) translate([0, 0, z]) linear_extrude(eps) offset(delta = -rientro) contorno_esterno();
@@ -349,8 +353,8 @@ module coperchio() {
 module decorazioni() {
     // righe incise tutto intorno al fianco (0,6 mm alte, 0,4 profonde)
     for (z = righe_fianco) prisma(z - 0.3, z + 0.3) difference() {
-        offset(delta = 1) contorno_esterno();
-        offset(delta = -0.4) contorno_esterno();
+        offset(delta = 2) contorno_esterno();
+        offset(delta = -0.4 + z * tan(inclinazione_fianchi)) contorno_esterno();
     }
     // strisce: dal bordo della finestra EEPROM fino quasi ai tasti, piu' spesse in basso
     x0 = finestra_eeprom[2] + 4; x1 = 75; y_cima = finestra_eeprom[3] - 1.5; passo = 1.6;
@@ -490,7 +494,7 @@ module culla_batteria() {
 module sede_batteria_pavimento() {
     translate([batt_cx, batt_y0, batt_z]) rotate([-90, 0, 0]) cylinder(d = batt_diam + 0.6, h = vano_lung, $fn = 72);
 }
-usb_batt_cz = quota_pavimento + 9;     // centro della presa USB-C del modulino: alla stessa altezza dell'interruttore
+usb_batt_cz = quota_pavimento + 14;     // centro della presa USB-C del modulino: alla stessa altezza dell'interruttore
 module supporto_usb_batt() {
     // piedistallo su cui appoggia il modulino (la presa sta sul bordo davanti); fissalo con colla a caldo
     sotto = usb_batt_cz - 1.65 - usb_mod[2];
@@ -510,7 +514,7 @@ module aperture_batteria() {
     translate([usb_batt_cx - 4.8, ext0[1] - 1, usb_batt_cz - 1.85]) cube([9.6, parete + 2, 3.7]);
     translate([usb_batt_cx - spina_usb[0] / 2, ext0[1] - 1, usb_batt_cz - spina_usb[1] / 2]) cube([spina_usb[0], 1 + 0.8, spina_usb[1]]);
     // interruttore a bilanciere KCD11: foro e parete assottigliata a 1,5 mm intorno (lo scatto tiene fino a 2 mm)
-    izc = quota_pavimento + 9;
+    izc = quota_pavimento + 14;
     translate([interruttore_cx - foro_interruttore[0] / 2, ext0[1] - 1, izc - foro_interruttore[1] / 2])
         cube([foro_interruttore[0], parete + 2, foro_interruttore[1]]);
     translate([interruttore_cx - 9, ext0[1] + 1.5, izc - 6.5]) cube([18, parete, 13]);
@@ -598,9 +602,11 @@ module fetta_fondo(z, interna = false) {
     iff = interna ? rientro_int(raggio_fondo_davanti, h) : rientro(raggio_fondo_davanti, h);
     // in alto: piccolo smusso del solco tra coperchio e fondo
     is = interna ? 0 : max(0, solco - (0 - z));
-    p0 = [ext0[0] + max(il, is), ext0[1] + max(iff, is)];
-    p1 = [ext1[0] - max(ir, is), ext1[1] - max(ib, is)];
-    rc = interna ? raggio_angoli_interno : max(0.5, raggio_angoli - is);
+    // inclinazione dei fianchi: fuori il fondo si stringe scendendo (dentro resta dritto)
+    k = interna ? 0 : -min(0, z) * tan(inclinazione_fianchi);
+    p0 = [ext0[0] + max(il, is) + k, ext0[1] + max(iff, is) + k];
+    p1 = [ext1[0] - max(ir, is) - k, ext1[1] - max(ib, is) - k];
+    rc = interna ? raggio_angoli_interno : max(0.5, raggio_angoli - is - k);
     translate([0, 0, z]) linear_extrude(eps) rett_arrotondato(p0, p1, min(rc, (p1[0] - p0[0]) / 2 - eps, (p1[1] - p0[1]) / 2 - eps));
 }
 function quote_fondo(z0, z1) = let(rm = max(raggio_fondo_lati, raggio_fondo_destra, raggio_fondo_dietro, raggio_fondo_davanti))

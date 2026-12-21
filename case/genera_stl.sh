@@ -20,5 +20,6 @@ img display   tutto     40,85,14,55,0,200,170
 img fondo     fondo     60,50,10,45,0,-25,280
 img fianco    tutto     60,50,-5,90,0,90,260
 img davanti   tutto     60,50,-5,90,0,0,380
+img sinistra  tutto     60,50,-5,90,0,-90,330
 img sotto     tutto     60,50,-10,135,0,-35,320
 xvfb-run -a openscad -o render/dall_alto.png --imgsize=1600,1200 --colorscheme=Tomorrow -D 'parte="tutto"' --camera=60,50,0,0,0,0,300 --projection=o case.scad
