@@ -12,9 +12,9 @@ posizioni reali dei componenti nel file `z80_pocket_trainer.kicad_pcb`.
 | Z80 | finestra sopra la CPU, solo estetica |
 | EEPROM | finestra con 5 mm liberi alle estremità dello zoccolo: si estrae con l'estrattore o con un cacciavite piatto senza aprire il case |
 | Forma | pensato **da tenere in mano**: il fondo ha i bordi in basso molto arrotondati (**24 mm sul fianco destro**, il massimo possibile, dove la mano lo regge e il pollice arriva ai tasti anche con una mano piccola; 12 mm a sinistra, 14 mm dietro, 4 mm davanti dove ci sono presa e interruttore), angoli e bordo superiore del coperchio arrotondati (5 mm a destra, 3 mm altrove), finestre con gli angoli arrotondati e il bordo smussato, fori dei tasti e dei LED smussati, tocco anni '80 (tre righe incise tutto intorno al fianco del coperchio e strisce di spessore crescente accanto alla finestra della EEPROM), solco sottile dove si incontrano coperchio e fondo, cornice incisa attorno ai display |
-| Tasti | cappucci più grandi (8,2 mm) con la cima smussata e la scritta incisa; le cifre 0-F e i comandi (ADDR, DATA, NEXT, RUN, RESET) sono in due file separati, così li stampi in **due colori**; il RESET sporge meno per non premerlo per sbaglio |
+| Tasti | cappucci più grandi (8,2 mm) con la cima smussata e la scritta incisa; le cifre 0-F e i comandi (ADDR, DATA, NEXT, RUN, RESET) sono in due file separati, così li stampi in **due colori**; il RESET sporge meno per non premerlo per sbaglio. Sotto il coperchio una **griglia di guide** allunga i fori dei 20 tasti di 4,5 mm (guida totale 6,5 mm): il tasto scorre dritto e non balla |
 | Altro | fori per i LED PWR e HALT, fessura per l'header DEBUG. La presa USB-C della scheda principale non è più montata: niente apertura (si rimette con `usb_principale = true`) |
-| Batteria (rev. B) | **vano per una 18650 stampato nel fondo**, sotto i tasti 0/4/8/C: culla con le sponde, due testate con le fessure per i contatti a molla, la cella affonda 1,2 mm nel pavimento. Sulla parete davanti: presa **USB-C di ricarica** al centro della parete, come sui telefoni (modulino a 2 poli su un piedistallo) e foro per l'**interruttore** KCD11 |
+| Batteria (rev. B) | **vano per una 18650 stampato nel fondo**, sotto i tasti 0/4/8/C: culla con le sponde, due testate con le fessure per i contatti a molla, la cella affonda 1,2 mm nel pavimento. Sulla parete davanti: presa **USB-C di ricarica** al centro della parete, come sui telefoni, alla stessa altezza dell'interruttore (modulino a 2 poli su un piedistallo) e foro per l'**interruttore** KCD11 |
 | Programmatore (rev. B) | sotto la PCB ci sono 15,1 mm per la schedina con lo XIAO ESP32-C3: due colonnine per avvitarla, uno **sportellino a scatto** nel fondo proprio sotto lo XIAO e una fessura nel fianco sinistro per il cavo USB-C. Si spegne tutto con `con_programmatore = false` |
 | Sotto | senza programmatore restano 6 mm liberi sotto la PCB. Il vano per un power bank piatto c'è già nel disegno ma è spento: si accende con `con_powerbank = true` |
 
@@ -30,7 +30,7 @@ posizioni reali dei componenti nel file `z80_pocket_trainer.kicad_pcb`.
 | `genera_stl.sh` | rifà quote, STL e immagini in un colpo solo |
 | `stl/coperchio.stl`, `stl/fondo.stl`, `stl/sportellino.stl` | i pezzi del case, già orientati |
 | `stl/tasti_cifre.stl`, `stl/tasti_comandi.stl` | i 16 tasti 0-F e i 5 tasti di comando (stampali in due colori) |
-| `stl/assieme.stl` | tutto montato in un pezzo solo (case, tasti, scheda, batteria): **solo da guardare**, non si stampa |
+| `stl/assieme.stl` | tutto montato in un pezzo solo: case, tasti, batteria e le **due schede vere con tutti i componenti** (esportate da KiCad con `genera_assieme.py`). **Solo da guardare** lo stile e gli ingombri, non si stampa |
 | `stl/prova.stl` | piastrina di prova (15 minuti di stampa) per scegliere il gioco giusto dei display |
 | `render/` | immagini di anteprima |
 
@@ -90,7 +90,7 @@ arrivano i pezzi. Si cambiano in cima a `case.scad`.
 
 Poi stampa `stl/prova.stl`: ha tre finestre con gioco 0,10, 0,15 e 0,25 mm per lato. Infila un display in
 ognuna: quella in cui entra senza forzare e senza ballare è il valore da mettere in `gioco_display`. Nella
-stessa piastrina c'è un foro per provare un cappuccio dei tasti.
+stessa piastrina c'è un foro con la sua guida, uguale a quella del coperchio, per provare come scorre un cappuccio dei tasti.
 
 ## Come rigenerare gli STL
 
@@ -107,7 +107,7 @@ In alternativa, da terminale nella cartella `case`: `sh genera_stl.sh` (rifà tu
 | Pezzo | Come metterlo sul piatto | Supporti | Note |
 | --- | --- | --- | --- |
 | Coperchio | così com'è (bordi sul piatto, faccia superiore in alto) | sì, **ad albero**, solo dal piatto: servono sotto il soffitto interno | così le facce che si vedono escono lisce; 0,2 mm, 3 perimetri |
-| Fondo | così com'è (pavimento sul piatto) | no | la parte bassa della curva è uno smusso a 45 gradi apposta: così si stampa senza supporti |
+| Fondo | così com'è (pavimento sul piatto) | **sì, solo dal piatto** (meglio supporti ad albero) | i raccordi in basso sono morbidi e arrivano tangenti al piatto: i supporti toccano solo la curva esterna e si staccano facilmente. Se preferisci stampare senza supporti metti `fondo_morbido = false`: la parte bassa della curva diventa uno smusso a 45 gradi |
 | Tasti (due file) | già capovolti (scritta sul piatto) | no | 0,12-0,16 mm per scritte nitide; per esempio cifre arancioni e comandi grigio scuro. Puoi ripassare le scritte con un pennarello o colore acrilico |
 | Prova | così com'è | no | |
 
@@ -155,7 +155,14 @@ Servono i 4 distanziali M2,5 maschio-femmina da 10 mm e 4 viti M2,5 da 6 mm (son
   massimo perché i fori dei tasti arrivano a 5 mm dal bordo. La batteria è spostata di 1,8 mm a destra
   (`batt_cx = 77`) per lasciare la presa USB-C al centro: oltre toccherebbe le colonnine sotto la tastiera.
 - I tasti sono cappucci separati che passano in fori quadrati (non ruotano) e premono il pulsante con uno
-  stelo. Una flangia sotto il coperchio impedisce che escano.
+  stelo. Una flangia sotto il coperchio impedisce che escano. Il piano è spesso solo 2 mm, quindi sotto c'è
+  una griglia (`guida_tasti = 4,5`, pareti `parete_guida = 1,2`) che prolunga i fori: il tasto scorre in una
+  guida lunga 6,5 mm e resta dritto. 4,5 mm è il massimo: sotto la griglia devono stare la flangia del tasto
+  e 1 mm di aria sopra i condensatori C4, C9 e C13. Il RESET non ha la griglia, perché sotto c'è lo zoccolo
+  della RAM.
+- Gli angoli del fondo in basso sono raccordi morbidi (`fondo_morbido`). A sinistra la curva è alta 12 mm ma
+  rientra solo di 7 (`larghezza_raccordo_sinistra`), così lo sportellino resta largo abbastanza per i tastini
+  dello XIAO.
 - Sotto la zona dei tasti il fondo ha 4 colonnine sottili che reggono la PCB quando premi i tasti. Sono messe
   a metà tra quattro pulsanti, ad almeno 1 mm da piazzole e via.
 - La PCB non viene toccata: se in futuro sposti un componente in KiCad, lancia `python3 genera_quote.py` e

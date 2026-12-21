@@ -9,9 +9,9 @@ for p in coperchio fondo sportellino tasti_cifre tasti_comandi prova; do
     echo "STL: $p"
     xvfb-run -a openscad -D "parte=\"$p\"" -o "stl/$p.stl" case.scad
 done
-# assieme completo, solo per vedere lo stile (non da stampare)
+# assieme completo con le schede vere esportate da KiCad: solo da guardare (non da stampare)
 echo "STL: assieme"
-xvfb-run -a openscad -D 'parte="tutto"' -o stl/assieme.stl case.scad
+python3 genera_assieme.py
 # immagini (su un PC senza schermo serve xvfb-run davanti a openscad)
 img() { xvfb-run -a openscad -o "render/$1.png" --imgsize=1600,1200 --colorscheme=Tomorrow -D "parte=\"$2\"" --camera=$3 case.scad; }
 img montato   tutto     60,50,-5,55,0,-25,320

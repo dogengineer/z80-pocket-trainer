@@ -16,7 +16,7 @@ include <quote_pcb.scad>
 
 /* [Cosa mostrare] */
 // tutto = montato; esploso = parti separate in verticale; le altre = una parte sola, gia' orientata per la stampa
-parte = "tutto"; // [tutto, esploso, sezione, coperchio, fondo, sportellino, tasti_cifre, tasti_comandi, tasti, prova]
+parte = "tutto"; // [tutto, assieme, esploso, sezione, coperchio, fondo, sportellino, tasti_cifre, tasti_comandi, tasti, prova]
 // mostra una PCB finta con i componenti (solo per tutto/esploso)
 mostra_pcb = true;
 
@@ -115,6 +115,12 @@ raggio_bordo_destra = 5;
 // Davanti e' piu' piccolo perche' li' ci sono presa USB-C, interruttore e la testata della batteria.
 raggio_fondo_lati = 12;
 raggio_fondo_destra = 24;
+// raccordi morbidi: la curva arriva tangente all'appoggio (true) invece di finire con uno smusso a 45 gradi (false).
+// Con true stampa il fondo con i supporti "solo dal piatto" (toccano solo la curva esterna, si staccano facilmente)
+fondo_morbido = true;
+// a sinistra la curva e' schiacciata: in pianta rientra solo di 7 mm (alta 12), cosi' lo sportellino dello XIAO
+// resta abbastanza largo da arrivare ai tastini RESET e BOOT
+larghezza_raccordo_sinistra = 7;
 raggio_fondo_dietro = 14;
 raggio_fondo_davanti = 4;
 // solco decorativo dove si incontrano coperchio e fondo (profondita' dello smusso su ciascun pezzo)
@@ -124,6 +130,12 @@ diam_piedino = 10;
 // cappucci dei tasti (lato) e smusso sul bordo della cima
 tasto_lato = 8.2;
 smusso_tasto = 0.5;
+// guide dei tasti: sotto il coperchio una griglia prolunga i fori di 4,5 mm (guida totale 6,5 mm con il piano),
+// cosi' il tasto scorre dritto e non balla. 4,5 e' il massimo: sotto la griglia restano la flangia del tasto
+// e 1 mm sopra i condensatori C4/C9/C13 (alti 8 mm). Il tasto RESET non ce l'ha: sotto c'e' lo zoccolo della RAM
+guida_tasti = 4.5;
+// spessore delle pareti della griglia attorno a ogni foro
+parete_guida = 1.2;
 // solco inciso attorno ai display, come una cornice
 cornice_display = true;
 // smusso sul bordo dei fori dei tasti e dei LED
@@ -176,7 +188,7 @@ quota_base = quota_pavimento - spessore_fondo;   // appoggio sul tavolo
 quota_prog_sopra = quota_pcb_sotto - alt_connettore;
 quota_prog_sotto = quota_prog_sopra - spessore_pcb;
 // sportellino sotto lo XIAO (apertura nel fondo) e fessura per la spina USB-C nella parete sinistra
-apertura_sportellino = [max(int0x() + 1.5, prog_xiao[0] - 1, -gioco_pcb - parete + 0.5858 * raggio_fondo_lati + 2.5), prog_xiao[1] - 2, prog_xiao[2] + 3.5, prog_xiao[3] + 2.5];
+apertura_sportellino = [max(int0x() + 1.5, prog_xiao[0] - 1, -gioco_pcb - parete + (fondo_morbido ? larghezza_raccordo_sinistra : 0.5858 * raggio_fondo_lati) + 2.5), prog_xiao[1] - 2, prog_xiao[2] + 3.5, prog_xiao[3] + 2.5];
 function int0x() = -gioco_pcb;
 bordo_sportellino = 2;            // battuta tutto intorno all'apertura
 spessore_sportellino = 1;         // il resto del fondo (1 mm) fa da battuta
@@ -271,6 +283,10 @@ module coperchio() {
                 // abbasso la fascia: tolgo tutto sopra la quota dei display
                 prisma(quota_display, quota_cima + 1) zona_fascia(0);
             }
+            // griglia delle guide dei tasti, sotto il piano (i fori la attraversano)
+            if (guida_tasti > 0) prisma(quota_cielo - guida_tasti, quota_cielo + eps)
+                for (t = tasti) if (guida_di(t) > 0) translate([t[0], t[1]])
+                    offset(r = 1 + parete_guida) square(tasto_lato + 2 * gioco_tasti - 2, center = true);
             // colonnine sopra i distanziali
             for (f = fori) translate([f[0], f[1], lunghezza_distanziale + 0.2])
                 cylinder(d = 6.5, h = quota_cielo - lunghezza_distanziale - 0.2 + eps);
@@ -294,8 +310,8 @@ module coperchio() {
         // finestra EEPROM (estrazione e riprogrammazione)
         finestra_smussata(finestra_eeprom);
         // fori dei tasti (quadrati, cosi' i cappucci non ruotano)
-        for (t = tasti) translate([t[0], t[1], quota_cielo - 1])
-            linear_extrude(10) offset(r = 1) square(tasto_lato + 2 * gioco_tasti - 2, center = true);
+        for (t = tasti) translate([t[0], t[1], quota_cielo - guida_tasti - 1])
+            linear_extrude(guida_tasti + 10) offset(r = 1) square(tasto_lato + 2 * gioco_tasti - 2, center = true);
         // smusso sul bordo dei fori dei tasti
         for (t = tasti) translate([t[0], t[1], 0]) hull() {
             translate([0, 0, quota_cima - smusso_fori]) linear_extrude(eps) offset(r = 1) square(tasto_lato + 2 * gioco_tasti - 2, center = true);
@@ -474,7 +490,7 @@ module culla_batteria() {
 module sede_batteria_pavimento() {
     translate([batt_cx, batt_y0, batt_z]) rotate([-90, 0, 0]) cylinder(d = batt_diam + 0.6, h = vano_lung, $fn = 72);
 }
-usb_batt_cz = quota_pavimento + 4.5;   // centro della presa USB-C del modulino
+usb_batt_cz = quota_pavimento + 9;     // centro della presa USB-C del modulino: alla stessa altezza dell'interruttore
 module supporto_usb_batt() {
     // piedistallo su cui appoggia il modulino (la presa sta sul bordo davanti); fissalo con colla a caldo
     sotto = usb_batt_cz - 1.65 - usb_mod[2];
@@ -565,12 +581,18 @@ module schedina_finta() {
 // rientro(r, h) = di quanto il bordo esterno rientra all'altezza h sopra l'appoggio.
 // Sotto il punto in cui la curva e' a 45 gradi diventa uno smusso dritto a 45 gradi: cosi' il fondo,
 // stampato col pavimento sul piatto, non ha sbalzi e non servono supporti.
-function rientro(r, h) = h >= r ? 0 : h < 0.2929 * r ? 0.5858 * r - h : r - sqrt(r * r - (r - h) * (r - h));
+function rientro(r, h, a = -1) = fondo_morbido ? rientro_ellisse(a < 0 ? r : a, r, h)
+    : h >= r ? 0 : h < 0.2929 * r ? 0.5858 * r - h : r - sqrt(r * r - (r - h) * (r - h));
+// raccordo a quarto di ellisse: a = quanto rientra in pianta, b = quanto e' alto (a = b: quarto di cerchio)
+function rientro_ellisse(a, b, h) = h >= b ? 0 : a * (1 - sqrt(max(0, 1 - pow((b - h) / b, 2))));
+function rientro_int_ellisse(a, b, h) = h >= b ? parete : h <= parete ? a
+    : a - (a - parete) * sqrt(max(0, 1 - pow((b - h) / (b - parete), 2)));
 // stesso arrotondamento visto dall'interno (parete di spessore costante)
-function rientro_int(r, h) = h >= r ? parete : r - sqrt(max(0, (r - parete) * (r - parete) - (r - h) * (r - h)));
+function rientro_int(r, h, a = -1) = fondo_morbido ? rientro_int_ellisse(a < 0 ? r : a, r, h)
+    : h >= r ? parete : r - sqrt(max(0, (r - parete) * (r - parete) - (r - h) * (r - h)));
 module fetta_fondo(z, interna = false) {
     h = z - quota_base;
-    il = interna ? rientro_int(raggio_fondo_lati, h) : rientro(raggio_fondo_lati, h);
+    il = interna ? rientro_int(raggio_fondo_lati, h, larghezza_raccordo_sinistra) : rientro(raggio_fondo_lati, h, larghezza_raccordo_sinistra);
     ir = interna ? rientro_int(raggio_fondo_destra, h) : rientro(raggio_fondo_destra, h);
     ib = interna ? rientro_int(raggio_fondo_dietro, h) : rientro(raggio_fondo_dietro, h);
     iff = interna ? rientro_int(raggio_fondo_davanti, h) : rientro(raggio_fondo_davanti, h);
@@ -582,7 +604,7 @@ module fetta_fondo(z, interna = false) {
     translate([0, 0, z]) linear_extrude(eps) rett_arrotondato(p0, p1, min(rc, (p1[0] - p0[0]) / 2 - eps, (p1[1] - p0[1]) / 2 - eps));
 }
 function quote_fondo(z0, z1) = let(rm = max(raggio_fondo_lati, raggio_fondo_destra, raggio_fondo_dietro, raggio_fondo_davanti))
-    concat([for (i = [0 : 16]) z0 + rm * (1 - cos(90 * i / 16))], [z1]);
+    concat([for (i = [0 : 32]) z0 + rm * (1 - cos(90 * i / 32))], [z1]);
 module guscio_fondo() hull() {
     for (z = quote_fondo(quota_base, -solco)) if (z <= -solco) fetta_fondo(z);
     fetta_fondo(-eps);
@@ -597,9 +619,10 @@ function pos_piedini() = [for (y = [ext0[1] + raggio_fondo_davanti + 8, ext1[1] 
     for (x = [ext0[0] + raggio_fondo_lati + 8, ext1[0] - raggio_fondo_destra - 6]) [x, y]];
 
 // ----------------------------- TASTI ---------------------------------
-module cappuccio(scritta_tasto, sporgenza) {
+module cappuccio(scritta_tasto, sporgenza, guida = 0) {
     base_stelo = altezza_pulsante + 0.3;
-    flangia0 = quota_cielo - 1.4;
+    // la flangia sta sotto la guida (piano + griglia)
+    flangia0 = quota_cielo - guida - 1.4;
     cima = quota_cima + sporgenza;
     difference() {
         union() {
@@ -630,6 +653,7 @@ module cappuccio(scritta_tasto, sporgenza) {
     }
 }
 function sporgenza_di(t) = t[2] == "RESET" ? sporgenza_reset : sporgenza_tasto;
+function guida_di(t) = t[2] == "RESET" ? 0 : guida_tasti;
 
 function e_comando(t) = len(t[2]) > 1;   // ADDR, DATA, NEXT, RUN, RESET
 // capovolti (cima sul piatto), in griglia. quali: "cifre" (0-F), "comandi" (ADDR, DATA, NEXT, RUN, RESET) o "tutti"
@@ -637,7 +661,7 @@ module tasti_per_stampa(quali = "tutti") {
     scelti = [for (t = tasti) if (quali == "tutti" || (quali == "comandi") == e_comando(t)) t];
     for (i = [0 : len(scelti) - 1]) translate([(i % 6) * 13, floor(i / 6) * 13, 0])
         let(t = scelti[i], cima = quota_cima + sporgenza_di(t))
-            translate([0, 0, cima]) rotate([180, 0, 0]) cappuccio(t[2], sporgenza_di(t));
+            translate([0, 0, cima]) rotate([180, 0, 0]) cappuccio(t[2], sporgenza_di(t), guida_di(t));
 }
 
 // ----------------------------- PEZZO DI PROVA ------------------------
@@ -652,8 +676,13 @@ module prova() {
         }
         for (i = [0 : 2]) translate([9 + i * 13, 3.6, spessore_piano - 0.5])
             scritta(str(giochi[i]), 2.2, 1);
-        translate([48, 14.5, -1]) linear_extrude(5)
+        translate([48, 14.5, -1]) linear_extrude(spessore_piano + guida_tasti + 2)
             offset(r = 1) square(tasto_lato + 2 * gioco_tasti - 2, center = true);
+    }
+    // la stessa guida del coperchio (qui rivolta in su, come quando stampi il coperchio capovolto)
+    translate([48, 14.5, spessore_piano - eps]) linear_extrude(guida_tasti + eps) difference() {
+        offset(r = 1 + parete_guida) square(tasto_lato + 2 * gioco_tasti - 2, center = true);
+        offset(r = 1) square(tasto_lato + 2 * gioco_tasti - 2, center = true);
     }
 }
 
@@ -707,7 +736,7 @@ module taglio() intersection() { children(); translate([-50, -50, -50]) cube([30
 
 // ----------------------------- SCELTA PARTE --------------------------
 module tasti_montati() for (t = tasti) color(e_comando(t) ? colore_comandi : colore_cifre)
-    translate([t[0], t[1], 0]) cappuccio(t[2], sporgenza_di(t));
+    translate([t[0], t[1], 0]) cappuccio(t[2], sporgenza_di(t), guida_di(t));
 colore_cifre = [0.92, 0.55, 0.12];
 colore_comandi = [0.25, 0.25, 0.28];
 
@@ -720,6 +749,14 @@ if (parte == "tutto") {
     if (con_programmatore) color([0.25, 0.25, 0.28]) sportellino();
     if (con_powerbank && mostra_pcb) powerbank_finto();
     if (con_batteria && mostra_pcb) batteria_finta();
+} else if (parte == "assieme") {
+    // per stl/assieme.stl: il case montato con display, distanziali e batteria; le due schede con tutti i
+    // componenti le aggiunge genera_assieme.py, esportandole da KiCad
+    coperchio(); fondo(); tasti_montati();
+    if (con_programmatore) sportellino();
+    for (d = display) box(d, base_display, quota_display);
+    for (f = fori) translate([f[0], f[1], 0]) cylinder(d = 5, h = lunghezza_distanziale, $fn = 6);
+    if (con_batteria) batteria_finta();
 } else if (parte == "esploso") {
     translate([0, 0, 45]) color([0.93, 0.93, 0.9]) coperchio();
     translate([0, 0, 25]) tasti_montati();
@@ -735,7 +772,7 @@ if (parte == "tutto") {
     taglio() color([0.35, 0.35, 0.38]) fondo();
     taglio() pcb_finta();
     taglio() if (con_powerbank) powerbank_finto();
-    for (t = tasti) taglio() color([0.85, 0.55, 0.15]) translate([t[0], t[1], 0]) cappuccio(t[2], sporgenza_di(t));
+    for (t = tasti) taglio() color([0.85, 0.55, 0.15]) translate([t[0], t[1], 0]) cappuccio(t[2], sporgenza_di(t), guida_di(t));
 } else if (parte == "coperchio") {
     coperchio();                                   // si stampa cosi' com'e' (pareti sul piatto)
 } else if (parte == "fondo") {
