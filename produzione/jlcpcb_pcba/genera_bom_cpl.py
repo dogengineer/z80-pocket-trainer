@@ -24,7 +24,7 @@ metti(['C11'], '10uF 16V elettrolitico 5x11 P2.0', 'C713147')
 metti(['C13', 'C14'], '22pF 50V C0G radiale P5.08', 'C123150')
 metti([f'D{i}' for i in range(1, 6)], '1N5819 DO-41', 'C2474')
 metti(['D6'], '1N4148 DO-35', 'C116001')
-metti(['F1'], 'PTC 500mA hold radiale (Bourns MF-R050)', 'C6591183')
+# F1 (fusibile della USB-C) non montato: serve solo con J1.
 # J1 (USB-C) non montata: la scheda e' alimentata dalla schedina con la batteria. L'impronta resta.
 metti(['J2'], 'Pin header 1x8 2.54mm', 'C492407')
 metti(['L1'], 'LED 3mm verde', 'C2895476')
@@ -33,7 +33,7 @@ metti([f'R{i}' for i in range(1, 9)], '10k 1% 1/4W', 'C57436')
 metti(['R9'], '33R 1% 1/4W', 'C58650')
 metti(['R10'], '100k 1% 1/4W', 'C58597')
 metti(['R11'], '62k 1% 1/4W', 'C58632')
-metti(['R12', 'R13'], '5.1k 1% 1/4W', 'C58591')
+# R12, R13 (5,1k sui piedini CC della USB-C) non montate: servono solo con J1.
 metti(['R14', 'R15', 'R17'], '1k 1% 1/4W', 'C57435')
 metti(['R16'], '1M 1% 1/4W', 'C58596')
 metti([f'SW{i}' for i in range(1, 22)], 'Pulsante 6x6 THT h5mm', 'C110153')

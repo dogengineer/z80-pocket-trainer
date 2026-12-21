@@ -58,12 +58,17 @@ mollette, ed è collegata con due cavetti al connettore **J2 BATT** della schedi
 
 - **U5 IP5306** fa tutto da solo: carica la cella quando colleghi la USB-C (fino a 2,1 A) e alza la sua
   tensione a 5 V per tutto il trainer. Lo montano già i robot di JLCPCB insieme alla bobina L1 e ai
-  condensatori C6-C10 (sono SMD, vedi `jlcpcb_pcba/`).
+  condensatori C6-C10 e ai fusibili F1-F2 (sono SMD, vedi `jlcpcb_pcba/`).
 - **J3 USB IN**: due cavetti dalla presa USB-C sul fianco del case (un modulino «USB-C femmina 2 pin» con le
   resistenze da 5,1k già montate: così qualsiasi caricatore USB-C dà i 5 V).
 - **J4 ON/OFF**: due cavetti verso l'interruttore sul case. Interrompe i 5 V che escono dall'IP5306.
+- **F1 e F2**: due fusibili ripristinabili (PTC 1812, 3 A di tenuta, scattano verso 5 A; Ruilon SMD1812P300TF,
+  LCSC C21004), montati da JLCPCB. F1 è sull'ingresso USB (subito dopo J3), F2 sul + della batteria (subito
+  dopo J2). Se un cavetto o la presa vanno in corto si scaldano e quasi bloccano la corrente; quando si
+  raffreddano tornano a funzionare da soli. La cella protetta ha comunque anche la sua protezione interna.
 - **D2** (1N5819) separa la batteria da un alimentatore collegato alla scheda principale: la principale ha
-  ancora l'impronta della sua USB-C J1 (non montata), così si può usare anche da sola, senza schedina.
+  ancora le impronte della sua USB-C J1, del fusibile F1 e delle resistenze R12/R13 (tutti non montati), così
+  si può usare anche da sola, senza schedina.
 - **R6/R7** dimezzano la tensione della batteria per l'ESP32 (piedino D2): la pagina web mostra la carica.
 - **Q1** (2N7002): l'ESP32, dal piedino D5, «preme» il tasto KEY dell'IP5306. Un tocco ogni 20 s lo tiene
   acceso anche quando il trainer consuma poco (sotto i 45 mA si spegnerebbe da solo dopo 32 s); due tocchi
@@ -83,7 +88,7 @@ che la USB dello XIAO (quando la colleghi per caricare il firmware) alimenti la 
 
 Il Wi-Fi dell'ESP32 fa picchi di circa 350 mA: per questo dopo il diodo c'è C5 (47 µF), che dà la corrente dei
 picchi senza far scendere i 5 V dello XIAO. Consumo medio della schedina circa 80-100 mA: con la scheda
-principale si resta sotto i 500 mA del fusibile. Gli MCP23S17 e il 74HCT125 sono alimentati a 5 V dalla scheda,
+principale si resta largamente sotto i 3 A dei fusibili. Gli MCP23S17 e il 74HCT125 sono alimentati a 5 V dalla scheda,
 non dai 3,3 V dello XIAO (che alimentano solo R1 e R2).
 
 ## Ponticello JP1 (protezione)
@@ -110,7 +115,7 @@ le sigle in serigrafia sono su quel lato. Niente zoccoli: XIAO e integrati si sa
 | C4, C5 | elettrolitici **bassi, 5 mm** (Nichicon serie UMA): quelli normali sono alti 11 mm e non ci stanno |
 | XIAO | **a raso**, appoggiato direttamente sulla schedina (circa 4,5 mm con la presa USB-C) |
 | JP1 | ponticello a filo, niente pettine |
-| U5, L1, C6-C11, R6-R8, Q1 | SMD, li monta JLCPCB (file in `jlcpcb_pcba/`) |
+| U5, L1, C6-C11, R6-R8, Q1, F1, F2 | SMD, li monta JLCPCB (file in `jlcpcb_pcba/`) |
 | D2 | sdraiato come D1 |
 | J2, J3, J4 | JST PH orizzontali (circa 5 mm), con l'apertura verso il bordo |
 

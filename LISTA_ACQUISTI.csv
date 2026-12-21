@@ -12,14 +12,14 @@ Display e LED,DS1-DS6,6,"Display 7 segmenti 0,39"" rosso, catodo comune",Kingbri
 Display e LED,"L1, L2",2,"LED 3 mm verde e rosso",Generico,Amazon,B074RHJW4S,https://www.amazon.it/dp/B074RHJW4S,8-10,Kit 500 LED
 Diodi,D1-D5,5,"Diodo Schottky 1 A, DO-41",1N5819,,,,0,Li hai gia'
 Diodi,D6,1,"Diodo segnale, DO-35",1N4148,Amazon,B079KJ91JZ,https://www.amazon.it/dp/B079KJ91JZ,5-6,100 pz
-Resistenze,R1-R17,17,"10k x8, 33 ohm, 100k, 62k, 5,1k x2, 1k x3, 1M; 1/4 W 1%",Generico,Amazon,B09B4VTYCH,https://www.amazon.it/dp/B09B4VTYCH,12-15,"Kit 100 valori; se manca 62k usa 68k"
+Resistenze,R1-R17,17,"10k x8, 33 ohm, 100k, 62k, 5,1k x2 (R12-R13 facoltative, non montate), 1k x3, 1M; 1/4 W 1%",Generico,Amazon,B09B4VTYCH,https://www.amazon.it/dp/B09B4VTYCH,12-15,"Kit 100 valori; se manca 62k usa 68k"
 Condensatori,"C1-C10, C12-C14",13,"Ceramici multistrato passo 5 mm: 100 nF x9, 1 uF x2, 22 pF x2",Generico,Amazon,B0CG8WHZJD,https://www.amazon.it/dp/B0CG8WHZJD,8-10,Kit 18 valori da 20 pF a 1 uF
 Condensatori,C11,1,"10 uF elettrolitico 16 V+, D5 mm passo 2 mm",Generico,Amazon,B07TC9GXNH,https://www.amazon.it/dp/B07TC9GXNH,7-9,Kit 100 pz
 Quarzo,Y1,1,"Quarzo 4 MHz, HC-49",Kit BOJACK,,,,0,Ce l'hai gia'
 Elettromeccanici,SW1-SW21,21,"Pulsante tattile 6 x 6 mm, THT 4 pin",Omron B3F-1000 o equivalente,Amazon,B08MTRP6QS,https://www.amazon.it/dp/B08MTRP6QS,6-8,100 pz stessa altezza
 Elettromeccanici,J1,1,"Connettore USB-C 2.0, THT, 16 pin (facoltativo, NON montato)",GCT USB4085-GF-A,Mouser (codice Farnell solo come riferimento),2924867,https://it.farnell.com/gct-global-connector-technology/usb4085-gf-a/usb-connector-2-0-type-c-rcpt/dp/2924865,1.15,
 Elettromeccanici,J2,1,"Pin header 1 x 8, passo 2,54 mm",Generico,Amazon,B01MQ5HJYQ,https://www.amazon.it/dp/B01MQ5HJYQ,6-8,Strip da 40 da tagliare
-Elettromeccanici,F1,1,"Fusibile PTC 500 mA, radiale, passo 5,1 mm",Bourns MF-RHT050-0,Mouser (codice Farnell solo come riferimento),2671596,https://it.farnell.com/bourns/mf-rht050-0/x/dp/2671596,3.95,Confezione minima 5 pz
+Elettromeccanici,F1,1,"Fusibile PTC 500 mA, radiale, passo 5,1 mm (facoltativo, NON montato)",Bourns MF-RHT050-0,Mouser (codice Farnell solo come riferimento),2671596,https://it.farnell.com/bourns/mf-rht050-0/x/dp/2671596,3.95,Confezione minima 5 pz
 Zoccoli,"U4, U5, U6, U7, U8, U9, U2, U3",8,"DIP-14 x2, DIP-16, DIP-20 x2, DIP-24 stretto, DIP-28 largo x2",Generico,Amazon,B07HYPVLFB,https://www.amazon.it/dp/B07HYPVLFB,8-10,"Kit 66 zoccoli; controlla che i DIP-28 siano larghi (600 mil)"
 Zoccoli,U1,1,"DIP-40 largo 600 mil",Generico,Amazon,,https://www.amazon.it/s?k=zoccolo+DIP+40+pin,2-5,Link di ricerca
 Zoccoli,DS1-DS6,12,"Strip femmina 1x5 passo 2,54 mm alta 8,5 mm (2 per display)",Sullins PPTC051LFBN-RC,Mouser,,https://www.digikey.com/en/products/detail/sullins-connector-solutions/PPTC051LFBN-RC/807239,6-12,"Alzano i display a raso col coperchio piatto del case; va bene anche strip femmina 1x40 alta 8,5 mm tagliata"
@@ -42,7 +42,7 @@ Rev. B programmatore,D1,1,"1N5819",,gia' tuo,,,0,
 Rev. B programmatore,JP1,1,"Ponticello a filo (reoforo)",,-,,,0,Niente pettine: troppo alto
 Rev. B programmatore,,2,"Viti M2,5 x 6",,kit,,,0,
 Rev. B programmatore,,5,"PCB schedina programmatore",JLCPCB,JLCPCB,,https://jlcpcb.com,5-10,programmatore/gerber_JLCPCB_programmatore.zip
-Rev. B batteria,"U5,L1,C6-C11,R6-R8,Q1",1,"Sezione batteria SMD (IP5306 ecc.)",programmatore/jlcpcb_pcba,JLCPCB PCBA,,,3-5,Montati da JLCPCB sul lato sotto
+Rev. B batteria,"U5,L1,C6-C11,R6-R8,Q1,F1,F2",1,"Sezione batteria SMD (IP5306, fusibili 3 A 1812 ecc.)",programmatore/jlcpcb_pcba,JLCPCB PCBA,,,3-5,Montati da JLCPCB sul lato sotto
 Rev. B batteria,D2,1,"1N5819",,gia' in casa,,,0,
 Rev. B batteria,"J2,J3,J4",3,"JST PH 2 poli orizzontale",JST S2B-PH-K-S,Mouser,,,0.45,
 Rev. B batteria,,1,"Cavetti JST PH 2 poli crimpati",,Amazon,,,5-8,

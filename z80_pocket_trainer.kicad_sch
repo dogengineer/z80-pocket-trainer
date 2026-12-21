@@ -9779,7 +9779,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "eb1786b4-0940-509a-9f3d-1e73106db45d")
 		(property "Reference" "F1"
 			(at 71.12 23.2 90)
@@ -9846,7 +9846,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "e5679235-2398-56ae-95cd-2fb2fec3eb2b")
 		(property "Reference" "R12"
 			(at 62.992 53.34 90)
@@ -9904,7 +9904,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "9d7c1999-9ce2-52fa-9746-21689d3185a4")
 		(property "Reference" "R13"
 			(at 73.152 53.34 90)

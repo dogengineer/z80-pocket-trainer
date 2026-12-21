@@ -13,7 +13,7 @@ Microcomputer didattico a 8 bit basato sullo Zilog Z80, ispirato ai sistemi di f
 | Display | 6 cifre LED a 7 segmenti pilotate da MAX7219 (4 indirizzo, 2 dato) |
 | Tastiera | 20 tasti (0-F, ADDR, DATA, NEXT, RUN) e RESET separato |
 | I/O | 74HCT273 in uscita (righe tastiera e MAX7219), 74HCT244 in ingresso (colonne) |
-| Alimentazione | 5 V da USB-C, fusibile PTC 500 mA |
+| Alimentazione | batteria 18650 sulla schedina programmatore (IP5306, fusibili PTC 3 A su USB e batteria); USB-C J1 con fusibile 500 mA predisposta ma non montata |
 | PCB | 120 x 100 mm, 2 strati, tutto a foro passante, integrati su zoccolo |
 | Debug | Connettore J2 a 8 pin per oscilloscopio o analizzatore logico |
 | Programmatore | (rev. B) schedina sotto la scheda con ESP32 Wi-Fi che scrive la EEPROM senza toglierla: connettore PROG J3 2 x 20 |

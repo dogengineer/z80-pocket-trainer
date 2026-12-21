@@ -5,6 +5,8 @@ C8,99.500mm,-125.000mm,Bottom,0
 C9,103.100mm,-125.000mm,Bottom,0
 C10,106.700mm,-125.000mm,Bottom,0
 C11,145.000mm,-124.800mm,Bottom,90
+F1,100.350mm,-134.760mm,Bottom,0
+F2,149.000mm,-124.300mm,Bottom,90
 L1,111.500mm,-130.000mm,Bottom,0
 Q1,136.000mm,-133.000mm,Bottom,0
 R6,141.000mm,-124.800mm,Bottom,90

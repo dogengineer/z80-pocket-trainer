@@ -75,7 +75,7 @@ Attenzione a U9: serve proprio la versione "U" (unbuffered). Un 74HC04 normale f
 | R9 | 1 | 33 ohm | |
 | R10 | 1 | 100 kohm | |
 | R11 | 1 | 62 kohm | Corrente segmenti MAX7219. Se il kit non ha 62k va bene 68k (un po' meno luminoso) |
-| R12-R13 | 2 | 5,1 kohm | Necessarie perché il caricatore USB-C fornisca i 5 V |
+| R12-R13 | 2 | 5,1 kohm | **Non montate** (come J1): servono solo se monti la presa USB-C per usare la principale da sola |
 | R14, R15, R17 | 3 | 1 kohm | R17 limita la potenza sul quarzo |
 | R16 | 1 | 1 Mohm | Polarizzazione dell'oscillatore |
 
@@ -113,7 +113,7 @@ nella foto con la tabella dei valori che ci siano 33, 5,1k e 62k. Alternativa pi
 | SW1-SW21 | 21 | Pulsante tattile 6 x 6 mm, THT 4 pin | Omron B3F-1000 o equivalente | [Amazon 100 pz 6 x 6 x 6 mm](https://www.amazon.it/dp/B08MTRP6QS) | 6-8 EUR |
 | J1 (facoltativa, **non montata**: la scheda prende i 5 V dalla schedina con la batteria; serve solo per usare la principale da sola) | 1 | Connettore USB-C 2.0, THT, 16 pin | GCT USB4085-GF-A | [Farnell 2924867](https://it.farnell.com/gct-global-connector-technology/usb4085-gf-a/usb-connector-2-0-type-c-rcpt/dp/2924865) | 1,15 EUR |
 | J2 | 1 | Pin header 1 x 8, passo 2,54 mm | Generico | [Amazon strip da 40 pin](https://www.amazon.it/dp/B01MQ5HJYQ) (si taglia un pezzo da 8) | 6-8 EUR |
-| F1 | 1 | Fusibile PTC 500 mA, radiale, passo 5,1 mm | Bourns MF-RHT050-0 | [Farnell 2671596](https://it.farnell.com/bourns/mf-rht050-0/x/dp/2671596) (confezione minima 5 pz) | 3,95 EUR per 5 |
+| F1 (facoltativo, **non montato** come J1) | 1 | Fusibile PTC 500 mA, radiale, passo 5,1 mm | Bourns MF-RHT050-0 | [Farnell 2671596](https://it.farnell.com/bourns/mf-rht050-0/x/dp/2671596) (confezione minima 5 pz) | 3,95 EUR per 5 |
 
 Pulsanti: i kit "10 altezze x 20 pezzi" non bastano (servono 21 pulsanti uguali), meglio una busta da 100 della stessa altezza.
 
@@ -172,7 +172,7 @@ Se non monti la schedina, della rev. B servono solo R18 (10k, già nel kit) e ni
 | D1 | 1 | 1N5819 | | li hai già | - |
 | JP1 | 1 | Ponticello a filo (un reoforo tagliato): il pettine sarebbe troppo alto | | - | - |
 | | 2 | Viti M2,5 x 6 mm per fissare la schedina al fondo | | kit viti | - |
-| U5, L1, C6-C11, R6-R8, Q1 | 1 serie | IP5306, bobina 1 uH, condensatori e resistenze SMD, 2N7002 (sezione batteria) | file `programmatore/jlcpcb_pcba/` | **montati da JLCPCB** (PCBA, lato sotto) | circa 3-5 EUR di parti + montaggio |
+| U5, L1, C6-C11, R6-R8, Q1, F1, F2 | 1 serie | IP5306, bobina 1 uH, condensatori e resistenze SMD, 2N7002, due fusibili ripristinabili 3 A 1812 (Ruilon SMD1812P300TF, LCSC C21004) sull'ingresso USB e sulla batteria (sezione batteria) | file `programmatore/jlcpcb_pcba/` | **montati da JLCPCB** (PCBA, lato sotto) | circa 3-5 EUR di parti + montaggio |
 | D2 | 1 | 1N5819 | | li hai già | - |
 | J2, J3, J4 | 3 | Connettore JST PH 2 poli orizzontale | JST S2B-PH-K-S | Mouser | circa 0,15 EUR l'uno |
 | | 1 kit | Cavetti JST PH 2,0 a 2 poli già crimpati (con la spina PHR-2) | | Amazon | 5-8 EUR |
@@ -207,8 +207,6 @@ CD74HCT139E,1
 SN74HCT273N,1
 SN74HCT244N,1
 SN74HCU04N,1
-USB4085-GF-A,1
-MF-RHT050-0,1
 110-43-640-41-001000,1
 110-43-628-41-001000,2
 110-43-324-41-001000,1

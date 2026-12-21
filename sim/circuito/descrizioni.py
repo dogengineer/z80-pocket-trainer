@@ -157,9 +157,10 @@ def principale():
         "del computer. Da qui entrerebbero i 5 volt per tutta la scheda. I fili dei dati USB non sono collegati: la presa serve solo "
         "per l'alimentazione.\n\n"
         "Subito dopo la presa ci sono il fusibile F1, che protegge da guasti, e i condensatori C11 e C12, che tengono la tensione "
-        "pulita e stabile. Questi restano montati comunque.",
-        "Nell'elenco dei componenti è segnata «non montare» (DNP), ma l'impronta e le resistenze R12 e R13 sui piedini CC1 e CC2 ci "
-        "sono: dicono al caricatore «sono un dispositivo, dammi 5 V», senza di loro molti caricatori USB-C non darebbero corrente. "
+        "pulita e stabile. C11 e C12 restano montati comunque, perché servono anche con la batteria.",
+        "Nell'elenco dei componenti è segnata «non montare» (DNP), e con lei anche il fusibile F1 e le resistenze R12 e R13 sui piedini "
+        "CC1 e CC2: le impronte ci sono, quindi se un giorno vuoi usare la scheda da sola saldi tutti e quattro i pezzi. R12 e R13 "
+        "dicono al caricatore «sono un dispositivo, dammi 5 V»: senza di loro molti caricatori USB-C non darebbero corrente. "
         "Non usare insieme la presa J1 e la batteria accesa: la batteria è separata dal diodo D2 della schedina, ma è meglio una sola "
         "alimentazione alla volta.")
     d['J2'] = voce("Connettore DEBUG (8 piedini)",
@@ -220,12 +221,12 @@ def principale():
         "più piccola farebbe display più luminosi, ma consumerebbe di più e scalderebbe di più.",
         "La luminosità che vedi di solito la regola il monitor con un comando al MAX7219 (anche dalle «Impostazioni facili» del "
         "firmware): R11 fissa solo il massimo.")
-    d['R12'] = voce("Resistenza 5,1 kΩ su CC1 della USB-C",
+    d['R12'] = voce("Resistenza 5,1 kΩ su CC1 della USB-C (non montata)",
         "È il «biglietto da visita» della scheda per il caricatore USB-C.",
         "Collega a massa il piedino CC1 della presa USB-C. Il caricatore la «sente» e capisce che dall'altra parte c'è un dispositivo "
         "che vuole i 5 volt: solo allora accende l'uscita.",
         "È il valore stabilito dallo standard USB-C per i dispositivi che ricevono corrente.")
-    d['R13'] = voce("Resistenza 5,1 kΩ su CC2 della USB-C",
+    d['R13'] = voce("Resistenza 5,1 kΩ su CC2 della USB-C (non montata)",
         "È uguale a R12, ma sull'altro piedino della presa.",
         "Serve perché la spina USB-C si può infilare in tutti e due i versi: a seconda del verso, il caricatore controlla CC1 oppure CC2. "
         "Con una resistenza su ciascuno, funziona sempre.")
@@ -307,12 +308,12 @@ def principale():
         "È una spia: si accende quando lo Z80 si è fermato.",
         "Si accende quando la CPU esegue l'istruzione HALT («fermati») e resta in attesa di un'interruzione o di un reset. Lo comanda "
         "la porta U4D, perché il piedino /HALT dello Z80 da solo non avrebbe abbastanza forza per accendere un LED.")
-    d['F1'] = voce("Fusibile ripristinabile 500 mA",
+    d['F1'] = voce("Fusibile ripristinabile 500 mA (non montato)",
         "È una protezione, come il «salvavita» di casa: se passa troppa corrente, stacca.",
         "Se per un errore (un cortocircuito, un chip montato al contrario) la corrente supera circa un ampere, il fusibile si scalda e "
         "quasi blocca la corrente, proteggendo la scheda e il caricatore.\n\n"
-        "Protegge la strada che parte dalla presa USB-C J1: se J1 non è montata (il caso normale, con la batteria) non lavora mai. "
-        "La batteria ha già le sue protezioni dentro la pila e nel chip U5 della schedina.\n\n"
+        "Protegge la strada che parte dalla presa USB-C J1. Per questo, come J1, normalmente non si monta (nell'elenco è segnato "
+        "«non montare», DNP): resta solo il suo posto. La batteria ha i suoi fusibili, F1 e F2 della schedina programmatore.\n\n"
         "A differenza dei fusibili normali non si brucia: quando si raffredda torna a funzionare da solo, non va cambiato.",
         "Tecnicamente è un PTC: un componente la cui resistenza sale molto quando si scalda.")
     d['Y1'] = voce("Quarzo 4 MHz (il «metronomo»)",
@@ -360,7 +361,8 @@ def principale():
         "Il conto si fa così: (5 volt − circa 2 volt del LED) diviso 1000 ohm = 3 milliampere. Con una resistenza più grande la "
         "spia sarebbe più fioca.")
     _aggiungi(d, ['R12', 'R13'],
-        "Serve solo se monti la presa USB-C J1: con la batteria della schedina non lavora, ma è già al suo posto.")
+        "Come la presa J1, normalmente non si monta (nell'elenco è segnata «non montare», DNP): con la batteria della schedina non "
+        "servirebbe a niente. Sulla scheda resta il suo posto con i due fori: la saldi solo se monti anche J1 e F1.")
     _aggiungi(d, ['R13'], None, "R12 e R13 sono due perché la spina USB-C si infila in tutti e due i versi: a seconda del verso il "
         "caricatore «sente» l'una o l'altra.")
     _aggiungi(d, ['R17'], None,
@@ -481,7 +483,8 @@ def programmatore():
     d['U5'] = voce("IP5306: caricabatterie e «alzatensione»",
         "È il chip che si occupa della batteria: la ricarica quando colleghi il cavo USB-C e, quando sei senza cavo, trasforma i "
         "3,7 volt della batteria nei 5 volt che servono alla scheda. Fa lo stesso lavoro della scheda dentro un power bank.",
-        "Dal piedino VIN riceve i 5 volt della presa USB-C J3 e ricarica la pila 18650 collegata a J2 (piedino BAT). Dal piedino VOUT "
+        "Dal piedino VIN riceve i 5 volt della presa USB-C (J3, passando dal fusibile F1) e ricarica la pila 18650 collegata a J2 "
+        "(piedino BAT, passando dal fusibile F2). Dal piedino VOUT "
         "esce la tensione per la scheda, che passa per l'interruttore J4 e il diodo D2. Funziona anche mentre ricarica: puoi usare la "
         "scheda con il cavo attaccato.",
         "Ricarica fino a 2,1 A con la curva giusta per il litio (prima corrente costante, poi tensione costante a 4,2 V) e protegge "
@@ -536,14 +539,35 @@ def programmatore():
         "Porta i 5 volt dell'alzatensione (dopo l'interruttore J4) sui 5 volt della scheda principale. Se un giorno monti la presa "
         "USB-C J1 della principale, impedisce che quei 5 volt tornino indietro dentro U5.",
         "È uno Schottky: fa cadere solo circa 0,3 volt. È a fori passanti, si salda a mano.")
+    d['F1'] = voce("Fusibile ripristinabile 3 A sull'ingresso USB",
+        "È una protezione, come il «salvavita» di casa: se passa troppa corrente, stacca. Questo protegge la strada che arriva dalla "
+        "presa USB-C sul fianco del case.",
+        "Sta subito dopo il connettore J3, prima del chip di ricarica U5. Se i cavetti o la presa USB-C vanno in corto, o se U5 si "
+        "guasta, la corrente sale: il fusibile si scalda in un attimo e quasi la blocca, così non si scaldano i fili e il caricatore "
+        "non si rovina.\n\n"
+        "Non si brucia come i fusibili delle auto: quando il guasto sparisce e si raffredda, torna a far passare la corrente da solo.",
+        "È un PTC in formato 1812 (4,5 x 3,2 mm), montato da JLCPCB: Ruilon SMD1812P300TF, codice LCSC C21004. Fa passare senza "
+        "problemi 3 A (la ricarica ne chiede circa 2) e scatta verso i 5 A. Normalmente ha una resistenza piccolissima, qualche "
+        "centesimo di ohm.")
+    d['F2'] = voce("Fusibile ripristinabile 3 A sulla batteria",
+        "È il «salvavita» della batteria: se dalla pila esce troppa corrente, per esempio per un corto nei fili, stacca.",
+        "Sta sul + della pila, subito dopo il connettore J2. Una 18650 carica può dare moltissima corrente: se i cavetti si "
+        "schiacciassero o un pezzo andasse in corto, senza protezione i fili si scalderebbero molto. F2 si scalda per primo e "
+        "quasi blocca la corrente.\n\n"
+        "Anche lui si riarma da solo quando si raffredda. È una protezione in più: la pila «protetta» ha già un circuito interno che "
+        "la stacca, e U5 controlla la corrente.",
+        "Stesso modello di F1 (PTC 1812, 3 A di tenuta, scatta verso 5 A, LCSC C21004). Lascia passare la corrente in tutti e due i "
+        "versi: verso la pila quando si ricarica (circa 2 A), dalla pila quando la scheda è accesa (qualche centinaio di mA).")
     d['J2'] = voce("Connettore della batteria (BATT)",
         "È la presa dove si attaccano i due fili che vengono dal vano della pila nel case.",
-        "Porta alla schedina il + e il − della pila 18650, che sta nel vano stampato nel fondo del case con due mollette.",
+        "Porta alla schedina il + e il − della pila 18650, che sta nel vano stampato nel fondo del case con due mollette. Il + passa "
+        "subito dal fusibile F2.",
         "È un JST PH a 2 poli (passo 2 mm). Attenzione al verso: il filo rosso (+) va sul piedino 1. Usa una 18650 «protetta» (con la "
         "schedina di protezione incorporata).")
     d['J3'] = voce("Connettore dell'USB-C di ricarica (USB IN)",
         "Qui arriva, con due fili, la presa USB-C fissata sul fianco del case. È da lì che si ricarica la batteria.",
-        "I 5 volt del caricatore entrano dalla presa sul case, arrivano qui con un cavetto e vanno al piedino VIN di U5.",
+        "I 5 volt del caricatore entrano dalla presa sul case, arrivano qui con un cavetto, passano dal fusibile F1 e vanno al "
+        "piedino VIN di U5.",
         "La presa sul case è una schedina USB-C a 2 poli con le resistenze da 5,1 kΩ già montate, incollata su un supporto del fondo. "
         "Connettore JST PH a 2 poli.")
     d['J4'] = voce("Connettore dell'interruttore (ON/OFF)",
@@ -993,14 +1017,23 @@ def reti_programmatore():
         "È il «pavimento» elettrico, a 0 volt, comune a tutte e due le schede.",
         "Ci sono collegati il − della batteria, tutti i chip e molti piedini del connettore, che si alternano ai segnali.",
         None)
+    d['VBUS_J3'] = _rete("5 V dal connettore USB IN (VBUS_J3)",
+        "È l'energia che arriva dal caricatore del telefono, collegato alla presa USB-C sul fianco del case, prima del fusibile.",
+        "Va dal piedino 1 del connettore J3 al fusibile F1. È un tratto cortissimo: il fusibile sta subito dopo il connettore, così "
+        "protegge tutto quello che viene dopo.",
+        "Le piste di questi fili sono larghe 0,8 mm, perché durante la ricarica passano circa 2 A.")
     d['VBUS_IN'] = _rete("5 V del caricatore (VBUS_IN)",
-        "È l'energia che arriva dal caricatore del telefono, collegato alla presa USB-C sul fianco del case.",
-        "Arriva con un cavetto al connettore J3 ed entra nel piedino VIN di U5, che la usa per ricaricare la batteria (e intanto "
+        "È l'energia del caricatore, dopo il fusibile F1.",
+        "Esce dal fusibile F1 ed entra nel piedino VIN di U5, che la usa per ricaricare la batteria (e intanto "
         "alimentare la scheda, se è accesa).",
         "Mentre carica, U5 si regola da solo e si ferma quando la pila è piena (4,2 volt).")
+    d['VBAT_J2'] = _rete("+ della pila, prima del fusibile (VBAT_J2)",
+        "È il + della pila 18650, così come arriva dai cavetti.",
+        "Va dal piedino 1 del connettore J2 al fusibile F2, che sta subito accanto.",
+        "Se c'è un corto dopo F2, su questo tratto resta la tensione della pila ma la corrente viene quasi bloccata.")
     d['VBAT'] = _rete("Batteria (VBAT)",
-        "È il + della pila 18650.",
-        "Va dal connettore J2 al piedino BAT di U5 e al partitore R6/R7 che misura la carica. La tensione va da circa 3,0 volt "
+        "È il + della pila 18650, dopo il fusibile F2.",
+        "Va dal fusibile F2 al piedino BAT di U5 e al partitore R6/R7 che misura la carica. La tensione va da circa 3,0 volt "
         "(scarica) a 4,2 volt (carica).",
         "Usa una 18650 «protetta»: ha dentro un piccolo circuito che la stacca se si scarica troppo o va in corto.")
     d['SW_L'] = _rete("Interruttore interno di U5 (SW_L)",
