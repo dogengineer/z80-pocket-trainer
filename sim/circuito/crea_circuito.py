@@ -21,7 +21,7 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(QUI, '..', '..'))
 USCITA = os.path.join(REPO, 'sim', 'emulatore')
 sys.path.insert(0, QUI)
-from svg_leggero import alleggerisci
+from svg_leggero import alleggerisci, scurisci
 import descrizioni
 
 SCHEDE = [
@@ -63,7 +63,7 @@ def riquadro_svg(s):
 def schema(sc, tmp):
     kicad(sc['cartella'], 'kicad-cli', 'sch', 'export', 'svg', '--exclude-drawing-sheet',
           '--no-background-color', '-o', tmp + '/', sc['file'] + '.kicad_sch', tmp=tmp)
-    s = alleggerisci(open(os.path.join(tmp, sc['file'] + '.svg')).read())
+    s = scurisci(alleggerisci(open(os.path.join(tmp, sc['file'] + '.svg')).read()))
     x0, y0, x1, y1 = riquadro_svg(s)
     x0, y0, x1, y1 = x0 - 6, y0 - 6, x1 + 6, y1 + 6
     vb = '%.2f %.2f %.2f %.2f' % (x0, y0, x1 - x0, y1 - y0)
@@ -114,6 +114,28 @@ def disegna_xiao(img, box, usb_sx, scala):
     d.text((cx, y + h / 2 + mm(1.6)), 'ESP32C3', fill=(70, 74, 82, 255), font=f, anchor='mm')
 
 
+def disegna_usbc(img, box, uscita, scala):
+    """La presa USB-C GCT USB4085 non ha un modello 3D nella libreria: la disegniamo (vista dall'alto, guscio metallico)."""
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(img)
+    x0, y0, x1, y1 = box
+    mm = lambda v: v * scala
+    d.rounded_rectangle([x0, y0, x1, y1], radius=mm(0.9), fill=(186, 190, 196, 255), outline=(108, 112, 118, 255), width=max(2, int(mm(0.15))))
+    # pieghe del guscio e linguette laterali
+    m = mm(0.9)
+    d.rounded_rectangle([x0 + m, y0 + m, x1 - m, y1 - m], radius=mm(0.6), outline=(150, 154, 160, 255), width=2)
+    # bordo dell'apertura (verso il lato che sporge dalla scheda)
+    if uscita in ('giu', 'su'):
+        y = y1 - mm(1.1) if uscita == 'giu' else y0 + mm(1.1)
+        d.line([x0 + m, y, x1 - m, y], fill=(120, 124, 130, 255), width=max(2, int(mm(0.2))))
+    else:
+        x = x1 - mm(1.1) if uscita == 'destra' else x0 + mm(1.1)
+        d.line([x, y0 + m, x, y1 - m], fill=(120, 124, 130, 255), width=max(2, int(mm(0.2))))
+    # riflesso
+    d.rounded_rectangle([x0 + mm(1.6), y0 + mm(1.6), x0 + mm(3.2), y1 - mm(1.6)] if uscita in ('giu', 'su') else
+                        [x0 + mm(1.6), y0 + mm(1.6), x1 - mm(1.6), y0 + mm(3.2)], radius=mm(0.5), fill=(214, 217, 221, 255))
+
+
 def scheda(sc, dati, tmp):
     from PIL import Image
     png = os.path.join(tmp, sc['id'] + '.png')
@@ -151,6 +173,21 @@ def scheda(sc, dati, tmp):
         usb = [t for t in dati['testi'] if t[0] == 'USB-C']
         usb_x = a_pixel(usb[0][1], 0)[0] if usb else xa
         disegna_xiao(img, (min(xa, xb), min(ya, yb), abs(xb - xa), abs(yb - ya)), usb_x < (xa + xb) / 2, s)
+    for ref, c in dati['comp'].items():
+        if 'USB_C_Receptacle' in c['impronta'] and 'USB4085' in c['impronta']:
+            x, y, w, h = c['box']
+            sporge = {'sinistra': bx - x, 'destra': x + w - bx - bw, 'su': by - y, 'giu': y + h - by - bh}
+            uscita = max(sporge, key=sporge.get)
+            if sotto and uscita in ('sinistra', 'destra'): uscita = {'sinistra': 'destra', 'destra': 'sinistra'}[uscita]
+            # guscio: largo 8,94 mm, centrato sulle piazzole; lungo fino al bordo della presa
+            pz = [p for p in dati['piazzole'] if p[0] == ref]
+            cx = sum(p[2] for p in pz) / len(pz); cy = sum(p[3] for p in pz) / len(pz)
+            if uscita in ('giu', 'su'):
+                r = (cx - 4.47, y + 0.4, cx + 4.47, y + h) if uscita == 'giu' else (cx - 4.47, y, cx + 4.47, y + h - 0.4)
+            else:
+                r = (x, cy - 4.47, x + w - 0.4, cy + 4.47) if uscita == 'sinistra' else (x + 0.4, cy - 4.47, x + w, cy + 4.47)
+            (xa, ya), (xb, yb) = a_pixel(r[0], r[1]), a_pixel(r[2], r[3])
+            disegna_usbc(img, (min(xa, xb), min(ya, yb), max(xa, xb), max(ya, yb)), uscita, s)
     img = img.crop(taglio)
     W, H = round(img.width * k), round(img.height * k)
     img = img.resize((W, H), Image.LANCZOS)

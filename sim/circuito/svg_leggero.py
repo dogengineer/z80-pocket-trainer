@@ -2,6 +2,14 @@
 scritte e rende visibile il testo vero (<text>), arrotonda i numeri a 2 decimali."""
 import re, sys
 
+# colori per lo sfondo scuro (in tinta col tema scuro dell'emulatore, simili al tema scuro di KiCad)
+SCURO = {'#840000': '#E8736A', '#A90000': '#F29A8C', '#006464': '#7DD8D2', '#0F0F0F': '#E8ECE6',
+         '#000000': '#E8ECE6', '#009600': '#5CD68A', '#008400': '#5CD68A', '#0000C2': '#9DB4FF',
+         '#000084': '#9DB4FF', '#FFFFC2': '#2B2A20'}
+
+def scurisci(s):
+    return re.sub(r'#[0-9A-Fa-f]{6}', lambda m: SCURO.get(m.group(0).upper(), m.group(0)), s)
+
 def alleggerisci(s):
     s = re.sub(r'<\?xml.*?<svg', '<svg', s, flags=re.S)
     s = re.sub(r'<title>.*?</title>\s*<desc>.*?</desc>', '', s, flags=re.S)
@@ -17,6 +25,11 @@ def alleggerisci(s):
         out.append(s[pos:m.start()]); out.append('<text' + attr + '>'); pos = m.end()
     out.append(s[pos:])
     s = ''.join(out)
+    visti = set()
+    def una_volta(m):
+        if m.group(0) in visti: return ''
+        visti.add(m.group(0)); return m.group(0)
+    s = re.sub(r'<text[^>]*>[^<]*</text>', una_volta, s)  # KiCad scrive ogni scritta due volte
     s = re.sub(r'<text([^>]*)>([^<]*[_^]\{[^<]*)</text>', pedice, s)
     s = re.sub(r'<text([^>]*)>([^<]*~\{[^<]*)</text>', sopralinea, s)
     s = re.sub(r'(\d+\.\d{2})\d+', r'\1', s)
@@ -53,5 +66,6 @@ def sopralinea(m):
 
 if __name__ == '__main__':
     t = alleggerisci(open(sys.argv[1]).read())
+    if '--scuro' in sys.argv: t = scurisci(t)
     open(sys.argv[2], 'w').write(t)
     print(len(t))

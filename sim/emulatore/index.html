@@ -110,7 +110,7 @@ main{display:flex;flex-direction:column;gap:14px}main>section.info,main>section.
 .cizoom button{appearance:none;width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 18px/1 "Red Hat Text",sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
 .cipan{position:relative;overflow:hidden;height:clamp(340px,62vh,760px);border-radius:9px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;outline:none}
 .cipan.trascina{cursor:grabbing}
-.cipan.foglio{background:#fdfdfb;border:1px solid var(--line)}
+.cipan.foglio{background:radial-gradient(ellipse at 50% 30%,#1d2422,#121715);border:1px solid #2a3530}
 .cipan.pcbv{background:radial-gradient(ellipse at 50% 35%,light-dark(#f1f4f6,#26313c),light-dark(#c9d1d8,#0e1318))}
 .cicont{position:absolute;left:0;top:0;transform-origin:0 0}
 .cicont img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
@@ -119,8 +119,8 @@ main{display:flex;flex-direction:column;gap:14px}main>section.info,main>section.
 .cicont .hit{fill:transparent;stroke:none;cursor:pointer}
 .cicont .hit:hover,.cicont .hit.sopra{fill:#e0115f14;stroke:#e0115f;stroke-width:1.5;stroke-dasharray:5 3}
 .cicont .scuro{fill:#0b0f0d;opacity:0;transition:opacity .25s;pointer-events:none}
-.foglio .cicont .scuro{fill:#fdfdfb}
-.cicont.sel .scuro{opacity:.5}.foglio .cicont.sel .scuro{opacity:.62}
+.foglio .cicont .scuro{fill:#0b0f0d}
+.cicont.sel .scuro{opacity:.5}.foglio .cicont.sel .scuro{opacity:.4}
 .cicont .scelto{fill:none;stroke:#e0115f;stroke-width:3;pointer-events:none;filter:drop-shadow(0 0 4px #e0115f99)}
 .ciaiuto{font-size:13px;color:var(--mut);margin:0 4px}
 .cifum{position:absolute;pointer-events:none;background:#17201cee;color:#fff;font:600 13px "Red Hat Text",sans-serif;padding:5px 9px;border-radius:7px;white-space:nowrap;transform:translate(-50%,-140%);z-index:2;display:none}
@@ -132,7 +132,9 @@ main{display:flex;flex-direction:column;gap:14px}main>section.info,main>section.
 .cimeta{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
 .cimeta span{font:13px "Red Hat Text",sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--mut)}
 .cimeta b{color:var(--ink);font-weight:600}
-.citesto p{margin:10px 0 0;max-width:75ch}
+.citesto p{margin:8px 0 0;max-width:75ch}.citesto h3{font:700 13px "Red Hat Text",sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--acc);margin:16px 0 0}
+.ciparole{margin:12px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.ciparole div{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:14px}.ciparole b{display:block;font-family:"Red Hat Display",sans-serif}
 .cinav{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .cinav .vai{display:none}
 .cilista h2{display:flex;justify-content:space-between;align-items:baseline}
@@ -3524,6 +3526,15 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const box = $("ciInfo"), lista = D[scheda].comp, c = scelto && comp(scelto);
     if (!c) {
       box.innerHTML = `<h2>Tocca un componente</h2><p class="hint" style="margin-top:0">Qui sopra hai lo <b>schema elettrico</b> (il disegno dei collegamenti) e la <b>scheda vera</b> con tutti i pezzi montati. Tocca un componente in uno dei due, oppure sceglilo dall'elenco o cercalo per nome: si illumina in tutti e due i disegni e qui trovi cos'è e cosa fa.</p>
+        <h3 style="font:700 13px 'Red Hat Text',sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--acc);margin:14px 0 0">Le parole da sapere</h3>
+        <div class="ciparole">
+          <div><b>Volt (V)</b>La «spinta» della corrente. La scheda funziona a 5 volt, come un caricatore da telefono.</div>
+          <div><b>Massa (GND)</b>Il filo a 0 volt, il «pavimento» da cui si misurano tutte le tensioni. Tutti i simboli GND sono lo stesso filo.</div>
+          <div><b>0 e 1</b>Nel digitale un filo è spento (0, circa 0 V) o acceso (1, circa 5 V). Con 8 fili si scrive un numero da 0 a 255.</div>
+          <div><b>Chip (integrato)</b>Un piccolo blocco nero con tante gambe: dentro ci sono migliaia di componenti microscopici. Sulla scheda si chiamano U1, U2…</div>
+          <div><b>Bus</b>Un gruppo di fili che collega tutti i chip, come una strada condivisa: indirizzi (dove), dati (cosa) e controlli (quando).</div>
+          <div><b>Segnale «attivo basso»</b>Quando il nome ha una barra sopra (o una / davanti), il segnale fa il suo lavoro quando il filo è a 0.</div>
+        </div>
         <div class="cinav">${["U1", "U2", "Y1", "U3"].map(comp).filter(Boolean).slice(0, 3).map(c => `<button class="b" data-r="${c.r}">${c.r} · ${esc(corto(c))}</button>`).join("")}</div>`;
       return;
     }
@@ -3531,7 +3542,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const tit = c.t.match(/^(.*?)(?: \((.*)\))?$/);
     box.innerHTML = `<div class="cititolo"><span class="ciref">${c.r}</span><div><h2>${esc(tit[1])}</h2>${tit[2] ? `<div class="hint" style="margin:0">${esc(tit[2])}</div>` : ""}</div></div>
       <div class="cimeta"><span>Valore <b>${esc(c.v)}</b></span><span>Lato <b>${c.l === "B" ? "sotto" : "sopra"}</b></span><span>Impronta <b>${esc(c.f.replace(/_/g, " "))}</b></span></div>
-      <div class="citesto">${c.d.split(/\n\n/).map(p => `<p>${esc(p)}</p>`).join("")}</div>
+      <div class="citesto">${c.d.split(/\n\n/).map(p => p.startsWith("## ") ? `<h3>${esc(p.slice(3))}</h3>` : `<p>${esc(p)}</p>`).join("")}</div>
       <div class="cinav"><button class="b" data-r="${prec.r}">‹ ${prec.r}</button><button class="b" data-r="${succ.r}">${succ.r} ›</button>
         <button class="b vai" data-vai="schema">Vedi nello schema</button><button class="b vai" data-vai="scheda">Vedi sulla scheda</button><button class="b" data-r="">Togli selezione</button></div>`;
   }

@@ -12233,7 +12233,7 @@
 		(dnp no)
 		(uuid "9f0bf9d4-ad08-5a74-ab27-6cc9dfda2205")
 		(property "Reference" "U4"
-			(at 102.87 156.21 0)
+			(at 102.87 150.27 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12241,7 +12241,7 @@
 			)
 		)
 		(property "Value" "74HCT14"
-			(at 102.87 158.75 0)
+			(at 102.87 152.27 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12344,7 +12344,7 @@
 		(dnp no)
 		(uuid "6d414395-473e-5493-a10f-a4a8a7541a36")
 		(property "Reference" "U4"
-			(at 78.74 194.31 0)
+			(at 78.74 190.37 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12352,7 +12352,7 @@
 			)
 		)
 		(property "Value" "74HCT14"
-			(at 78.74 196.85 0)
+			(at 78.74 201.29 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12455,7 +12455,7 @@
 		(dnp no)
 		(uuid "8980bee7-4b1f-5bb6-a1cf-d923753d8802")
 		(property "Reference" "U4"
-			(at 127 194.31 0)
+			(at 127 190.37 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12463,7 +12463,7 @@
 			)
 		)
 		(property "Value" "74HCT14"
-			(at 127 196.85 0)
+			(at 127 201.29 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12566,7 +12566,7 @@
 		(dnp no)
 		(uuid "d395178a-de98-5c79-894e-37e13fcb62de")
 		(property "Reference" "U4"
-			(at 78.74 232.41 0)
+			(at 78.74 228.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12574,7 +12574,7 @@
 			)
 		)
 		(property "Value" "74HCT14"
-			(at 78.74 234.95 0)
+			(at 78.74 239.39 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12677,7 +12677,7 @@
 		(dnp no)
 		(uuid "943ef3f1-e482-5954-b1fd-0021d5c474af")
 		(property "Reference" "U4"
-			(at 53.34 250.19 0)
+			(at 53.34 246.25 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12685,7 +12685,7 @@
 			)
 		)
 		(property "Value" "74HCT14"
-			(at 53.34 252.73 0)
+			(at 53.34 257.17 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12764,7 +12764,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 39.37 251.46 90)
+			(at 38.1 251.46 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12815,7 +12815,7 @@
 		(dnp no)
 		(uuid "46317170-af8f-5a72-b0e7-8fd34d50318e")
 		(property "Reference" "U4"
-			(at 96.52 250.19 0)
+			(at 96.52 246.25 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12823,7 +12823,7 @@
 			)
 		)
 		(property "Value" "74HCT14"
-			(at 96.52 252.73 0)
+			(at 96.52 257.17 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12902,7 +12902,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 82.55 251.46 90)
+			(at 81.28 251.46 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13256,7 +13256,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 275.59 210.82 90)
+			(at 274.32 210.82 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14680,7 +14680,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 185.42 320.04 90)
+			(at 184.15 320.04 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14747,7 +14747,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 185.42 322.58 90)
+			(at 184.15 322.58 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14814,7 +14814,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 185.42 325.12 90)
+			(at 184.15 325.12 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14881,7 +14881,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 185.42 327.66 90)
+			(at 184.15 327.66 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18083,7 +18083,7 @@
 		(dnp no)
 		(uuid "dc3fe405-96ea-5f70-a505-48a6d8466bf9")
 		(property "Reference" "U9"
-			(at 50.8 140.97 0)
+			(at 50.8 137.03 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18091,7 +18091,7 @@
 			)
 		)
 		(property "Value" "74HCU04"
-			(at 50.8 143.51 0)
+			(at 50.8 147.95 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18203,7 +18203,7 @@
 		(dnp no)
 		(uuid "de6ed408-d8b6-5e68-b197-2cc85a5d4e5a")
 		(property "Reference" "U9"
-			(at 424.18 168.91 0)
+			(at 424.18 164.97 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18211,7 +18211,7 @@
 			)
 		)
 		(property "Value" "74HCU04"
-			(at 424.18 171.45 0)
+			(at 424.18 175.89 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18299,7 +18299,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 410.21 170.18 90)
+			(at 408.94 170.18 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18350,7 +18350,7 @@
 		(dnp no)
 		(uuid "60445008-7217-51bd-96ff-ccce878e4a01")
 		(property "Reference" "U9"
-			(at 424.18 184.15 0)
+			(at 424.18 180.21 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18358,7 +18358,7 @@
 			)
 		)
 		(property "Value" "74HCU04"
-			(at 424.18 186.69 0)
+			(at 424.18 191.13 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18446,7 +18446,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 410.21 185.42 90)
+			(at 408.94 185.42 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18497,7 +18497,7 @@
 		(dnp no)
 		(uuid "e06ff95c-47a3-5de5-ba5e-ea13254d34b8")
 		(property "Reference" "U9"
-			(at 464.82 168.91 0)
+			(at 464.82 164.97 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18505,7 +18505,7 @@
 			)
 		)
 		(property "Value" "74HCU04"
-			(at 464.82 171.45 0)
+			(at 464.82 175.89 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18593,7 +18593,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 450.85 170.18 90)
+			(at 449.58 170.18 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18644,7 +18644,7 @@
 		(dnp no)
 		(uuid "b12bc4ad-0de4-5e36-9033-57459f785d63")
 		(property "Reference" "U9"
-			(at 464.82 184.15 0)
+			(at 464.82 180.21 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18652,7 +18652,7 @@
 			)
 		)
 		(property "Value" "74HCU04"
-			(at 464.82 186.69 0)
+			(at 464.82 191.13 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18740,7 +18740,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 450.85 185.42 90)
+			(at 449.58 185.42 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18791,7 +18791,7 @@
 		(dnp no)
 		(uuid "704081d2-a3be-5bf0-b8ca-f63ff67d2e62")
 		(property "Reference" "U9"
-			(at 505.46 168.91 0)
+			(at 505.46 164.97 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18799,7 +18799,7 @@
 			)
 		)
 		(property "Value" "74HCU04"
-			(at 505.46 171.45 0)
+			(at 505.46 175.89 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18887,7 +18887,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 491.49 170.18 90)
+			(at 490.22 170.18 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -20162,7 +20162,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 61.214 175.26 90)
+			(at 60.96 175.26 270)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -20231,16 +20231,15 @@
 		(dnp no)
 		(uuid "e5c1ad96-d5a1-5361-92c4-f70ffea26c50")
 		(property "Reference" "SW21"
-			(at 26.67 231.14 0)
+			(at 25.4 229.23 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "RESET"
-			(at 25.4 235.204 0)
+			(at 25.4 236.09 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -20332,7 +20331,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 36.83 233.68 90)
+			(at 34.29 231.48 270)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -20481,7 +20480,7 @@
 		(dnp no)
 		(uuid "506c490a-f2f7-539d-a7a8-2b2a5605ddde")
 		(property "Reference" "L2"
-			(at 134.62 241.3 0)
+			(at 132.97 241.17 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -20489,7 +20488,7 @@
 			)
 		)
 		(property "Value" "HALT rosso"
-			(at 134.62 246.38 0)
+			(at 132.97 248.03 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -20559,7 +20558,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 124.46 243.84 90)
+			(at 123.19 243.84 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -21216,16 +21215,15 @@
 		(dnp no)
 		(uuid "f4adfdc0-f704-5456-a38b-2f5c58f7e16c")
 		(property "Reference" "SW1"
-			(at 67.31 302.26 0)
+			(at 66.04 300.35 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "0"
-			(at 66.04 306.324 0)
+			(at 66.04 307.21 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -21319,16 +21317,15 @@
 		(dnp no)
 		(uuid "95608b84-2644-553f-abb9-e152e69be2d1")
 		(property "Reference" "SW2"
-			(at 97.79 302.26 0)
+			(at 96.52 300.35 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "1"
-			(at 96.52 306.324 0)
+			(at 96.52 307.21 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -21422,16 +21419,15 @@
 		(dnp no)
 		(uuid "0daaa61c-8013-558c-b805-87929208ff01")
 		(property "Reference" "SW3"
-			(at 128.27 302.26 0)
+			(at 127 300.35 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "2"
-			(at 127 306.324 0)
+			(at 127 307.21 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -21525,16 +21521,15 @@
 		(dnp no)
 		(uuid "c62a7393-037a-59a0-9a34-7c738ad2ebc2")
 		(property "Reference" "SW4"
-			(at 158.75 302.26 0)
+			(at 157.48 300.35 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "3"
-			(at 157.48 306.324 0)
+			(at 157.48 307.21 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -21628,16 +21623,15 @@
 		(dnp no)
 		(uuid "342a3585-4a9a-569d-815f-9d517c633227")
 		(property "Reference" "SW5"
-			(at 67.31 322.58 0)
+			(at 66.04 320.67 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "4"
-			(at 66.04 326.644 0)
+			(at 66.04 327.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -21731,16 +21725,15 @@
 		(dnp no)
 		(uuid "d26e9dee-85e7-584d-86f4-1775ad1e11aa")
 		(property "Reference" "SW6"
-			(at 97.79 322.58 0)
+			(at 96.52 320.67 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "5"
-			(at 96.52 326.644 0)
+			(at 96.52 327.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -21834,16 +21827,15 @@
 		(dnp no)
 		(uuid "42613cac-869a-5b02-9368-0f0a004baac0")
 		(property "Reference" "SW7"
-			(at 128.27 322.58 0)
+			(at 127 320.67 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "6"
-			(at 127 326.644 0)
+			(at 127 327.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -21937,16 +21929,15 @@
 		(dnp no)
 		(uuid "04db3b41-d749-5cb9-bd9b-820e04d5cce0")
 		(property "Reference" "SW8"
-			(at 158.75 322.58 0)
+			(at 157.48 320.67 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "7"
-			(at 157.48 326.644 0)
+			(at 157.48 327.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -22040,16 +22031,15 @@
 		(dnp no)
 		(uuid "1c5d9bbd-501e-5e39-9c96-6bff18fd2bca")
 		(property "Reference" "SW9"
-			(at 67.31 342.9 0)
+			(at 66.04 340.99 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "8"
-			(at 66.04 346.964 0)
+			(at 66.04 347.85 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -22143,16 +22133,15 @@
 		(dnp no)
 		(uuid "7404bd27-6e92-55fb-89f7-ae260357ca0b")
 		(property "Reference" "SW10"
-			(at 97.79 342.9 0)
+			(at 96.52 340.99 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "9"
-			(at 96.52 346.964 0)
+			(at 96.52 347.85 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -22246,16 +22235,15 @@
 		(dnp no)
 		(uuid "540d0769-7a56-5023-a8fa-2c31cf53be85")
 		(property "Reference" "SW11"
-			(at 128.27 342.9 0)
+			(at 127 340.99 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "A"
-			(at 127 346.964 0)
+			(at 127 347.85 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -22349,16 +22337,15 @@
 		(dnp no)
 		(uuid "9b348e53-e5be-5783-a7fa-b3dda7c6cd0f")
 		(property "Reference" "SW12"
-			(at 158.75 342.9 0)
+			(at 157.48 340.99 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "B"
-			(at 157.48 346.964 0)
+			(at 157.48 347.85 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -22452,16 +22439,15 @@
 		(dnp no)
 		(uuid "4b3b8b3f-135f-5582-96ff-b3647ea69d52")
 		(property "Reference" "SW13"
-			(at 67.31 363.22 0)
+			(at 66.04 361.31 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "C"
-			(at 66.04 367.284 0)
+			(at 66.04 368.17 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -22555,16 +22541,15 @@
 		(dnp no)
 		(uuid "2bfcd1b9-8032-515d-9033-3edafbe2a90d")
 		(property "Reference" "SW14"
-			(at 97.79 363.22 0)
+			(at 96.52 361.31 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "D"
-			(at 96.52 367.284 0)
+			(at 96.52 368.17 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -22658,16 +22643,15 @@
 		(dnp no)
 		(uuid "88a8707a-ba4f-51fc-b333-dbf6753ffd4a")
 		(property "Reference" "SW15"
-			(at 128.27 363.22 0)
+			(at 127 361.31 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "E"
-			(at 127 367.284 0)
+			(at 127 368.17 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -22761,16 +22745,15 @@
 		(dnp no)
 		(uuid "0315cb13-bf0b-507d-ac40-d6fadd2bf37e")
 		(property "Reference" "SW16"
-			(at 158.75 363.22 0)
+			(at 157.48 361.31 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "F"
-			(at 157.48 367.284 0)
+			(at 157.48 368.17 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -22864,16 +22847,15 @@
 		(dnp no)
 		(uuid "eff32c1a-bc39-54a3-b704-9a4e8810b3b1")
 		(property "Reference" "SW17"
-			(at 67.31 383.54 0)
+			(at 66.04 381.63 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "ADDR"
-			(at 66.04 387.604 0)
+			(at 66.04 388.49 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -22967,16 +22949,15 @@
 		(dnp no)
 		(uuid "6cb9db2d-7e95-5560-9d02-d89ab47d6c39")
 		(property "Reference" "SW18"
-			(at 97.79 383.54 0)
+			(at 96.52 381.63 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "DATA"
-			(at 96.52 387.604 0)
+			(at 96.52 388.49 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -23070,16 +23051,15 @@
 		(dnp no)
 		(uuid "09771843-3b0e-512c-b295-bec774f2e525")
 		(property "Reference" "SW19"
-			(at 128.27 383.54 0)
+			(at 127 381.63 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "NEXT"
-			(at 127 387.604 0)
+			(at 127 388.49 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -23173,16 +23153,15 @@
 		(dnp no)
 		(uuid "c4308379-db22-50f0-a8d1-e9c58a8ffaa3")
 		(property "Reference" "SW20"
-			(at 158.75 383.54 0)
+			(at 157.48 381.63 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "RUN"
-			(at 157.48 387.604 0)
+			(at 157.48 388.49 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -25695,7 +25674,7 @@
 		(dnp no)
 		(uuid "4f19c1bc-d562-5a44-b962-9b28caa8bc66")
 		(property "Reference" "L1"
-			(at 109.22 106.68 0)
+			(at 107.57 106.55 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -25703,7 +25682,7 @@
 			)
 		)
 		(property "Value" "PWR verde"
-			(at 109.22 111.76 0)
+			(at 107.57 113.41 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -25773,7 +25752,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 99.06 109.22 90)
+			(at 97.79 109.22 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -27765,7 +27744,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 458.47 121.92 90)
+			(at 457.2 121.92 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -29139,7 +29118,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 270.51 344.17 90)
+			(at 269.24 344.17 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -29206,7 +29185,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 270.764 346.71 90)
+			(at 270.51 346.71 270)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -29273,7 +29252,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 270.764 349.25 90)
+			(at 270.51 349.25 270)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -29340,7 +29319,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 270.51 351.79 90)
+			(at 269.24 351.79 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -29429,7 +29408,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 270.51 356.87 90)
+			(at 269.24 356.87 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -29716,7 +29695,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 295.91 334.01 90)
+			(at 297.18 334.01 270)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -29827,7 +29806,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 295.91 341.63 90)
+			(at 297.18 341.63 270)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -29916,7 +29895,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 295.91 346.71 90)
+			(at 297.18 346.71 270)
 			(effects
 				(font
 					(size 1.27 1.27)
