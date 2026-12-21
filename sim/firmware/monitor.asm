@@ -13,6 +13,8 @@
 ;     NEXT        -> cella successiva (resta in ADDR o DATA)
 ;     RUN         -> esegue UNA istruzione dall'indirizzo mostrato (passo-passo)
 ;     RUN tenuto premuto 1 secondo -> "run": esegue il programma a piena velocita'
+;     DATA tenuto premuto 1 secondo -> luminosita' del display: "Lu  n" con
+;                    n = 1-4 (ogni volta il livello dopo; resta anche dopo RESET)
 ;
 ;   Display in modo REGISTRI:  nome + valore, es.  PC.8002   AF.4200
 ;     NEXT        -> registro successivo: PC AF bC dE HL SP IH(=IX) IY
@@ -57,6 +59,10 @@ BP2:     equ 0xFF10
 BP2V:    equ 0xFF12
 LUNG:    equ 0xFF13      ; lunghezza istruzione
 TASTO:   equ 0xFF14
+; luminosita' del display: fuori dalla zona azzerata all'avvio, cosi'
+; resta dopo un RESET (LUMIK = LUMI xor 5Ah dice se il valore e' buono)
+LUMI:    equ 0xFF40      ; livello 0-3
+LUMIK:   equ 0xFF41      ; controllo
 ; registri salvati del programma
 S_PC:    equ 0xFF20
 S_AF:    equ 0xFF22
@@ -181,6 +187,8 @@ pr_tasto:
          jr z,t_next
          cp 19
          jp z,t_passo
+         cp 21
+         jr z,principale         ; DATA lungo: luce gia' cambiata
          jp t_run
 
 ; --- tasti 0-F
@@ -585,7 +593,8 @@ tab_reg: defb 0x67,0x4E
 
 ; ---------------------------------------------------------------------------
 ; attendi_tasto: aspetta un tasto e il suo rilascio. A = codice (0-19),
-; oppure 20 se RUN e' stato tenuto premuto almeno 1 secondo.
+; oppure 20 se RUN e' stato tenuto premuto almeno 1 secondo,
+; oppure 21 se DATA e' stato tenuto premuto 1 secondo (luminosita' cambiata).
 ; ---------------------------------------------------------------------------
 attendi_tasto:
          call leggi_tasto
@@ -603,11 +612,18 @@ at_tieni:
          call pausa10
          djnz at_tieni
          ld a,(TASTO)            ; tenuto 1 s
+         cp 17
+         jr z,at_luce
          cp 19
          jr nz,at_rilascio
          ld hl,txt_run           ; RUN lungo: scrive "run" e aspetta il rilascio
          call testo
          ld a,20
+         ld (TASTO),a
+         jr at_rilascio
+at_luce:                         ; DATA lungo: livello di luce successivo
+         call luce_su
+         ld a,21
          ld (TASTO),a
 at_rilascio:
          call leggi_tasto
@@ -758,10 +774,62 @@ max_init:
          call max_scrivi
          ld bc,0x0B05
          call max_scrivi
-         ld bc,0x0A08
+         ld bc,0x0A08            ; luce di partenza (se non ne e' salvata una)
          call max_scrivi
+         call luce_valida
+         call z,luce_imposta     ; livello salvato prima del RESET
          ld bc,0x0C01
          jp max_scrivi
+
+; --- luminosita' del display (4 livelli, DATA tenuto premuto 1 s) ----------
+; luce_valida: A = livello salvato, Z se LUMI/LUMIK sono buoni
+luce_valida:
+         ld a,(LUMI)
+         xor 0x5A
+         ld b,a
+         ld a,(LUMIK)
+         cp b
+         ld a,(LUMI)
+         ret nz
+         cp 4                    ; solo 0-3
+         jr nc,lv_no
+         cp a                    ; Z = buono
+         ret
+lv_no:   or a                    ; NZ (A >= 4)
+         ret
+
+; luce_imposta: manda al MAX7219 il livello A (0-3) e lo salva
+luce_imposta:
+         ld (LUMI),a
+         ld c,a
+         xor 0x5A
+         ld (LUMIK),a
+         ld b,0
+         ld hl,tab_luce
+         add hl,bc
+         ld c,(hl)               ; intensita' MAX7219 (0-15)
+         ld b,0x0A
+         jp max_scrivi
+
+; luce_su: passa al livello successivo e scrive "Lu  n" sul display
+luce_su:
+         call luce_valida
+         jr z,ls_ok
+         ld a,2                  ; nessun livello salvato: si parte da 8 = livello 3
+ls_ok:   inc a
+         and 3
+         call luce_imposta
+         ld hl,txt_luce
+         ld de,DISP
+         ld bc,6
+         ldir
+         ld a,(LUMI)
+         inc a                   ; mostra 1-4
+         call cifra_seg
+         ld (DISP+5),a
+         jp mostra
+
+tab_luce: defb 1,4,8,15          ; intensita' per i livelli 1, 2, 3, 4
 
 max_scrivi:
          push de
@@ -854,6 +922,7 @@ font:    defb 0x7E,0x30,0x6D,0x79,0x33,0x5B,0x5F,0x70
          defb 0x7F,0x7B,0x77,0x1F,0x4E,0x3D,0x4F,0x47
 txt_run:  defb 0x00,0x05,0x1C,0x15,0x00,0x00     ; " run  "
 txt_err:  defb 0x4F,0x05,0x05,0x00,0x00,0x00     ; "Err   "
+txt_luce: defb 0x0E,0x1C,0x00,0x00,0x00,0x00     ; "Lu    " (+ livello)
 txt_halt: defb 0x37,0x77,0x0E,0x0F,0x00,0x00     ; "HALt  "
 ; scritta di presentazione: 6 spazi, "Z80 MAIErOn", 6 spazi
 txt_nome: defb 0x00,0x00,0x00,0x00,0x00,0x00

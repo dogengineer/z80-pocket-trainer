@@ -255,5 +255,29 @@ console.log("\nProva 5: esempi spiegati (ESEMPI dentro index.html)");
   verifica(d().startsWith("PC."), `scritta: un tasto torna al monitor: "${d()}"`);
 }
 
+// ---------------------------------------------------------------------------
+console.log("\nProva 6: luminosita' del display (DATA tenuto premuto 1 s)");
+{
+  const s = new Scheda(Z80Lib);
+  s.caricaEeprom(fs.readFileSync(path.join(QUI, "..", "firmware", "monitor.bin")));
+  s.accendi();
+  s.esegui(4.5);
+  verifica(s.max.intensita === 8, `all'accensione intensita' 8 (luce 3 di 4): ${s.max.intensita}`);
+  const tieni = (t, durata) => { s.premuti.add(t); s.esegui(durata); };
+  const lascia = (t) => { s.premuti.delete(t); s.esegui(0.1); };
+  const livelli = [];
+  for (let i = 0; i < 4; i++) {
+    tieni("DATA", 1.2); livelli.push(s.testoDisplay() + "/" + s.max.intensita); lascia("DATA");
+  }
+  verifica(livelli.join(" ") === "Lu   4/15 Lu   1/1 Lu   2/4 Lu   3/8", `livelli: ${livelli.join(" ")}`);
+  verifica(/^8000[0-9A-F]{2}$/i.test(s.testoDisplay().replace(".", "")) && s.readMemory(0xFF0A) === 0,
+    `dopo il rilascio torna al monitor senza cambiare modo: "${s.testoDisplay()}"`);
+  tieni("DATA", 1.2); lascia("DATA");          // livello 4 (15)
+  s.reset(); s.esegui(0.2);
+  verifica(s.max.intensita === 15, `dopo RESET la luce resta quella scelta: ${s.max.intensita}`);
+  s.premuti.add("DATA"); s.esegui(0.1); s.premuti.delete("DATA"); s.esegui(0.1);
+  verifica(s.readMemory(0xFF0A) === 1 && s.max.intensita === 15, "DATA breve funziona come prima (modo dato)");
+}
+
 console.log(falliti ? `\n${falliti} verifiche NON riuscite` : "\nTutte le verifiche riuscite.");
 process.exit(falliti ? 1 : 0);
