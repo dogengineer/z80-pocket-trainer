@@ -203,6 +203,17 @@ def scheda(sc, dati, tmp):
     return dict(src=nome, w=W, h=H, sotto=sotto), riquadro
 
 
+def fuori_scheda(sch):
+    """Componenti dello schema che non vanno sulla PCB (on_board no): {ref: (valore, impronta)}."""
+    res = {}
+    for blk in re.split(r'\n\t\(symbol\n', open(sch).read())[1:]:
+        if '(on_board no)' not in blk[:400]: continue
+        pr = dict(re.findall(r'\(property "(Reference|Value|Footprint)" "([^"]*)"', blk))
+        if pr.get('Reference', '#').startswith('#'): continue
+        res[pr['Reference']] = (pr.get('Value', ''), pr.get('Footprint', ''))
+    return res
+
+
 def main():
     os.makedirs(os.path.join(USCITA, 'circuito'), exist_ok=True)
     tmp = tempfile.mkdtemp(prefix='circuito_', dir='/tmp')
@@ -228,6 +239,14 @@ def main():
                 comp.append(dict(r=ref, t=t, d=d, v=c['valore'], f=c['impronta'], l=c['lato'],
                                  s=[[round(v, 2) for v in b] for b in dati['schema_box'].get(ref, [])],
                                  p=riquadro(c['box'])))
+            # pezzi fuori scheda (nello schema con «non sulla PCB»): solo nello schema, lato «F»
+            for ref, (val, fp) in sorted(fuori_scheda(os.path.join(REPO, sc['cartella'], sc['file'] + '.kicad_sch')).items()):
+                if ref in dati['comp']: continue
+                if ref not in desc:
+                    sys.exit('Manca la descrizione (in descrizioni.py) di: ' + ref)
+                t, d = desc[ref]
+                comp.append(dict(r=ref, t=t, d=d, v=val, f=fp.split(':')[-1], l='F',
+                                 s=[[round(v, 2) for v in b] for b in dati['schema_box'].get(ref, [])], p=None))
             # i fili di ogni rete, per poterli toccare nello schema
             kicad(sc['cartella'], 'kicad-cli', 'sch', 'export', 'netlist', '-o', tmp + '/' + sc['id'] + '.net',
                   sc['file'] + '.kicad_sch', tmp=tmp)

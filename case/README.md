@@ -58,6 +58,9 @@ coperchio torna alto con la fascia dei display ribassata.
 - **Contatti**: nelle fessure delle due testate si infilano dall'alto le lamelle dei contatti (molla per il
   polo -, piastrina per il +, per esempio Keystone 209 e 5204, o quelli di un portapile). I fili passano sotto
   le testate e arrivano al connettore J2 BATT della schedina (cavetto JST PH: rosso al +).
+- **LED di ricarica**: forellino da 3,1 mm a sinistra della presa USB-C, alla stessa altezza, con un piccolo
+  smusso fuori. Il LED da 3 mm entra da dentro finché la sua flangia tocca la parete (una goccia di colla a
+  caldo lo tiene); è saldato con la sua resistenza sul modulino USB-C. Si toglie con `led_carica = false`.
 - **Presa USB-C**: il modulino a 2 poli si appoggia sul piedistallo dietro la parete davanti (al centro) con la
   presa nel foro; fermalo con una goccia di colla a caldo. I suoi due fili vanno a J3 USB IN della schedina.
 - **Interruttore**: il KCD11 si infila da fuori nel foro accanto (la parete lì è assottigliata a 1,5 mm per lo

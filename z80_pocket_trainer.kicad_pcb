@@ -1715,7 +1715,7 @@
 				)
 			)
 		)
-		(property "Value" "SC39-11SRWA"
+		(property "Value" "SC39-11EWA"
 			(at 2.54 12.7 0)
 			(layer "F.Fab")
 			(uuid "e7e1c87b-575f-4f0f-8bb0-97cfcc8c22e0")
@@ -7821,7 +7821,7 @@
 				)
 			)
 		)
-		(property "Value" "SC39-11SRWA"
+		(property "Value" "SC39-11EWA"
 			(at 2.54 12.7 0)
 			(layer "F.Fab")
 			(uuid "cd5eefa6-e69a-46cc-a2f2-66920afbb0b4")
@@ -8901,7 +8901,7 @@
 				)
 			)
 		)
-		(property "Value" "SC39-11SRWA"
+		(property "Value" "SC39-11EWA"
 			(at 2.54 12.7 0)
 			(layer "F.Fab")
 			(uuid "aad99b09-bf76-42df-9169-9d4efb21bb38")
@@ -15652,7 +15652,7 @@
 				)
 			)
 		)
-		(property "Value" "SC39-11SRWA"
+		(property "Value" "SC39-11EWA"
 			(at 2.54 12.7 0)
 			(layer "F.Fab")
 			(uuid "69ee589a-1098-4a96-a35e-dec1cf095cab")
@@ -20478,7 +20478,7 @@
 				)
 			)
 		)
-		(property "Value" "SC39-11SRWA"
+		(property "Value" "SC39-11EWA"
 			(at 2.54 12.7 0)
 			(layer "F.Fab")
 			(uuid "d1d6a3a5-bbb7-4994-bb9f-c67821f6f050")
@@ -21022,7 +21022,7 @@
 				)
 			)
 		)
-		(property "Value" "SC39-11SRWA"
+		(property "Value" "SC39-11EWA"
 			(at 2.54 12.7 0)
 			(layer "F.Fab")
 			(uuid "c63f666a-e83e-42d8-ab0b-676f145ecac5")

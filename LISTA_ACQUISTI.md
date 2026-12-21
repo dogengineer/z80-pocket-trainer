@@ -25,10 +25,10 @@ Farnell Italia vende solo ad aziende con partita IVA: i codici Farnell nelle tab
 ## Novità importanti emerse dalla ricerca
 
 1. **Il display Kingbright SC39-11SRWA è fuori produzione** (DigiKey lo segna "Obsolete", LCSC
-   esaurito). Si compra il **Kingbright SC39-11SURKWA**: stessa famiglia SC39-11 (0,39",
-   catodo comune, punto a destra), stesso contenitore e stessa impronta KiCad
-   `Display_7Segment:Sx39-1xxxxx`, cambia solo il chip LED (rosso più luminoso). Nello schema il
-   valore resta "SC39-11SRWA": si può aggiornare l'etichetta più avanti, non cambia la PCB.
+   esaurito). Si compra il **Kingbright SC39-11EWA** (su Mouser; in alternativa SC39-11SURKWA):
+   stessa famiglia SC39-11 (0,39", catodo comune, punto a destra), stesso contenitore e stessa
+   impronta KiCad `Display_7Segment:Sx39-1xxxxx`, cambia solo il chip LED. Nello schema il valore
+   è già "SC39-11EWA"; la PCB non cambia.
 2. **CPU Z80**: Zilog ha chiuso la produzione e Farnell, Mouser e DigiKey non la vendono più.
    Resta eBay (o Amazon da venditori cinesi). Siccome la scheda va a 4 MHz, va bene **qualsiasi
    Z84C00 CMOS**: Z84C0004, 06, 08, 10 o 20 (le cifre dopo "Z84C00" sono i MHz massimi). Anche un
@@ -180,6 +180,7 @@ Se non monti la schedina, della rev. B servono solo R18 (10k, già nel kit) e ni
 | | 1 coppia | Contatti a molla per il vano 18650 stampato (molla per il -, piastrina per il +) | Keystone 209 + 5204 (o contatti da portapile) | Mouser, Amazon | 1-2 EUR |
 | | 1 | Modulo presa USB-C femmina a 2 poli con resistenze 5,1k (solo ricarica e alimentazione) | «USB-C 2 pin modulo» | Amazon | 3-5 EUR (5 pezzi) |
 | | 1 | Interruttore a bilanciere piccolo (foro 13 x 8,7 mm) | KCD11 | Amazon | 3-5 EUR (5 pezzi) |
+| R9, D3 | 1 + 1 | LED di ricarica **fuori scheda**: LED verde 3 mm e resistenza 1k 1/4 W, saldati sui fili + e − del modulino USB-C (il LED entra nel forellino accanto alla presa) | | kit LED e kit resistenze | - |
 | J5 | - | Non montato (pulsante KEY facoltativo) | | - | - |
 | PCB | 5 | Schedina programmatore (circa 62 x 67 mm) | JLCPCB, Gerber `programmatore/gerber_JLCPCB_programmatore.zip` | JLCPCB | 5-10 EUR |
 

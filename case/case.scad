@@ -68,6 +68,10 @@ batt_affondo = 1.2;
 usb_batt_cx = 60;
 usb_mod = [12.6, 10, 1.6];          // modulino: larghezza, profondita', spessore della sua PCB
 interruttore_cx = 33.5;
+// LED di ricarica: LED da 3 mm in un forellino accanto alla presa USB-C, saldato con una resistenza da 1k
+// ai piedini + e - del modulino USB-C: si accende quando il caricatore e' collegato
+led_carica = true;
+led_carica_cx = 47;
 foro_interruttore = [13.2, 8.9];    // foro per KCD11 (13 x 8,7)
 // la presa USB-C della scheda principale (J1) non e' montata: nessuna apertura
 usb_principale = false;
@@ -262,7 +266,9 @@ module zona_fascia(margine = 0)
 
 // ----------------------------- COPERCHIO -----------------------------
 // finestre: EEPROM con spazio alle estremita' per l'estrattore
-finestra_z80    = allarga(zoccolo_z80, 0.5);
+// finestra Z80: il lato verso i display e' 1,5 mm dentro lo zoccolo (il chip si vede ancora tutto), cosi' tra il suo smusso e la sede
+// della vite H2 (3,5; 78,5) restano circa 1,9 mm di plastica in superficie (prima quasi zero)
+finestra_z80    = [zoccolo_z80[0] - 0.5, zoccolo_z80[1] - 0.5, zoccolo_z80[2] + 0.5, zoccolo_z80[3] - 1.5];
 finestra_eeprom = [max(int0[0] + 1.2, zoccolo_eeprom[0] - 5), zoccolo_eeprom[1] - 2,
                    zoccolo_eeprom[2] + 5, zoccolo_eeprom[3] + 2];
 // fessura per l'header DEBUG (J2)
@@ -513,6 +519,11 @@ module aperture_batteria() {
     // presa USB-C di ricarica: foro per la presa e incavo per la spina
     translate([usb_batt_cx - 4.8, ext0[1] - 1, usb_batt_cz - 1.85]) cube([9.6, parete + 2, 3.7]);
     translate([usb_batt_cx - spina_usb[0] / 2, ext0[1] - 1, usb_batt_cz - spina_usb[1] / 2]) cube([spina_usb[0], 1 + 0.8, spina_usb[1]]);
+    // LED di ricarica: foro da 3,1 mm con un piccolo smusso fuori (la flangia del LED si appoggia dentro)
+    if (led_carica) translate([led_carica_cx, ext0[1] - 1, usb_batt_cz]) rotate([-90, 0, 0]) {
+        cylinder(d = 3.1, h = parete + 3);
+        cylinder(d1 = 4.3, d2 = 3.1, h = 1 + 0.6 + 0.6);
+    }
     // interruttore a bilanciere KCD11: foro e parete assottigliata a 1,5 mm intorno (lo scatto tiene fino a 2 mm)
     izc = quota_pavimento + 14;
     translate([interruttore_cx - foro_interruttore[0] / 2, ext0[1] - 1, izc - foro_interruttore[1] / 2])

@@ -3628,17 +3628,17 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
       const ss = f.bus ? f.bus.s : f.s; if (ss.length) vSchema.mostra(filoBox(ss), lento);
       // sulla scheda: i componenti collegati a questo filo
       const refs = new Set((f.bus ? f.bus.m.flatMap(m => (D[scheda].reti[m] || {p: []}).p) : f.p).map(p => p[0]));
-      const box = [...refs].map(comp).filter(Boolean).map(c => c.p);
+      const box = [...refs].map(comp).filter(c => c && c.p).map(c => c.p);
       vScheda.segna(box.length && box.length < 30 ? box : null);
       if (box.length && box.length < 30) vScheda.mostra(unisci(box), lento);
       return;
     }
     vSchema.segnaFilo([]);
     const c = scelto && comp(scelto);
-    vSchema.segna(c ? c.s : null); vScheda.segna(c ? [c.p] : null);
+    vSchema.segna(c ? c.s : null); vScheda.segna(c && c.p ? [c.p] : null);
     if (c) {
       if (c.s.length) vSchema.mostra(c.s[0], lento);
-      vScheda.mostra(c.p, lento);
+      if (c.p) vScheda.mostra(c.p, lento);
     }
   }
   function info() {
@@ -3672,10 +3672,10 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const i = lista.indexOf(c), prec = lista[(i - 1 + lista.length) % lista.length], succ = lista[(i + 1) % lista.length];
     const tit = c.t.match(/^(.*?)(?: \((.*)\))?$/);
     box.innerHTML = `<div class="cititolo"><span class="ciref">${c.r}</span><div><h2>${esc(tit[1])}</h2>${tit[2] ? `<div class="hint" style="margin:0">${esc(tit[2])}</div>` : ""}</div></div>
-      <div class="cimeta"><span>Valore <b>${esc(c.v)}</b></span><span>Lato <b>${c.l === "B" ? "sotto" : "sopra"}</b></span><span>Impronta <b>${esc(c.f.replace(/_/g, " "))}</b></span></div>
+      <div class="cimeta"><span>Valore <b>${esc(c.v)}</b></span><span>Lato <b>${c.l === "B" ? "sotto" : c.l === "F" ? "fuori scheda" : "sopra"}</b></span><span>Impronta <b>${esc(c.f.replace(/_/g, " "))}</b></span></div>
       <div class="citesto">${c.d.split(/\n\n/).map(p => p.startsWith("## ") ? `<h3>${esc(p.slice(3))}</h3>` : `<p>${esc(p)}</p>`).join("")}</div>
       <div class="cinav"><button class="b" data-r="${prec.r}">‹ ${prec.r}</button><button class="b" data-r="${succ.r}">${succ.r} ›</button>
-        <button class="b vai" data-vai="schema">Vedi nello schema</button><button class="b vai" data-vai="scheda">Vedi sulla scheda</button><button class="b" data-r="">Togli selezione</button></div>`;
+        <button class="b vai" data-vai="schema">Vedi nello schema</button>${c.p ? `<button class="b vai" data-vai="scheda">Vedi sulla scheda</button>` : ""}<button class="b" data-r="">Togli selezione</button></div>`;
   }
   function elenco() {
     const q = $("ciCerca").value.trim().toLowerCase(), lista = D[scheda].comp;
@@ -3717,7 +3717,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     vScheda = new Vista($("ciScheda"), S.scheda.src, S.scheda.w, S.scheda.h, [0, 0, S.scheda.w, S.scheda.h], 2.5);
     vSchema.riquadri(S.comp.map(c => ({r: c.r, rr: c.s})));
     vSchema.fili(S.reti, S.bus); filo = null; LIV = null; aggiornaSegnali(true);
-    vScheda.riquadri(S.comp.map(c => ({r: c.r, rr: [c.p]})));
+    vScheda.riquadri(S.comp.map(c => ({r: c.r, rr: c.p ? [c.p] : []})));
     $("ciLato").textContent = S.scheda.sotto ? "· vista da sotto" : "· vista dall'alto";
     $("ciScheda").nextElementSibling.textContent = S.scheda.sotto
       ? "La schedina vista da sotto, come la vedi aprendo lo sportellino del case: i chip guardano verso il basso. Tocca un pezzo per sapere cos'è."

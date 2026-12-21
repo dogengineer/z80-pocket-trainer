@@ -8693,7 +8693,7 @@
 					)
 				)
 			)
-			(property "Value" "SC39-11SRWA"
+			(property "Value" "SC39-11EWA"
 				(at 6.35 13.97 0)
 				(effects
 					(font
@@ -17536,7 +17536,7 @@
 				)
 			)
 		)
-		(property "Value" "SC39-11SRWA"
+		(property "Value" "SC39-11EWA"
 			(at 323.85 285.75 0)
 			(effects
 				(font
@@ -17627,7 +17627,7 @@
 				)
 			)
 		)
-		(property "Value" "SC39-11SRWA"
+		(property "Value" "SC39-11EWA"
 			(at 367.03 285.75 0)
 			(effects
 				(font
@@ -17718,7 +17718,7 @@
 				)
 			)
 		)
-		(property "Value" "SC39-11SRWA"
+		(property "Value" "SC39-11EWA"
 			(at 410.21 285.75 0)
 			(effects
 				(font
@@ -17809,7 +17809,7 @@
 				)
 			)
 		)
-		(property "Value" "SC39-11SRWA"
+		(property "Value" "SC39-11EWA"
 			(at 453.39 285.75 0)
 			(effects
 				(font
@@ -17900,7 +17900,7 @@
 				)
 			)
 		)
-		(property "Value" "SC39-11SRWA"
+		(property "Value" "SC39-11EWA"
 			(at 496.57 285.75 0)
 			(effects
 				(font
@@ -17991,7 +17991,7 @@
 				)
 			)
 		)
-		(property "Value" "SC39-11SRWA"
+		(property "Value" "SC39-11EWA"
 			(at 539.75 285.75 0)
 			(effects
 				(font

@@ -539,9 +539,20 @@ def programmatore():
         "Porta i 5 volt dell'alzatensione (dopo l'interruttore J4) sui 5 volt della scheda principale. Se un giorno monti la presa "
         "USB-C J1 della principale, impedisce che quei 5 volt tornino indietro dentro U5.",
         "È uno Schottky: fa cadere solo circa 0,3 volt. È a fori passanti, si salda a mano.")
+    d['R9'] = voce("Resistenza 1 kΩ del LED di ricarica (fuori scheda)",
+        "Fa da «rubinetto» per il LED D3: lascia passare solo un filo di corrente, così il LED non si brucia.",
+        "Non sta sulla schedina: si salda con il LED direttamente sui due fili + e − del modulino USB-C, dentro il case. "
+        "Con 5 volt dal caricatore passano circa 3 milliampere, abbastanza per vedere bene il LED.",
+        "Conto: (5 V − 2 V che «mangia» il LED) / 1000 Ω = 3 mA. Mettila dentro un pezzetto di guaina termorestringente.")
+    d['D3'] = voce("LED di ricarica (fuori scheda)",
+        "È la lucina accanto alla presa USB-C: si accende quando colleghi il caricatore.",
+        "Sta nel forellino da 3 mm della parete davanti del case, a sinistra della presa. È collegato ai 5 volt del caricatore "
+        "attraverso R9, quindi si accende anche a trainer spento, mentre la batteria si ricarica.",
+        "Dice solo che il caricatore è collegato, non se la batteria è già piena. La gamba lunga (anodo, +) va verso R9, "
+        "quella corta (catodo, −) al − del modulino.")
     d['F1'] = voce("Fusibile ripristinabile 3 A sull'ingresso USB",
         "È una protezione, come il «salvavita» di casa: se passa troppa corrente, stacca. Questo protegge la strada che arriva dalla "
-        "presa USB-C sul fianco del case.",
+        "presa USB-C al centro della parete davanti del case.",
         "Sta subito dopo il connettore J3, prima del chip di ricarica U5. Se i cavetti o la presa USB-C vanno in corto, o se U5 si "
         "guasta, la corrente sale: il fusibile si scalda in un attimo e quasi la blocca, così non si scaldano i fili e il caricatore "
         "non si rovina.\n\n"
@@ -565,13 +576,13 @@ def programmatore():
         "È un JST PH a 2 poli (passo 2 mm). Attenzione al verso: il filo rosso (+) va sul piedino 1. Usa una 18650 «protetta» (con la "
         "schedina di protezione incorporata).")
     d['J3'] = voce("Connettore dell'USB-C di ricarica (USB IN)",
-        "Qui arriva, con due fili, la presa USB-C fissata sul fianco del case. È da lì che si ricarica la batteria.",
+        "Qui arriva, con due fili, la presa USB-C fissata al centro della parete davanti del case. È da lì che si ricarica la batteria.",
         "I 5 volt del caricatore entrano dalla presa sul case, arrivano qui con un cavetto, passano dal fusibile F1 e vanno al "
         "piedino VIN di U5.",
         "La presa sul case è una schedina USB-C a 2 poli con le resistenze da 5,1 kΩ già montate, incollata su un supporto del fondo. "
         "Connettore JST PH a 2 poli.")
     d['J4'] = voce("Connettore dell'interruttore (ON/OFF)",
-        "Qui si collega, con due fili, l'interruttore di accensione sul fianco del case.",
+        "Qui si collega, con due fili, l'interruttore di accensione sulla parete davanti del case.",
         "L'interruttore sta tra l'uscita di U5 e il resto della scheda: spento, la scheda non riceve corrente, ma la batteria si "
         "ricarica lo stesso se colleghi il cavo.",
         "Interruttore a bilanciere piccolo (tipo KCD11, foro 13 x 8,7 mm). Connettore JST PH a 2 poli.")
@@ -1018,10 +1029,14 @@ def reti_programmatore():
         "Ci sono collegati il − della batteria, tutti i chip e molti piedini del connettore, che si alternano ai segnali.",
         None)
     d['VBUS_J3'] = _rete("5 V dal connettore USB IN (VBUS_J3)",
-        "È l'energia che arriva dal caricatore del telefono, collegato alla presa USB-C sul fianco del case, prima del fusibile.",
+        "È l'energia che arriva dal caricatore del telefono, collegato alla presa USB-C al centro della parete davanti del case, prima del fusibile.",
         "Va dal piedino 1 del connettore J3 al fusibile F1. È un tratto cortissimo: il fusibile sta subito dopo il connettore, così "
         "protegge tutto quello che viene dopo.",
         "Le piste di questi fili sono larghe 0,8 mm, perché durante la ricarica passano circa 2 A.")
+    d['LED_CARICA'] = _rete("Filo tra R9 e il LED di ricarica (LED_CARICA)",
+        "È il pezzetto di filo che porta la corrente, già «frenata» da R9, al LED D3.",
+        "Sta fuori dalla schedina, vicino alla presa USB-C: quando il caricatore è collegato qui ci sono circa 2 volt e il LED è acceso.",
+        None)
     d['VBUS_IN'] = _rete("5 V del caricatore (VBUS_IN)",
         "È l'energia del caricatore, dopo il fusibile F1.",
         "Esce dal fusibile F1 ed entra nel piedino VIN di U5, che la usa per ricaricare la batteria (e intanto "

@@ -59,8 +59,12 @@ mollette, ed è collegata con due cavetti al connettore **J2 BATT** della schedi
 - **U5 IP5306** fa tutto da solo: carica la cella quando colleghi la USB-C (fino a 2,1 A) e alza la sua
   tensione a 5 V per tutto il trainer. Lo montano già i robot di JLCPCB insieme alla bobina L1 e ai
   condensatori C6-C10 e ai fusibili F1-F2 (sono SMD, vedi `jlcpcb_pcba/`).
-- **J3 USB IN**: due cavetti dalla presa USB-C sul fianco del case (un modulino «USB-C femmina 2 pin» con le
-  resistenze da 5,1k già montate: così qualsiasi caricatore USB-C dà i 5 V).
+- **J3 USB IN**: due cavetti dalla presa USB-C al centro della parete davanti del case (un modulino «USB-C
+  femmina 2 pin» con le resistenze da 5,1k già montate: così qualsiasi caricatore USB-C dà i 5 V).
+- **LED di ricarica (R9 e D3, fuori scheda)**: un LED verde da 3 mm con in serie una resistenza da 1k, saldati
+  direttamente sui due fili + e − del modulino USB-C (gamba lunga del LED verso la resistenza e il +, gamba corta
+  al −; copri le saldature con la guaina termorestringente). Il LED entra nel forellino accanto alla presa e si
+  accende quando il caricatore è collegato, anche a trainer spento. Nello schema ci sono, ma non sulla PCB.
 - **J4 ON/OFF**: due cavetti verso l'interruttore sul case. Interrompe i 5 V che escono dall'IP5306.
 - **F1 e F2**: due fusibili ripristinabili (PTC 1812, 3 A di tenuta, scattano verso 5 A; Ruilon SMD1812P300TF,
   LCSC C21004), montati da JLCPCB. F1 è sull'ingresso USB (subito dopo J3), F2 sul + della batteria (subito
