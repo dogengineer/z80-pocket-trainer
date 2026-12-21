@@ -48,6 +48,27 @@ alt_comp_prog = 5.4;
 // gioco dello sportellino nella sua sede
 gioco_sportellino = 0.2;
 
+/* [Batteria 18650 (rev. B)] */
+// true = vano per una cella 18650 stampato nel fondo, con i contatti a molla, presa USB-C e interruttore
+con_batteria = true;
+// diametro e lunghezza della cella (protetta: circa 69-70 mm, senza protezione 65 mm)
+batt_diam = 18.6;
+batt_lung = 70;
+// spazio per i due contatti (molla compressa + piastrina)
+spazio_contatti = 8;
+// centro del vano (X) e inizio (Y): sotto la zona dei tasti 0/4/8/C, accanto alla schedina
+batt_cx = 75.2;
+batt_y0 = 6;
+// quanto la cella affonda nel pavimento (il pavimento resta di 0,8 mm sotto la cella)
+batt_affondo = 1.2;
+// presa USB-C di ricarica (modulino a 2 poli) e interruttore KCD11 sulla parete davanti
+usb_batt_cx = 17;
+usb_mod = [12.6, 10, 1.6];          // modulino: larghezza, profondita', spessore della sua PCB
+interruttore_cx = 33.5;
+foro_interruttore = [13.2, 8.9];    // foro per KCD11 (13 x 8,7)
+// la presa USB-C della scheda principale (J1) non e' montata: nessuna apertura
+usb_principale = false;
+
 /* [Power bank sotto la scheda] */
 con_powerbank = false;
 // dimensioni del power bank (X = larghezza, Y = profondita', Z = spessore)
@@ -106,8 +127,9 @@ fascia_y = 83.6;    // e comincia qui verso l'alto (display da 84,2)
 
 // spazio sotto la PCB
 spazio_piedini = 3;                              // reofori saldati sotto la PCB
-sotto_pcb = con_powerbank ? powerbank[2] + 0.8 + spazio_piedini
-          : con_programmatore ? alt_connettore + spessore_pcb + alt_comp_prog + 1 : 6;
+sotto_pcb = max(con_powerbank ? powerbank[2] + 0.8 + spazio_piedini
+              : con_programmatore ? alt_connettore + spessore_pcb + alt_comp_prog + 1 : 6,
+              con_batteria ? batt_diam + 0.4 + spazio_piedini - batt_affondo : 0);
 quota_pcb_sotto = -spessore_pcb;
 quota_pavimento = quota_pcb_sotto - sotto_pcb;   // faccia superiore del fondo
 quota_base = quota_pavimento - spessore_fondo;   // appoggio sul tavolo
@@ -217,7 +239,7 @@ module coperchio() {
         // fessura header DEBUG
         box(fessura_j2, 0, quota_cima + 1);
         // USB-C: apertura per la spina del cavo
-        apertura_usb();
+        if (usb_principale) apertura_usb();
         // sede del bordino del fondo (parte interna della parete, in basso)
         prisma(-eps, bordino + 0.2) difference() {
             offset(delta = parete / 2 + 0.15) contorno_interno();
@@ -282,6 +304,8 @@ module fondo() {
                 cylinder(d = 3.2, h = quota_pcb_sotto - quota_pavimento + eps);
             // guide del power bank
             if (con_powerbank) guide_powerbank();
+            // culla della 18650, supporto della presa USB-C
+            if (con_batteria) { culla_batteria(); supporto_usb_batt(); }
             // colonnine della schedina programmatore
             if (con_programmatore) for (f = prog_fori) translate([f[0], f[1], quota_pavimento - eps])
                 cylinder(d = 6, h = quota_prog_sotto - quota_pavimento + eps);
@@ -289,7 +313,8 @@ module fondo() {
         // foro per il filetto maschio del distanziale (si autofilettta nella plastica)
         for (f = fori) translate([f[0], f[1], quota_pcb_sotto - 7]) cylinder(d = 2.2, h = 8);
         // USB-C della scheda
-        apertura_usb();
+        if (usb_principale) apertura_usb();
+        if (con_batteria) aperture_batteria();
         if (con_programmatore) {
             // viti autofilettanti M2,5 della schedina
             for (f = prog_fori) translate([f[0], f[1], quota_pavimento + 0.6]) cylinder(d = 2.2, h = 20);
@@ -315,6 +340,58 @@ module fondo() {
         translate([con_programmatore ? 76 : pcb_larg / 2, pcb_alt / 2, quota_base - eps]) mirror([1, 0, 0])
             scritta("Z80 POCKET TRAINER - rev. B", con_programmatore ? 3.8 : 5);
     }
+}
+
+// ----------------------------- BATTERIA ------------------------------
+vano_lung = batt_lung + spazio_contatti;          // distanza tra le facce interne delle testate
+batt_z = quota_pavimento - batt_affondo + batt_diam / 2;   // asse della cella
+module culla_batteria() {
+    r = batt_diam / 2 + 0.3; w = 2 * r + 3.2;
+    y0 = batt_y0; y1 = batt_y0 + vano_lung;
+    difference() {
+        union() {
+            // sponde basse (fino a meta' cella) per tutta la lunghezza
+            translate([batt_cx - w / 2, y0, quota_pavimento - eps]) cube([w, vano_lung, batt_z - quota_pavimento]);
+            // testate: tengono i contatti
+            for (y = [y0 - 2.4, y1]) translate([batt_cx - w / 2, y, quota_pavimento - eps])
+                cube([w, 2.4, batt_diam - 2.5]);
+        }
+        // sede della cella
+        translate([batt_cx, y0 - eps, batt_z]) rotate([-90, 0, 0]) cylinder(r = r, h = vano_lung + 2 * eps, $fn = 72);
+        // fessure per le lamelle dei contatti (Keystone 209 / 5204: lamella 0,5 x 11 mm)
+        for (y = [y0 - 1.2, y1 + 0.5]) translate([batt_cx - 6, y, quota_pavimento + 1]) cube([12, 0.9, 30]);
+        // passaggio dei fili sotto le testate
+        for (y = [y0 - 3, y1 - 1]) translate([batt_cx - 1.5, y, quota_pavimento + 0.4]) cube([3, 4.5, 2.2]);
+    }
+}
+// la cella affonda un po' nel pavimento
+module sede_batteria_pavimento() {
+    translate([batt_cx, batt_y0, batt_z]) rotate([-90, 0, 0]) cylinder(d = batt_diam + 0.6, h = vano_lung, $fn = 72);
+}
+usb_batt_cz = quota_pavimento + 4.5;   // centro della presa USB-C del modulino
+module supporto_usb_batt() {
+    // piedistallo su cui appoggia il modulino (la presa sta sul bordo davanti); fissalo con colla a caldo
+    sotto = usb_batt_cz - 1.65 - usb_mod[2];
+    translate([usb_batt_cx - usb_mod[0] / 2 - 1.6, int0[1] - eps, quota_pavimento - eps]) difference() {
+        cube([usb_mod[0] + 3.2, usb_mod[1] + 1, sotto - quota_pavimento + usb_mod[2] + 1.2]);
+        // sede del modulino (aperta sopra)
+        translate([1.6 - 0.2, -eps, sotto - quota_pavimento]) cube([usb_mod[0] + 0.4, usb_mod[1] + 2, 10]);
+    }
+}
+module aperture_batteria() {
+    // presa USB-C di ricarica: foro per la presa e incavo per la spina
+    translate([usb_batt_cx - 4.8, ext0[1] - 1, usb_batt_cz - 1.85]) cube([9.6, parete + 2, 3.7]);
+    translate([usb_batt_cx - spina_usb[0] / 2, ext0[1] - 1, usb_batt_cz - spina_usb[1] / 2]) cube([spina_usb[0], 1 + 0.8, spina_usb[1]]);
+    // interruttore a bilanciere KCD11: foro e parete assottigliata a 1,5 mm intorno (lo scatto tiene fino a 2 mm)
+    izc = quota_pavimento + 9;
+    translate([interruttore_cx - foro_interruttore[0] / 2, ext0[1] - 1, izc - foro_interruttore[1] / 2])
+        cube([foro_interruttore[0], parete + 2, foro_interruttore[1]]);
+    translate([interruttore_cx - 9, ext0[1] + 1.5, izc - 6.5]) cube([18, parete, 13]);
+    // la cella affonda nel pavimento
+    sede_batteria_pavimento();
+}
+module batteria_finta() {
+    color([0.15, 0.45, 0.75]) translate([batt_cx, batt_y0 + spazio_contatti / 2, batt_z]) rotate([-90, 0, 0]) cylinder(d = batt_diam, h = batt_lung, $fn = 48);
 }
 
 // punti di appoggio a meta' tra quattro pulsanti (lontani dai piedini)
@@ -482,6 +559,7 @@ if (parte == "tutto") {
     if (con_programmatore && mostra_pcb) schedina_finta();
     if (con_programmatore) color([0.25, 0.25, 0.28]) sportellino();
     if (con_powerbank && mostra_pcb) powerbank_finto();
+    if (con_batteria && mostra_pcb) batteria_finta();
 } else if (parte == "esploso") {
     translate([0, 0, 45]) color([0.93, 0.93, 0.9]) coperchio();
     translate([0, 0, 25]) for (t = tasti) color([0.85, 0.55, 0.15]) translate([t[0], t[1], 0]) cappuccio(t[2], sporgenza_di(t));
@@ -490,6 +568,7 @@ if (parte == "tutto") {
     if (mostra_pcb) pcb_finta();
     if (con_programmatore && mostra_pcb) translate([0, 0, -12]) schedina_finta();
     if (con_powerbank && mostra_pcb) translate([0, 0, -25]) powerbank_finto();
+    if (con_batteria && mostra_pcb) translate([0, 0, -25]) batteria_finta();
 } else if (parte == "sezione") {
     // taglio all'altezza del centro dei display: si vede il "raso" e un tasto
     taglio() color([0.93, 0.93, 0.9]) coperchio();

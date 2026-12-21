@@ -7,12 +7,13 @@ posizioni reali dei componenti nel file `z80_pocket_trainer.kicad_pcb`.
 
 | | |
 | --- | --- |
-| Misure esterne | 125,4 x 105,4 mm, alto circa 34,2 mm con il programmatore della rev. B (25,1 mm con `con_programmatore = false`) |
+| Misure esterne | 125,4 x 105,4 mm, alto circa **39,9 mm** con programmatore e batteria della rev. B (34,2 mm con `con_batteria = false`, 25,1 mm senza programmatore) |
 | Display | coperchio **tutto piatto**: i display sono alzati su zoccoli (strip femmina alte 8,5 mm) e la loro faccia è a raso con il piano |
 | Z80 | finestra sopra la CPU, solo estetica |
 | EEPROM | finestra con 5 mm liberi alle estremità dello zoccolo: si estrae con l'estrattore o con un cacciavite piatto senza aprire il case |
 | Tasti | cappucci stampati con la scritta incisa (0-F, ADDR, DATA, NEXT, RUN, RESET); il RESET sporge meno per non premerlo per sbaglio |
-| Altro | fori per i LED PWR e HALT, fessura per l'header DEBUG, apertura per la spina USB-C |
+| Altro | fori per i LED PWR e HALT, fessura per l'header DEBUG. La presa USB-C della scheda principale non è più montata: niente apertura (si rimette con `usb_principale = true`) |
+| Batteria (rev. B) | **vano per una 18650 stampato nel fondo**, sotto i tasti 0/4/8/C: culla con le sponde, due testate con le fessure per i contatti a molla, la cella affonda 1,2 mm nel pavimento. Sulla parete davanti: presa **USB-C di ricarica** (modulino a 2 poli su un piedistallo) e foro per l'**interruttore** KCD11 |
 | Programmatore (rev. B) | sotto la PCB ci sono 15,1 mm per la schedina con lo XIAO ESP32-C3: due colonnine per avvitarla, uno **sportellino a scatto** nel fondo proprio sotto lo XIAO e una fessura nel fianco sinistro per il cavo USB-C. Si spegne tutto con `con_programmatore = false` |
 | Sotto | senza programmatore restano 6 mm liberi sotto la PCB. Il vano per un power bank piatto c'è già nel disegno ma è spento: si accende con `con_powerbank = true` |
 
@@ -46,6 +47,19 @@ Se un giorno preferisci saldare i display direttamente sulla scheda, metti `zocc
 coperchio torna alto con la fascia dei display ribassata.
 
 ![Zoccoli in KiCad](render/kicad_zoccoli_display.png)
+
+## Batteria, presa USB-C e interruttore
+
+- **Cella**: una 18650 **protetta** (lunga circa 69-70 mm; se la tua è diversa cambia `batt_lung`). Il vano è
+  lungo `batt_lung + spazio_contatti` (8 mm per molla e piastrina).
+- **Contatti**: nelle fessure delle due testate si infilano dall'alto le lamelle dei contatti (molla per il
+  polo -, piastrina per il +, per esempio Keystone 209 e 5204, o quelli di un portapile). I fili passano sotto
+  le testate e arrivano al connettore J2 BATT della schedina (cavetto JST PH: rosso al +).
+- **Presa USB-C**: il modulino a 2 poli si appoggia sul piedistallo dietro la parete davanti (a sinistra) con la
+  presa nel foro; fermalo con una goccia di colla a caldo. I suoi due fili vanno a J3 USB IN della schedina.
+- **Interruttore**: il KCD11 si infila da fuori nel foro accanto (la parete lì è assottigliata a 1,5 mm per lo
+  scatto). I due fili vanno a J4 ON/OFF.
+- Con l'interruttore spento la batteria si ricarica lo stesso dalla USB-C.
 
 ## Sportellino e programmatore
 
@@ -106,6 +120,9 @@ Servono i 4 distanziali M2,5 maschio-femmina da 10 mm e 4 viti M2,5 da 6 mm (son
    basso e connettore femmina verso l'alto, con la USB-C dello XIAO davanti alla fessura del fianco, e fissala con
    2 viti M2,5 da 6 mm (si fanno il filetto nella plastica). Al passo 3 la scheda principale si innesta col
    suo pettine J3 nella femmina: spingi piano e dritto.
+2. (Rev. B, con la batteria) Prima della schedina: infila i contatti nelle testate del vano, fissa presa
+   USB-C e interruttore sulla parete davanti e collega i cavetti a J2, J3 e J4 della schedina. La cella si
+   mette per ultima, col + verso la piastrina.
 2. (Solo con il vano power bank attivo) Metti il power bank nel fondo, con la presa verso l'apertura sul davanti.
 3. Appoggia la PCB sulle 4 colonnine del fondo e avvita i distanziali da sopra: il filetto maschio passa nel
    foro della scheda e si avvita nella colonnina (la prima volta fa un po' di fatica perché crea il filetto
@@ -114,7 +131,8 @@ Servono i 4 distanziali M2,5 maschio-femmina da 10 mm e 4 viti M2,5 da 6 mm (son
    RESET, in alto a destra.
 5. Tieni il coperchio a testa in giù perché i cappucci non cadano, appoggialo sulla scheda e giralo; poi avvita
    le 4 viti M2,5 da 6 mm nei distanziali.
-6. Alimenta la scheda dalla presa USB-C con il caricatore del telefono. Con il vano power bank attivo, invece,
+6. Accendi con l'interruttore; per ricaricare collega un caricatore USB-C alla presa davanti. (Senza batteria
+   della rev. B: alimenta la scheda dalla sua presa USB-C con il caricatore del telefono.) Con il vano power bank attivo, invece,
    colleghi il power bank alla presa della scheda con un cavo USB-C corto con gli spinotti a 90 gradi.
 7. Sotto il fondo ci sono 4 sedi da 10 mm per piedini adesivi in gomma.
 
