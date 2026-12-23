@@ -301,7 +301,16 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 .fwpan.pieno .fwesito{max-height:22vh;overflow:auto;flex:none}
 .fwpan.pieno .solopieno .pcst{font:12.5px "Red Hat Mono",monospace;color:var(--mut);max-width:28ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.conpieno{overflow:hidden}
-@media(max-width:860px){.espandi{display:none}}
+@media(max-width:860px){
+  .fwpan.pieno{padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));height:100dvh;bottom:auto}
+  .fwpan.pieno .fwbarra,.fwpan.pieno .edopz{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}
+  .fwpan.pieno .fwbarra>*,.fwpan.pieno .edopz>*,.fwpan.pieno .solopieno>*{flex:none}
+  .fwpan.pieno .espandi{order:-1;margin-left:0}
+  .fwpan.pieno .solopieno{display:none}
+  body.pienostudia #firmware:not([hidden]) .fwmob{z-index:950}
+  body.pienostudia #fwStudia.pieno{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .fwpan.pieno .fwlegmod{display:none}
+}
 .fwstato{margin:0 0 8px;font-size:15px;min-height:3em}.fwstato b{color:var(--acc)}
 .fwstato .vai{appearance:none;border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
 .fwh3{font:700 15px "Red Hat Display",sans-serif;margin:12px 0 4px}
@@ -3428,7 +3437,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   function pieno(id) {
     for (const x of document.querySelectorAll(".fwpan.pieno")) if (x.id !== id) x.classList.remove("pieno");
     const p = id && $(id); if (p) p.classList.add("pieno");
-    document.body.classList.toggle("conpieno", !!p);
+    document.body.classList.toggle("conpieno", !!p); document.body.classList.toggle("pienostudia", id === "fwStudia");
     for (const b of document.querySelectorAll("[data-pieno]")) { const on = b.dataset.pieno === id; b.textContent = on ? "✕ Riduci" : "⛶ Espandi"; b.title = on ? "Torna alla dimensione normale (Esc)" : "Allarga a tutta la finestra (Esc per tornare)"; b.setAttribute("aria-pressed", on); }
     requestAnimationFrame(() => { righelloSt(); disegnaEd(); });
   }
