@@ -288,6 +288,20 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
 .fwsub button{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px "Red Hat Text",sans-serif;padding:7px 14px;border-radius:999px;cursor:pointer}
 .fwsub button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
 .fwpan[hidden]{display:none}
+/* editor e Studia a tutta finestra */
+.espandi{margin-left:auto;white-space:nowrap}
+.solopieno{display:none}
+.fwpan.pieno{position:fixed;inset:0;z-index:900;background:var(--card);padding:12px 18px 14px;display:flex;flex-direction:column;gap:0;overflow:hidden;box-sizing:border-box}
+.fwpan.pieno[hidden]{display:none}
+.fwpan.pieno>.hint:not(.fwlegmod),.fwpan.pieno .fwcome,.fwpan.pieno .fwleg{display:none}
+.fwpan.pieno .solopieno{display:inline-flex;gap:6px;align-items:center}
+.fwpan.pieno>*{flex:none}
+.fwpan.pieno .conrig{flex:1 1 auto;min-height:0}.fwpan.pieno .fwlst,.fwpan.pieno .conrig .righello{max-height:none;height:100%}
+.fwpan.pieno .fwedbox{flex:1 1 auto;height:auto;min-height:200px}
+.fwpan.pieno .fwesito{max-height:22vh;overflow:auto;flex:none}
+.fwpan.pieno .solopieno .pcst{font:12.5px "Red Hat Mono",monospace;color:var(--mut);max-width:28ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.conpieno{overflow:hidden}
+@media(max-width:860px){.espandi{display:none}}
 .fwstato{margin:0 0 8px;font-size:15px;min-height:3em}.fwstato b{color:var(--acc)}
 .fwstato .vai{appearance:none;border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
 .fwh3{font:700 15px "Red Hat Display",sans-serif;margin:12px 0 4px}
@@ -718,6 +732,8 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
           <select id="fwVai" aria-label="Vai a un'etichetta"></select>
           <button class="b" id="fwIndietro" disabled title="Torna dov'eri prima dell'ultimo salto">◀ Indietro</button>
           <label class="chk"><input type="checkbox" id="fwTrad" checked> Traduzione in italiano</label>
+          <span class="solopieno"><button class="b" data-clic="fwPausa" id="fwPienoPausa">Pausa</button><button class="b" data-clic="fwPasso">Un'istruzione</button><button class="b" data-clic="fwSopra">CALL tutta insieme</button><span class="pcst" id="fwPienoPc"></span></span>
+          <button class="b espandi" data-pieno="fwStudia" title="Allarga il listato a tutta la finestra (Esc per tornare)">⛶ Espandi</button>
         </div>
         <p class="hint fwleg">Tocca una riga per la spiegazione completa. Le <span class="lab">parole sottolineate</span> sono etichette: toccale per andare dove sono definite. A sinistra: pallino = breakpoint, poi indirizzo e byte che finiscono nella EEPROM.</p>
         <p class="hint fwlegmod" id="fwLegSt" hidden><i class="mk"></i> righe che hai cambiato o aggiunto <i class="mk rif"></i> righe uguali all'originale ma con byte diversi (l'indirizzo a cui puntano si è spostato)</p>
@@ -768,6 +784,7 @@ details summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif;margin
         <div class="edopz">
           <label class="chk"><input type="checkbox" id="edAcapo"> Righe lunghe a capo</label>
           <span class="dim">Testo <button class="b" id="edMeno" aria-label="Testo più piccolo">A−</button><span id="edDim">100%</span><button class="b" id="edPiu" aria-label="Testo più grande">A+</button></span>
+          <button class="b espandi" data-pieno="fwModifica" title="Allarga l'editor a tutta la finestra (Esc per tornare)">⛶ Espandi</button>
         </div>
         <div class="fwedbox"><div class="fwed">
           <pre class="fwnum" id="fwNum" aria-hidden="true"></pre>
@@ -3407,7 +3424,23 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
 
   // --- sotto-schede
   const SOTTO = {studia: ["fwtStudia", "fwStudia"], facile: ["fwtFacile", "fwFacile"], modifica: ["fwtModifica", "fwModifica"], hex: ["fwtHex", "fwHex"], lezioni: ["fwtLezioni", "fwLezioni"]};
+  // --- a tutta finestra (solo computer): un pannello alla volta, Esc o «Riduci» per tornare
+  function pieno(id) {
+    for (const x of document.querySelectorAll(".fwpan.pieno")) if (x.id !== id) x.classList.remove("pieno");
+    const p = id && $(id); if (p) p.classList.add("pieno");
+    document.body.classList.toggle("conpieno", !!p);
+    for (const b of document.querySelectorAll("[data-pieno]")) { const on = b.dataset.pieno === id; b.textContent = on ? "✕ Riduci" : "⛶ Espandi"; b.title = on ? "Torna alla dimensione normale (Esc)" : "Allarga a tutta la finestra (Esc per tornare)"; b.setAttribute("aria-pressed", on); }
+    requestAnimationFrame(() => { righelloSt(); disegnaEd(); });
+  }
+  const pienoAperto = () => { const x = document.querySelector(".fwpan.pieno"); return x ? x.id : null; };
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-pieno]"); if (b) { pieno(pienoAperto() === b.dataset.pieno ? null : b.dataset.pieno); return; }
+    const c = e.target.closest(".solopieno [data-clic]"); if (c) $(c.dataset.clic).click();
+  });
+  addEventListener("keydown", e => { if (e.key === "Escape" && pienoAperto()) { e.preventDefault(); e.stopImmediatePropagation(); pieno(null); } }, true);
+  setInterval(() => { if (pienoAperto() !== "fwStudia") return; $("fwPienoPausa").textContent = $("fwPausa").textContent; const t = `PC ${hx(s.cpu.regs.pc, 4)}`; if ($("fwPienoPc").textContent !== t) $("fwPienoPc").textContent = t; }, 200);
   function mostraSotto(v) {
+    const pa = pienoAperto(); if (pa) pieno(v === "studia" ? "fwStudia" : v === "modifica" ? "fwModifica" : null);
     for (const [k, [t, p]] of Object.entries(SOTTO)) { $(t).setAttribute("aria-selected", k === v); $(p).hidden = k !== v; }
     if (v === "modifica") segna();
     if (v === "studia") requestAnimationFrame(righelloSt);
