@@ -641,7 +641,7 @@ def programmatore():
 
 
 # ---------------------------------------------------------------------------------------------
-# Spiegazione dei fili (reti) che si possono toccare nello schema. Per i piedini dello Z80 la
+# Spiegazione delle piste (reti) che si possono toccare nello schema. Per i piedini dello Z80 la
 # scheda «Circuito scheda» aggiunge anche la scheda del PINout. Il nome è quello di KiCad
 # (~{X} = segnale attivo basso, scritto /X). Stesso formato dei componenti: «In parole semplici»,
 # «Cosa fa sulla scheda», «Per i curiosi».
@@ -649,8 +649,8 @@ def _rete(titolo, semplice, scheda, curiosi=None):
     return voce(titolo, semplice, scheda, curiosi)
 
 
-BARRA = ("La barra davanti al nome (/) vuol dire che il segnale è «attivo basso»: fa il suo lavoro quando il filo è a 0 volt, "
-         "e a riposo sta a 5 volt. È una scelta comune nei chip digitali perché a riposo il filo, tenuto alto, è più al sicuro dai "
+BARRA = ("La barra davanti al nome (/) vuol dire che il segnale è «attivo basso»: fa il suo lavoro quando la linea è a 0 volt, "
+         "e a riposo sta a 5 volt. È una scelta comune nei chip digitali perché a riposo la linea, tenuta alta, è più al sicuro dai "
          "disturbi.")
 
 
@@ -661,30 +661,30 @@ def reti_principale():
         peso = 2 ** n
         extra = ""
         if n == 15:
-            extra = ("\n\nQuesto filo ha un compito in più: entra nel 74HCT139 (U5), che lo usa per decidere chi risponde. Se A15 è a 0 "
+            extra = ("\n\nQuesta linea ha un compito in più: entra nel 74HCT139 (U5), che la usa per decidere chi risponde. Se A15 è a 0 "
                      "l'indirizzo sta tra 0000h e 7FFFh e risponde la EEPROM; se è a 1 sta tra 8000h e FFFFh e risponde la RAM. Per "
                      "questo la memoria della scheda è divisa esattamente a metà.")
         elif n < 8:
             extra = ("\n\nNelle istruzioni IN e OUT lo Z80 mette su A0-A7 il numero della porta. Sulla scheda c'è una sola porta, la "
-                     "numero 0, e il decodificatore non guarda gli indirizzi: per questo i fili bassi qui contano solo per la memoria.")
-        d['A%d' % n] = _rete("Bus indirizzi, filo A%d" % n,
+                     "numero 0, e il decodificatore non guarda gli indirizzi: per questo le linee basse qui contano solo per la memoria.")
+        d['A%d' % n] = _rete("Bus indirizzi, linea A%d" % n,
             "Immagina la memoria come un enorme palazzo con 65.536 cassette della posta. Per dire quale cassetta vuole aprire, lo Z80 "
-            "usa 16 fili, ognuno acceso (1) o spento (0): è il numero della cassetta scritto in binario. A%d è uno di questi 16 fili." % n,
+            "usa 16 linee, ognuna accesa (1) o spenta (0): è il numero della cassetta scritto in binario. A%d è una di queste 16 linee." % n,
             "Parte dal piedino dello Z80 e arriva, con lo stesso nome, alla EEPROM (U2), alla RAM (U3) e al connettore PROG, dove la "
             "schedina programmatore può comandarlo quando ha preso il bus. Ogni volta che lo Z80 legge o scrive una casella, su "
-            "questi fili c'è il suo indirizzo." + extra,
-            "Questo filo «vale» %d quando è a 1 (è il bit %d dell'indirizzo). Sommando i valori dei fili accesi si ottiene il "
-            "numero della casella: per esempio 8000h vuol dire che è acceso solo A15. Nello schema i 16 fili viaggiano insieme in un "
+            "queste linee c'è il suo indirizzo." + extra,
+            "Questa linea «vale» %d quando è a 1 (è il bit %d dell'indirizzo). Sommando i valori delle linee accese si ottiene il "
+            "numero della casella: per esempio 8000h vuol dire che è acceso solo A15. Nello schema le 16 linee viaggiano insieme in un "
             "«bus», la linea spessa con scritto A[0..15]." % (peso, n))
     for n in range(8):
-        d['D%d' % n] = _rete("Bus dati, filo D%d" % n,
-            "Se i fili di indirizzo dicono quale cassetta aprire, gli 8 fili di dati portano quello che c'è dentro: un numero da 0 a "
-            "255 (un «byte»). D%d è uno di questi 8 fili. Sono fili a doppio senso: a volte parla lo Z80, a volte gli rispondono." % n,
+        d['D%d' % n] = _rete("Bus dati, linea D%d" % n,
+            "Se le linee di indirizzo dicono quale cassetta aprire, le 8 linee di dati portano quello che c'è dentro: un numero da 0 a "
+            "255 (un «byte»). D%d è una di queste 8 linee. Sono linee a doppio senso: a volte parla lo Z80, a volte gli rispondono." % n,
             "Collega lo Z80 alla EEPROM, alla RAM, al 74HCT273 (U6, che con l'istruzione OUT tiene il byte per tastiera e display), "
             "al 74HCT244 (U7, che con l'istruzione IN porta qui lo stato dei tasti) e al connettore PROG.\n\n"
-            "Quando lo Z80 legge, è la memoria (o U7) a mettere il byte su questi fili; quando scrive, è lo Z80. Il decodificatore "
-            "U5 fa in modo che parli sempre un chip alla volta, altrimenti due chip «litigherebbero» sullo stesso filo.",
-            "Questo filo vale %d quando è a 1 (bit %d del byte). Quando nessuno parla i fili di dati restano «per aria» (alta "
+            "Quando lo Z80 legge, è la memoria (o U7) a mettere il byte su queste linee; quando scrive, è lo Z80. Il decodificatore "
+            "U5 fa in modo che parli sempre un chip alla volta, altrimenti due chip «litigherebbero» sulla stessa linea.",
+            "Questa linea vale %d quando è a 1 (bit %d del byte). Quando nessuno parla le linee di dati restano «per aria» (alta "
             "impedenza): l'emulatore li disegna in giallo quando cambiano spesso." % (2 ** n, n))
     # ------------------------------------------------------------------ segnali di controllo dello Z80
     controllo = {
@@ -692,7 +692,7 @@ def reti_principale():
                  "È il modo in cui lo Z80 dice «adesso parlo con la memoria». Come quando in una riunione alzi la mano per dire "
                  "che il prossimo discorso riguarda proprio te.",
                  "Lo Z80 lo porta a 0 quando sul bus indirizzi c'è l'indirizzo di una casella di memoria valida: sia quando legge "
-                 "un'istruzione, sia quando legge o scrive un dato. Il filo entra nel 74HCT139 (U5), che insieme ad A15 decide se "
+                 "un'istruzione, sia quando legge o scrive un dato. La linea entra nel 74HCT139 (U5), che insieme ad A15 decide se "
                  "accendere la EEPROM o la RAM. Arriva anche ai connettori DEBUG e PROG.",
                  "Va a 0 anche nei cicli di «refresh» (rinfresco delle memorie dinamiche), che lo Z80 fa dopo ogni istruzione: in "
                  "quel momento però /RD e /WR restano a 1, quindi nessuna memoria parla davvero. " + BARRA),
@@ -715,13 +715,13 @@ def reti_principale():
                "Vuol dire «adesso scrivo»: lo Z80 ha messo un numero sul bus dati e vuole che qualcuno lo conservi.",
                "Va a 0 quando lo Z80 scrive un byte: nella RAM (con le istruzioni che salvano in memoria) oppure sulla porta di "
                "uscita con OUT. Arriva al piedino /WE della RAM e al 74HCT139, che con /IORQ ricava /IOWR.",
-               "Alla EEPROM /WR non arriva: la sua scrittura ha un filo a parte (/ROMWE), così un programma sbagliato non può "
+               "Alla EEPROM /WR non arriva: la sua scrittura ha una linea a parte (/ROMWE), così un programma sbagliato non può "
                "cancellare il monitor. " + BARRA),
         'RESET': ("Segnale /RESET (ripartenza)",
                   "È il «tasto riavvia» della scheda: quando è attivo, tutto torna allo stato iniziale, come quando riaccendi un "
                   "telefono bloccato.",
                   "Finché è a 0, lo Z80 è fermo; quando torna a 1 riparte dall'indirizzo 0000h, cioè dall'inizio del monitor. Azzera "
-                  "anche il 74HCT273, così righe della tastiera e fili del display partono da uno stato conosciuto.\n\n"
+                  "anche il 74HCT273, così righe della tastiera e linee del display partono da uno stato conosciuto.\n\n"
                   "Nasce dal circuito R10/C10 (che all'accensione aspetta un attimo) e dal tasto RESET, passa per due porte del "
                   "74HCT14 che lo rendono netto, ed esce sui connettori DEBUG e PROG.",
                   "Lo Z80 vuole che /RESET resti basso per almeno 3 colpi di clock; il circuito RC lo tiene basso per molti "
@@ -736,9 +736,9 @@ def reti_principale():
                 "Un'interruzione è come il campanello di casa: chi suona chiede allo Z80 di lasciare un attimo quello che sta "
                 "facendo per occuparsi di lui.",
                 "Su questa scheda nessuno suona questo campanello: la tastiera viene controllata dal monitor a intervalli. La "
-                "resistenza R1 tiene il filo a 1, cioè «nessuno chiama».",
-                "Se un giorno vorrai aggiungere un timer o un'altra periferica, questo è il filo da usare. Un filo d'ingresso lasciato "
-                "senza collegamento potrebbe cambiare da solo con i disturbi: per questo c'è la resistenza. " + BARRA),
+                "resistenza R1 tiene la linea a 1, cioè «nessuno chiama».",
+                "Se un giorno vorrai aggiungere un timer o un'altra periferica, questa è la linea da usare. Una linea d'ingresso lasciata "
+                "senza collegamento potrebbe cambiare da sola con i disturbi: per questo c'è la resistenza. " + BARRA),
         'NMI': ("Segnale /NMI (interruzione che non si può ignorare)",
                 "È un campanello d'emergenza: a differenza di /INT, lo Z80 non può fingere di non sentirlo.",
                 "Qui non è usato: la resistenza R2 lo tiene a 1. Se andasse a 0, lo Z80 salterebbe all'indirizzo 0066h.",
@@ -749,31 +749,31 @@ def reti_principale():
                  "a 1, cioè «tutto pronto».",
                  "Se fosse a 0, lo Z80 allungherebbe il ciclo in corso di un colpo di clock alla volta. " + BARRA),
         'BUSREQ': ("Segnale /BUSREQ (richiesta del bus)",
-                   "È come chiedere la parola in una riunione: qualcuno dice allo Z80 «fermati un momento, adesso i fili li uso io».",
+                   "È come chiedere la parola in una riunione: qualcuno dice allo Z80 «fermati un momento, adesso le linee le uso io».",
                    "Lo usa la schedina programmatore con l'ESP32: lo porta a 0 quando deve scrivere la EEPROM. Lo Z80 finisce "
-                   "l'istruzione in corso, si stacca dai fili e lo conferma con /BUSACK. Quando la schedina non c'è, la resistenza "
+                   "l'istruzione in corso, si stacca dalle linee e lo conferma con /BUSACK. Quando la schedina non c'è, la resistenza "
                    "R4 lo tiene a 1.",
                    "Mentre ha ceduto il bus, lo Z80 non esegue niente: il tuo programma riprende dopo, oppure il programmatore "
                    "fa un RESET per partire con il firmware nuovo. " + BARRA),
         'BUSACK': ("Segnale /BUSACK (bus ceduto)",
-                   "È la risposta a /BUSREQ: lo Z80 dice «va bene, ho lasciato i fili, sono tuoi».",
-                   "Lo Z80 lo porta a 0 dopo aver messo i suoi fili di indirizzo, dati e controllo in «alta impedenza», cioè come se "
+                   "È la risposta a /BUSREQ: lo Z80 dice «va bene, ho lasciato le linee, sono tue».",
+                   "Lo Z80 lo porta a 0 dopo aver messo le sue linee di indirizzo, dati e controllo in «alta impedenza», cioè come se "
                    "non ci fossero. Va solo al connettore PROG: la schedina aspetta questo segnale prima di toccare il bus.",
                    BARRA),
     }
     for k, (t, a, b, c) in controllo.items():
         d['~{%s}' % k] = _rete(t, a, b, c)
     d['~{ROMCS}'] = _rete("Scelta della EEPROM (/ROMCS)",
-        "È la «chiamata per nome» della EEPROM: quando questo filo è a 0, tocca a lei rispondere.",
+        "È la «chiamata per nome» della EEPROM: quando questa linea è a 0, tocca a lei rispondere.",
         "Esce dal 74HCT139 (U5) ed entra nel piedino /CE della EEPROM. Va a 0 quando lo Z80 usa la memoria (/MREQ a 0) con un "
-        "indirizzo tra 0000h e 7FFFh (A15 a 0). È qui che sta il monitor: all'accensione lo Z80 parte da 0000h, quindi il primo "
-        "filo a muoversi è proprio questo.",
+        "indirizzo tra 0000h e 7FFFh (A15 a 0). È qui che sta il monitor: all'accensione lo Z80 parte da 0000h, quindi la prima "
+        "linea a muoversi è proprio questa.",
         "Con /ROMCS a 0 la EEPROM è sveglia, ma mette il byte sul bus solo se c'è anche /RD a 0. Quando è a 1 consuma pochissimo "
         "e non disturba il bus.")
     d['~{RAMCS}'] = _rete("Scelta della RAM (/RAMCS)",
         "È la «chiamata per nome» della RAM, la lavagna dove scrivi i tuoi programmi.",
         "Esce dal 74HCT139 (U5) ed entra nel piedino /CE della RAM. Va a 0 quando lo Z80 usa la memoria con un indirizzo tra 8000h e "
-        "FFFFh (A15 a 1). Quando fai partire un tuo programma lo Z80 lo legge da qui, quindi questo filo si muove continuamente.",
+        "FFFFh (A15 a 1). Quando fai partire un tuo programma lo Z80 lo legge da qui, quindi questa linea si muove continuamente.",
         "Anche il monitor usa la RAM, in fondo (FE00h-FFFFh), per lo stack e le sue variabili: per questo /RAMCS si muove anche "
         "quando non c'è nessun tuo programma in esecuzione.")
     d['~{IORD}'] = _rete("Lettura dalla porta (/IORD)",
@@ -785,49 +785,49 @@ def reti_principale():
         "È il «clic» della macchina fotografica: quando scatta, il 74HCT273 si ricorda il numero che lo Z80 gli sta mostrando.",
         "Esce dal 74HCT139 (U5): va a 0 quando lo Z80 esegue un'istruzione OUT (/IORQ e /WR a 0 insieme). Quando torna a 1, il "
         "74HCT273 (U6) «fotografa» il bus dati e tiene quel byte sulle sue uscite finché non arriva il prossimo OUT.",
-        "I bit 0-4 del byte scelgono la riga della tastiera da controllare, i bit 5-7 comandano i tre fili del MAX7219 (dati, ritmo "
+        "I bit 0-4 del byte scelgono la riga della tastiera da controllare, i bit 5-7 comandano le tre linee del MAX7219 (dati, ritmo "
         "e «esegui»). Il 273 reagisce al fronte di salita del segnale, cioè all'istante in cui torna da 0 a 1.")
     d['~{ROMWE}'] = _rete("Scrittura della EEPROM (/ROMWE)",
         "È il «lucchetto» della EEPROM: finché è chiuso, il monitor non si può cancellare per sbaglio.",
         "Va al piedino /WE della EEPROM. Normalmente la resistenza R18 lo tiene a 1 e la memoria si può solo leggere. Lo porta a 0 "
         "soltanto la schedina programmatore, attraverso il connettore PROG, quando scrive un firmware nuovo.",
         "La AT28C256 scrive a pagine di 64 byte e ha anche una protezione via software (SDP): il firmware dell'ESP32 la gestisce. "
-        "Sulla schedina c'è anche il ponticello JP1: se lo tagli, il filo resta sempre a 1.")
+        "Sulla schedina c'è anche il ponticello JP1: se lo tagli, la linea resta sempre a 1.")
     # ------------------------------------------------------------------ tastiera
     for r in range(5):
         d['ROWQ%d' % r] = _rete("Riga %d, uscita del 74HCT273 (ROWQ%d)" % (r, r),
             "Per sapere quale tasto premi, il monitor «chiama» una riga di tasti alla volta, come un insegnante che fa l'appello "
-            "fila per fila. Questo filo è la chiamata della riga %d." % r,
+            "fila per fila. Questa linea è la chiamata della riga %d." % r,
             "È l'uscita Q%d del 74HCT273 (U6), comandata dal bit %d dell'istruzione OUT. Quando il monitor vuole controllare la riga "
             "%d la porta a 0 e lascia le altre a 1; poi legge le colonne con IN. Passa dal diodo D%d e diventa ROW%d."
             % (r, r, r, r + 1, r),
             "Il controllo di tutte e 5 le righe richiede pochi millesimi di secondo e si ripete continuamente: per questo, con "
-            "«Segnali dal vivo», vedi questi fili cambiare in fretta.")
+            "«Segnali dal vivo», vedi queste linee cambiare in fretta.")
         d['ROW%d' % r] = _rete("Riga %d della tastiera (ROW%d)" % (r, r),
-            "È il filo comune a una fila di 4 tasti: tocca un lato di ciascuno.",
-            "Arriva dal diodo D%d e va a un piedino dei 4 tasti della riga %d. Quando il monitor chiama questa riga il filo va a 0: se "
+            "È la linea comune a una fila di 4 tasti: tocca un lato di ciascuno.",
+            "Arriva dal diodo D%d e va a un piedino dei 4 tasti della riga %d. Quando il monitor chiama questa riga la linea va a 0: se "
             "premi uno dei suoi tasti, quello 0 passa attraverso il tasto e arriva sulla colonna corrispondente." % (r + 1, r),
             "Il diodo serve se premi due tasti insieme su righe diverse: senza, una riga a 0 e una a 1 finirebbero collegate "
             "attraverso i tasti, e due uscite del 74HCT273 si metterebbero in corto.")
     for c in range(4):
         d['COL%d' % c] = _rete("Colonna %d della tastiera (COL%d)" % (c, c),
-            "È il filo che «risponde all'appello»: tocca l'altro lato di 5 tasti, uno per ogni riga.",
+            "È la linea che «risponde all'appello»: tocca l'altro lato di 5 tasti, uno per ogni riga.",
             "La resistenza R%d lo tiene a 1. Se premi un tasto della colonna %d mentre la sua riga è chiamata (a 0), il tasto chiude "
-            "il contatto e la colonna scende a 0. Il 74HCT244 (U7) porta questo filo sul bus dati come bit D%d quando lo Z80 esegue "
+            "il contatto e la colonna scende a 0. Il 74HCT244 (U7) porta questa linea sul bus dati come bit D%d quando lo Z80 esegue "
             "IN: il monitor capisce così riga e colonna, cioè quale tasto è." % (c + 5, c, c),
             "Dopo aver visto un tasto il monitor aspetta 10 millesimi di secondo e poi aspetta che tu lo lasci: i contatti di un "
             "pulsante «saltellano» un po', e così ogni pressione conta una volta sola.")
     # ------------------------------------------------------------------ display
     d['MAX_DIN'] = _rete("Dati per il MAX7219 (MAX_DIN)",
-        "Il MAX7219 riceve i comandi «a voce», una lettera alla volta, invece che tutti insieme. Questo è il filo su cui arrivano le "
+        "Il MAX7219 riceve i comandi «a voce», una lettera alla volta, invece che tutti insieme. Questa è la linea su cui arrivano le "
         "lettere: un bit (0 o 1) alla volta.",
         "È l'uscita Q5 del 74HCT273 (bit 5 dell'istruzione OUT). Per ogni comando il monitor manda 16 bit: 8 dicono «cosa» (per "
         "esempio «cifra 3» o «luminosità») e 8 dicono «quanto» (quali segmenti accendere, o il livello di luce).",
-        "Si chiama comunicazione «seriale»: costa solo tre fili invece di sedici, ma serve più tempo. Il MAX7219 poi tiene accesi "
+        "Si chiama comunicazione «seriale»: costa solo tre linee invece di sedici, ma serve più tempo. Il MAX7219 poi tiene accesi "
         "i display da solo, senza che lo Z80 debba più occuparsene.")
     d['MAX_CLK'] = _rete("Ritmo per il MAX7219 (MAX_CLK)",
         "È il «battito di mani» che dice al MAX7219 «adesso leggi il bit».",
-        "È l'uscita Q6 del 74HCT273 (bit 6 dell'istruzione OUT). Il monitor mette un bit su MAX_DIN, poi porta questo filo a 1: in "
+        "È l'uscita Q6 del 74HCT273 (bit 6 dell'istruzione OUT). Il monitor mette un bit su MAX_DIN, poi porta questa linea a 1: in "
         "quell'istante il MAX7219 prende il bit. Poi lo riporta a 0 e passa al bit successivo.",
         "Il MAX7219 può ricevere fino a 10 milioni di bit al secondo; qui il ritmo è molto più lento, perché ogni bit costa allo "
         "Z80 qualche istruzione OUT.")
@@ -840,18 +840,18 @@ def reti_principale():
     for s in ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'DP']:
         nome = "del punto decimale" if s == 'DP' else s
         d['SEG_' + s] = _rete("Segmento %s dei display (SEG_%s)" % (nome if s == 'DP' else s, s),
-            ("È il filo che accende il puntino in basso a destra di ogni cifra." if s == 'DP' else
+            ("È la linea che accende il puntino in basso a destra di ogni cifra." if s == 'DP' else
              "Ogni cifra è disegnata da 7 lineette, chiamate con le lettere da A a G (A in alto, poi in senso orario, G in mezzo). "
-             "Questo filo accende la lineetta %s." % s),
+             "Questa linea accende la lineetta %s." % s),
             "Esce dal MAX7219 (U8) e arriva al segmento %s di tutte e 6 le cifre insieme. Il MAX7219 accende una cifra alla volta "
-            "(fili DIG0-DIG5) e, mentre quella cifra è accesa, mette su questi fili i suoi segmenti. Poi passa alla cifra dopo, "
+            "(linee DIG0-DIG5) e, mentre quella cifra è accesa, mette su queste linee i suoi segmenti. Poi passa alla cifra dopo, "
             "centinaia di volte al secondo: l'occhio non se ne accorge e vede tutte le cifre accese." % nome,
-            "Si chiama «multiplex». Senza, servirebbero 48 fili (8 segmenti per 6 cifre) invece di 8 + 6 = 14.")
+            "Si chiama «multiplex». Senza, servirebbero 48 linee (8 segmenti per 6 cifre) invece di 8 + 6 = 14.")
     for k in range(6):
         d['DIG%d' % k] = _rete("Cifra %d (DIG%d)" % (k + 1, k),
             "È l'interruttore generale della cifra %d: quando è attivo, quella cifra si può accendere." % (k + 1),
             "Va al piedino comune (catodo) del display DS%d. Il MAX7219 lo porta a 0 quando tocca a quella cifra: la corrente "
-            "passa dai fili dei segmenti, attraverso i LED, ed esce da qui. Poi lo rimette a 1 e passa alla cifra successiva." % (k + 1),
+            "passa dalle linee dei segmenti, attraverso i LED, ed esce da qui. Poi lo rimette a 1 e passa alla cifra successiva." % (k + 1),
             "Le cifre 1-4 mostrano l'indirizzo, le cifre 5-6 il dato. Ogni cifra resta accesa circa un sesto del tempo, ma così in "
             "fretta che non si vede lo sfarfallio.")
     d['ISET'] = _rete("Corrente dei segmenti (ISET)",
@@ -862,13 +862,13 @@ def reti_principale():
         "né scaricare in fretta la batteria.")
     # ------------------------------------------------------------------ clock
     d['XTAL_IN'] = _rete("Quarzo, lato ingresso (XTAL_IN)",
-        "Il quarzo è come il diapason di un musicista: vibra sempre alla stessa nota. Questo è uno dei suoi due fili.",
+        "Il quarzo è come il diapason di un musicista: vibra sempre alla stessa nota. Questa è una delle sue due piste.",
         "Collega un lato del quarzo Y1 all'ingresso della porta invertitrice U9A (74HCU04) e al condensatore C13. La resistenza "
         "R16 da 1 MΩ lo collega anche all'uscita della porta, così il circuito parte da solo all'accensione.",
-        "Su questo filo c'è un'onda quasi a forma di sinusoide, piccola e delicata: anche toccarlo con la sonda dell'oscilloscopio "
+        "Su questa pista c'è un'onda quasi a forma di sinusoide, piccola e delicata: anche toccarla con la sonda dell'oscilloscopio "
         "può spostare un po' la frequenza.")
     d['XTAL_OUT'] = _rete("Quarzo, lato uscita (XTAL_OUT)",
-        "È l'altro filo del quarzo, quello da cui riceve la «spinta» per continuare a vibrare.",
+        "È l'altra pista del quarzo, quella da cui riceve la «spinta» per continuare a vibrare.",
         "Collega l'altro lato del quarzo al condensatore C14 e, attraverso la resistenza R17, all'uscita della porta U9A. Ad ogni "
         "giro la porta dà una piccola spinta e il quarzo, come un'altalena, oscilla sempre allo stesso ritmo: 4 milioni di volte al "
         "secondo.",
@@ -888,12 +888,12 @@ def reti_principale():
         "È il cuore che batte: a ogni battito lo Z80 fa un piccolo passo del suo lavoro. Qui batte 4 milioni di volte al secondo.",
         "Arriva al piedino 6 dello Z80 ed esce anche sul connettore DEBUG. Ogni istruzione dura da 4 a una ventina di battiti, "
         "quindi lo Z80 esegue circa un milione di istruzioni al secondo.",
-        "La resistenza R9 da 33 Ω addolcisce un po' i fronti, così il segnale non «rimbalza» sulle piste. Nell'analizzatore logico "
+        "La resistenza R9 da 33 Ω addolcisce un po' i fronti, così il segnale non «rimbalza» sulle linee. Nell'analizzatore logico "
         "dell'emulatore ogni colonna è un colpo di clock (250 miliardesimi di secondo).")
     # ------------------------------------------------------------------ reset e LED
     d['RST_RC'] = _rete("Reset lento (RST_RC)",
         "È il «conto alla rovescia» dell'accensione: aspetta che tutto sia pronto prima di dare il via allo Z80.",
-        "All'accensione il condensatore C10 si carica piano attraverso R10: per circa un decimo di secondo questo filo resta basso "
+        "All'accensione il condensatore C10 si carica piano attraverso R10: per circa un decimo di secondo questa pista resta bassa "
         "e la scheda resta in reset. Il tasto RESET lo collega a massa e lo svuota di colpo. Arriva anche al connettore PROG: "
         "la schedina programmatore lo usa per far ripartire lo Z80 dopo aver scritto la EEPROM.",
         "Il diodo D6 svuota C10 quando togli la corrente, così anche uno spegni-riaccendi veloce fa un reset pulito.")
@@ -904,28 +904,28 @@ def reti_principale():
         "Senza il trigger di Schmitt, la tensione che sale piano su C10 farebbe esitare lo Z80 tra «reset» e «via» per qualche "
         "istante.")
     d['HALT_DRV'] = _rete("Comando del LED HALT (HALT_DRV)",
-        "È il filo che accende la spia rossa quando lo Z80 si ferma.",
+        "È la linea che accende la spia rossa quando lo Z80 si ferma.",
         "Esce dalla porta del 74HCT14 (U4) che riceve /HALT: quando lo Z80 si ferma, questa uscita va a 1 e manda corrente al LED "
         "attraverso R15.",
         "Il piedino /HALT dello Z80 non ha abbastanza forza per accendere un LED: la porta fa da «muscolo».")
     d['HALT_LED_A'] = _rete("LED HALT (HALT_LED_A)",
-        "È il tratto di filo tra la resistenza e la spia rossa.",
+        "È il tratto di pista tra la resistenza e la spia rossa.",
         "Collega la resistenza R15 al piedino + (anodo) del LED rosso HALT. R15 limita la corrente a qualche milliampere.",
         "Senza la resistenza il LED prenderebbe tutta la corrente che può e si brucerebbe in un attimo.")
     d['PWR_LED_A'] = _rete("LED di accensione (PWR_LED_A)",
-        "È il tratto di filo tra la resistenza e la spia verde.",
+        "È il tratto di pista tra la resistenza e la spia verde.",
         "Collega R14 al piedino + del LED verde PWR, che è acceso sempre quando la scheda riceve i 5 volt.",
         "Se il LED verde non si accende, il primo controllo è l'alimentazione: batteria carica, interruttore acceso, connettore "
         "PROG ben innestato.")
     # ------------------------------------------------------------------ alimentazione
     d['VBUS'] = _rete("5 V dalla presa USB-C (VBUS)",
-        "È il filo dell'energia che entrerebbe dalla presa USB-C della scheda principale.",
+        "È la pista dell'energia che entrerebbe dalla presa USB-C della scheda principale.",
         "Va dalla presa J1 al fusibile F1. Normalmente J1 non si monta (la corrente arriva dalla batteria della schedina), quindi "
-        "questo filo resta senza tensione. Se un giorno saldi J1, la scheda principale funziona anche da sola con un caricatore "
+        "questa pista resta senza tensione. Se un giorno saldi J1, la scheda principale funziona anche da sola con un caricatore "
         "da telefono.",
         "Meglio non usare insieme J1 e la batteria accesa: una sola alimentazione alla volta.")
     d['CC1'] = _rete("Piedino CC1 della USB-C",
-        "È il filo con cui la scheda si presenta al caricatore USB-C.",
+        "È la pista con cui la scheda si presenta al caricatore USB-C.",
         "La resistenza R12 da 5,1 kΩ lo collega a massa. Il caricatore la «sente» e capisce che c'è un dispositivo che vuole i 5 "
         "volt: solo allora accende l'uscita.",
         "È una regola dello standard USB-C: senza questa resistenza molti caricatori non danno corrente.")
@@ -944,7 +944,7 @@ def reti_principale():
         "È il «pavimento» elettrico: il punto a 0 volt da cui si misurano tutte le altre tensioni. La corrente parte dai 5 volt, "
         "fa il suo lavoro e torna qui.",
         "Ogni chip ha un piedino collegato a massa. Nello schema la massa è disegnata con un simbolo a righe in tanti punti, ma è "
-        "tutto lo stesso filo: sulla scheda è quasi tutto un piano di rame sul lato inferiore.",
+        "tutta la stessa pista: sulla scheda è quasi tutto un piano di rame sul lato inferiore.",
         "Un piano di massa largo tiene bassi i disturbi: le correnti tornano per la strada più corta.")
     return d
 
@@ -952,33 +952,33 @@ def reti_principale():
 def reti_programmatore():
     d = {}
     for n in range(16):
-        d['A%d' % n] = _rete("Bus indirizzi, filo A%d" % n,
-            "È lo stesso filo A%d della scheda principale, che arriva qui attraverso il connettore. Con questo e gli altri 15 il "
+        d['A%d' % n] = _rete("Bus indirizzi, linea A%d" % n,
+            "È la stessa linea A%d della scheda principale, che arriva qui attraverso il connettore. Con questa e le altre 15 il "
             "programmatore sceglie la casella della EEPROM da scrivere." % n,
             "Lo comanda U2 (il primo MCP23S17), ma solo dopo che lo Z80 ha ceduto il bus (/BUSACK a 0). Il resto del tempo le "
-            "uscite di U2 sono spente e il filo è tutto dello Z80.",
+            "uscite di U2 sono spente e la linea è tutta dello Z80.",
             "L'ESP32 manda a U2 l'indirizzo con due byte sul bus SPI; U2 lo mette sui suoi 16 piedini in pochi milionesimi di "
             "secondo.")
     for n in range(8):
-        d['D%d' % n] = _rete("Bus dati, filo D%d" % n,
-            "È lo stesso filo D%d della scheda principale: porta il byte da scrivere nella EEPROM." % n,
+        d['D%d' % n] = _rete("Bus dati, linea D%d" % n,
+            "È la stessa linea D%d della scheda principale: porta il byte da scrivere nella EEPROM." % n,
             "Lo comanda U3 (il secondo MCP23S17). Durante la scrittura U3 mette qui il byte; poi rilegge la casella per controllare "
             "che sia stato scritto bene.",
-            "Gli 8 fili di dati sono sulla porta A di U3, i segnali di controllo sulla porta B.")
+            "Le 8 linee di dati sono sulla porta A di U3, i segnali di controllo sulla porta B.")
     for k, desc in {'MREQ': "richiesta di memoria", 'RD': "lettura", 'WR': "scrittura", 'IORQ': "richiesta di ingresso/uscita"}.items():
         d['~{%s}' % k] = _rete("Segnale /%s (%s)" % (k, desc),
             "È lo stesso segnale /%s della scheda principale." % k,
             "Mentre il programmatore scrive o legge la EEPROM lo comanda U3, come farebbe lo Z80. Il resto del tempo le uscite di U3 "
-            "sono spente e una delle resistenze di RN1 tiene il filo a 1, cioè «a riposo».",
-            "Le resistenze servono nel breve momento tra il «ti cedo il bus» dello Z80 e l'accensione delle uscite di U3: senza, il "
-            "filo resterebbe per aria e qualche chip della principale potrebbe attivarsi per sbaglio.")
+            "sono spente e una delle resistenze di RN1 tiene la linea a 1, cioè «a riposo».",
+            "Le resistenze servono nel breve momento tra il «ti cedo il bus» dello Z80 e l'accensione delle uscite di U3: senza, la "
+            "linea resterebbe per aria e qualche chip della principale potrebbe attivarsi per sbaglio.")
     d['~{BUSREQ}'] = _rete("Richiesta del bus (/BUSREQ)",
-        "È la «mano alzata» del programmatore: chiede allo Z80 di lasciargli i fili.",
+        "È la «mano alzata» del programmatore: chiede allo Z80 di lasciargli le linee.",
         "U3 lo porta a 0 quando deve scrivere la EEPROM. Lo Z80 finisce l'istruzione in corso e risponde con /BUSACK.",
         "Sulla scheda principale la resistenza R4 lo tiene a 1 quando il programmatore non lo usa.")
     d['~{BUSACK}'] = _rete("Risposta dello Z80 (/BUSACK)",
         "È il «prego, tocca a te» dello Z80.",
-        "Lo Z80 lo porta a 0 quando ha staccato i suoi fili. U3 lo legge e solo allora il programmatore accende le sue uscite su "
+        "Lo Z80 lo porta a 0 quando ha staccato le sue linee. U3 lo legge e solo allora il programmatore accende le sue uscite su "
         "indirizzi, dati e comandi.",
         "Se non arriva entro 0,2 secondi, il firmware rinuncia e scrive l'errore nella pagina web.")
     d['~{ROMWE}'] = _rete("Scrittura della EEPROM (/ROMWE)",
@@ -991,7 +991,7 @@ def reti_programmatore():
         "Esce da U3 e va al ponticello JP1; dopo il ponticello diventa /ROMWE.",
         None)
     d['RST_RC'] = _rete("Reset della scheda principale (RST_RC)",
-        "È lo stesso filo del tasto RESET della scheda principale.",
+        "È la stessa pista del tasto RESET della scheda principale.",
         "Quando ha finito di scrivere, il programmatore lo porta a 0 per un attimo: è come premere RESET, e lo Z80 riparte con il "
         "firmware nuovo.",
         "Passa dalla resistenza R5, così U3 non deve svuotare di colpo il condensatore C10 della principale.")
@@ -1005,7 +1005,7 @@ def reti_programmatore():
            'CS2': ("la «chiamata» di U3", "Quando è a 0, U3 ascolta; U2 ignora tutto.")}
     for k, (cosa, dett) in spi.items():
         d['%s_3V3' % k] = _rete("%s a 3,3 V" % k,
-            "È uno dei quattro fili con cui l'ESP32 «parla» agli espansori: porta %s. Qui è ancora alla tensione dell'ESP32, 3,3 volt." % cosa,
+            "È una delle quattro linee con cui l'ESP32 «parla» agli espansori: porta %s. Qui è ancora alla tensione dell'ESP32, 3,3 volt." % cosa,
             "Esce dallo XIAO ed entra nel traduttore U4 (74HCT125), che lo ripete a 5 volt. " + dett,
             "Il bus si chiama SPI: è veloce (qui alcuni milioni di bit al secondo) e serve per scrivere la EEPROM in pochi secondi.")
         d['%s_5V' % k] = _rete("%s a 5 V" % k,
@@ -1013,9 +1013,9 @@ def reti_programmatore():
             "Esce da U4 e va ai due MCP23S17. " + dett,
             None)
     d['MISO_5V'] = _rete("MISO a 5 V",
-        "È il filo su cui gli espansori «rispondono» all'ESP32.",
+        "È la linea su cui gli espansori «rispondono» all'ESP32.",
         "Esce dagli MCP23S17 a 5 volt, per esempio quando il programmatore rilegge la EEPROM per controllarla. Va al partitore R3/R4.",
-        "Parla solo l'espansore che ha il suo CS a 0: l'altro lascia il filo libero.")
+        "Parla solo l'espansore che ha il suo CS a 0: l'altro lascia la linea libera.")
     d['MISO_3V3'] = _rete("MISO a 3,3 V",
         "È la risposta degli espansori, abbassata a una tensione che l'ESP32 sopporta.",
         "Le resistenze R3 e R4 dividono i 5 volt: allo XIAO arrivano circa 3,3 volt, sul piedino D1.",
@@ -1032,7 +1032,7 @@ def reti_programmatore():
         "È il «tubo dell'acqua» comune alle due schede.",
         "Nasce dalla batteria: U5 alza la tensione a 5 volt, poi passa per l'interruttore (J4) e il diodo D2. Da qui va alla scheda "
         "principale attraverso il connettore e alimenta anche gli espansori e lo XIAO.",
-        "Con l'interruttore spento questo filo resta a 0 volt, ma la batteria si ricarica lo stesso se colleghi il cavo USB-C.")
+        "Con l'interruttore spento questa pista resta a 0 volt, ma la batteria si ricarica lo stesso se colleghi il cavo USB-C.")
     d['GND'] = _rete("Massa (GND)",
         "È il «pavimento» elettrico, a 0 volt, comune a tutte e due le schede.",
         "Ci sono collegati il − della batteria, tutti i chip e molti piedini del connettore, che si alternano ai segnali.",
@@ -1041,9 +1041,9 @@ def reti_programmatore():
         "È l'energia che arriva dal caricatore del telefono, collegato alla presa USB-C al centro della parete davanti del case, prima del fusibile.",
         "Va dal piedino 1 del connettore J3 al fusibile F1. È un tratto cortissimo: il fusibile sta subito dopo il connettore, così "
         "protegge tutto quello che viene dopo.",
-        "Le piste di questi fili sono larghe 0,8 mm, perché durante la ricarica passano circa 2 A.")
-    d['LED_CARICA'] = _rete("Filo tra R9 e il LED di ricarica (LED_CARICA)",
-        "È il pezzetto di filo che porta la corrente, già «frenata» da R9, al LED D3.",
+        "Queste piste sono larghe 0,8 mm, perché durante la ricarica passano circa 2 A.")
+    d['LED_CARICA'] = _rete("Pista tra R9 e il LED di ricarica (LED_CARICA)",
+        "È il pezzetto di pista che porta la corrente, già «frenata» da R9, al LED D3.",
         "Va da R9 al forellino 1 di J6 e da lì, con un filo, alla gamba lunga del LED nel case. Con il caricatore collegato qui ci "
         "sono circa 2 volt e il LED è acceso.",
         None)
@@ -1065,7 +1065,7 @@ def reti_programmatore():
         "È il punto in cui U5 «pompa» l'energia per alzare la tensione.",
         "Qui U5 collega e stacca la bobina L1 circa mezzo milione di volte al secondo. A ogni colpo la bobina accumula energia e "
         "poi la spinge verso l'uscita a una tensione più alta: così dai 3,7 volt della batteria si ottengono 5 volt.",
-        "È un filo «rumoroso»: sulla scheda è corto e lontano dai segnali delicati.")
+        "È una pista «rumorosa»: sulla scheda è corta e lontana dai segnali delicati.")
     d['VOUT_BAT'] = _rete("5 V della batteria (VOUT_BAT)",
         "Sono i 5 volt appena usciti dall'alzatensione.",
         "È l'uscita di U5, livellata dai tre condensatori C8-C10 da 22 µF. Va all'interruttore tramite il connettore J4.",
@@ -1075,7 +1075,7 @@ def reti_programmatore():
         "Tornano dall'interruttore sul connettore J4 e passano per il diodo D2, diventando +5V per tutte e due le schede.",
         None)
     d['BAT_ADC'] = _rete("Misura della batteria (BAT_ADC)",
-        "È il filo con cui lo XIAO «guarda» quanto è carica la batteria.",
+        "È la pista con cui lo XIAO «guarda» quanto è carica la batteria.",
         "R6 e R7 dimezzano la tensione della pila (al massimo 2,1 volt) e C11 la tiene ferma. Lo XIAO la legge sul piedino D2 e la "
         "pagina web mostra la percentuale.",
         "La tensione di una pila al litio scende poco per gran parte della scarica: la percentuale è una stima, più precisa quando "
@@ -1086,7 +1086,7 @@ def reti_programmatore():
         "secondi tiene accesa l'uscita anche quando la scheda consuma poco; due pressioni veloci la spengono.",
         "Sulla piazzola J5 (non montata) puoi aggiungere un vero pulsante che fa la stessa cosa.")
     d['KEY_CTL'] = _rete("Comando di Q1 (KEY_CTL)",
-        "È il filo con cui lo XIAO «preme» il tasto KEY.",
+        "È la linea con cui lo XIAO «preme» il tasto KEY.",
         "Esce dal piedino D5 dello XIAO e va al gate di Q1: quando è a 1, Q1 conduce e collega KEY a massa. R8 lo tiene a 0 finché "
         "lo XIAO non è pronto.",
         None)

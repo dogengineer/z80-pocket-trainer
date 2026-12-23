@@ -970,17 +970,17 @@ body.conpieno{overflow:hidden}
   </div>
   <div class="cigrid solo-scheda" id="ciGrid">
     <div class="card civ" id="ciVSchema">
-      <div class="cihead"><h2>Schema elettrico</h2><div class="cizoom"><button class="cisegbtn" id="ciSegnali" aria-pressed="false" title="Colora i fili con i segnali dello Z80 che sta lavorando nell'emulatore">Segnali dal vivo</button><button data-z="-1" aria-label="Rimpicciolisci">−</button><button data-z="1" aria-label="Ingrandisci">+</button><button data-z="0" aria-label="Mostra tutto">⤢</button></div></div>
+      <div class="cihead"><h2>Schema elettrico</h2><div class="cizoom"><button class="cisegbtn" id="ciSegnali" aria-pressed="false" title="Colora le piste con i segnali dello Z80 che sta lavorando nell'emulatore">Segnali dal vivo</button><button data-z="-1" aria-label="Rimpicciolisci">−</button><button data-z="1" aria-label="Ingrandisci">+</button><button data-z="0" aria-label="Mostra tutto">⤢</button></div></div>
       <div class="cipan foglio" id="ciSchema" tabindex="0" aria-label="Schema elettrico: tocca un componente"></div>
       <p class="cileg" id="ciLeg" hidden><span><i style="background:#ff6159"></i>1 (5 V)</span><span><i style="background:#4d9bff"></i>0 (0 V)</span><span><i style="background:repeating-linear-gradient(90deg,#ffd23f 0 5px,transparent 5px 9px)"></i>cambia di continuo</span><span id="ciLegNota"></span></p>
-      <p class="ciaiuto">Trascina per spostarti, rotellina o due dita per ingrandire, tocca un componente o un filo per sapere cos'è.</p>
+      <p class="ciaiuto">Trascina per spostarti, rotellina o due dita per ingrandire, tocca un componente o una pista per sapere cos'è.</p>
       <details class="cilegg"><summary>Come si legge uno schema elettrico</summary><ul>
         <li>Ogni <b>riquadro</b> o simbolo è un componente; accanto c'è la sua sigla (U1, R5, C3…) e il valore.</li>
-        <li>Le <b>linee verdi</b> sono fili: dove si incrociano con un <b>pallino</b> sono collegati, senza pallino si scavalcano soltanto.</li>
-        <li><b>Tocca un filo</b>: si illumina tutto il segnale, anche i pezzi lontani, e qui accanto leggi cos'è e quali piedini collega. Le <b>linee spesse</b> sono bus: tanti fili disegnati come uno solo.</li>
-        <li>Con <b>Segnali dal vivo</b> i fili si colorano con quello che sta facendo lo Z80 dell'emulatore: rosso = 1, blu = 0, giallo che scorre = cambia di continuo. Sotto compare l'analizzatore logico.</li>
-        <li>Le <b>scritte sui fili</b> (A0, D3, CLK…) sono etichette: due fili con lo stesso nome sono collegati anche se la linea non si vede, così il disegno resta pulito.</li>
-        <li><b>+5V</b> e il simbolo di <b>massa</b> (GND) sono l'alimentazione: tutti i +5V sono lo stesso filo, e così tutte le masse.</li>
+        <li>Le <b>linee verdi</b> sono le piste: dove si incrociano con un <b>pallino</b> sono collegati, senza pallino si scavalcano soltanto.</li>
+        <li><b>Tocca una pista</b>: si illumina tutto il segnale, anche i pezzi lontani, e qui accanto leggi cos'è e quali piedini collega. In alto c'è scritto <b>BUS</b> se è un gruppo di linee (indirizzi, dati…), <b>LINEA</b> se è un solo segnale logico (0 o 1, come CLK o /RESET), <b>PISTA</b> se porta alimentazione, massa o un segnale analogico. Le <b>linee spesse</b> sono bus: tante linee disegnate come una sola.</li>
+        <li>Con <b>Segnali dal vivo</b> le piste si colorano con quello che sta facendo lo Z80 dell'emulatore: rosso = 1, blu = 0, giallo che scorre = cambia di continuo. Sotto compare l'analizzatore logico.</li>
+        <li>Le <b>scritte sulle piste</b> (A0, D3, CLK…) sono etichette: due piste con lo stesso nome sono collegate anche se la linea non si vede, così il disegno resta pulito.</li>
+        <li><b>+5V</b> e il simbolo di <b>massa</b> (GND) sono l'alimentazione: tutti i +5V sono la stessa pista, e così tutte le masse.</li>
         <li>Una <b>barra sopra il nome</b> (come RD) vuol dire «attivo basso»: il segnale fa il suo lavoro quando è a 0 V.</li>
         <li>I <b>numeri rossi</b> vicino ai piedini sono il numero del piedino sul chip vero; una <b>×</b> blu indica un piedino lasciato libero apposta.</li>
       </ul></details>
@@ -3644,6 +3644,8 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     if (n.startsWith("bus:")) { const b = S.bus.find(x => x.n === n.slice(4)); return b && {t: nomeBus(b.n), d: "", bus: b}; }
     return S.reti[n] || null; };
   const nomeBus = n => n.startsWith("A[") ? "Bus indirizzi A0-A15" : n.startsWith("D[") ? "Bus dati D0-D7" : n.includes("SEG_") ? "Bus dei segmenti dei display" : "Bus " + n;
+  // nomi: «bus» = gruppo di linee logiche, «linea» = un solo segnale logico, «pista» = alimentazione, massa, quarzo, LED, parti analogiche
+  const NON_LOGICI = new Set(["+5V", "+3V3", "5V_XIAO", "GND", "VBUS", "VBUS_IN", "VBUS_J3", "VBAT", "VBAT_J2", "VOUT_BAT", "VOUT_ON", "SW_L", "BAT_ADC", "ISET", "CC1", "CC2", "XTAL_IN", "XTAL_OUT", "RST_RC", "HALT_LED_A", "PWR_LED_A", "LED_CARICA"]);
   const nomeRete = n => n.startsWith("bus:") ? esc(n.slice(4).replace(/^\{.*\}$/, "SEG_A…SEG_DP")) : esc(n).replace(/~\{([^}]*)\}/g, '<span class="ol">$1</span>');
   const filoBox = ss => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const q of ss) { x0 = Math.min(x0, q[0], q[2]); y0 = Math.min(y0, q[1], q[3]); x1 = Math.max(x1, q[0], q[2]); y1 = Math.max(y1, q[1], q[3]); } return [x0 - 4, y0 - 4, x1 - x0 + 8, y1 - y0 + 8]; };
   // scheda del PINout dello Z80 per i segnali che escono dalla CPU
@@ -3689,10 +3691,10 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     if (f) {
       const pz = f.bus ? null : pinZ80(filo);
       const chip = p => { const cc = comp(p[0]); return `<button data-r="${p[0]}">${p[0]}·${esc(p[1])}${p[2] && p[2] !== p[1] && p[2] !== "~" ? `<span>${esc(p[2].replace(/~\{([^}]*)\}/g, "/$1"))}</span>` : cc ? `<span>${esc(corto(cc))}</span>` : ""}</button>`; };
-      box.innerHTML = `<div class="cititolo"><span class="ciref" style="background:#c99a00">${f.bus ? "BUS" : "FILO"}</span><div><h2>${nomeRete(filo)}<span id="ciLiv">${livelloTesto(filo)}</span></h2><div class="hint" style="margin:0">${esc(f.t)}</div></div></div>
-        <div class="citesto">${f.d ? f.d.split(/\n\n/).map(p => p.startsWith("## ") ? `<h3>${esc(p.slice(3))}</h3>` : `<p>${esc(p)}</p>`).join("") : ""}${f.bus ? `<p>Un bus è un gruppo di fili disegnato come una linea sola, più spessa: ogni filo entra ed esce con una piccola diagonale e il suo nome. Tocca un filo qui sotto per seguirlo.</p>` : ""}
+      box.innerHTML = `<div class="cititolo"><span class="ciref" style="background:#c99a00">${f.bus ? "BUS" : NON_LOGICI.has(filo) ? "PISTA" : "LINEA"}</span><div><h2>${nomeRete(filo)}<span id="ciLiv">${livelloTesto(filo)}</span></h2><div class="hint" style="margin:0">${esc(f.t)}</div></div></div>
+        <div class="citesto">${f.d ? f.d.split(/\n\n/).map(p => p.startsWith("## ") ? `<h3>${esc(p.slice(3))}</h3>` : `<p>${esc(p)}</p>`).join("") : ""}${f.bus ? `<p>Un bus è un gruppo di linee disegnato come una linea sola, più spessa: ogni linea entra ed esce con una piccola diagonale e il suo nome. Tocca una linea qui sotto per seguirla.</p>` : ""}
         ${pz ? `<h3>Sul piedino ${pz[0]} dello Z80</h3><p>${pz[1].cosa}</p><p><b>Quando:</b> ${pz[1].quando}</p>` : ""}</div>
-        ${f.bus ? `<h3 style="font:700 13px 'Red Hat Text',sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--acc);margin:14px 0 0">I fili del bus</h3><div class="cireti">${f.bus.m.map(m => `<button data-f="${esc(m)}">${nomeRete(m)}</button>`).join("")}</div>`
+        ${f.bus ? `<h3 style="font:700 13px 'Red Hat Text',sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--acc);margin:14px 0 0">Le linee del bus</h3><div class="cireti">${f.bus.m.map(m => `<button data-f="${esc(m)}">${nomeRete(m)}</button>`).join("")}</div>`
                : `<h3 style="font:700 13px 'Red Hat Text',sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--acc);margin:14px 0 0">Collega ${f.p.length} piedini</h3><div class="cireti">${f.p.map(chip).join("")}</div>`}
         <div class="cinav"><button class="b vai" data-vai="schema">Vedi nello schema</button><button class="b vai" data-vai="scheda">Componenti sulla scheda</button><button class="b" data-r="">Togli selezione</button></div>`;
       return;
@@ -3702,11 +3704,11 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
         <h3 style="font:700 13px 'Red Hat Text',sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--acc);margin:14px 0 0">Le parole da sapere</h3>
         <div class="ciparole">
           <div><b>Volt (V)</b>La «spinta» della corrente. La scheda funziona a 5 volt, come un caricatore da telefono.</div>
-          <div><b>Massa (GND)</b>Il filo a 0 volt, il «pavimento» da cui si misurano tutte le tensioni. Tutti i simboli GND sono lo stesso filo.</div>
-          <div><b>0 e 1</b>Nel digitale un filo è spento (0, circa 0 V) o acceso (1, circa 5 V). Con 8 fili si scrive un numero da 0 a 255.</div>
+          <div><b>Massa (GND)</b>La pista a 0 volt, il «pavimento» da cui si misurano tutte le tensioni. Tutti i simboli GND sono la stessa pista.</div>
+          <div><b>0 e 1</b>Nel digitale una linea è spenta (0, circa 0 V) o accesa (1, circa 5 V). Con 8 linee si scrive un numero da 0 a 255.</div>
           <div><b>Chip (integrato)</b>Un piccolo blocco nero con tante gambe: dentro ci sono migliaia di componenti microscopici. Sulla scheda si chiamano U1, U2…</div>
-          <div><b>Bus</b>Un gruppo di fili che collega tutti i chip, come una strada condivisa: indirizzi (dove), dati (cosa) e controlli (quando).</div>
-          <div><b>Segnale «attivo basso»</b>Quando il nome ha una barra sopra (o una / davanti), il segnale fa il suo lavoro quando il filo è a 0.</div>
+          <div><b>Bus</b>Un gruppo di linee che collega tutti i chip, come una strada condivisa: indirizzi (dove), dati (cosa) e controlli (quando).</div>
+          <div><b>Segnale «attivo basso»</b>Quando il nome ha una barra sopra (o una / davanti), il segnale fa il suo lavoro quando la linea è a 0.</div>
         </div>
         <div class="cinav">${["U1", "U2", "Y1", "U3"].map(comp).filter(Boolean).slice(0, 3).map(c => `<button class="b" data-r="${c.r}">${c.r} · ${esc(corto(c))}</button>`).join("")}</div>`;
       return;
