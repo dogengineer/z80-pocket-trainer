@@ -47,16 +47,16 @@ def principale():
         "È il cervello della scheda, come il processore di un computer ma molto più semplice: lo stesso tipo di chip che c'era nei "
         "computer di casa degli anni '80. Da solo non sa fare niente: legge dalla memoria un'istruzione alla volta («somma questi due "
         "numeri», «salta più avanti», «scrivi questo numero sul display») e la esegue, milioni di volte al secondo.",
-        "Tutti gli altri chip lavorano per lui. Per parlare con la memoria usa due gruppi di fili chiamati «bus»: 16 fili di indirizzo "
-        "(A0-A15), con cui sceglie quale casella di memoria vuole (ce ne sono 65.536), e 8 fili di dati (D0-D7), su cui viaggia il "
+        "Tutti gli altri chip lavorano per lui. Per parlare con la memoria usa due gruppi di linee chiamati «bus»: 16 linee di indirizzo "
+        "(A0-A15), con cui sceglie quale casella di memoria vuole (ce ne sono 65.536), e 8 linee di dati (D0-D7), su cui viaggia il "
         "numero letto o scritto.\n\n"
-        "Altri fili servono ad avvisare gli altri chip di cosa sta facendo: /MREQ vuol dire «sto usando la memoria», /IORQ «sto parlando "
+        "Altre linee servono ad avvisare gli altri chip di cosa sta facendo: /MREQ vuol dire «sto usando la memoria», /IORQ «sto parlando "
         "con la tastiera o i display», /RD «sto leggendo», /WR «sto scrivendo». La barra davanti al nome indica che il segnale «vale» "
-        "quando il filo è a 0 volt, cioè spento.\n\n"
+        "quando la linea è a 0 volt, cioè spento.\n\n"
         "Il ritmo glielo dà il clock, un segnale che batte 4 milioni di volte al secondo (piedino 6). Il tasto RESET lo fa ripartire "
         "dall'inizio, e il LED HALT si accende quando si ferma ad aspettare.",
         "Ogni istruzione dura da 4 a una ventina di colpi di clock. Nella rev. B i piedini /BUSREQ e /BUSACK servono al programmatore "
-        "ESP32: quando lui chiede il bus, lo Z80 finisce l'istruzione, si ferma e «stacca» i suoi fili, così la schedina può scrivere la "
+        "ESP32: quando lui chiede il bus, lo Z80 finisce l'istruzione, si ferma e «stacca» le sue linee, così la schedina può scrivere la "
         "EEPROM senza litigare con la CPU.")
     d['U2'] = voce("EEPROM AT28C256 (32 KB, la memoria del programma di base)",
         "È come una chiavetta USB piccolissima: conserva le informazioni anche quando togli la corrente. Dentro c'è il «monitor», il "
@@ -64,8 +64,8 @@ def principale():
         "Il monitor legge la tastiera, scrive sui display, ti fa scrivere i tuoi programmi e li esegue. Senza questo chip la scheda "
         "si accenderebbe ma non farebbe niente.\n\n"
         "Lo Z80 la vede nella prima metà della memoria (indirizzi da 0000h a 7FFFh). Quando si accende parte proprio dall'indirizzo "
-        "0000h, cioè dall'inizio di questo chip. Il chip risponde solo quando il decodificatore U5 lo sceglie (filo /ROMCS) e lo Z80 sta "
-        "leggendo (filo /RD).",
+        "0000h, cioè dall'inizio di questo chip. Il chip risponde solo quando il decodificatore U5 lo sceglie (linea /ROMCS) e lo Z80 sta "
+        "leggendo (linea /RD).",
         "Nella rev. B il piedino di scrittura /WE non è più fisso: arriva al connettore PROG, così la schedina con l'ESP32 può "
         "riscrivere il monitor senza togliere il chip dallo zoccolo. Quando la schedina non c'è, la resistenza R18 tiene /WE alto e la "
         "memoria è protetta: nessuno può scriverci per sbaglio.")
@@ -73,7 +73,7 @@ def principale():
         "È la «lavagna» della scheda: ci si scrive e si cancella velocissimo, ma quando togli la corrente si svuota tutta. È come la "
         "RAM di un computer.",
         "Qui finiscono i programmi che scrivi con la tastiera, e qui lo Z80 tiene i numeri su cui sta lavorando. Lo Z80 la vede nella "
-        "seconda metà della memoria (indirizzi da 8000h a FFFFh): il decodificatore U5 la sceglie quando il filo di indirizzo A15 è a 1.\n\n"
+        "seconda metà della memoria (indirizzi da 8000h a FFFFh): il decodificatore U5 la sceglie quando la linea di indirizzo A15 è a 1.\n\n"
         "I tuoi programmi cominciano a 8000h. L'ultimo pezzetto (da FE00h a FFFFh) lo usa il monitor per i suoi appunti: lì tiene i "
         "valori dei registri e lo «stack», una pila di promemoria per ricordarsi dove tornare.",
         "«Statica» vuol dire che non ha bisogno di essere rinfrescata di continuo come le RAM dei computer moderni: tiene il dato finché "
@@ -94,11 +94,11 @@ def principale():
         "Sul bus sono collegati tanti chip, ma deve parlare uno alla volta, come in una riunione. Questo chip fa da vigile: guarda cosa "
         "chiede lo Z80 e dà la parola al chip giusto.",
         "Dentro ha due metà indipendenti.\n\n"
-        "La prima metà sceglie la memoria: se lo Z80 vuole la memoria e il filo A15 è a 0 attiva la EEPROM (filo /ROMCS), se A15 è a 1 "
-        "attiva la RAM (filo /RAMCS). Così la EEPROM sta nella prima metà degli indirizzi e la RAM nella seconda.\n\n"
+        "La prima metà sceglie la memoria: se lo Z80 vuole la memoria e la linea A15 è a 0 attiva la EEPROM (linea /ROMCS), se A15 è a 1 "
+        "attiva la RAM (linea /RAMCS). Così la EEPROM sta nella prima metà degli indirizzi e la RAM nella seconda.\n\n"
         "La seconda metà sceglie le «porte» verso il mondo esterno: se lo Z80 scrive (istruzione OUT) dà il via a U6, che comanda "
         "tastiera e display; se legge (istruzione IN) accende U7, che porta allo Z80 lo stato dei tasti.",
-        "Il nome «2 su 4» vuol dire che con 2 fili di ingresso sceglie una tra 4 uscite. Alcune uscite non servono e sono lasciate libere "
+        "Il nome «2 su 4» vuol dire che con 2 linee di ingresso sceglie una tra 4 uscite. Alcune uscite non servono e sono lasciate libere "
         "(la croce blu nello schema).")
     d['U6'] = voce("74HCT273: porta di uscita a 8 bit (comanda tastiera e display)",
         "È come una fila di 8 interruttori che lo Z80 può accendere e spegnere con un comando, e che restano nella posizione scelta "
@@ -113,18 +113,18 @@ def principale():
     d['U7'] = voce("74HCT244: la «porta» che legge la tastiera",
         "È come un cancello tra la tastiera e il bus dei dati. Di solito è chiuso, così la tastiera non disturba gli altri chip. Si "
         "apre solo per un attimo, quando lo Z80 chiede di leggere i tasti.",
-        "Quando il programma esegue un'istruzione IN, il vigile U5 apre questo cancello e i quattro fili delle colonne della tastiera "
-        "arrivano allo Z80 sui fili di dati D0-D3.\n\n"
+        "Quando il programma esegue un'istruzione IN, il vigile U5 apre questo cancello e le quattro linee delle colonne della tastiera "
+        "arrivano allo Z80 sulle linee di dati D0-D3.\n\n"
         "Se nella riga scelta da U6 c'è un tasto premuto, la sua colonna è a 0: così il monitor capisce quale tasto hai premuto.",
         "Le uscite di questo chip hanno «tre stati»: 0, 1 oppure «scollegato». Il terzo stato è il trucco che permette a tanti chip di "
-        "stare sugli stessi fili del bus senza fare cortocircuito. Gli ingressi che non servono sono collegati a massa, così sul bus "
+        "stare sulle stesse linee del bus senza fare cortocircuito. Gli ingressi che non servono sono collegati a massa, così sul bus "
         "arrivano sempre degli zeri al posto delle colonne mancanti.")
     d['U8'] = voce("MAX7219: il chip che accende i display",
         "È un aiutante specializzato: lo Z80 gli dice cosa mostrare e lui si occupa di tenere accesi i sei display, così la CPU è libera "
         "di fare altro.",
         "Accende i display uno alla volta, velocissimo, centinaia di volte al secondo: l'occhio non se ne accorge e li vede tutti accesi "
         "insieme. Si chiama «multiplexing» ed è lo stesso trucco dei vecchi tabelloni luminosi.\n\n"
-        "Riceve i comandi su tre fili (DIN, CLK e LOAD) che arrivano dalla porta di uscita U6. Per ogni cifra il monitor gli manda 16 "
+        "Riceve i comandi su tre linee (DIN, CLK e LOAD) che arrivano dalla porta di uscita U6. Per ogni cifra il monitor gli manda 16 "
         "bit: quale display e quali segmenti accendere.",
         "La resistenza R11 sul piedino ISET decide quanta corrente passa nei segmenti, cioè la luminosità massima. La luminosità fine "
         "la regola poi il monitor con un comando. Le uscite DIG_6 e DIG_7 non servono, perché i display sono sei e non otto.")
@@ -145,8 +145,8 @@ def principale():
             "Accendendo le lineette giuste si disegnano le cifre da 0 a 9 e le lettere da A a F.",
             "Mostra %s. I quattro display di sinistra mostrano l'indirizzo, cioè quale casella di memoria stai guardando; i due di "
             "destra il numero che c'è dentro.\n\n"
-            "Tutti e sei i display hanno i segmenti collegati insieme (i fili SEG_A ... SEG_DP). Il MAX7219 sceglie quale display "
-            "accendere attivando il suo filo comune (DIG%d)." % (cifra, i - 1),
+            "Tutti e sei i display hanno i segmenti collegati insieme (le linee SEG_A ... SEG_DP). Il MAX7219 sceglie quale display "
+            "accendere attivando la sua linea comune (DIG%d)." % (cifra, i - 1),
             "È un display «a catodo comune»: tutti i LED dei segmenti hanno un piedino in comune che va verso massa. Sulla scheda i "
             "display stanno su due file di prese alte 8,5 mm, così la loro faccia arriva a filo del coperchio del case.")
     # ---------------------------------------------------------------- connettori
@@ -154,7 +154,7 @@ def principale():
         "È il posto per una presa USB-C, come quella del telefono. Sulla scheda c'è già tutto il necessario, ma la presa normalmente "
         "non si salda: la corrente arriva dalla batteria della schedina programmatore.",
         "Se la saldi, la scheda principale funziona anche da sola, senza la schedina: basta il caricatore del telefono o una porta USB "
-        "del computer. Da qui entrerebbero i 5 volt per tutta la scheda. I fili dei dati USB non sono collegati: la presa serve solo "
+        "del computer. Da qui entrerebbero i 5 volt per tutta la scheda. Le linee dei dati USB non sono collegate: la presa serve solo "
         "per l'alimentazione.\n\n"
         "Subito dopo la presa ci sono il fusibile F1, che protegge da guasti, e i condensatori C11 e C12, che tengono la tensione "
         "pulita e stabile. C11 e C12 restano montati comunque, perché servono anche con la batteria.",
@@ -172,8 +172,8 @@ def principale():
     d['J3'] = voce("Connettore PROG 2 x 20 (rev. B, sotto la scheda)",
         "È la «presa» dove si innesta, da sotto, la schedina programmatore con l'ESP32: permette di riscrivere il programma della "
         "scheda via Wi-Fi, senza togliere chip.",
-        "È saldato dal lato delle saldature, rivolto verso il basso. Porta alla schedina tutti i fili del bus dello Z80 (indirizzi "
-        "A0-A15 e dati D0-D7), i segnali di controllo (/MREQ, /RD, /WR, /IORQ), /BUSREQ e /BUSACK per chiedere il bus alla CPU, il filo "
+        "È saldato dal lato delle saldature, rivolto verso il basso. Porta alla schedina tutte le linee del bus dello Z80 (indirizzi "
+        "A0-A15 e dati D0-D7), i segnali di controllo (/MREQ, /RD, /WR, /IORQ), /BUSREQ e /BUSACK per chiedere il bus alla CPU, la linea "
         "di scrittura della EEPROM, il nodo del RESET e i 5 volt.\n\n"
         "Se la schedina non c'è, non fa niente: la scheda funziona esattamente come la rev. A.",
         "Molti piedini sono di massa e si alternano ai segnali: aiuta a tenere i segnali puliti su una connessione così lunga.")
@@ -183,23 +183,23 @@ def principale():
               'R3': ('/WAIT', "la richiesta di aspettare (per memorie lente)"),
               'R4': ('/BUSREQ', "la richiesta del bus da parte di un altro dispositivo")}
     for r, (seg, cosa) in pullup.items():
-        sch = ("Tiene il filo %s dello Z80 a 5 volt, cioè «a riposo». Questo ingresso serve per %s, ma nessun chip della scheda lo usa. "
+        sch = ("Tiene la linea %s dello Z80 a 5 volt, cioè «a riposo». Questo ingresso serve per %s, ma nessun chip della scheda lo usa. "
                "Lasciato scollegato potrebbe captare disturbi come un'antenna e far fare cose strane alla CPU." % (seg, cosa))
         if r == 'R4':
             sch += ("\n\nNella rev. B /BUSREQ arriva anche al connettore PROG: quando la schedina programmatore lo porta a 0 volt, lo Z80 "
                     "si ferma e le lascia il bus. Quando la schedina ha finito, R4 lo riporta a 5 volt e lo Z80 riprende.")
         d[r] = voce("Resistenza 10 kΩ che tiene a riposo %s" % seg,
-            "Una resistenza è un componente che «frena» la corrente. Questa, chiamata «pull-up» (tira su), tiene un filo a 5 volt "
+            "Una resistenza è un componente che «frena» la corrente. Questa, chiamata «pull-up» (tira su), tiene una linea a 5 volt "
             "quando nessuno lo comanda, come una molla che tiene chiusa una porta.",
             sch,
-            "10 kΩ (diecimila ohm) è abbastanza da tenere il filo alto, ma abbastanza poco forte da lasciare che un altro chip lo "
+            "10 kΩ (diecimila ohm) è abbastanza da tenere la linea alta, ma abbastanza poco forte da lasciare che un altro chip la "
             "porti a 0 senza fatica. Le strisce colorate sul corpo indicano il valore.")
     for k, r in enumerate(['R5', 'R6', 'R7', 'R8']):
         d[r] = voce("Resistenza 10 kΩ della colonna %d della tastiera" % k,
-            "È una resistenza «pull-up»: tiene un filo a 5 volt quando nessun tasto lo tocca, come una molla che riporta su un "
+            "È una resistenza «pull-up»: tiene una linea a 5 volt quando nessun tasto lo tocca, come una molla che riporta su un "
             "interruttore.",
-            "Tiene a 5 volt il filo della colonna %d (COL%d). Il monitor mette a 0 volt una riga di tasti alla volta: se premi un tasto "
-            "di quella riga e di questa colonna, il tasto collega i due fili e la colonna scende a 0. Il chip U7 porta questa "
+            "Tiene a 5 volt la linea della colonna %d (COL%d). Il monitor mette a 0 volt una riga di tasti alla volta: se premi un tasto "
+            "di quella riga e di questa colonna, il tasto collega le due linee e la colonna scende a 0. Il chip U7 porta questa "
             "informazione allo Z80, che così sa quale tasto hai premuto." % (k, k),
             "Senza questa resistenza la colonna, con nessun tasto premuto, sarebbe «per aria»: né 0 né 1, e il monitor leggerebbe "
             "tasti fantasma.")
@@ -334,16 +334,16 @@ def principale():
                         "cioè in base 16: dopo il 9 vengono A (dieci), B (undici) e così via fino a F (quindici). Ogni volta che lo "
                         "premi le cifre sul display scorrono a sinistra e %s compare in fondo." % (t, t))
         d[sw] = voce("Tasto %s" % t, semplice,
-            "Il tasto collega due fili quando lo premi: la riga %d (ROW%d) e la colonna %d (COL%d). I 20 tasti sono disposti in una "
+            "Il tasto collega due linee quando lo premi: la riga %d (ROW%d) e la colonna %d (COL%d). I 20 tasti sono disposti in una "
             "griglia di 5 righe per 4 colonne.\n\n"
             "Il monitor mette a 0 volt una riga alla volta (con U6) e guarda le colonne (con U7): se trova la colonna %d a 0 mentre è "
             "attiva la riga %d, sa che hai premuto proprio questo tasto." % (riga, riga, col, col, col, riga),
-            "Questo modo di leggere i tasti si chiama «matrice»: con 9 fili si leggono 20 tasti invece di usare un filo per ogni tasto.")
+            "Questo modo di leggere i tasti si chiama «matrice»: con 9 linee si leggono 20 tasti invece di usare una linea per ogni tasto.")
     d['SW21'] = voce("Tasto RESET",
         "È il tasto «ricomincia da capo»: fa ripartire la scheda come se l'avessi appena accesa.",
         "Svuota il condensatore C10: lo Z80 va in reset e, quando lasci il tasto, riparte dall'indirizzo 0000h, cioè dall'inizio del "
         "monitor. I programmi che hai scritto nella RAM non si cancellano: puoi farli ripartire.",
-        "Nella rev. B lo stesso filo (RST_RC) lo può abbassare anche la schedina programmatore, quando ha finito di scrivere la "
+        "Nella rev. B la stessa pista (RST_RC) lo può abbassare anche la schedina programmatore, quando ha finito di scrivere la "
         "EEPROM: così lo Z80 riparte da solo con il programma nuovo.")
     for i in range(1, 5):
         d['H%d' % i] = voce("Foro di fissaggio M2,5",
@@ -378,7 +378,7 @@ def principale():
         "Se lo vedi acceso mentre provi un tuo programma, vuol dire che è arrivato a un'istruzione HALT (codice 76h). Premi RESET "
         "per tornare al monitor.")
     _aggiungi(d, ['R18'], None,
-        "10 kΩ è abbastanza «debole» da lasciare che la schedina porti il filo a 0 quando serve, e abbastanza «forte» da tenerlo a "
+        "10 kΩ è abbastanza «debole» da lasciare che la schedina porti la linea a 0 quando serve, e abbastanza «forte» da tenerla a "
         "1 contro i disturbi. Le resistenze messe così si chiamano «pull-up».")
     return d
 
@@ -390,7 +390,7 @@ def programmatore():
         "computer e lo scrive nella memoria della scheda.",
         "Crea una sua rete Wi-Fi chiamata «Z80-Trainer» (oppure si collega a quella di casa) e mostra una pagina web dove mandi il file "
         ".bin. Puoi mandarlo anche direttamente dall'emulatore, con il pulsante «Invia alla scheda».\n\n"
-        "Per scrivere la EEPROM comanda i due chip U2 e U3 con quattro fili (si chiama bus SPI): uno per il ritmo (SCK), uno per i "
+        "Per scrivere la EEPROM comanda i due chip U2 e U3 con quattro linee (si chiama bus SPI): uno per il ritmo (SCK), uno per i "
         "dati in andata (MOSI), uno per quelli di ritorno (MISO) e uno per scegliere con quale dei due chip parlare (CS1 e CS2).",
         "Lavora a 3,3 volt, mentre la scheda è a 5. I 5 volt della scheda entrano nel suo piedino 5V passando per il diodo D1, e il suo "
         "regolatore interno li abbassa. I segnali che manda passano per U4, che li alza a 5 volt. Non ha un modello 3D in KiCad: nella "
@@ -401,16 +401,16 @@ def programmatore():
     d['U2'] = voce("MCP23S17: le «mani» che scelgono l'indirizzo",
         "È un chip che dà all'ESP32 16 «mani» in più: 16 piedini che può accendere e spegnere a comando. L'ESP32 da solo non ne avrebbe "
         "abbastanza.",
-        "I suoi 16 piedini sono collegati ai fili di indirizzo A0-A15 della scheda. Quando il programmatore ha preso il controllo, li "
+        "I suoi 16 piedini sono collegati alle linee di indirizzo A0-A15 della scheda. Quando il programmatore ha preso il controllo, li "
         "usa per scegliere la casella della EEPROM da scrivere o da leggere.\n\n"
-        "Quando non lavora, lascia i piedini «scollegati» e lo Z80 usa i suoi fili come sempre.",
+        "Quando non lavora, lascia i piedini «scollegati» e lo Z80 usa le sue linee come sempre.",
         "Si chiama «espansore di I/O». Riceve i comandi dall'ESP32 sul bus SPI. Gli ingressi di indirizzo A0-A2 sono collegati a massa: "
         "è il suo «numero civico» sul bus.")
     d['U3'] = voce("MCP23S17: le «mani» per dati e comandi",
         "È un secondo chip con 16 «mani» in più per l'ESP32, uguale a U2 ma usato per i dati e per i comandi.",
-        "Gli 8 piedini della porta A vanno sui fili di dati D0-D7: da qui passa il numero da scrivere nella EEPROM, o quello letto per "
+        "Gli 8 piedini della porta A vanno sulle linee di dati D0-D7: da qui passa il numero da scrivere nella EEPROM, o quello letto per "
         "controllare.\n\n"
-        "Gli 8 piedini della porta B comandano i fili di controllo: /MREQ, /RD, /WR e /IORQ, il filo di scrittura della EEPROM, "
+        "Gli 8 piedini della porta B comandano le linee di controllo: /MREQ, /RD, /WR e /IORQ, la linea di scrittura della EEPROM, "
         "/BUSREQ per chiedere il bus allo Z80 e RESET per farlo ripartire alla fine. Uno è un ingresso: /BUSACK, con cui lo Z80 "
         "risponde «va bene, il bus è tuo».",
         "La sequenza è sempre la stessa: chiede il bus, aspetta il via, scrive la memoria a blocchi di 64 byte, controlla, lascia il "
@@ -423,7 +423,7 @@ def programmatore():
         "torna indietro (MISO) va nel verso opposto e lo abbassano invece R3 e R4.")
     d['J1'] = voce("Presa 2 x 20 a basso profilo",
         "È la «spina» della schedina: si infila nel connettore PROG della scheda principale.",
-        "Porta qui tutti i fili del bus dello Z80, il filo del RESET e i 5 volt che alimentano la schedina. Così la schedina non ha "
+        "Porta qui tutte le linee del bus dello Z80, la linea del RESET e i 5 volt che alimentano la schedina. Così la schedina non ha "
         "bisogno di un'altra alimentazione.",
         "È un modello Samtec CES alto solo 4,6 mm: così la schedina sta vicina alla principale e il case resta basso.")
     d['D1'] = voce("Diodo 1N5819 che alimenta lo XIAO",
@@ -432,12 +432,12 @@ def programmatore():
         "Se colleghi lo XIAO al computer con il suo cavo USB (per caricargli il programma), il diodo impedisce che il computer provi ad "
         "alimentare tutta la scheda principale.",
         "È uno Schottky: fa cadere poca tensione (circa 0,3 volt), quindi allo XIAO arrivano quasi 5 volt pieni.")
-    d['R1'] = voce("Resistenza 10 kΩ sul filo CS1",
-        "Tiene «a riposo» il filo con cui l'ESP32 chiama il chip U2.",
-        "All'accensione, finché l'ESP32 non è pronto, i suoi piedini sono «per aria». Questa resistenza tiene alto il filo CS1, così U2 "
+    d['R1'] = voce("Resistenza 10 kΩ sulla linea CS1",
+        "Tiene «a riposo» la linea con cui l'ESP32 chiama il chip U2.",
+        "All'accensione, finché l'ESP32 non è pronto, i suoi piedini sono «per aria». Questa resistenza tiene alta la linea CS1, così U2 "
         "non riceve comandi per sbaglio.")
-    d['R2'] = voce("Resistenza 10 kΩ sul filo CS2",
-        "Tiene «a riposo» il filo con cui l'ESP32 chiama il chip U3.",
+    d['R2'] = voce("Resistenza 10 kΩ sulla linea CS2",
+        "Tiene «a riposo» la linea con cui l'ESP32 chiama il chip U3.",
         "Come R1, ma per il secondo chip: all'accensione nessuno dei due MCP23S17 riceve comandi per sbaglio.")
     d['R3'] = voce("Resistenza 1 kΩ (abbassa il segnale MISO)",
         "Insieme a R4 fa da «riduttore»: abbassa un segnale da 5 a 3,3 volt, perché l'ESP32 non sopporta di più.",
@@ -449,16 +449,16 @@ def programmatore():
         "Collega il segnale verso massa: insieme a R3 fa arrivare all'ESP32 circa 3,3 volt invece di 5.")
     d['R5'] = voce("Resistenza 330 Ω del RESET",
         "È il «dito» che preme il tasto RESET della scheda principale al posto tuo, quando il programmatore ha finito.",
-        "Collega l'uscita RESET di U3 al filo del tasto RESET della scheda principale. Quando l'ESP32 ha finito di scrivere, porta quel "
-        "filo a 0 per un attimo: lo Z80 riparte con il programma nuovo.",
+        "Collega l'uscita RESET di U3 alla pista del tasto RESET della scheda principale. Quando l'ESP32 ha finito di scrivere, porta quella "
+        "pista a 0 per un attimo: lo Z80 riparte con il programma nuovo.",
         "La resistenza limita la corrente con cui si svuota C10 della scheda principale, così U3 non si sforza.")
     d['RN1'] = voce("Rete di 4 resistenze 10 kΩ",
-        "Sono quattro resistenze chiuse in un solo pezzo, con un piedino in comune. Fanno da «molle» che tengono a riposo quattro fili.",
+        "Sono quattro resistenze chiuse in un solo pezzo, con un piedino in comune. Fanno da «molle» che tengono a riposo quattro linee.",
         "Tengono alti /MREQ, /RD, /WR e /IORQ nel breve momento in cui lo Z80 ha lasciato il bus ma il programmatore non li comanda "
         "ancora. Così nessun chip della scheda si attiva per sbaglio, per esempio il 74HCT244 della tastiera.")
     d['JP1'] = voce("Ponticello WP (un filo da tagliare)",
         "È un «interruttore di sicurezza» fatto con un pezzetto di filo.",
-        "Collega l'uscita di scrittura di U3 al filo di scrittura della EEPROM. Con il filo saldato il programmatore può scrivere. Se "
+        "Collega l'uscita di scrittura di U3 alla linea di scrittura della EEPROM. Con il filo saldato il programmatore può scrivere. Se "
         "tagli il filo, la EEPROM è protetta e il programmatore può solo leggerla.",
         "È un filo e non un ponticello a pettine perché sotto la schedina ci sono solo 6 mm di spazio.")
     d['C1'] = voce("Condensatore 100 nF vicino a U2",
@@ -514,7 +514,7 @@ def programmatore():
             "montati da JLCPCB.")
     d['C11'] = voce("Condensatore 100 nF sulla misura della batteria",
         "Tiene ferma la tensione che lo XIAO legge per sapere quanto è carica la batteria.",
-        "Sta sul filo BAT_ADC, tra R6/R7 e il piedino D2 dello XIAO: toglie i disturbi dell'alzatensione, così il numero letto non "
+        "Sta sulla pista BAT_ADC, tra R6/R7 e il piedino D2 dello XIAO: toglie i disturbi dell'alzatensione, così il numero letto non "
         "«balla».")
     d['R6'] = voce("Resistenza 100 kΩ (misura della batteria, in alto)",
         "Insieme a R7 fa da «riduttore»: dimezza la tensione della batteria per farla leggere allo XIAO.",
@@ -597,7 +597,7 @@ def programmatore():
         "Interruttore a bilanciere piccolo (tipo KCD11, foro 13 x 8,7 mm). Connettore JST PH a 2 poli.")
     d['J5'] = voce("Piazzola per un tasto KEY esterno (non montata)",
         "È il posto per un pulsante in più, se un giorno vuoi accendere o spegnere a mano il chip della batteria.",
-        "È collegata in parallelo a Q1, sul filo KEY di U5. Normalmente non si monta niente: ci pensa lo XIAO.",
+        "È collegata in parallelo a Q1, sulla linea KEY di U5. Normalmente non si monta niente: ci pensa lo XIAO.",
         "Due piedini a passo 2,54 mm. Un pulsante qui fa le stesse cose del tasto di un power bank.")
     d['H1'] = voce("Foro di fissaggio M2,5",
         "È un buco per la vite che tiene ferma la schedina.",
@@ -620,9 +620,9 @@ def programmatore():
     _aggiungi(d, ['R3', 'R4'], None,
         "Funziona bene finché il segnale non è troppo veloce: per i pochi milioni di bit al secondo dello SPI va benissimo.")
     _aggiungi(d, ['R1', 'R2'],
-        "Quando l'ESP32 è acceso e pronto comanda lui il filo, e la resistenza non dà fastidio: è «debole», 10 kΩ, e l'ESP32 la vince "
+        "Quando l'ESP32 è acceso e pronto comanda lui la linea, e la resistenza non dà fastidio: è «debole», 10 kΩ, e l'ESP32 la vince "
         "facilmente.",
-        "Le resistenze messe così, verso i 5 volt, si chiamano «pull-up». Sui chip SPI il filo CS è attivo basso: a 1 vuol dire "
+        "Le resistenze messe così, verso i 5 volt, si chiamano «pull-up». Sui chip SPI la linea CS è attiva bassa: a 1 vuol dire "
         "«non sto parlando con te».")
     _aggiungi(d, ['R8'], None,
         "I piedini dell'ESP32, appena acceso, per qualche istante non sono né alti né bassi. Senza R8 il gate di Q1 potrebbe "
@@ -636,7 +636,7 @@ def programmatore():
     _aggiungi(d, ['C4'], None,
         "Si somma a C5 e ai condensatori da 22 µF: in tutto, sulla schedina c'è un bel serbatoio per i picchi del Wi-Fi.")
     _aggiungi(d, ['RN1'], None,
-        "Il piedino in comune è segnato da un puntino: va verso i 5 volt. Gli altri quattro vanno ai quattro fili.")
+        "Il piedino in comune è segnato da un puntino: va verso i 5 volt. Gli altri quattro vanno alle quattro linee.")
     return d
 
 
