@@ -1542,16 +1542,34 @@ const REG8 = ["a","b","c","d","e","h","l"];
 function testoMax() { return `MAX7219: ${s.max.shutdown ? "spento (shutdown)" : "acceso"}, cifre ${s.max.scanLimit+1}, luminosità ${s.max.intensita}/15, comandi ricevuti ${s.max.comandi}`; }
 function fotografia() { const r = s.cpu.regs; const o = {latch: s.latch, max: testoMax()}; for (const k of [...REG8, "f","sp","ix","iy","pc","bc","de","hl","af","afPrime","bcPrime","dePrime","hlPrime","i","r"]) o[k] = r[k]; return o; }
 function rigaListato(a) { const e = guida.es; if (!e) return null; return e.righe.find(x => x[0] && parseInt(x[0], 16) === a) || null; }
-// il byte in memoria è ancora quello del listato? (il passo-passo del monitor mette FF temporanei)
-const originale = a => { const r = rigaListato(a); return r && parseInt(r[1].split(" ")[0], 16) === s.readMemory(a) ? r : null; };
+// i byte in memoria sono ancora quelli del listato? Tutti, non solo il primo: chi prova a cambiare un numero lascia uguale il codice dell'istruzione
+const originale = a => { const r = rigaListato(a); return r && r[1].split(" ").every((b, i) => parseInt(b, 16) === s.readMemory((a + i) & 0xFFFF)) ? r : null; };
+// l'istruzione letta dai byte in memoria, per i programmi scritti o cambiati a mano: è la tabella dell'assemblatore usata al contrario
+const ISTRUZIONI = {};
+for (const [t, c] of Object.entries(Z80Asm.TAB)) ISTRUZIONI[c.filter(x => typeof x === "number").join()] = [t, c];
+function disassembla(a) {
+  const b = [0, 1, 2, 3].map(i => s.readMemory((a + i) & 0xFFFF)), ix = b[0] === 0xDD || b[0] === 0xFD;
+  const v = ISTRUZIONI[ix && b[1] === 0xCB ? [b[0], b[1], b[3]] : ix || b[0] === 0xCB || b[0] === 0xED ? [b[0], b[1]] : b[0]];
+  if (!v) return null;                             // codici non documentati
+  let ist = v[0].replace(/^rst (\d+)h$/, "rst 0x$1"), n = 0;
+  for (const x of v[1]) {
+    const k = b[n++];
+    if (x === "nn") ist = ist.replace("nn", "0x" + hx(k | b[n++] << 8, 4));
+    else if (x === "n") ist = ist.replace(/\bn\b/, "0x" + hx(k));
+    else if (x === "d") ist = ist.replace("+d", (k < 128 ? "+" : "-") + (k < 128 ? k : 256 - k));
+    else if (x === "e") ist = ist.replace(/\be$/, "0x" + hx((a + 2 + (k << 24 >> 24)) & 0xFFFF, 4));
+  }
+  return {ist, com: "", byte: b.slice(0, n).map(x => hx(x)).join(" "), arg: v[1].slice(ix || b[0] === 0xCB || b[0] === 0xED ? 2 : 1)};
+}
 const breakpoint = a => { const r = rigaListato(a); return !!r && s.readMemory(a) === 0xFF && !originale(a); };
-function lunghezza(a) { const r = originale(a);   // solo se in memoria c'è ancora l'istruzione del listato: l'utente può averne scritta un'altra
-  return r ? r[1].split(" ").length : 0; }
+function lunghezza(a) { const r = originale(a) || disassembla(a);
+  return r ? (r.byte || r[1]).split(" ").length : 0; }
 function descrivi(pc) {
   const r = originale(pc);
-  if (r) return {ist: r[3], com: r[4], byte: r[1]};
+  if (r) return {ist: r[3], com: r[4], byte: r[1], arg: (disassembla(pc) || {}).arg};
   const op = s.readMemory(pc);
-  return {ist: op === 0xFF ? "rst 0x38" : "(byte " + hx(op) + ")", com: op === 0xFF ? "byte FF: torna al monitor" : "", byte: hx(op)};
+  if (op === 0xFF) return {ist: "rst 0x38", com: "byte FF: torna al monitor", byte: "FF", arg: []};
+  return disassembla(pc) || {ist: "(byte " + hx(op) + ")", com: "", byte: hx(op)};
 }
 function differenze(prima, dopo) {
   const righe = [], cambiati = new Set();
@@ -1570,9 +1588,9 @@ function differenze(prima, dopo) {
   }
   return {righe, cambiati};
 }
-function annota(pc, prima, extra) {
-  const dopo = fotografia(), d = descrivi(pc), {righe, cambiati} = differenze(prima, dopo);
-  const len = lunghezza(pc);
+function annota(pc, prima, extra, d = descrivi(pc)) {
+  const dopo = fotografia(), {righe, cambiati} = differenze(prima, dopo);
+  const len = d.arg ? d.byte.split(" ").length : 0;
   if (len && dopo.pc !== ((pc + len) & 0xFFFF) && !extra.servizio) righe.push(`PC salta a ${hx(dopo.pc,4)} invece di proseguire a ${hx(pc+len,4)}`);
   did.memEvid = new Set();
   for (const [a, v] of did.scritture || []) {
@@ -1599,7 +1617,8 @@ function costruisciFasi(pc, prima, dopo, bus, d, servizio) {
     Object.assign(int, mod);
     F.push({titolo, testo, interni: {...int}, mod: new Set(Object.keys(mod)), regs: regs || {...prima, pc: int.PC}, cambiati: cambiati || new Set(int.PC !== pc ? ["PC"] : []), letti: lt || new Set()});
   };
-  { const lunga = lunghezza(pc) || 4, visti = new Set();   // il core a volte rilegge un byte dell'istruzione: lo tolgo
+  const len = d.arg ? d.byte.split(" ").length : 0;   // 0 = istruzione non riconosciuta
+  { const lunga = len || 4, visti = new Set();   // il core a volte rilegge un byte dell'istruzione: lo tolgo
     bus = bus.filter(x => { if (x.t !== "R" || ((x.a - pc) & 0xFFFF) >= lunga) return true; if (visti.has(x.a)) return false; visti.add(x.a); return true; }); }
   const ciclo = c => { F[F.length - 1].ciclo = c; };
   const m = (d.ist || "").split(" ")[0].toLowerCase();
@@ -1624,12 +1643,13 @@ function costruisciFasi(pc, prima, dopo, bus, d, servizio) {
     prefissi.push(v);
   }
   // 2. decodifica
-  const len = lunghezza(pc);
   nOp = len ? Math.max(0, len - (i)) : 0;
   if (!len) { let k = i; while (k < bus.length && bus[k].t === "R" && bus[k].a === ((pc + k) & 0xFFFF) && k < 4) k++; nOp = k - i; }
   if (!len && !nOp && !prefissi.length && [0x10,0x20,0x28,0x30,0x38].includes(int.IR)) nOp = 1;   // salto relativo non eseguito: il core non legge lo spostamento, lo Z80 vero sì
+  const arg = d.arg || [], ixd = arg[0] === "d" ? (prefissi[0] === 0xDD ? "IX" : "IY") : "";
   metti("Decodifica", N(`Il decodificatore (il circuito che riconosce le istruzioni) guarda IR = ${hx(int.IR)}.`,
     `Capisce che è l'istruzione «${d.ist}».`,
+    nOp && ixd ? (nOp === 1 ? `Sa che serve ancora 1 byte: lo spostamento, cioè quanto aggiungere a ${ixd} per trovare la cella.` : `Sa che servono altri 2 byte: lo spostamento, cioè quanto aggiungere a ${ixd} per trovare la cella, e ${arg[1] === "n" ? "il numero da scriverci" : "la seconda parte dell'istruzione, che dice che cosa fare"}.`) :
     nOp === 2 ? "Sa che servono altri 2 byte, che in memoria vengono subito dopo: un numero o un indirizzo a 16 bit." :
      nOp === 1 ? (/^(jr|djnz)$/.test(m) ? "Sa che serve ancora 1 byte: di quanto saltare." : "Sa che serve ancora 1 byte: il numero da usare.") :
      "Sa che non servono altri byte: l'istruzione è tutta qui."), {});
@@ -1639,8 +1659,10 @@ function costruisciFasi(pc, prima, dopo, bus, d, servizio) {
     let a = pcv, v;
     if (i < bus.length && bus[i].t === "R" && bus[i].a === pcv) { v = bus[i].v; i++; } else v = s.readMemory(pcv);
     pcv = (a + 1) & 0xFFFF;
-    if (nOp === 2 && k === 0) metti("Lettura del byte basso", N(`Lo Z80 legge la cella ${hx(a,4)}: ci trova ${hx(v)}.`, `${hx(v)} va nella metà bassa (Z) di WZ, una casella di appoggio interna allo Z80 che il programma non può usare.`, `Il PC avanza a ${hx(pcv,4)}.`), {BA: a, BD: v, WZ: v, PC: pcv});
-    else if (nOp === 2) metti("Lettura del byte alto", N(`Lo Z80 legge la cella ${hx(a,4)}: ci trova ${hx(v)}.`, `${hx(v)} va nella metà alta (W). Ora WZ = ${hx(v)}${hx(int.WZ)}.`, `Il byte alto arriva per secondo perché lo Z80 scrive sempre i numeri a 16 bit con il byte basso prima (si dice little endian).`, `Il PC avanza a ${hx(pcv,4)}.`), {BA: a, BD: v, WZ: v << 8 | int.WZ, PC: pcv});
+    if (ixd && k === 0) metti("Lettura dello spostamento", N(`Lo Z80 legge la cella ${hx(a,4)}: ci trova ${hx(v)}.`, `${hx(v)} è lo spostamento: la cella da usare è ${ixd} ${v < 128 ? "+ " + v : "− " + (256 - v)}, cioè ${hx(prima[ixd.toLowerCase()] + (v << 24 >> 24) & 0xFFFF,4)}${v >= 128 ? " (i byte da 80 a FF valgono come numeri negativi)" : ""}.`, `Il PC avanza a ${hx(pcv,4)}.`), {BA: a, BD: v, WZ: v, PC: pcv});
+    else if (ixd && arg[1] !== "n") metti("Lettura della seconda parte dell'istruzione", N(`Lo Z80 legge la cella ${hx(a,4)}: ci trova ${hx(v)}.`, `${hx(v)} completa l'istruzione: adesso lo Z80 sa che cosa fare con quella cella.`, `Il PC avanza a ${hx(pcv,4)}.`), {BA: a, BD: v, IR: v, PC: pcv});
+    else if (nOp === 2 && !ixd && k === 0) metti("Lettura del byte basso", N(`Lo Z80 legge la cella ${hx(a,4)}: ci trova ${hx(v)}.`, `${hx(v)} va nella metà bassa (Z) di WZ, una casella di appoggio interna allo Z80 che il programma non può usare.`, `Il PC avanza a ${hx(pcv,4)}.`), {BA: a, BD: v, WZ: v, PC: pcv});
+    else if (nOp === 2 && !ixd) metti("Lettura del byte alto", N(`Lo Z80 legge la cella ${hx(a,4)}: ci trova ${hx(v)}.`, `${hx(v)} va nella metà alta (W). Ora WZ = ${hx(v)}${hx(int.WZ)}.`, `Il byte alto arriva per secondo perché lo Z80 scrive sempre i numeri a 16 bit con il byte basso prima (si dice little endian).`, `Il PC avanza a ${hx(pcv,4)}.`), {BA: a, BD: v, WZ: v << 8 | int.WZ, PC: pcv});
     else if (/^(jr|djnz)$/.test(m)) metti("Lettura dello spostamento", N(`Lo Z80 legge la cella ${hx(a,4)}: ci trova ${hx(v)}.`, `${hx(v)} dice di quanto saltare: ${v < 128 ? "avanti di " + v : "indietro di " + (256 - v)} byte, contati dall'istruzione successiva${v >= 128 ? " (i byte da 80 a FF valgono come numeri negativi)" : ""}.`, `Il PC avanza a ${hx(pcv,4)}.`), {BA: a, BD: v, WZ: v, PC: pcv});
     else metti("Lettura del dato", N(`Lo Z80 legge la cella ${hx(a,4)}: ci trova ${hx(v)} (${v} in decimale).`, /^(ld|add|adc|sub|sbc|and|or|xor|cp)$/.test(m) ? `È il numero scritto dentro l'istruzione: servirà nell'ultima fase.` : `È il numero scritto dentro l'istruzione: lo tiene da parte in WZ.`, `Il PC avanza a ${hx(pcv,4)}.`), {BA: a, BD: v, WZ: v, PC: pcv});
     ciclo({t: "R", a, v});
@@ -1781,7 +1803,7 @@ setInterval(() => { if ($("esDet").open) segnaRiga(); }, 150);
 // perché un registro è azzurro (letto) o giallo (scritto): una riga per registro, con il motivo
 const VAL = (o, n) => ({A: o.a, F: o.f, B: o.b, C: o.c, D: o.d, E: o.e, H: o.h, L: o.l})[n];
 const CONDIZ = {z: ["Z", 1, "il risultato precedente era zero"], nz: ["Z", 0, "il risultato precedente non era zero"], c: ["C", 1, "c'è stato un riporto o un prestito"], nc: ["C", 0, "non c'è stato riporto"],
-  m: ["S", 1, "il risultato era negativo"], p: ["S", 0, "il risultato era positivo"], pe: ["P", 1, "parità pari"], po: ["P", 0, "parità dispari"]};
+  m: ["S", 1, "il risultato era negativo"], p: ["S", 0, "il risultato era positivo"], pe: ["P/V", 1, "la parità era pari (o c'è stato un overflow)"], po: ["P/V", 0, "la parità era dispari (o non c'è stato overflow)"]};
 function parti(ist) { const [m, ...r] = (ist || "").trim().toLowerCase().split(/\s+/); return [m, r.join(" ").split(",").map(x => x.trim()).filter(Boolean)]; }
 function spiegaLetti(ist, letti, o) {
   if (!letti || !letti.size) return [];
@@ -1792,7 +1814,7 @@ function spiegaLetti(ist, letti, o) {
   if (/^(ex|exx)$/.test(m)) { out.push("• i registri dello scambio: vengono letti per essere spostati negli altri."); return out; }
   for (const [x, y] of [["H","L"],["D","E"],["B","C"]]) if (letti.has(x) && letti.has(y) && !fatti.has(x)) {
     const pos = ops.indexOf((x + y).toLowerCase());
-    coppia(x, y, m === "push" ? "il numero da salvare nello stack." : /^(inc|dec)$/.test(m) ? `il numero da ${m === "inc" ? "aumentare" : "diminuire"} di 1.` : m === "ld" && /^\(/.test(ops[0] || "") ? `il numero da copiare in memoria: ${y} va nella cella ${ops[0].replace(/[()]/g, "").replace(/^0x/i, "").toUpperCase()} e ${x} in quella dopo.` : pos === 0 ? (/^(sub|sbc)$/.test(m) ? "il numero da cui si toglie l'altro: lì andrà il risultato." : "il numero di partenza: gli si aggiunge l'altro, e lì andrà il risultato.") : pos > 0 ? (/^(sub|sbc)$/.test(m) ? `il numero da togliere a ${ops[0].toUpperCase()}.` : `il numero da sommare a ${ops[0].toUpperCase()}.`) : "un numero che l'istruzione usa.");
+    coppia(x, y, m === "push" ? "il numero da salvare nello stack." : /^(inc|dec)$/.test(m) ? `il numero da ${m === "inc" ? "aumentare" : "diminuire"} di 1.` : m === "ld" && /^\(/.test(ops[0] || "") ? `il numero da copiare in memoria: ${y} va nella cella ${ops[0].replace(/[()]/g, "").replace(/^0x/i, "").toUpperCase()} e ${x} in quella dopo.` : pos === 0 ? (/^(sub|sbc)$/.test(m) ? "il numero da cui si toglie l'altro: lì andrà il risultato." : "il numero di partenza: gli si aggiunge l'altro, e lì andrà il risultato.") : pos > 0 ? (/^(sub|sbc)$/.test(m) ? `il numero da togliere a ${ops[0].toUpperCase()}.` : m === "ld" ? `il numero da copiare in ${ops[0].toUpperCase()}.` : `il numero da sommare a ${ops[0].toUpperCase()}.`) : "un numero che l'istruzione usa.");
   }
   for (const n of ["A","B","C","D","E","H","L"]) if (letti.has(n) && !fatti.has(n)) {
     const v = hx(VAL(o, n)), r = n.toLowerCase(), pos = ops.indexOf(r);
@@ -1808,30 +1830,32 @@ function spiegaLetti(ist, letti, o) {
       perche = n === "A" && (pos === 0 || ops.length === 1 && r !== ops[0]) ? (togli ? "è il numero da cui si toglie l'altro: lì andrà il risultato." : logica ? "è il primo numero dell'operazione: lì andrà il risultato." : "è il numero di partenza: gli si aggiunge l'altro, e lì andrà il risultato.")
         : (togli ? "è il numero da togliere ad A." : logica ? "è il secondo numero dell'operazione." : "è il numero da sommare ad A."); }
     else if (/^(rla|rra|rlca|rrca|cpl|neg|daa)$/.test(m)) perche = `è il valore su cui lavora l'istruzione.`;
-    else perche = `è un valore che l'istruzione usa.`;
+    else perche = m === "push" ? "fa parte della coppia AF da salvare nello stack." : `è un valore che l'istruzione usa.`;
     out.push(`• ${n} = ${v}: ${perche}`);
   }
-  if (letti.has("IX") || letti.has("IY")) for (const n of ["IX","IY"]) if (letti.has(n)) out.push(`• ${n} = ${hx(o[n.toLowerCase()],4)}: è l'indirizzo di partenza; lo Z80 ci aggiunge lo spostamento scritto nell'istruzione.`);
+  if (letti.has("IX") || letti.has("IY")) for (const n of ["IX","IY"]) if (letti.has(n)) out.push(`• ${n} = ${hx(o[n.toLowerCase()],4)}: ${ops.some(x => /^\(i[xy][+-]/.test(x)) ? "è l'indirizzo di partenza; lo Z80 ci aggiunge lo spostamento scritto nell'istruzione." : m === "push" ? "è il numero da salvare nello stack." : m === "jp" ? "è l'indirizzo a cui saltare." : "è un numero che l'istruzione usa."}`);
   if (letti.has("F")) {
     const cond = /^(jr|jp|call|ret)$/.test(m) && CONDIZ[ops[0]];
     if (cond) { const [fl, val, sig] = cond, bit = FLAG.find(x => x[0] === fl); const ora = o.f & bit[1] ? 1 : 0;
       out.push(`• F (i flag): il salto avviene solo se ${fl} = ${val}, cioè se ${sig}. Adesso ${fl} = ${ora}, quindi ${ora === val ? "salta" : "non salta"}.`); }
-    else if (/^(adc|sbc|rla|rra)$/.test(m)) out.push(`• F (i flag): serve il flag C, che adesso vale ${o.f & 1}: ${m === "sbc" ? "viene tolto" : m === "adc" ? "viene aggiunto" : "entra nel bit che si libera"}.`);
+    else if (/^(adc|sbc|rla|rra|rl|rr)$/.test(m)) out.push(`• F (i flag): serve il flag C, che adesso vale ${o.f & 1}: ${m === "sbc" ? "viene tolto" : m === "adc" ? "viene aggiunto" : "entra nel bit che si libera"}.`);
     else if (m === "daa") out.push("• F (i flag): DAA guarda i flag H e N per sapere come correggere il numero in decimale.");
     else if (m === "ccf") out.push(`• F (i flag): CCF inverte il flag C, che adesso vale ${o.f & 1}.`);
     else if (m === "push" || m === "ex") out.push("• F (i flag): fa parte della coppia AF e viene salvato insieme ad A.");
     else out.push("• F (i flag): l'istruzione li usa.");
   }
-  if (letti.has("SP")) out.push(`• SP = ${hx(o.sp,4)}: lo stack pointer dice dov'è la cima dello stack, la zona di RAM dove lo Z80 ${/^(call|rst|push)$/.test(m) ? "salva" : "riprende"} ${m === "push" || m === "pop" ? "i registri" : "l'indirizzo di ritorno"}.`);
+  if (letti.has("SP") && !/^(call|rst|push|pop|ret|reti|retn)$/.test(m)) out.push(`• SP = ${hx(o.sp,4)}: lo stack pointer, che qui l'istruzione usa come un numero qualsiasi.`);
+  else if (letti.has("SP")) out.push(`• SP = ${hx(o.sp,4)}: lo stack pointer dice dov'è la cima dello stack, la zona di RAM dove lo Z80 ${/^(call|rst|push)$/.test(m) ? "salva" : "riprende"} ${m === "push" || m === "pop" ? "i registri" : "l'indirizzo di ritorno"}.`);
   return out;
 }
 // il conto con i numeri veri, per le operazioni aritmetiche e logiche
 function calcolo(m, ops, prima, dopo, letti) {
-  const val = x => /^[abcdehl]$/.test(x) ? prima[x] : /^(bc|de|hl)$/.test(x) ? prima[x] : /^\(/.test(x) ? (letti[0] ? letti[0].v : null) : /^(0x[0-9a-f]+|\d+)$/.test(x) ? Number(x) : null;
+  const val = x => /^[abcdehl]$/.test(x) ? prima[x] : /^(bc|de|hl|sp|ix|iy)$/.test(x) ? prima[x] : /^\(/.test(x) ? (letti[0] ? letti[0].v : null) : /^(0x[0-9a-f]+|\d+)$/.test(x) ? Number(x) : null;
   const dec = (v, w) => w === 4 ? `${v}` : `${v}`;
   if (/^(add|adc|sub|sbc)$/.test(m) && ops.length === 2 && /^(hl|ix|iy)$/.test(ops[0])) {
-    const a = prima[ops[0]], b = val(ops[1]), r = dopo[ops[0]], c = m === "adc" || m === "sbc" ? ` ${m === "adc" ? "+" : "−"} C (${prima.f & 1})` : "";
-    return `Fa il conto: ${ops[0].toUpperCase()} ${m.startsWith("s") ? "−" : "+"} ${ops[1].toUpperCase()}${c} = ${hx(a,4)} ${m.startsWith("s") ? "−" : "+"} ${hx(b,4)} = ${hx(r,4)}. In decimale: ${a} ${m.startsWith("s") ? "−" : "+"} ${b} = ${r}.`;
+    const a = prima[ops[0]], b = val(ops[1]), r = dopo[ops[0]], c = m === "adc" || m === "sbc" ? ` ${m === "adc" ? "+" : "−"} C` : "";
+    const segno = m.startsWith("s") ? "−" : "+", cv = c ? ` ${segno} ${prima.f & 1}` : "", vero = m.startsWith("s") ? a - b - (c ? prima.f & 1 : 0) : a + b + (c ? prima.f & 1 : 0);
+    return `Fa il conto: ${ops[0].toUpperCase()} ${segno} ${ops[1].toUpperCase()}${c} = ${hx(a,4)} ${segno} ${hx(b,4)}${cv} = ${hx(r,4)}. In decimale: ${a} ${segno} ${b}${cv} = ${String(vero).replace("-", "−")}${vero > 0xFFFF ? ", che non sta in 16 bit: restano i 16 bit bassi e il «1 in più» va nel flag C" : vero < 0 ? ", sotto zero: il numero «gira» all'indietro e il flag C segna il prestito" : ""}.`;
   }
   const uno = ops.length === 1 && !/^(inc|dec)$/.test(m), sec = uno ? ops[0] : ops[1];
   if (/^(add|adc|sub|sbc|cp|and|or|xor)$/.test(m) && (uno || ops[0] === "a")) {
@@ -1843,7 +1867,7 @@ function calcolo(m, ops, prima, dopo, letti) {
       const bin = v => v.toString(2).padStart(8, "0");
       return `Fa il conto bit per bit: ${hx(a)} ${simb} ${hx(b)} = ${hx(r)}. In binario: ${bin(a)} ${simb} ${bin(b)} = ${bin(r)}.` + (m === "or" && sec === "a" ? " Un numero in OR con se stesso resta uguale: serve solo a far aggiornare i flag." : "");
     }
-    return `Fa il conto: A ${simb} ${/^[a-l]$/.test(sec) ? sec.toUpperCase() : hx(b)}${c} = ${hx(a)} ${simb} ${hx(b)}${cv} = ${hx(r)}${m === "cp" ? " (il risultato non viene salvato)" : ""}. In decimale: ${a} ${simb} ${b}${cv} = ${String((m === "add" || m === "adc") ? a + b + (m === "adc" ? prima.f & 1 : 0) : a - b - (m === "sbc" ? prima.f & 1 : 0)).replace("-", "−")}${(m === "add" || m === "adc") && a + b > 255 ? ", che non sta in un byte: in A restano gli 8 bit bassi e il «1 in più» va nel flag C" : m !== "add" && m !== "adc" && a - b < 0 ? ", sotto zero: il byte «gira» all'indietro e il flag C segna il prestito" : ""}.`;
+    return `Fa il conto: A ${simb} ${/^[a-l]$/.test(sec) ? sec.toUpperCase() : hx(b)}${c} = ${hx(a)} ${simb} ${hx(b)}${cv} = ${hx(r)}${m === "cp" ? " (il risultato non viene salvato)" : ""}. In decimale: ${a} ${simb} ${b}${cv} = ${String((m === "add" || m === "adc") ? a + b + (m === "adc" ? prima.f & 1 : 0) : a - b - (m === "sbc" ? prima.f & 1 : 0)).replace("-", "−")}${(m === "add" || m === "adc") && a + b + (m === "adc" ? prima.f & 1 : 0) > 255 ? ", che non sta in un byte: in A restano gli 8 bit bassi e il «1 in più» va nel flag C" : m !== "add" && m !== "adc" && a - b - (m === "sbc" ? prima.f & 1 : 0) < 0 ? ", sotto zero: il byte «gira» all'indietro e il flag C segna il prestito" : ""}.`;
   }
   if (m === "djnz") return `Toglie 1 a B e rimette il risultato in B: ${hx(prima.b)} − 1 = ${hx(dopo.b)}.`;
   if (/^(inc|dec)$/.test(m) && ops.length === 1 && /^[abcdehl]$|^(bc|de|hl|sp|ix|iy)$/.test(ops[0])) {
@@ -1857,7 +1881,7 @@ function spiegaScritti(ist, cambiati, prima, dopo) {
   for (const n of ["A","B","C","D","E","H","L"]) if (cambiati.has(n)) {
     const r = n.toLowerCase(), a = hx(prima[r]), b = dopo[r], dec = `${b} in decimale, ${b.toString(2).padStart(8,"0")} in binario`;
     let perche;
-    const coppia16 = /^(bc|de|hl)$/.test(ops[0] || "") && ops[0].includes(r) && m !== "ld", meta = "hdb".includes(r) ? "alta" : "bassa";
+    const coppia16 = /^(bc|de|hl)$/.test(ops[0] || "") && ops[0].includes(r) && m !== "ld" && m !== "ex", meta = "hdb".includes(r) ? "alta" : "bassa";
     if (coppia16 && m === "pop") perche = `riceve il byte ripreso dallo stack, dalla cella ${hx((prima.sp + (meta === "alta" ? 1 : 0)) & 0xFFFF, 4)}`;
     else if (coppia16) perche = `riceve la metà ${meta} del risultato, ${ops[0].toUpperCase()} = ${hx(dopo[ops[0][0]] << 8 | dopo[ops[0][1]], 4)}`;
     else if (m === "ld" && ops[0] === r) perche = /^\(/.test(ops[1]) ? `riceve il byte letto dalla cella ${ops[1].replace(/[()]/g, "").replace("0x", "").toUpperCase()}` : /^[a-z]$/.test(ops[1]) ? `riceve una copia di ${ops[1].toUpperCase()}` : `riceve il numero scritto nell'istruzione`;
@@ -1871,7 +1895,7 @@ function spiegaScritti(ist, cambiati, prima, dopo) {
   }
   for (const [k, n] of [["sp","SP"],["ix","IX"],["iy","IY"]]) if (cambiati.has(n)) {
     const d = (dopo[k] - prima[k]) & 0xFFFF;
-    if ((cambiati.uguali || []).includes(n)) { out.push(`• ${n} = ${hx(dopo[k],4)}: riceve il numero scritto nell'istruzione. Valeva già così, quindi non si vede cambiare.`); continue; }
+    if ((cambiati.uguali || []).includes(n)) { out.push(`• ${n} = ${hx(dopo[k],4)}: riceve il numero ${/^\(/.test(ops[1] || "") ? "letto dalla memoria" : /^0x|^\d/.test(ops[1] || "") ? "scritto nell'istruzione" : "di " + (ops[1] || "").toUpperCase()}. Valeva già così, quindi non si vede cambiare.`); continue; }
     out.push(`• ${n}: ${hx(prima[k],4)} → ${hx(dopo[k],4)}` + (n === "SP" ? (d === 0xFFFE ? ": scende di 2, perché lo stack ha ricevuto 2 byte." : d === 2 ? ": sale di 2, perché 2 byte sono stati ripresi dallo stack." : ".") : "."));
   }
   for (const n of ["A'","F'","B'","C'","D'","E'","H'","L'"]) if (cambiati.has(n)) out.push(`• ${n}: registro ombra, riceve il valore scambiato.`);
@@ -1881,7 +1905,19 @@ function spiegaScritti(ist, cambiati, prima, dopo) {
       out.push(`• F, i flag: sono dei bit che dicono com'è andato il calcolo. Z = ${z}: ${z ? "il risultato è zero" : "il risultato non è zero"}. S = ${sg}: ${sg ? "il bit più a sinistra è 1" : "il bit più a sinistra è 0"}. ${m.toUpperCase()} invece lascia com'era il flag C: vale ${dopo.f & 1}.`);
       return out.concat(cambiati.has("PC") ? [`• PC → ${hx(dopo.pc,4)}: è l'indirizzo della prossima istruzione da eseguire.`] : []); }
     const z = dopo.f & 0x40 ? 1 : 0, c = dopo.f & 1 ? 1 : 0, sg = dopo.f & 0x80 ? 1 : 0, era = (mk) => (prima.f & mk) !== (dopo.f & mk) ? ` (prima era ${prima.f & mk ? 1 : 0})` : "";
-    out.push(`• F, i flag: sono dei bit che dicono com'è andato ${m === "cp" ? "il confronto" : "il calcolo"}. Z = ${z}${era(0x40)}: ${z ? "il risultato è zero" : "il risultato non è zero"}. C = ${c}${era(1)}: ${c ? (/^(sub|sbc|cp|neg)$/.test(m) ? "è servito un prestito" : "c'è un riporto") : (/^(sub|sbc|cp|neg)$/.test(m) ? "nessun prestito" : "nessun riporto")}. S = ${sg}${era(0x80)}: ${sg ? "il bit più a sinistra è 1 (negativo, se lo leggi con il segno)" : "il bit più a sinistra è 0"}.`);
+    // istruzioni che non toccano tutti i flag, o che non li ricavano da un risultato (tabelle del manuale Zilog)
+    const resta = `C resta com'era: vale ${c}`;
+    if (/^(rlca|rrca|rla|rra)$/.test(m)) out.push(`• F, i flag: cambia solo C, che riceve il bit uscito da A. C = ${c}${era(1)}. Z e S restano com'erano.`);
+    else if (/^(scf|ccf)$/.test(m)) out.push(`• F, i flag: ${m === "scf" ? "SCF accende il flag C" : "CCF inverte il flag C"}. C = ${c}${era(1)}. Z e S restano com'erano.`);
+    else if (m === "cpl") out.push("• F, i flag: CPL accende solo H e N. Z, S e C restano com'erano.");
+    else if (m === "pop" || m === "ex") out.push(`• F, i flag: riceve il byte ${m === "pop" ? "ripreso dallo stack" : "della copia ombra"}. Adesso Z = ${z}, C = ${c}, S = ${sg}.`);
+    else if (m === "bit") out.push(`• F, i flag: Z = ${z}${era(0x40)}: il bit ${ops[0]} è ${z ? "0 (Z si accende quando il bit è spento)" : "1"}. ${resta}.`);
+    else if (/^(ldi|ldd|ldir|lddr)$/.test(m)) out.push(`• F, i flag: P/V = ${dopo.f & 4 ? "1: BC non è ancora 0" : "0: BC è arrivato a 0"}. Z, S e C restano com'erano.`);
+    else if (/^(cpi|cpd|cpir|cpdr)$/.test(m)) out.push(`• F, i flag: Z = ${z}${era(0x40)}: A è ${z ? "uguale al" : "diverso dal"} byte letto. P/V = ${dopo.f & 4 ? "1: BC non è ancora 0" : "0: BC è arrivato a 0"}. ${resta}.`);
+    else if (/^(ini|ind|inir|indr|outi|outd|otir|otdr)$/.test(m)) out.push(`• F, i flag: Z = ${z}${era(0x40)}: B ${z ? "è arrivato a 0" : "non è ancora 0"}.`);
+    else if (/^(rlc|rrc|rl|rr|sla|sra|srl|sli)$/.test(m)) out.push(`• F, i flag: C = ${c}${era(1)}: è il bit uscito. Z = ${z}${era(0x40)}: ${z ? "il risultato è zero" : "il risultato non è zero"}. S = ${sg}${era(0x80)}: il bit più a sinistra è ${sg}.`);
+    else if (/^(ld|in|rld|rrd)$/.test(m)) out.push(`• F, i flag: Z = ${z}${era(0x40)}: ${z ? "il valore è zero" : "il valore non è zero"}. S = ${sg}${era(0x80)}: il bit più a sinistra è ${sg}. ${resta}.`);
+    else out.push(`• F, i flag: sono dei bit che dicono com'è andato ${m === "cp" ? "il confronto" : "il calcolo"}. Z = ${z}${era(0x40)}: ${z ? "il risultato è zero" : "il risultato non è zero"}. C = ${c}${era(1)}: ${c ? (/^(sub|sbc|cp|neg)$/.test(m) ? "è servito un prestito" : "c'è un riporto") : (/^(sub|sbc|cp|neg)$/.test(m) ? "nessun prestito" : "nessun riporto")}. S = ${sg}${era(0x80)}: ${sg ? "il bit più a sinistra è 1 (negativo, se lo leggi con il segno)" : "il bit più a sinistra è 0"}.`);
   }
   if (cambiati.has("PC")) out.push(`• PC → ${hx(dopo.pc,4)}: è l'indirizzo della prossima istruzione da eseguire.`);
   return out;
@@ -1972,11 +2008,12 @@ function scritturaMonitor(a, v, vecchio) {
 
 function passoUtente() {
   const r = s.cpu.regs, pc = r.pc, op = s.readMemory(pc), prima = fotografia();
+  const d = descrivi(pc);                          // prima di eseguirla: potrebbe riscrivere se stessa
   did.scritture = []; did.porte = []; did.letti = registriLetti(pc); did.bus = [];   // bus per ultimo: registriLetti guarda l'istruzione in memoria e non deve finire tra i cicli
   const tr = s.traccia, n0 = tr.n;
   s.cpu.step();
   const bus = did.bus; did.bus = null;
-  const fasiOn = $("didFasi").checked, d = descrivi(pc);
+  const fasiOn = $("didFasi").checked;
   // cicli di bus dell'istruzione, per lo schema: quelli delle fasi (anche se le fasi non si mostrano) e le porte
   const segnaCicli = ff => {
     const io = [], c = ff.filter(f => f.ciclo).map(f => f.ciclo);
@@ -2006,7 +2043,7 @@ function passoUtente() {
   if (op === 0xFF) { did.daFare = {fine: true}; did.ripete = []; }
   else if (r.halted) { did.daFare = {halt: true}; did.ripete = []; }
   else if (npc !== pc) { did.daFare = {ist: `${hx(pc,4)}  ${d.ist}`, op, op2: s.readMemory(pc + 1), scritture: did.ripete, pronto: true}; did.ripete = []; }
-  annota(pc, prima, {});
+  annota(pc, prima, {}, d);
   did.vista = fotografia();
   { const ff = costruisciFasi(pc, prima, did.vista, bus, d, false); segnaCicli(ff); if (fasiOn) accoda(ff); }
   did.scritture = did.porte = null;

@@ -76,6 +76,58 @@ prova("editor: avviso su un dw troppo grande", async () => {
   ok(/il monitor è partito/.test(e) && /70000 non sta in 16 bit.*4464/.test(e), "«Assembla e prova» carica lo stesso, e spiega che resta 4464");
 });
 
+// modalità didattica «una fase alla volta»: esegue il programma dato da 8000 e restituisce i testi delle fasi
+async function fasi(p, byte, regs = {}, istruzioni = 1) {
+  return p.evaluate(async ([byte, regs, istruzioni]) => {
+    const $ = x => document.querySelector(x), s = schedaEmulata, attesa = () => new Promise(si => requestAnimationFrame(() => requestAnimationFrame(si)));
+    if (!$("#didOn").checked) $("#didOn").click();
+    $("#didVel").value = "0"; $("#didVel").dispatchEvent(new Event("change")); s.reset();
+    byte.forEach((b, i) => s.poke(0x8000 + i, b));
+    Object.assign(s.cpu.regs, {pc: 0x8000, sp: 0xFE00, halted: 0}, regs);
+    const testi = [];
+    for (let q = 0, ultimo = "", ist = 0; q < 200 && ist < istruzioni; q++) {
+      $("#didPasso").click(); await attesa();
+      const t = $("#faseBox").innerText; if (t === ultimo) continue; ultimo = t; testi.push(t); if (/Ultima fase/.test(t)) ist++;
+    }
+    return testi;
+  }, [byte, regs, istruzioni]);
+}
+
+prova("didattica: programma cambiato a mano", async () => {
+  const p = await pagina();
+  await p.selectOption("#esSel", "0"); await p.click("#esCarica");
+  const somma = await p.evaluate(() => ESEMPI[0].bin);
+  let t = (await fasi(p, somma)).join("\n");
+  ok(/ld a,\(0x9000\)/.test(t), "programma originale: ld a,(0x9000)");
+  t = (await fasi(p, [0x3A, 0x05, ...somma.slice(2)])).join("\n");
+  ok(/ld a,\(0x9005\)/i.test(t) && !/9000/.test(t), "operando cambiato in 9005: la spiegazione dice 9005 e mai 9000");
+  t = (await fasi(p, [0x3E, 0x07, 0xFF])).join("\n");
+  ok(/ld a,0x07/.test(t) && !/\(byte/.test(t), "3E 07 scritto a mano: «ld a,0x07»");
+});
+
+prova("didattica: spiegazioni giuste per tutte le istruzioni scritte a mano", async () => {
+  const p = await pagina();
+  // [byte, registri, frasi che ci devono essere, frasi false che non ci devono essere]
+  const CASI = [
+    ["ld (ix-3),7", [0xDD, 0x36, 0xFD, 0x07], {ix: 0x9010}, [/ld \(ix-3\),0x07/, /IX − 3, cioè 900D/], [/16 bit/]],
+    ["rlc (iy+2)", [0xFD, 0xCB, 0x02, 0x06], {iy: 0x9000}, [/rlc \(iy\+2\)/, /cioè 9002/, /seconda parte dell'istruzione/], [/16 bit/]],
+    ["push ix", [0xDD, 0xE5], {ix: 0x1234}, [/IX = 1234: è il numero da salvare/], [/spostamento/]],
+    ["sbc a,a con C = 1", [0x9F], {a: 0x12, f: 1}, [/18 − 18 − 1 = −1, sotto zero/], []],
+    ["adc a,0 con A = FF e C = 1", [0xCE, 0x00], {a: 0xFF, f: 1}, [/255 \+ 0 \+ 1 = 256, che non sta in un byte/], []],
+    ["add hl,de oltre FFFF", [0x19], {hl: 0x9000, de: 0x9100}, [/36864 \+ 37120 = 73984, che non sta in 16 bit/], [/= 8448/]],
+    ["add hl,sp", [0x39], {hl: 0x1000}, [/HL \+ SP = 1000 \+ FE00/], []],
+    ["rla con Z = 1", [0x17], {a: 0x12, f: 0x41}, [/Z e S restano com'erano/], [/il risultato è zero/]],
+    ["bit 0,a", [0xCB, 0x47], {a: 0x12, f: 1}, [/il bit 0 è 0/, /C resta com'era: vale 1/], [/riporto/]],
+    ["jp pe,9000", [0xEA, 0x00, 0x90], {f: 4}, [/P\/V = 1, quindi salta/], []],
+    ["ld sp,hl", [0xF9], {hl: 0x9100}, [/il numero da copiare in SP/], [/da sommare/]],
+    ["jr 8002", [0x18, 0x00], {}, [/jr 0x8002/, /di quanto saltare/], []],
+  ];
+  for (const [nome, byte, regs, si, no] of CASI) {
+    const t = (await fasi(p, byte, regs)).join("\n"), manca = si.filter(r => !r.test(t)), falso = no.filter(r => r.test(t));
+    ok(!manca.length && !falso.length, nome + (manca.length ? `: manca ${manca}` : "") + (falso.length ? `: dice il falso, ${falso}` : ""));
+  }
+});
+
 (async () => {
   const srv = http.createServer((q, r) => {
     const f = path.join(__dirname, q.url === "/" ? "index.html" : decodeURIComponent(q.url.split("?")[0]));
