@@ -138,12 +138,12 @@ main{display:flex;flex-direction:column;gap:14px}main>section.info,main>section.
 .civ.cipieno{position:fixed;inset:0;z-index:900;border-radius:0;margin:0;padding:10px 12px;padding-right:calc(min(400px,34vw) + 24px);box-sizing:border-box}
 .civ.cipieno .cipan{flex:1 1 auto;height:auto;max-height:none;aspect-ratio:auto;min-height:0}
 .civ.cipieno .ciaiuto,.civ.cipieno .cilegg{display:none}
-body.conci #ciInfo{position:fixed;z-index:901;top:10px;right:12px;bottom:12px;width:min(400px,34vw);overflow:auto;margin:0;box-sizing:border-box}
+body.conci #ciInfoBox{position:fixed;z-index:901;top:10px;right:12px;bottom:12px;width:min(400px,34vw);overflow:auto;margin:0;box-sizing:border-box}
 body.conci{overflow:hidden}
 @media(max-width:860px){
   .civ.cipieno{padding:max(8px,env(safe-area-inset-top)) 8px calc(38dvh + 16px);height:100dvh;bottom:auto}
   .civ.cipieno .cihead h2{display:none}.civ.cipieno .cihead{justify-content:flex-end}
-  body.conci #ciInfo{top:auto;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));width:auto;max-height:38dvh}
+  body.conci #ciInfoBox{top:auto;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));width:auto;max-height:38dvh}
 }
 .cipan.foglio{background:radial-gradient(ellipse at 50% 30%,#1d2422,#121715);border:1px solid #2a3530}
 .cipan.pcbv{background:radial-gradient(ellipse at 50% 35%,light-dark(#f1f4f6,#26313c),light-dark(#c9d1d8,#0e1318))}
@@ -206,7 +206,7 @@ body.conci{overflow:hidden}
 .ciaiuto{font-size:13px;color:var(--mut);margin:0 4px}
 .cifum{position:absolute;pointer-events:none;background:#17201cee;color:#fff;font:600 13px "Red Hat Text",sans-serif;padding:5px 9px;border-radius:7px;white-space:nowrap;transform:translate(-50%,-140%);z-index:2;display:none}
 .cifum b{font-family:"Red Hat Mono",monospace;color:#ffb3cf;margin-right:6px}
-.ciinfo{min-height:120px}
+.ciinfo[open]{min-height:120px}body.conci #ciInfoBox:not([open]){min-height:0}@media(min-width:861px){body.conci #ciInfoBox:not([open]){bottom:auto}}
 .cititolo{display:flex;gap:12px;align-items:flex-start}
 .ciref{flex:none;font:700 17px "Red Hat Mono",monospace;background:var(--acc);color:#fff;border-radius:8px;padding:4px 10px;min-width:3.2em;text-align:center}
 .cititolo h2{margin:2px 0 2px}
@@ -218,7 +218,7 @@ body.conci{overflow:hidden}
 .ciparole div{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:14px}.ciparole b{display:block;font-family:"Red Hat Display",sans-serif}
 .cinav{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .cinav .vai{display:none}
-.cilista h2{display:flex;justify-content:space-between;align-items:baseline}
+.cilista h2{display:flex;justify-content:space-between;align-items:baseline;flex:1;padding-right:12px}
 .cilista h2 small{font:13px "Red Hat Text",sans-serif;color:var(--mut)}
 .cigruppo{margin:10px 0 0}
 .cigruppo h3{font:700 12px "Red Hat Text",sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 6px}
@@ -394,7 +394,7 @@ body.conpieno{overflow:hidden}
 .fr.solocm .fc{color:var(--mut)}
 .fr.pc{background:light-dark(#fff3b8,#4a4015);border-left-color:#f2711c}
 .fr.sel{box-shadow:inset 0 0 0 1px var(--acc)}
-.fr.lampo{animation:lampo 1.2s}@keyframes lampo{0%,40%{background:#ffe27a}}
+.fr.lampo{animation:lampo 1.2s}@keyframes lampo{0%,40%{background:light-dark(#ffe27a,#6b5a12)}}
 .fwlst .et{color:var(--acc);font-weight:600}.fwlst .cm,.lez .cm{color:var(--mut)}.fwlst .mn{font-weight:700}.fwlst .nu{color:light-dark(#2f6fd6,#6fa4ff)}
 .lab{text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:2px;cursor:pointer;color:inherit}
 .fwdet{grid-column:1/-1;margin:4px 0 8px 22px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;font:15px/1.5 "Red Hat Text",sans-serif;cursor:auto}
@@ -553,7 +553,8 @@ body.conpieno{overflow:hidden}
 .fwuso{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 8px}
 .fwuso[hidden]{display:none}
 .fwuso .testa{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
-.fwuso .testa b{display:block;font-size:15px}.fwuso .testa .pfase{flex:none}
+.fwuso .testa b{display:block;font-size:15px}.fwuso .az{display:flex;gap:8px;flex:none}.fwuso .az .b{white-space:nowrap}#fwUsoQui:not(:disabled){border-color:var(--usop)}
+.lst tr.qui td{background:color-mix(in srgb,var(--usop) 22%,transparent)}.lst tr.qui td:first-child{box-shadow:inset 4px 0 0 var(--usop)}
 .fwuso .legg{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:var(--mut)}
 .fwuso .legg i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;background:var(--uso)}.fwuso .legg i.p{background:var(--usop)}
 .fwuso p{margin:6px 0 0;font-size:14px;line-height:1.45;height:2.9em;overflow-y:auto}
@@ -565,7 +566,7 @@ body.conpieno{overflow:hidden}
 .righello i.uso{background:var(--uso);left:0;right:9px}.righello i.usop{background:var(--usop);left:0;right:5px}
 #hxDump .hb.uso{box-shadow:inset 0 -2px 0 var(--uso)}#hxDump .hb.uso:not(.mod):not(.rif):not(.usop):not(.selz){background:light-dark(#d5f0ec,#12332f)}
 #hxDump .hb.usop{box-shadow:inset 0 -2px 0 var(--usop)}#hxDump .hb.usop:not(.mod):not(.rif):not(.selz){background:var(--usop);color:light-dark(#fff,#0b1420)}
-@media(max-width:860px){.fwuso p{height:4.35em}.fwuso .testa{flex-wrap:wrap}.fwuso .testa .pfase{flex:1 0 100%}.fwpan.pieno .fwuso{padding:4px 8px}.fwpan.pieno .fwuso .legg,.fwpan.pieno .fwuso p{display:none}.fwpan.pieno .fwuso .testa{flex-wrap:nowrap}.fwpan.pieno .fwuso .testa .pfase{flex:none}.fwpan.pieno .fwuso .testa b{font-size:13px}}
+@media(max-width:860px){.fwuso p{height:4.35em}.fwuso .testa{flex-wrap:wrap}.fwuso .az{flex:1 0 100%}.fwuso .az .b{flex:1}.fwpan.pieno .fwuso{padding:4px 8px}.fwpan.pieno .fwuso .legg,.fwpan.pieno .fwuso p{display:none}.fwpan.pieno .fwuso .testa{flex-wrap:nowrap}.fwpan.pieno .fwuso .az{flex:none;gap:6px}.fwpan.pieno .fwuso .az .b{flex:none;padding:0 9px;font-size:13px}.fwpan.pieno .fwuso .testa b{font-size:13px}}
 /* esadecimale a tutta finestra: l'elenco riempie lo spazio, i valori della cella restano sempre visibili (di lato, o sotto sul telefono) */
 #fwHex.pieno .hxwrap{flex:1 1 0;min-height:0;grid-template-columns:minmax(0,1fr) minmax(250px,340px);grid-template-rows:minmax(0,1fr);align-items:stretch}
 #fwHex.pieno .hxdump{contain:none;min-height:0;max-height:none;height:100%;box-sizing:border-box;font-size:14.5px}
@@ -775,6 +776,7 @@ body.conpieno{overflow:hidden}
     <h3>La matematica (e l'informatica)</h3><div id="esMate"></div>
     <h3>In pratica</h3><div id="esPratica"></div>
     <h3>Il programma riga per riga</h3>
+      <div class="row" id="esTorna" hidden><button class="b">◀ Torna al firmware</button></div>
       <div style="overflow-x:auto"><table class="lst"><thead><tr><td>indirizzo</td><td>byte</td><td>istruzione</td><td>cosa fa</td></tr></thead><tbody id="esLst"></tbody></table></div>
     <h3>I segnali sulla scheda</h3><div id="esSegTesto"></div>
     <div class="row"><button class="b p" id="esSegnali">Guarda i segnali nello schema</button><button class="b" id="esFirmware">Guarda il firmware usato</button></div>
@@ -863,7 +865,7 @@ body.conpieno{overflow:hidden}
         <p class="hint fwleg">Tocca una riga per la spiegazione completa. Le <span class="lab">parole sottolineate</span> sono etichette: toccale per andare dove sono definite. A sinistra: pallino = breakpoint, poi indirizzo e byte che finiscono nella EEPROM.</p>
         <p class="hint fwlegmod" id="fwLegSt" hidden><i class="mk"></i> righe che hai cambiato o aggiunto <i class="mk rif"></i> righe uguali all'originale ma con byte diversi (l'indirizzo a cui puntano si è spostato)</p>
         <div class="fwuso" id="fwUso" hidden>
-          <div class="testa"><div><b id="fwUsoTit"></b><span class="legg"><span><i></i>usato dall'esempio</span><span><i class="p"></i>usato nel passo in cui sei</span></span></div><button class="b pfase" id="fwUsoAv" hidden>Prossima fase ▶</button></div>
+          <div class="testa"><div><b id="fwUsoTit"></b><span class="legg"><span><i></i>usato dall'esempio</span><span><i class="p"></i>usato nel passo in cui sei</span></span></div><div class="az"><button class="b" id="fwUsoQui" disabled title="Porta in vista l'istruzione o la parte del monitor del passo in cui sei">Vai al passo</button><button class="b pfase" id="fwUsoAv" hidden>Prossima fase ▶</button></div></div>
           <p id="fwUsoTesto" aria-live="polite"></p>
           <div class="parti" id="fwUsoParti" role="group" aria-label="Parti del monitor usate dall'esempio: tocca per andarci"></div>
         </div>
@@ -1264,14 +1266,14 @@ body.conpieno{overflow:hidden}
       <div class="cipan pcbv" id="ciScheda" tabindex="0" aria-label="Scheda: tocca un componente"></div>
       <p class="ciaiuto">La stessa scheda che vedi nel visualizzatore 3D di KiCad, vista dall'alto. Tocca un pezzo per sapere cos'è.</p>
     </div>
-    <div class="card ciinfo" id="ciInfo" aria-live="polite"></div>
+    <details class="card ciinfo tendina" id="ciInfoBox" open><summary><h2 id="ciInfoTit">Tocca un componente</h2></summary><div id="ciInfo" aria-live="polite"></div></details>
     <div class="card cianal" id="ciAnal" hidden>
       <div class="testanal"><h2>Analizzatore logico: gli ultimi cicli di bus</h2><button class="b pfase" id="ciAnalAv" hidden>Prossima fase ▶</button></div>
       <p class="hint" style="margin:4px 0 0">Come una sonda su ogni linea: il tempo scorre da sinistra a destra, in alto = 1 (5 V), in basso = 0. Ogni colonna è un ciclo di bus dello Z80, con i segnali che arrivano a memorie e porte. Un colpo di clock (T) dura 250 ns.</p>
       <div class="scorre"><svg id="ciAnalSvg" role="img" aria-label="Forme d'onda dei segnali del bus"></svg></div>
       <div class="riga"><button class="b" id="ciAnalFerma">Ferma l'immagine</button><button class="b" id="ciAnalVai" hidden>Fai girare l'emulatore</button><span class="hint" id="ciAnalStato" style="margin:0"></span></div>
     </div>
-    <div class="card cilista"><h2>Tutti i componenti <small id="ciConta"></small></h2><div id="ciLista"></div></div>
+    <details class="card cilista tendina" id="ciListaBox" open><summary><h2>Tutti i componenti <small id="ciConta"></small></h2></summary><div id="ciLista"></div></details>
   </div>
 </section>
 <script src="z80-emulator.js"></script>
@@ -1765,6 +1767,13 @@ function mostraFase(f) { did.fase = f; const k = f.ciclo ? did.cicli.indexOf(f.c
 // l'esempio è fermo a un passo del programma? (se lavora il monitor no: i segnali sono quelli dal vivo)
 const puoAvanzare = () => did.on && !reale() && (did.fasi.length > 0 || !did.servizio && utente(s.cpu.regs.pc) && !s.cpu.regs.halted);   // tocca al programma, anche se non ha ancora eseguito niente
 const fermoAlPasso = () => did.on && !reale() && did.cicli.length > 0 && (did.fasi.length > 0 || !did.servizio && utente(s.cpu.regs.pc));
+// nel programma riga per riga dell'esempio: colora l'istruzione del passo in cui si è fermi
+function segnaRiga() {
+  const e = guida.es, a = !e ? -1 : fermoAlPasso() || did.on && !reale() && did.servizio ? did.pcIstr : puoAvanzare() ? s.cpu.regs.pc : -1;
+  const r = a >= 0 ? rigaListato(a) : null, ok = r && (a !== did.pcIstr || !did.istr || did.istr.endsWith(r[3])), n = ok ? e.righe.indexOf(r) : -1;
+  [...$("esLst").rows].forEach((x, i) => { if (x.classList.contains("qui") !== (i === n)) x.classList.toggle("qui", i === n); });
+}
+setInterval(() => { if ($("esDet").open) segnaRiga(); }, 150);
 // perché un registro è azzurro (letto) o giallo (scritto): una riga per registro, con il motivo
 const VAL = (o, n) => ({A: o.a, F: o.f, B: o.b, C: o.c, D: o.d, E: o.e, H: o.h, L: o.l})[n];
 const CONDIZ = {z: ["Z", 1, "il risultato precedente era zero"], nz: ["Z", 0, "il risultato precedente non era zero"], c: ["C", 1, "c'è stato un riporto o un prestito"], nc: ["C", 0, "non c'è stato riporto"],
@@ -3470,6 +3479,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     if (hex) for (const el of $("hxDump").querySelectorAll(".hb[data-a]")) { const a = +el.dataset.a, x = si && uso.tutto.has(a) ? (P && P.has(a) ? 2 : 1) : 0; el.classList.toggle("uso", x === 1); el.classList.toggle("usop", x === 2); }
     if (!hex) righelloSt();
     if (!si) return;
+    $("fwUsoQui").disabled = uso.pronto !== uso.giro || !(gira || puoAvanzare());
     $("fwUsoTit").textContent = `Firmware usato da «${uso.es.titolo}»`;
     const n = righe.filter(x => x === 2).length, tot = righe.filter(x => x).length, b = P ? P.size : 0;
     const quanto = hex ? `${b} byte in blu` : `${n} righe in blu`;
@@ -3479,16 +3489,25 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
       : !gira ? `In tutto l'esempio usa ${hex ? uso.tutto.size + " byte" : tot + " righe"} del monitor, compresi l'avvio con RUN e il ritorno alla fine. Quando il programma parte, qui vedi anche la parte usata da ogni passo.`
       : did.usa === "serv" ? `${did.istr.trim()}: il programma chiede aiuto al servizio ${usoNome(did.pcIstr)} del monitor (${quanto}).`
       : did.usa === "fine" ? `${did.istr.trim()}: il programma è finito e torna al monitor, che salva i registri e mostra l'indirizzo (${quanto}).`
-      : `${did.istr.trim()}: questa istruzione sta tutta nella RAM, quindi qui il monitor non fa niente.`;
+      : `${did.istr.trim()}: questa istruzione sta tutta nella RAM, quindi qui il monitor non fa niente. «Vai al passo» te la mostra nel programma.`;
     const parti = new Map(); righe.forEach((x, i) => { const nome = M.routine[i]; if (x && nome) { const q = parti.get(nome); if (!q) parti.set(nome, [i, x]); else q[1] = Math.max(q[1], x); } });
     $("fwUsoParti").innerHTML = [...parti].map(([nome, [i, x]]) => `<button data-u="${M.a.righe[i].ind}" class="${x === 2 ? "p" : ""}">${escF(nome)}</button>`).join("");
     if (passo !== US.passo) {   // passo nuovo: porto in vista la parte che usa
       US.passo = passo;
-      if (P && P.size && $("fwSegui").checked) { usoVai(usoInizio(P)); const c = $("fwUsoParti").querySelector(".p"); if (c) $("fwUsoParti").scrollLeft = c.offsetLeft - $("fwUsoParti").offsetLeft - 10; }
+      if (P && P.size && $("fwSegui").checked) { usoPorta(P); }
     }
   }
   $("fwUsoParti").addEventListener("click", e => { const b = e.target.closest("[data-u]"); if (b) usoVai(Number(b.dataset.u)); });
   $("fwUsoAv").addEventListener("click", () => $("didPasso").click());
+  const usoPorta = P => { usoVai(usoInizio(P)); const c = $("fwUsoParti").querySelector(".p"); if (c) $("fwUsoParti").scrollLeft = c.offsetLeft - $("fwUsoParti").offsetLeft - 10; };
+  // «Vai al passo»: la parte blu del monitor, oppure (se l'istruzione sta tutta nella RAM) la riga del programma dell'esempio
+  $("fwUsoQui").addEventListener("click", () => {
+    const P = usoPasso(); if (P && P.size) { usoPorta(P); return; }
+    US.torna = pienoAperto(); if (US.torna) pieno(null);
+    mostraVista("emu"); $("esDet").open = true; $("esTorna").hidden = false; segnaRiga();
+    requestAnimationFrame(() => ($("esLst").querySelector(".qui") || $("esLst")).scrollIntoView({block: "center"}));
+  });
+  $("esTorna").addEventListener("click", () => { $("esTorna").hidden = true; mostraVista("fw"); if (US.torna) pieno(US.torna); else $("fwUso").scrollIntoView({block: "nearest"}); });
   const rigaEl = i => lst.querySelector(`.fr[data-i="${i}"]`);
   // righe uguali fra due testi (sottosequenza comune più lunga): per ogni riga di B, la riga di A che le corrisponde o -1
   function diffRighe(A, B) {
@@ -4575,9 +4594,13 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
       if (c.p) vScheda.mostra(c.p, lento);
     }
   }
+  let infoRidotto = false;
   function info() {
     const box = $("ciInfo"), lista = D[scheda].comp, c = scelto && comp(scelto);
     const f = !c && filo && rete(filo);
+    $("ciInfoTit").textContent = c ? "Il componente scelto" : f ? f.bus ? "Il bus scelto" : NON_LOGICI.has(filo) ? "La pista scelta" : "La linea scelta" : "Tocca un componente";
+    // riquadro ridotto: si apre da solo quando si tocca qualcosa e torna chiuso quando si toglie la selezione
+    if (c || f) $("ciInfoBox").open = true; else $("ciInfoBox").open = !infoRidotto;
     if (f) {
       const pz = f.bus ? null : pinZ80(filo);
       const chip = p => { const cc = comp(p[0]); return `<button data-r="${p[0]}">${p[0]}·${esc(p[1])}${p[2] && p[2] !== p[1] && p[2] !== "~" ? `<span>${esc(p[2].replace(/~\{([^}]*)\}/g, "/$1"))}</span>` : cc ? `<span>${esc(corto(cc))}</span>` : ""}</button>`; };
@@ -4590,7 +4613,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
       return;
     }
     if (!c) {
-      box.innerHTML = `<h2>Tocca un componente</h2><p class="hint" style="margin-top:0">Qui sopra hai lo <b>schema elettrico</b> (il disegno dei collegamenti) e la <b>scheda vera</b> con tutti i pezzi montati. Tocca un componente in uno dei due, oppure sceglilo dall'elenco o cercalo per nome: si illumina in tutti e due i disegni e qui trovi cos'è e cosa fa.</p>
+      box.innerHTML = `<p class="hint" style="margin-top:0">Qui sopra hai lo <b>schema elettrico</b> (il disegno dei collegamenti) e la <b>scheda vera</b> con tutti i pezzi montati. Tocca un componente in uno dei due, oppure sceglilo dall'elenco o cercalo per nome: si illumina in tutti e due i disegni e qui trovi cos'è e cosa fa.</p>
         <h3 style="font:700 13px 'Red Hat Text',sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--acc);margin:14px 0 0">Le parole da sapere</h3>
         <div class="ciparole">
           <div><b>Volt (V)</b>La «spinta» della corrente. La scheda funziona a 5 volt, come un caricatore da telefono.</div>
@@ -4669,7 +4692,8 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     $("ciPassoCicli").addEventListener("click", e => { const b = e.target.closest("button[data-c]"); if (b) { did.nCiclo = +b.dataset.c; aggiornaLivelli(); if (!analFermo) disegnaAnal(); $("ciPassoCicli").querySelector(`[data-c="${b.dataset.c}"]`)?.focus(); } });
     $("ciAnalFerma").addEventListener("click", () => { analFermo = !analFermo; $("ciAnalFerma").textContent = analFermo ? "Riprendi l'immagine" : "Ferma l'immagine"; if (!analFermo) disegnaAnal(); });
     $("ciAnalVai").addEventListener("click", () => { if (typeof did !== "undefined" && did.on) impostaDidattica(false); inPausa = false; $("pausa").textContent = "Pausa"; });
-    $("ciCerca").addEventListener("input", () => { const n = elenco(); const q = $("ciCerca").value.trim(); if (n === 1 && q.length > 1) { const b = $("ciLista").querySelector("button[data-r]"); if (b && b.dataset.r !== scelto) scegli(b.dataset.r); } });
+    $("ciInfoBox").querySelector("summary").addEventListener("click", () => { infoRidotto = $("ciInfoBox").open; });   // il clic arriva prima del cambio
+    $("ciCerca").addEventListener("input", () => { if ($("ciCerca").value.trim()) $("ciListaBox").open = true; const n = elenco(); const q = $("ciCerca").value.trim(); if (n === 1 && q.length > 1) { const b = $("ciLista").querySelector("button[data-r]"); if (b && b.dataset.r !== scelto) scegli(b.dataset.r); } });
     $("ciCerca").addEventListener("keydown", e => { if (e.key === "Enter") { const b = $("ciLista").querySelector("button[data-r]"); if (b) scegli(b.dataset.r); } });
     $("ciLista").addEventListener("click", e => { const b = e.target.closest("button[data-r]"); if (b) scegli(b.dataset.r, {scorri: true}); });
     $("ciInfo").addEventListener("click", e => {
