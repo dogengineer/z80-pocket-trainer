@@ -3294,7 +3294,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   // --- che cosa fa ogni istruzione: nome, spiegazione, flag, esempio
   const FL_TUTTI = "cambiano tutti: Z = 1 se il risultato è 0, C = 1 se c'è stato riporto o prestito, S = 1 se il risultato è «negativo» (bit 7 acceso).";
   const DIZ = {
-    ld:   ["LD = load, «carica»", "Copia un valore in un registro o in una cella di memoria. Il primo operando è dove va, il secondo da dove viene; la sorgente non cambia.", "nessun flag cambia.", "ld a,5        ; A = 5\nld b,a        ; B = A\nld a,(hl)     ; A = cella indicata da HL\nld (0x9000),a ; cella 9000 = A"],
+    ld:   ["LD = load, «carica»", "Copia un valore in un registro o in una cella di memoria. Il primo operando è dove va, il secondo da dove viene; la sorgente non cambia.", "nessun flag cambia, tranne con LD A,I e LD A,R, che aggiornano Z, S e P/V.", "ld a,5        ; A = 5\nld b,a        ; B = A\nld a,(hl)     ; A = cella indicata da HL\nld (0x9000),a ; cella 9000 = A"],
     push: ["PUSH, «spingi sulla pila»", "Mette da parte una coppia di registri (16 bit) sullo stack: SP scende di 2 e i due byte vanno in cima alla pila.", "nessun flag cambia.", "push bc   ; metto da parte BC\n...       ; qui posso usare B e C\npop bc    ; BC torna com'era"],
     pop:  ["POP, «togli dalla pila»", "Riprende i due byte in cima allo stack e li mette nella coppia di registri; SP sale di 2. Si riprende sempre l'ultimo messo.", "nessuno (POP AF rimette anche i flag salvati).", "push hl\npush de\npop de    ; prima l'ultimo messo\npop hl"],
     ex:   ["EX = exchange, «scambia»", "Scambia il contenuto di due registri (o di HL con la cima dello stack).", "nessuno (EX AF,AF' scambia anche i flag con la copia ombra).", "ex de,hl  ; DE prende HL e HL prende DE"],
@@ -3361,8 +3361,11 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     defm: ["DEFM, direttiva", "Scrive i codici ASCII di un testo.", "—", "defm \"CIAO\""],
   };
   DIZ.db = DIZ.defb; DIZ.dw = DIZ.defw; DIZ.ds = DIZ.defs;
-  for (const k of ["ini","inir","ind","indr"]) DIZ[k] = DIZ.in;
-  for (const k of ["outi","otir","outd","otdr"]) DIZ[k] = DIZ.out;
+  for (const k of ["ini","inir","ind","indr","outi","otir","outd","otdr"]) {
+    const entra = k[0] === "i", giu = /d/.test(k), ripete = k.endsWith("r");
+    DIZ[k] = [k.toUpperCase(), (entra ? "Legge un byte dalla porta indicata da C e lo scrive nella cella indicata da HL" : "Prende il byte dalla cella indicata da HL e lo manda alla porta indicata da C") + `, poi HL ${giu ? "torna indietro" : "avanza"} di 1 e toglie 1 da B` + (ripete ? ", e ripete finché B arriva a 0." : "."),
+      ripete ? "alla fine Z = 1, perché B è arrivato a 0." : "Z = 1 se B è arrivato a 0.", `ld hl,0x9000\nld bc,0x0400   ; 4 byte, porta 00\n${k}`];
+  }
 
   // una riga: etichetta, mnemonico, operandi, commento
   function analizzaRiga(t) {
@@ -3805,7 +3808,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     if (byte.length) h += `<p class="dove">indirizzo ${hx(inf.ind, 4)} · byte ${byte.slice(0, 16).map(b => hx(b)).join(" ")}${byte.length > 16 ? " …" : ""} (${byte.length} byte nella EEPROM)</p>`;
     h += racconto(i).map(x => `<p class="racc">${x.html ?? escF(x).replace(/«([^»]+)»/g, (m, n) => n in M.et ? `«<span class="lab" data-l="${escF(n)}">${escF(n)}</span>»` : m)}</p>`).join("");
     if (d) h += `<details class="scheda"><summary>Scheda dell'istruzione ${p.mn.toUpperCase()}: flag ed esempio</summary><p><b>${escF(d[0])}.</b> ${escF(d[1])}</p><p><b>Flag:</b> ${escF(d[2])}</p><p><b>Esempio:</b></p><pre>${escF(d[3])}</pre></details>`;
-    if (istr && byte.length >= 2 && !/^(jr|djnz)$/.test(p.mn) && byte.length <= 4) h += `<p class="hint">Il primo byte (${hx(byte[0])}${[0xCB,0xDD,0xED,0xFD].includes(byte[0]) ? " " + hx(byte[1]) : ""}) dice allo Z80 che cosa fare; ${byte.length > 2 && /\(i[xy]\s*[+-]/i.test(p.args) ? `il terzo (${hx(byte[2])}) è lo spostamento, cioè quanto aggiungere a ${/iy/i.test(p.args) ? "IY" : "IX"}${byte.length < 4 ? "" : byte[1] === 0xCB ? "; il quarto completa l'istruzione" : "; il quarto è il numero da usare"}` : byte.length - ([0xCB,0xDD,0xED,0xFD].includes(byte[0]) ? 2 : 1) === 2 ? "gli ultimi due sono un numero da 16 bit scritto al contrario: prima la metà bassa, poi quella alta" : "il resto è il numero da usare"}.</p>`;
+    if (istr && byte.length >= 2 && !/^(jr|djnz)$/.test(p.mn) && byte.length <= 4) h += `<p class="hint">${[0xCB,0xDD,0xED,0xFD].includes(byte[0]) ? `I primi due byte (${hx(byte[0])} ${hx(byte[1])}) dicono` : `Il primo byte (${hx(byte[0])}) dice`} allo Z80 che cosa fare; ${byte.length === 2 && [0xCB,0xDD,0xED,0xFD].includes(byte[0]) ? "questa istruzione non ha altri numeri" : byte.length > 2 && /\(i[xy]\s*[+-]/i.test(p.args) ? `il terzo (${hx(byte[2])}) è lo spostamento, cioè quanto aggiungere a ${/iy/i.test(p.args) ? "IY" : "IX"}${byte.length < 4 ? "" : byte[1] === 0xCB ? "; il quarto completa l'istruzione" : "; il quarto è il numero da usare"}` : byte.length - ([0xCB,0xDD,0xED,0xFD].includes(byte[0]) ? 2 : 1) === 2 ? "gli ultimi due sono un numero da 16 bit scritto al contrario: prima la metà bassa, poi quella alta" : "il resto è il numero da usare"}.</p>`;
     h += `<div class="row">` + (istr && byte.length ? `<button class="b" data-az="bp">${FW.bpRighe.has(i) ? "Togli il breakpoint" : "● Breakpoint qui"}</button>` : "") +
       `<button class="b" data-az="mod">✎ Modifica questa riga</button><button class="b" data-az="chiudi">Chiudi</button></div></div>`;
     return h;

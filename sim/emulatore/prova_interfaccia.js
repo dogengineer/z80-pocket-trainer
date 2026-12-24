@@ -232,6 +232,17 @@ prova("«CALL tutta insieme» interrotta da un RESET: nessuna fermata dopo", asy
   }
 });
 
+prova("firmware: INI, OTIR e le altre istruzioni di blocco verso le porte", async () => {
+  const p = await pagina();
+  await firmware(p, ["  ini", "  inir", "  ind", "  indr", "  outi", "  otir", "  outd", "  otdr", "  ld a,i"]);
+  for (const [m, dir, ripete] of [["ini", "avanza"], ["inir", "avanza", 1], ["ind", "torna indietro"], ["indr", "torna indietro", 1], ["outi", "avanza"], ["otir", "avanza", 1], ["outd", "torna indietro"], ["otdr", "torna indietro", 1]]) {
+    const t = await spiega(p, "  " + m);
+    ok(new RegExp("HL " + dir).test(t) && /toglie 1 da B/.test(t) && /Z = 1/.test(t) && !/il resto è il numero/.test(t) && !!ripete === /finché B arriva a 0/.test(t), `${m}: B, HL e flag Z spiegati giusti`);
+  }
+  const t = await spiega(p, "  ld a,i");
+  ok(/tranne con LD A,I/.test(t) && !/il resto è il numero/.test(t), "ld a,i: cambia i flag, e i due byte sono solo il codice");
+});
+
 (async () => {
   const srv = http.createServer((q, r) => {
     const f = path.join(__dirname, q.url === "/" ? "index.html" : decodeURIComponent(q.url.split("?")[0]));
