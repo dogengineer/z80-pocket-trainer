@@ -2,8 +2,9 @@
 //  Z80 Pocket Trainer rev. B - programmatore della EEPROM (XIAO ESP32C3)
 // =====================================================================
 //  Cosa fa:
-//    1. crea la rete Wi-Fi "Z80-Trainer" (password "z80trainer") oppure si
-//       collega alla rete di casa, se scrivi nome e password qui sotto;
+//    1. crea la rete Wi-Fi "Z80-Trainer" (password di fabbrica "z80trainer",
+//       si cambia dalla pagina) oppure si collega alla rete di casa, se scrivi
+//       nome e password qui sotto; se quella di casa cade, crea la sua (file rete.h);
 //    2. mostra una pagina su http://192.168.4.1 (o http://z80.local) dove
 //       scegli il file .bin, oppure lo ricevi dal pulsante "Invia alla scheda"
 //       dell'emulatore;
@@ -35,13 +36,14 @@
 #include <WiFi.h>
 #include <WebServer.h>
 #include <ESPmDNS.h>
+#include <Preferences.h>
 #include <SPI.h>
 
 // ---- Wi-Fi: lascia vuoto RETE_CASA per usare solo la rete del trainer ----
 const char *RETE_CASA = "";
 const char *PASSWORD_CASA = "";
 const char *RETE_TRAINER = "Z80-Trainer";
-const char *PASSWORD_TRAINER = "z80trainer";   // almeno 8 caratteri
+const char *PASSWORD_TRAINER = "z80trainer";   // di fabbrica: conviene cambiarla dalla pagina
 
 // ---- piedini del XIAO ESP32C3 (numeri GPIO) ----
 const int P_SCK = 8;    // D8
@@ -277,6 +279,7 @@ String programma() {
   return m;
 }
 
+#include "rete.h"    // Wi-Fi, password e protezioni
 #include "ponte.h"   // collegamento con l'emulatore
 
 // ----------------------------- PAGINA WEB ----------------------------
@@ -294,40 +297,75 @@ h1{font-size:1.3em}button,input{font-size:1em;margin:.3em 0}button{padding:.5em 
 <button id="leggi">Scarica il contenuto attuale</button>
 <p id="info">Nessun file.</p><div id="esito"></div>
 <p id="batt">Batteria: ...</p><button id="spegni">Spegni il trainer</button>
+<div id="pw"><p id="pwStato"></p>
+<input type="password" id="pwNuova" minlength="8" maxlength="63" autocomplete="new-password" placeholder="Nuova password del Wi-Fi" aria-label="Nuova password del Wi-Fi">
+<button id="pwSalva">Cambia password</button></div>
 <script>
 let dati=null,nome='';
 const $=i=>document.getElementById(i);
+// ogni richiesta che cambia qualcosa porta X-Trainer: un altro sito non puo' aggiungerla, e la schedina lo rifiuta
+const manda=(via,corpo)=>fetch(via,{method:'POST',headers:{'X-Trainer':'1'},body:corpo});
 function pronto(d,n){dati=new Uint8Array(d);nome=n;$('info').textContent=n+': '+dati.length+' byte pronti';$('scrivi').disabled=!(dati.length>0&&dati.length<=32768);}
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.arrayBuffer().then(b=>pronto(b,f.name));};
 $('scrivi').onclick=async()=>{$('scrivi').disabled=true;$('esito').textContent='Scrittura in corso...';
  const fd=new FormData();fd.append('bin',new Blob([dati]),nome||'monitor.bin');
- try{const r=await fetch('/scrivi',{method:'POST',body:fd});$('esito').textContent=await r.text();}catch(e){$('esito').textContent='Errore: '+e;}
+ try{const r=await manda('/scrivi',fd);$('esito').textContent=await r.text();}catch(e){$('esito').textContent='Errore: '+e;}
  $('scrivi').disabled=false;
  if(window.opener)window.opener.postMessage({tipo:'esito',testo:$('esito').textContent},'*');};
-$('leggi').onclick=()=>{location.href='/leggi';};
-// dall'emulatore: ricevo il .bin con postMessage
-window.addEventListener('message',e=>{const m=e.data||{};if(m.tipo==='bin'){pronto(m.dati,m.nome||'emulatore.bin');if(m.scrivi)$('scrivi').click();}});
+$('leggi').onclick=async()=>{$('esito').textContent='Lettura in corso...';
+ try{const r=await fetch('/leggi',{headers:{'X-Trainer':'1'}});if(!r.ok){$('esito').textContent=await r.text();return;}
+ const u=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=u;a.download='eeprom.bin';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);$('esito').textContent='Scaricato eeprom.bin (32768 byte).';}catch(e){$('esito').textContent='Errore: '+e;}};
+// dall'emulatore: ricevo il .bin con postMessage. Si scrive solo se premi tu «Scrivi nella EEPROM»
+window.addEventListener('message',e=>{const m=e.data||{};if(!window.opener||e.source!==window.opener||m.tipo!=='bin')return;
+ pronto(m.dati,String(m.nome||'emulatore.bin'));$('info').textContent+=' (mandati da '+e.origin+')';});
 if(window.opener)window.opener.postMessage({tipo:'pronto'},'*');
-if(!location.search.includes('collega'))fetch('/stato').then(r=>r.json()).then(s=>{$('esito').textContent='Ultima operazione: '+s.esito;});
+if(!location.search.includes('collega'))fetch('/stato').then(r=>r.json()).then(s=>{$('esito').textContent='Ultima operazione: '+s.esito;
+ $('pwStato').textContent=s.password?'La rete Z80-Trainer usa la password scelta da te.':'La rete Z80-Trainer usa ancora la password di fabbrica, che chiunque trova nella guida: scegline una tua.';});
+$('pwSalva').onclick=async()=>{const p=$('pwNuova').value;if(!/^[ -~]{8,63}$/.test(p)){$('esito').textContent='La password deve avere da 8 a 63 caratteri, senza accenti.';return;}
+ try{const r=await manda('/password',new URLSearchParams({p}));$('esito').textContent=await r.text();if(r.ok)$('pwNuova').value='';}catch(e){$('esito').textContent='Errore: '+e;}};
 function batt(){fetch('/batteria').then(r=>r.json()).then(b=>{$('batt').textContent=b.mv<2500?'Batteria: non collegata (alimentato da USB)':'Batteria: '+(b.mv/1000).toFixed(2)+' V, circa '+b.pc+'%';});}
 batt();setInterval(batt,15000);
 // collegamento con l'emulatore: questa finestra passa i messaggi tra l'emulatore (postMessage) e la scheda (WebSocket)
 if(location.search.includes('collega')&&window.opener){
- const em=window.opener;for(const e of document.querySelectorAll('body > p, body > input, body > button'))e.hidden=true;
+ const em=window.opener;for(const e of document.querySelectorAll('body > p, body > input, body > button, #pw'))e.hidden=true;
  $('batt').hidden=false;document.querySelector('h1').textContent='Scheda collegata all\u2019emulatore';
  const dillo=x=>{$('esito').textContent=x;};dillo('Mi collego alla scheda...');
  const ws=new WebSocket('ws://'+location.hostname+':81/');
- ws.onopen=()=>{em.postMessage({tipo:'ponte-pronto'},'*');dillo('Collegata. Lascia aperta questa finestra e torna all\u2019emulatore.');};
- ws.onmessage=e=>em.postMessage({tipo:'ponte',t:e.data},'*');
+ // chi ha aperto questa finestra comanda la scheda: l'emulatore pubblico e il tuo computer si', gli altri siti solo se lo permetti
+ const FIDATI=/^(https:\/\/dogengineer\.github\.io|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
+ let chi=null,attesa=[];const passa=t=>{if(ws.readyState===1)ws.send(t);};
+ const permetti=o=>{chi=o;dillo('Collegata. Lascia aperta questa finestra e torna all\u2019emulatore.');attesa.forEach(passa);attesa=[];};
+ ws.onopen=()=>{em.postMessage({tipo:'ponte-pronto'},'*');};
+ ws.onmessage=e=>{if(chi)em.postMessage({tipo:'ponte',t:e.data},chi==='null'?'*':chi);};
  ws.onclose=()=>{em.postMessage({tipo:'ponte-chiuso'},'*');dillo('Collegamento finito.');};
- window.addEventListener('message',e=>{if(e.source===em&&e.data&&e.data.tipo==='ponte'&&ws.readyState===1)ws.send(e.data.t);});
+ window.addEventListener('message',e=>{if(e.source!==em||!e.data||e.data.tipo!=='ponte'||typeof e.data.t!=='string')return;
+  if(chi===e.origin){passa(e.data.t);return;}
+  if(chi||attesa.length>50)return;
+  attesa.push(e.data.t);
+  if(FIDATI.test(e.origin)){permetti(e.origin);return;}
+  if(attesa.length>1)return;
+  dillo('Il sito \u00ab'+(e.origin==='null'?'file sul computer':e.origin)+'\u00bb vuole comandare la scheda. Se non lo hai aperto tu, chiudi questa finestra.');
+  const b=document.createElement('button');b.textContent='Permetti';b.onclick=()=>{b.remove();permetti(e.origin);};document.body.append(b);});
 }
-$('spegni').onclick=()=>{if(confirm('Spegnere il trainer? Per riaccenderlo usa l\'interruttore.'))fetch('/spegni',{method:'POST'}).then(()=>{$('esito').textContent='Spento.';});};
+$('spegni').onclick=()=>{if(confirm('Spegnere il trainer? Per riaccenderlo usa l\'interruttore.'))manda('/spegni').then(()=>{$('esito').textContent='Spento.';});};
 </script></body></html>)HTML";
 
+uint32_t ultimoUso = 0;       // quando qualcuno ha usato la pagina
 uint32_t ricevuti = 0;
 bool troppoGrande = false, occupato = false;
+
+// risponde solo a chi ha scritto l'indirizzo della schedina; «cambia» = la richiesta deve partire dalla sua pagina
+bool permessa(bool cambia) {
+  return hostAmmesso(server.hostHeader().c_str()) && (!cambia || server.header("X-Trainer") == "1");
+}
+bool rifiutata(bool cambia = false) {
+  if (permessa(cambia)) { ultimoUso = millis(); return false; }
+  server.send(403, "text/plain; charset=utf-8", "Richiesta rifiutata: apri http://z80.local o l'indirizzo della schedina, e usa i pulsanti della sua pagina.");
+  return true;
+}
+
 void ricevi() {   // upload a pezzi del file .bin
+  if (!permessa(true)) return;                      // il buffer non si tocca
   HTTPUpload &u = server.upload();
   if (u.status == UPLOAD_FILE_START) { ricevuti = 0; lunghezza = 0; troppoGrande = false; }
   else if (u.status == UPLOAD_FILE_WRITE) {
@@ -341,7 +379,7 @@ void ricevi() {   // upload a pezzi del file .bin
 
 // ----------------------------- BATTERIA E ACCENSIONE ----------------
 const uint32_t WIFI_ACCESO_MS = 10UL * 60 * 1000;   // poi il Wi-Fi si spegne
-uint32_t ultimoUso = 0, ultimoTocco = 0;
+uint32_t ultimoTocco = 0;
 bool wifiAcceso = true;
 
 void tocca(uint16_t ms) { digitalWrite(P_KEY, HIGH); delay(ms); digitalWrite(P_KEY, LOW); }
@@ -367,41 +405,36 @@ void setup() {
   mcpScrivi(P_CS_CTL, IOCON, 0x00);
   tuttoIngresso();                                    // all'avvio non tocco il bus
 
-  bool casa = false;
-  if (strlen(RETE_CASA) > 0) {
-    WiFi.mode(WIFI_STA);
-    WiFi.begin(RETE_CASA, PASSWORD_CASA);
-    for (int i = 0; i < 30 && WiFi.status() != WL_CONNECTED; i++) delay(500);
-    casa = WiFi.status() == WL_CONNECTED;
-  }
-  if (!casa) {
-    WiFi.mode(WIFI_AP);
-    WiFi.softAP(RETE_TRAINER, PASSWORD_TRAINER);
-  }
-  MDNS.begin("z80");
+  reteInizio();
   Serial.printf("Programmatore pronto su http://%s (o http://z80.local)\n",
-                (casa ? WiFi.localIP() : WiFi.softAPIP()).toString().c_str());
+                (rete == IN_CASA ? WiFi.localIP() : WiFi.softAPIP()).toString().c_str());
 
-  server.on("/", HTTP_GET, [] { ultimoUso = millis(); server.send_P(200, "text/html", PAGINA_HTML); });
-  server.on("/batteria", HTTP_GET, [] { ultimoUso = millis();
+  static const char *INTESTAZIONI[] = {"X-Trainer"};
+  server.collectHeaders(INTESTAZIONI, 1);
+  server.on("/", HTTP_GET, [] { if (rifiutata()) return; server.send_P(200, "text/html", PAGINA_HTML); });
+  server.on("/batteria", HTTP_GET, [] { if (rifiutata()) return;
     uint32_t mv = batteriaMv();
     server.send(200, "application/json", "{\"mv\":" + String(mv) + ",\"pc\":" + String(batteriaPercento(mv)) + "}");
   });
-  server.on("/spegni", HTTP_POST, [] { ultimoUso = millis();               // doppio tocco breve su KEY = l'IP5306 spegne l'uscita
+  server.on("/spegni", HTTP_POST, [] { if (rifiutata(true)) return;               // doppio tocco breve su KEY = l'IP5306 spegne l'uscita
     server.send(200, "text/plain", "spengo");
     delay(200);
     tocca(100); delay(300); tocca(100);
   });
-  server.on("/stato", HTTP_GET, [] { ultimoUso = millis();
-    server.send(200, "application/json", "{\"esito\":\"" + ultimoEsito + "\",\"byte\":" + String(lunghezza) + "}");
+  server.on("/stato", HTTP_GET, [] { if (rifiutata()) return;
+    server.send(200, "application/json", "{\"esito\":\"" + ultimoEsito + "\",\"byte\":" + String(lunghezza) + ",\"password\":" + (passwordCambiata ? "true" : "false") + "}");
   });
-  server.on("/scrivi", HTTP_POST, [] { ultimoUso = millis();
+  server.on("/password", HTTP_POST, [] { if (rifiutata(true)) return;
+    bool ok = salvaPassword(server.arg("p").c_str());
+    server.send(ok ? 200 : 400, "text/plain; charset=utf-8", ok ? "Password salvata: vale dalla prossima accensione." : "Password non valida: da 8 a 63 caratteri, senza accenti.");
+  });
+  server.on("/scrivi", HTTP_POST, [] { if (rifiutata(true)) return;
     if (troppoGrande) ultimoEsito = "file troppo grande: la EEPROM contiene al massimo 32768 byte";
     else if (occupato) ultimoEsito = "c'e' gia' una scrittura in corso";
     else { occupato = true; ultimoEsito = programma(); occupato = false; }
     server.send(ultimoEsito.startsWith("ok") ? 200 : 500, "text/plain", ultimoEsito);
   }, ricevi);
-  server.on("/leggi", HTTP_GET, [] { ultimoUso = millis();
+  server.on("/leggi", HTTP_GET, [] { if (rifiutata(true)) return;   // ferma lo Z80 per un attimo
     if (occupato || !prendiBus()) { server.send(500, "text/plain", "lo Z80 non lascia il bus (o c'e' una scrittura in corso)"); return; }
     datiUscita(false);
     for (uint32_t p = 0; p < DIM_EEPROM; p += PAGINA) leggiBlocco(p, p + PAGINA, buf + p);
@@ -416,10 +449,13 @@ void setup() {
 
 void loop() {
   uint32_t ora = millis();
+  ascoltaSeriale();
   if (wifiAcceso) {
     server.handleClient();
-    if (ponteGiro()) ultimoUso = ora;                 // emulatore collegato: il Wi-Fi resta acceso
-    if (WiFi.getMode() == WIFI_AP && WiFi.softAPgetStationNum() > 0) ultimoUso = ora;   // un telefono e' collegato
+    bool emulatore = ponteGiro();
+    if (emulatore) ultimoUso = ora;                   // emulatore collegato: il Wi-Fi resta acceso
+    if (rete == NEL_TRAINER && WiFi.softAPgetStationNum() > 0) ultimoUso = ora;   // un telefono e' collegato
+    if (reteGiro(emulatore || occupato)) ultimoUso = millis();   // rete cambiata: 10 minuti per ritrovare la scheda
     // millis() va riletto qui: handleClient() puo' aver messo in ultimoUso un tempo piu' recente di «ora»,
     // e la differenza senza segno diventerebbe enorme, spegnendo subito il Wi-Fi
     if (millis() - ultimoUso > WIFI_ACCESO_MS && !occupato) {   // nessuno usa la pagina: Wi-Fi spento

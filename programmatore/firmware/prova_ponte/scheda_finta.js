@@ -44,6 +44,20 @@ async function prova() {
   let falliti = 0; const ok = (c, t) => { console.log(`  ${c ? "OK  " : "NO  "} ${t}`); if (!c) falliti++; };
   const apri = origine => new Promise(si => { const w = new WebSocket(`ws://127.0.0.1:${WS}/`, {headers: {Origin: origine}}); w.onopen = () => si(w); w.onerror = () => si(null); });
   ok(await apri("https://un-altro-sito.it") === null, "un altro sito non riesce a collegarsi");
+  // le protezioni della pagina: solo l'indirizzo della schedina, e per i comandi solo la sua pagina
+  const chiama = (via, metodo, intestazioni = {}, corpo = "") => new Promise(si => {
+    const q = http.request({host: "127.0.0.1", port: 8080, path: via, method: metodo, headers: {"Content-Length": Buffer.byteLength(corpo), ...intestazioni}}, r => {
+      let t = ""; r.on("data", d => { t += d; }); r.on("end", () => si([r.statusCode, t])); });
+    q.on("error", () => si([0, ""])); q.end(corpo);
+  });
+  const mia = {"X-Trainer": "1"};
+  ok((await chiama("/", "GET"))[0] === 200, "la pagina si apre");
+  ok((await chiama("/", "GET", {Host: "un-altro-sito.it"}))[0] === 403 && (await chiama("/stato", "GET", {Host: "127.0.0.1.un-altro-sito.it"}))[0] === 403, "con il nome di un altro sito no");
+  ok((await chiama("/stato", "GET", {Host: "z80.local"}))[0] === 200, "http://z80.local va bene");
+  for (const [via, m] of [["/scrivi", "POST"], ["/spegni", "POST"], ["/password", "POST"], ["/leggi", "GET"]]) ok((await chiama(via, m, {}, "p=qualcosa1"))[0] === 403, `${via} da un altro sito: rifiutato`);
+  ok((await chiama("/spegni", "POST", mia))[0] === 200, "/spegni dalla pagina: accettato");
+  ok((await chiama("/password", "POST", mia, "p=corta"))[0] === 400 && JSON.parse((await chiama("/stato", "GET"))[1]).password === false, "password troppo corta: rifiutata");
+  ok((await chiama("/password", "POST", mia, "p=lamiapassword"))[0] === 200 && JSON.parse((await chiama("/stato", "GET"))[1]).password === true, "password nuova: salvata");
   const ws = await apri("http://127.0.0.1:8080"); ok(!!ws, "stretta di mano del WebSocket");
   const s = new Scheda(Z80Lib); s.caricaEeprom(MON); s.accendi(1);
   let passi = false; const visti = [], avvisi = [], righe = [];

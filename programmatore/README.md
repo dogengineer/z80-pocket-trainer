@@ -151,8 +151,8 @@ Il programma è in `firmware/programmatore_eeprom/` (Arduino).
 4. Facoltativo: in cima al file scrivi nome e password del Wi-Fi di casa (`RETE_CASA`, `PASSWORD_CASA`).
    Senza, l'ESP32 crea una rete sua.
 
-Il programma è stato compilato con il core esp32 2.0.9 (57% della memoria). Le versioni 3.x dovrebbero
-andare uguale; se dà errori, nel Gestore schede scegli una 2.0.x.
+Il programma si compila sia con il core esp32 2.0.17 sia con il 3.3.13; se una versione più nuova dà errori,
+nel Gestore schede scegli una di queste.
 
 ### Come scrive (e perché è sicuro)
 
@@ -170,20 +170,33 @@ andare uguale; se dà errori, nel Gestore schede scegli una 2.0.x.
 
 In `firmware/prova_simulata/` c'è una prova che fa girare il firmware su PC con MCP23S17, AT28C256 e Z80
 simulati (scrittura di 4 KB e 32 KB, file di lunghezza dispari, EEPROM con SDP attiva, filo WP tagliato,
-RESET premuto). Da terminale, in quella cartella: `sh prova.sh` (serve g++).
+RESET premuto), poi la rete di casa che va e viene, la password e gli indirizzi ammessi. Da terminale, in quella cartella: `sh prova.sh` (serve g++).
 
 ## Come si usa
 
-- **Senza Wi-Fi di casa**: collegati alla rete **Z80-Trainer** (password `z80trainer`) e apri
-  `http://192.168.4.1`.
-- **Con il Wi-Fi di casa**: apri `http://z80.local` (o l'indirizzo che il router ha dato all'ESP32).
+- **Senza Wi-Fi di casa**: collegati alla rete **Z80-Trainer** (password di fabbrica `z80trainer`) e apri
+  `http://192.168.4.1`. La prima volta, in fondo alla pagina, scegli una password tua: vale dalla prossima
+  accensione.
+- **Con il Wi-Fi di casa**: apri `http://z80.local` (o l'indirizzo che il router ha dato all'ESP32). Se la rete
+  di casa cade per più di 20 secondi l'ESP32 crea la rete Z80-Trainer; poi, se nessuno la usa, ogni 2 minuti
+  cerca di nuovo quella di casa e ci rientra da solo.
 
 Dalla pagina puoi caricare un `.bin` (al massimo 32 KB) e scriverlo, oppure scaricare il contenuto attuale
 della EEPROM. Dall'emulatore: scrivi l'indirizzo nella casella accanto a «Invia alla scheda» e premi il
-pulsante; si apre la pagina dell'ESP32 e il programma parte da solo.
+pulsante; si apre la pagina dell'ESP32 con il file già pronto e lì premi «Scrivi nella EEPROM».
 
 Perché si apre una finestra: l'emulatore sta su https e il browser non lascia una pagina https parlare
 direttamente con un indirizzo http di casa. La pagina dell'ESP32 riceve il file dall'emulatore e lo scrive.
+
+### Protezioni
+
+- **Password dimenticata:** collega il cavo USB-C allo XIAO, apri il monitor seriale di Arduino (115200 baud, fine
+  riga «A capo»), scrivi `password` e premi Invio. Torna quella di fabbrica.
+- **Altri siti:** un sito aperto nel browser non può scrivere la EEPROM, leggerla, spegnere il trainer o cambiare la
+  password. L'ESP32 accetta questi comandi solo dalla sua pagina, e la scrittura parte solo se premi tu il pulsante.
+- **Collegamento con l'emulatore:** l'emulatore pubblicato e quello aperto dal tuo computer (`localhost`) si collegano
+  subito. Per ogni altro indirizzo la finestrella chiede prima il permesso.
+- Chi è collegato alla stessa rete Wi-Fi può comunque aprire la pagina: per questo conviene cambiare la password.
 
 ## Collegamento con l'emulatore
 
@@ -209,5 +222,5 @@ passo finché la spiegazione è finita, confronto di registri e RAM. Istruzioni,
 | `gerber_JLCPCB_programmatore.zip` | Gerber e forature per JLCPCB |
 | `schema_programmatore.pdf` | schema in PDF (con i fili, diviso in blocchi) |
 | `jlcpcb_pcba/` | BOM e CPL per far montare a JLCPCB le parti SMD (rigenerali con `genera_bom_cpl.py`) |
-| `firmware/` | programma Arduino per l'ESP32 (`ponte.h` è il collegamento con l'emulatore) e le prove al computer |
+| `firmware/` | programma Arduino per l'ESP32 (`ponte.h` è il collegamento con l'emulatore, `rete.h` il Wi-Fi e le protezioni) e le prove al computer |
 | `COLLEGAMENTO.md` | come collegare la scheda vera all'emulatore |

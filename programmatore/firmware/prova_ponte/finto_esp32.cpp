@@ -52,7 +52,7 @@ void analogSetPinAttenuation(int, int) {}
 struct SPISettings { SPISettings(int, int, int) {} };
 uint8_t spiXfer(uint8_t);
 struct { void begin(int, int, int, int) {} void beginTransaction(SPISettings) {} uint8_t transfer(uint8_t v) { return spiXfer(v); } } SPI;
-struct { void begin(int) {} void println(const char *) {} template <class... A> void printf(A...) {} } Serial;
+struct { int available() { return 0; } int read() { return -1; } void begin(int) {} void println(const char *) {} template <class... A> void printf(A...) {} } Serial;
 // ---------------- Wi-Fi: porte vere del computer ----------------
 struct WiFiClient {
   int fd = -1;
@@ -81,12 +81,22 @@ struct WiFiServer {
 const int HTTP_GET = 1, HTTP_POST = 2, UPLOAD_FILE_START = 0, UPLOAD_FILE_WRITE = 1, UPLOAD_FILE_END = 2, UPLOAD_FILE_ABORTED = 3;
 struct HTTPUpload { int status; size_t currentSize; uint8_t buf[1]; };
 struct WebServer {   // solo quello che serve per aprire la pagina
-  WiFiServer s; WiFiClient c; std::map<std::string, std::function<void()>> pagine; HTTPUpload up{};
+  WiFiServer s; WiFiClient c; std::map<std::string, std::function<void()>> pagine; HTTPUpload up{}; std::string testa, corpo;
   WebServer(int p) : s(p) {}
   template <class F> void on(const char *p, int, F f) { pagine[p] = f; }
   template <class F, class G> void on(const char *p, int, F f, G) { pagine[p] = f; }
   HTTPUpload &upload() { return up; }
   void begin() { s.begin(); } void stop() { s.stop(); }
+  void collectHeaders(const char **, int) {}
+  String header(const char *nome) {           // un'intestazione della richiesta, "" se non c'e'
+    for (size_t i = testa.find("\r\n"); i != std::string::npos; i = testa.find("\r\n", i + 2)) {
+      size_t n = strlen(nome); if (strncasecmp(testa.c_str() + i + 2, nome, n) || testa[i + 2 + n] != ':') continue;
+      size_t a = testa.find_first_not_of(' ', i + 3 + n); return String(testa.substr(a, testa.find("\r\n", a) - a));
+    }
+    return String();
+  }
+  String hostHeader() { return header("Host"); }
+  String arg(const char *nome) { std::string k = std::string(nome) + "="; return corpo.rfind(k, 0) == 0 ? String(corpo.substr(k.size())) : String(); }
   void sendHeader(const char *, const char *) {}
   void send(int st, const char *tipo, const std::string &t) { send_P(st, tipo, t.data(), t.size()); }
   void send_P(int st, const char *tipo, const char *t) { send_P(st, tipo, t, strlen(t)); }
@@ -98,13 +108,23 @@ struct WebServer {   // solo quello che serve per aprire la pagina
     c = s.available(); if (!c) return;
     pollfd p{c.fd, POLLIN, 0}; if (poll(&p, 1, 200) <= 0) { c.stop(); return; }
     char b[4096]; int n = recv(c.fd, b, sizeof b - 1, 0); b[n > 0 ? n : 0] = 0;
+    testa = b; size_t fineTesta = testa.find("\r\n\r\n"); corpo = fineTesta == std::string::npos ? "" : testa.substr(fineTesta + 4);
+    if (fineTesta != std::string::npos) testa.resize(fineTesta + 2);
+    size_t manca = atoi(header("Content-Length").c_str());
+    while (corpo.size() < manca && poll(&p, 1, 200) > 0 && (n = recv(c.fd, b, sizeof b - 1, 0)) > 0) corpo.append(b, n);
+    strcpy(b, testa.substr(0, 200).c_str());
     char *u = strchr(b, ' '); std::string via = u ? std::string(u + 1, strcspn(u + 1, " ?")) : "";
     auto f = pagine.find(via); if (f != pagine.end()) f->second(); else send(404, "text/plain", "?");
     shutdown(c.fd, SHUT_WR); c.stop();
   }
 };
 struct IPAddress { String toString() { return "127.0.0.1"; } };
-const int WIFI_STA = 1, WIFI_AP = 2, WIFI_OFF = 0, WL_CONNECTED = 3;
+struct Preferences {   // la memoria dell'ESP32 che resta anche da spento
+  std::map<std::string, std::string> v; void begin(const char *, bool) {} void end() {} void remove(const char *k) { v.erase(k); }
+  size_t getString(const char *k, char *p, size_t n) { if (!v.count(k)) return 0; snprintf(p, n, "%s", v[k].c_str()); return v[k].size() + 1; }
+  size_t putString(const char *k, const char *p) { v[k] = p; return strlen(p); }
+};
+const int WIFI_STA = 1, WIFI_AP = 2, WIFI_AP_STA = 3, WIFI_OFF = 0, WL_CONNECTED = 3;
 struct { int m = 0; void mode(int x) { m = x; } int getMode() { return m; } void begin(const char *, const char *) {} int status() { return 0; } void softAP(const char *, const char *) {}
   int softAPgetStationNum() { return 1; } void softAPdisconnect(bool) {} void disconnect(bool) {} IPAddress localIP() { return {}; } IPAddress softAPIP() { return {}; } } WiFi;
 struct { void begin(const char *) {} void end() {} } MDNS;

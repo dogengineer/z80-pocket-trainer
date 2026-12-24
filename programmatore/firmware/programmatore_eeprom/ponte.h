@@ -123,6 +123,7 @@ bool wsStretta() {                           // risponde alla richiesta del brow
   if (!wsRiga("sec-websocket-key", chiave, sizeof chiave) || strlen(chiave) > 30) return false;
   // solo la pagina di questa schedina puo' collegarsi: un altro sito aperto nel browser no
   if (!wsRiga("origin", origine, sizeof origine) || !wsRiga("host", host, sizeof host)) return false;
+  if (!hostAmmesso(host)) return false;        // nome di un altro sito fatto puntare qui
   host[strcspn(host, ":")] = 0;
   if (strncmp(origine, "http://", 7) != 0) return false;
   origine[7 + strcspn(origine + 7, ":/")] = 0;
