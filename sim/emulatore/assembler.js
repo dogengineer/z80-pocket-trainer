@@ -20,7 +20,7 @@
       if (ch === "," && liv === 0) { out.push(cur.trim()); cur = ""; continue; }
       cur += ch;
     }
-    if (cur.trim() !== "") out.push(cur.trim());
+    if (cur.trim() !== "" || out.length) out.push(cur.trim());
     return out;
   }
   // toglie il commento senza toccare un ; dentro le virgolette
@@ -145,8 +145,7 @@
         if ((m = /^\s*([A-Za-z_.][A-Za-z0-9_.]*):/.exec(r))) { et = m[1]; r = r.slice(m[0].length); }
         const corpo = r.trim();
         const inizio = pc;
-        const [mn0, ...resto] = corpo.split(/\s+/);
-        const mn = (mn0 || "").toLowerCase(), args = resto.join(" ");
+        const mn0 = corpo.split(/\s+/, 1)[0], mn = mn0.toLowerCase(), args = corpo.slice(mn0.length).trim();   // gli spazi dentro le virgolette restano come sono
         if (et && passo === 1 && mn !== "equ") { if (et in simboli) err(`l'etichetta «${et}» è già usata`); simboli[et] = pc; }
         if (!corpo) { if (passo === 2) info[n] = {ind: inizio, byte: []}; return; }
         try {
@@ -159,7 +158,7 @@
           } else if (mn === "org") { pc = valuta(args, simboli, pc) & 0xFFFF; }
           else if (mn === "defb" || mn === "db" || mn === "defm") {
             for (const a of dividi(args)) {
-              if (/^["'].*["']$/.test(a) && a.length > 3) { for (const ch of a.slice(1, -1)) byte.push(ch.charCodeAt(0) & 0xFF); continue; }
+              if (a.length > 3 && "\"'".includes(a[0]) && a.indexOf(a[0], 1) === a.length - 1) { for (const ch of a.slice(1, -1)) byte.push(ch.charCodeAt(0) & 0xFF); continue; }
               const v = valuta(a, simboli, pc, passo === 1 ? [] : null);
               if (passo === 2 && (v < -128 || v > 255)) throw `${nomina(a, v)} non sta in un byte (0-255)`;
               byte.push(v & 0xFF);
