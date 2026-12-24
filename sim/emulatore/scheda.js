@@ -151,6 +151,7 @@
       this.outEseguiti = 0;
       this.inEseguiti = 0;
       this.tStateCount = 0;
+      this.avanzo = 0;
     }
 
     // un byte della memoria come si vede sul bus, guasti compresi (senza contare un ciclo di bus)
@@ -212,10 +213,12 @@
     get haltAcceso() { return !!this.cpu.regs.halted; }
     get secondi() { return this.tStateCount / CLOCK_HZ; }
 
-    // Esegue per un certo tempo (in secondi di "tempo scheda")
-    esegui(secondi) {
-      const fine = this.tStateCount + Math.round(secondi * CLOCK_HZ);
-      while (this.tStateCount < fine) this.cpu.step();
+    // Esegue per un certo tempo (in secondi di "tempo scheda"). Un'istruzione non si ferma a meta': i cicli fatti in piu'
+    // (avanzo) si tolgono dal giro dopo, se no a velocita' 1/1000, con 67 cicli per giro, il tempo corre troppo
+    esegui(secondi, fermo = () => false) {
+      const fine = this.tStateCount + secondi * CLOCK_HZ - this.avanzo;
+      while (this.tStateCount < fine && !fermo()) this.cpu.step();
+      this.avanzo = Math.max(0, this.tStateCount - fine);
     }
 
     // Testo del display, con le lettere che i segmenti formano

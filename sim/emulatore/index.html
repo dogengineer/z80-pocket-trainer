@@ -2046,7 +2046,8 @@ function avanzaFasi(ora) {
   if (!did.fase || (int === 0 ? did.mano > 0 : ora - did.ultimo >= int)) { did.mano = 0; did.ultimo = ora; mostraFase(did.fasi.shift()); }
 }
 function eseguiDidattico(secondi) {
-  const fine = s.tStateCount + Math.round(secondi * CLOCK_HZ), ora = performance.now();
+  const fine = s.tStateCount + secondi * CLOCK_HZ - s.avanzo, ora = performance.now();
+  s.avanzo = 0;                                   // se si esce prima, fermi ad aspettare, non resta niente da togliere
   while (s.tStateCount < fine) {
     if (did.fasi.length || inPausa) return;       // si aspetta che tutte le fasi siano state mostrate
     if (did.daFare) { const f = did.daFare; did.daFare = null; if (f.fine) { did.cicli = []; did.usa = null; lega.fine(); } else if (f.halt) lega.halt(); else lega.passo(f); }
@@ -2069,6 +2070,7 @@ function eseguiDidattico(secondi) {
     }
     s.cpu.step();
   }
+  s.avanzo = Math.max(0, s.tStateCount - fine);
 }
 const reale = () => $("didVel").value === "reale";
 // passando alla velocità reale (o tornando indietro) si buttano le fasi a metà e si riparte dai registri veri
@@ -3808,7 +3810,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     FW.fermoA = null;
     return passoPrima();
   };
-  s.esegui = sec => { const fine = s.tStateCount + Math.round(sec * CLOCK_HZ); while (s.tStateCount < fine && !inPausa) s.cpu.step(); };
+  { const esegui = s.esegui.bind(s); s.esegui = sec => esegui(sec, () => inPausa); }
   // ripartendo dalla pausa non ci si ferma subito sullo stesso breakpoint
   $("pausa").addEventListener("click", () => { if (!inPausa) { FW.fermoA = s.cpu.regs.pc; FW.motivo = ""; } });
   $("fwPausa").addEventListener("click", () => $("pausa").click());

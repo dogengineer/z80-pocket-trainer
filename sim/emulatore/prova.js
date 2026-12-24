@@ -361,5 +361,13 @@ console.log("\nProva 11: un passo seguito subito da «non piu' a passi» non blo
   }
 }
 
+console.log("\nProva 12: tempo giusto anche a velocita' ridotta (60 giri al secondo)");
+for (const v of [1, 0.1, 0.001]) {
+  const s = new Scheda(Z80Lib); s.caricaEeprom(fs.readFileSync(path.join(QUI, "../firmware/monitor.bin"))); s.accendi(7);
+  for (let i = 0; i < 1200; i++) s.esegui(v / 60);
+  const attesi = 20 * v * 4e6;
+  verifica(Math.abs(s.tStateCount - attesi) < 30, `velocita' ${v}: ${s.tStateCount} cicli in 20 s (attesi ${Math.round(attesi)})`);
+}
+
 console.log(falliti ? `\n${falliti} verifiche NON riuscite` : "\nTutte le verifiche riuscite.");
 process.exit(falliti ? 1 : 0);

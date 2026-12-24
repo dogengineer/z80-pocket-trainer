@@ -44,6 +44,20 @@ prova("tasto della tastiera del PC rilasciato in un campo", async () => {
   ok(await premuti(p) === "", "Invio rilasciato altrove: il tasto si alza");
 });
 
+prova("velocita' ridotta: cicli giusti nel ciclo principale", async () => {
+  for (const didattica of [false, true]) {
+    // l'orologio dei fotogrammi lo dà la prova: 60 al secondo esatti
+    const p = await pagina({prima: () => { const veri = window.requestAnimationFrame.bind(window), coda = []; let t = null;
+      window.requestAnimationFrame = f => (t === null ? veri(f) : coda.push(f)); window.fotogrammi = n => { if (t === null) t = performance.now(); for (; n--;) { t += 1000 / 60; for (const f of coda.splice(0)) f(t); } }; }});
+    const d = await p.evaluate(async didattica => {
+      document.querySelector("#vel").value = "0.001"; if (didattica) document.querySelector("#didOn").click();
+      fotogrammi(1); await new Promise(si => setTimeout(si, 100)); fotogrammi(5);
+      const a = schedaEmulata.tStateCount; fotogrammi(1200); return schedaEmulata.tStateCount - a;
+    }, didattica);
+    ok(Math.abs(d - 80000) < 60, `${didattica ? "modalità didattica, monitor al lavoro" : "senza modalità didattica"}: ${d} cicli in 20 s (attesi 80000)`);
+  }
+});
+
 (async () => {
   const srv = http.createServer((q, r) => {
     const f = path.join(__dirname, q.url === "/" ? "index.html" : decodeURIComponent(q.url.split("?")[0]));
