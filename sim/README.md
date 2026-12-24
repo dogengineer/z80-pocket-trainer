@@ -7,7 +7,8 @@ averlo ancora in mano. Nessuno di questi file serve a JLCPCB: sono solo per noi.
 |---|---|---|
 | `verifica_netlist.py` | Legge la netlist dallo schema e controlla, chip per chip, che ogni piedino vada al segnale giusto; ricava la mappa di memoria e I/O, la tastiera e il display | Python 3 e KiCad 9 (usa `kicad-cli`) |
 | `emulatore/index.html` | La scheda emulata: display, tasti, LED HALT, registri, memoria | Solo un browser (doppio clic sul file) |
-| `emulatore/prova.js` | Prove automatiche dell'emulatore e degli esempi (più di 70 verifiche) | Node.js 18 o più |
+| `emulatore/prova.js` | Prove automatiche dell'emulatore e degli esempi (più di 130 verifiche) | Node.js 18 o più |
+| `emulatore/prova_interfaccia.js` | Prove automatiche dell'interfaccia in un browser vero | Node.js e Playwright con Chromium |
 | `firmware/monitor.asm` | Firmware monitor: guardi e scrivi la memoria, vedi i registri, esegui i programmi un'istruzione alla volta | `z80asm` per riassemblarlo |
 | `firmware/test_scheda.asm` | Firmware di collaudo: prova la RAM, scrive sul display, legge i tasti. Va bene anche sulla scheda vera | `z80asm` per riassemblarlo |
 | `esempi/` | Sette programmi spiegati passo passo (somma, sottrazione, moltiplicazione, divisione, contatore, tasti, scritta) | `z80asm` per riassemblarli |

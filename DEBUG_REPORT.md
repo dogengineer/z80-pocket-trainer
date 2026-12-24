@@ -1,0 +1,194 @@
+# Debug dell'emulatore
+
+Partenza: `a0531fc`. Le righe `file:riga` si riferiscono a quella versione.
+
+## 1. Sintesi
+
+Trovati e corretti 24 bug: 2 critici, 12 alti, 8 medi, 2 bassi. Cinque erano già noti.
+I più seri: un commento nel sorgente poteva eseguire codice nella pagina, e un dato salvato rovinato fermava l'emulatore.
+Molti altri insegnavano una cosa falsa: flag, stack, istruzioni con IX e IY, byte prodotti dall'assemblatore.
+Ogni correzione ha una prova che prima falliva e adesso passa: 134 verifiche in `prova.js`, 76 in `prova_interfaccia.js`.
+Restano 5 osservazioni minori non corrette (sezione 2) e alcune cose non verificate (sezione 5).
+
+## 2. Tabella
+
+| ID | Gravità | Area | Titolo | Stato |
+|---|---|---|---|---|
+| B01 | Critica | Sicurezza | Un commento con HTML nel sorgente viene eseguito nella pagina | corretto |
+| B02 | Critica | Dati salvati | Un esempio salvato non valido ferma l'emulatore; a memoria piena il codice si perde senza avviso | corretto |
+| B03 | Alta | Tempo | Velocità ridotta: a 1/1000 il 15% di cicli in più (già noto) | corretto |
+| B04 | Alta | Assemblatore | `dw 70000` tagliato senza avviso (già noto) | corretto |
+| B05 | Alta | Assemblatore | Spazi doppi tra virgolette persi; virgola in fondo accettata | corretto |
+| B06 | Alta | Assemblatore | La divisione per zero dà 00 invece di un errore | corretto |
+| B07 | Alta | Assemblatore | Nomi definiti più in basso sbagliati in `equ`, `defs`, `bit` | corretto |
+| B08 | Alta | CPU | Il registro R conta anche sul bit 7 | corretto |
+| B09 | Alta | Didattica | Programmi scritti o cambiati a mano spiegati male | corretto |
+| B10 | Alta | Didattica | Flag, riporti e salti `jp pe`/`jp po` spiegati male | corretto |
+| B11 | Alta | Didattica | PUSH spiegato come una CALL; un FF scritto dall'utente preso per un breakpoint | corretto |
+| B12 | Alta | Firmware | Spiegazioni sbagliate per `and a,n`, `jp m`, IX+d, `cpd`, testi in `defb` | corretto |
+| B13 | Alta | Firmware | INI, OTIR e simili spiegate come IN e OUT; «il resto è il numero» dove non c'è un numero | corretto |
+| B14 | Alta | Macchina a stati | Un monitor senza un'etichetta blocca il diagramma | corretto |
+| B15 | Media | Tastiera | Tasto bloccato se si rilascia in un campo (già noto) | corretto |
+| B16 | Media | Telefono | Riquadri stretti sotto 860 px (già noto) | corretto |
+| B17 | Media | Telefono | Scorrimento di lato a 360 px (già noto) | corretto |
+| B18 | Media | Ciclo principale | I tasti in attesa arrivano al programma nuovo dopo Carica e RESET | corretto |
+| B19 | Media | Firmware | «CALL tutta insieme» interrotta da RESET ferma l'emulatore più tardi | corretto |
+| B20 | Media | Assemblatore | Due pezzi di codice allo stesso indirizzo, nessun avviso | corretto |
+| B21 | Media | Assemblatore | Lettere accentate tra virgolette, nessun avviso | corretto |
+| B22 | Media | Assemblatore | `ld a,toString` accettato, `constructor:` rifiutato | corretto |
+| B23 | Bassa | Editor | Dimensione del testo salvata non valida: «NaN%» | corretto |
+| B24 | Bassa | Circuito | Scheda salvata con un nome come `toString`: errore all'apertura | corretto |
+| N01 | Bassa | Accessibilità | Contrasto tra 3,6 e 4,4 (consigliato 4,5) su etichette del listato, numeri e registri ombra | confermato |
+| N02 | Bassa | Memoria | Un indirizzo non esadecimale nel riquadro Memoria mostra 0000 senza dirlo | confermato |
+| N03 | Bassa | Macchina a stati | Con un monitor modificato il testo mostrato resta quello originale | confermato |
+| N04 | Bassa | Debug | La guida del tasto rotto non dice che dopo la tastiera arriva anche la domanda sul RESET | confermato |
+| N05 | Bassa | Collegamento | Un tasto della scheda simulata ripremuto entro 90 ms può perdersi | sospetto |
+
+Le note N non sono corrette: N01 è una scelta di stile, le altre non bloccano e non cambiano i risultati.
+
+## 3. I bug corretti
+
+Le prove senza altra indicazione stanno in `sim/emulatore/prova_interfaccia.js`. Il testo tra virgolette dopo «Prova» è il nome da passare allo script.
+
+**B01. HTML eseguito da un commento** (`b6a9a75`)
+- Passi: nel sorgente scrivi il commento `; <b>x</b><img src=x onerror=...>` e apri la spiegazione della riga.
+- Atteso: il commento si legge come testo. Ottenuto: il codice viene eseguito.
+- Causa: `index.html:3752`: bastava un `<b>` nel testo per saltare la protezione.
+- Correzione: solo le spiegazioni scritte dal programma possono contenere HTML. Corretto anche l'indirizzo della schedina, che aveva lo stesso schema.
+- Prova: «commento con HTML».
+
+**B02, B23, B24. Dati salvati rovinati** (`766ef63`)
+- Passi: metti nella memoria del browser `z80pt-es = "length"`, `z80pt-editor = {"scala":0}`, `z80pt-circ = {"s":"toString"}`, poi ricarica. Oppure riempi o blocca la memoria e modifica il sorgente.
+- Atteso: valori di serie, e un avviso se non si può salvare. Ottenuto: emulatore fermo, «NaN%», errore nel Circuito, codice perso alla ricarica senza dirlo.
+- Causa: `index.html:4947`, `3954`, `4709` e `3980`: il valore salvato veniva usato senza controllarlo; gli errori di scrittura erano ignorati.
+- Correzione: si accettano solo valori esistenti; l'editor scrive che il codice non è salvato.
+- Prova: «dati salvati».
+
+**B03. Velocità ridotta** (`1a59aff`)
+- Passi: velocità 1/1000 per 20 secondi. Atteso: 80000 cicli. Ottenuto: 91717.
+- Causa: `scheda.js:216` e `index.html:2045`: l'ultima istruzione di ogni fotogramma sfora, e lo sforo non veniva tolto.
+- Correzione: i cicli in più si sottraggono dal fotogramma dopo. Adesso l'errore è sotto 1 su 1000.
+- Prova: `prova.js` prova 12 e «velocita'».
+
+**B04. `dw` e `defs` troppo grandi** (`aa38001`)
+- Passi: `dw 70000`. Atteso: un avviso. Ottenuto: 70 11 in silenzio. Lo stesso per `defs 2,300`.
+- Causa: `assembler.js:166` e `168`: i bit in più venivano tolti senza dirlo.
+- Correzione: i byte restano quelli di z80asm, con un avviso nell'editor e nell'esito.
+- Prova: `prova.js` prova 13 e «editor».
+
+**B05. Testi tra virgolette** (`2fac769`, prova aggiunta in `fa8acc9`)
+- Passi: `defm "A  B"` con due spazi. Atteso: 41 20 20 42. Ottenuto: un solo spazio. Anche `defb 1,` era accettato.
+- Causa: `assembler.js:148` e `23`: la riga si divideva sugli spazi e i pezzi vuoti si scartavano.
+- Correzione: gli spazi tra virgolette restano; la virgola in fondo è un errore.
+- Prova: `prova.js` prova 13.
+
+**B06. Divisione per zero** (`4e635bb`)
+- Passi: `dw 1/0` o `db 5%0`. Atteso: errore. Ottenuto: 00.
+- Causa: `assembler.js:79`. Correzione: messaggio d'errore. Prova: `prova.js` prova 13.
+
+**B07. Nomi definiti dopo** (`2b4a2be`)
+- Passi: `bit N,a` con `N: equ 1` più in basso. Atteso: CB 4F. Ottenuto: un altro bit, e con `defs N` le etichette seguenti spostate.
+- Causa: `assembler.js:139`: due passaggi non bastano se un nome cambia nel secondo.
+- Correzione: si ripete finché i nomi non cambiano più; se non si fermano mai è un errore.
+- Prova: `prova.js` prova 13.
+
+**B08. Registro R** (`e9ca3b7`)
+- Passi: `ld r,a` con A = 80, poi 130 NOP. Atteso (manuale Zilog): il bit 7 resta com'era, R = 82. Ottenuto: il conteggio passava anche al bit 7.
+- Causa: `z80-emulator.js:6`, incremento di R. Correzione: contano solo i 7 bit bassi. Prova: `prova.js` prova 14.
+
+**B09. Programmi cambiati a mano** (`58f5d62`)
+- Passi: carica un esempio, cambia un byte in memoria, vai avanti passo passo.
+- Atteso: la spiegazione dell'istruzione nuova. Ottenuto: quella vecchia, oppure «(byte xx)».
+- Causa: `index.html:1542`: si confrontava solo il primo byte col listato.
+- Correzione: si confrontano tutti, e se sono diversi l'istruzione si ricava dai byte in memoria.
+- Prova: «programma cambiato».
+
+**B10. Flag, riporti e salti** (`58f5d62`)
+- Passi: esegui a mano `bit 0,a`, `rla`, `adc a,0` con riporto, `ld (ix-3),7`, `jp pe,9000`.
+- Atteso: gli effetti del manuale Zilog. Ottenuto: riporti ignorati, Z spiegato da istruzioni che non lo toccano, lo spostamento di IX letto come numero a 16 bit, errore con `jp pe`.
+- Causa: `index.html:1779` e `1851`: regole uguali per istruzioni diverse e condizioni `pe`/`po` mancanti.
+- Correzione: regole per famiglia di istruzioni.
+- Prova: «tutte le istruzioni».
+
+**B11. Stack e byte FF** (`36f0f3c`)
+- Passi: esegui un PUSH; metti FF subito dopo un'istruzione. Atteso: «mette da parte il registro»; fine del programma. Ottenuto: «indirizzo a cui tornare»; breakpoint del passo singolo.
+- Causa: `index.html:1649` e `1543`, che guardava solo il valore FF.
+- Correzione: il testo dipende dall'istruzione; i breakpoint si leggono dalle variabili del monitor.
+- Prova: «scritture nello stack».
+
+**B12. Spiegazioni del Firmware** (`eec01ae`)
+- Passi: scrivi `and a,3`, `jp m,x`, `set 1,(iy+3)`, `cpd`, `defb "CIAO, a te",0` e apri le spiegazioni.
+- Atteso: operando, flag S, spostamento, HL che torna indietro, 11 byte. Ottenuto: A con se stesso, un «flag M» che non esiste, numero a 16 bit, HL che avanza, conteggio sbagliato.
+- Causa: `index.html:3317` e `3680`: gli operandi si dividevano a ogni virgola e le forme meno comuni non erano previste.
+- Correzione: stessa divisione dell'assemblatore e testi per ogni forma.
+- Prova: «righe scritte».
+
+**B13. Istruzioni di blocco verso le porte** (`dc11218`)
+- Passi: scrivi `otir` o `ld a,i` e apri la scheda. Atteso: che cosa succede a B, HL e Z. Ottenuto: la scheda di OUT con «flag: nessuno», e «il resto è il numero da usare» anche per `ldir` e `push ix`, che non hanno numeri.
+- Causa: `index.html:3313-3314` e `3754`. Correzione: schede proprie e frase giusta per i codici di due byte.
+- Prova: «INI, OTIR».
+
+**B14. Macchina a stati** (`31f9e18`)
+- Passi: togli un'etichetta dal monitor, premi «Assembla e prova», apri «Macchina a stati». Atteso: il diagramma continua. Ottenuto: errore e diagramma fermo.
+- Causa: `index.html:3201`. Correzione: l'indirizzo mancante non si scrive. Prova: «macchina a stati».
+
+**B15. Tasto bloccato** (`ae05f9e`)
+- Passi: tieni premuto 5, clicca in un campo, rilascia. Atteso: il tasto si alza. Ottenuto: resta premuto.
+- Causa: `index.html:1356` e `1370`: il rilascio dipendeva da dove stava il fuoco. Lo stesso succedeva con Maiusc e con Invio su un pulsante.
+- Correzione: si ricorda il tasto fisico premuto. Prova: «tasto della tastiera».
+
+**B16, B17. Finestre strette** (`fccd98c`)
+- Passi: finestra da 700 px, poi 360 px. Atteso: riquadri larghi come la scheda e niente scorrimento di lato. Ottenuto: riquadri stretti, pagina che sborda.
+- Causa: `index.html:25`, una sola per tutti e due: mancava la larghezza degli elementi in colonna. Per questo il commit è uno.
+- Prova: «telefono» (320, 360, 500, 700, 860 px).
+
+**B18. Tasti in attesa** (`5580238`)
+- Passi: in pausa premi ADDR 9 1 2 3, poi Carica o RESET, poi riprendi. Atteso: il monitor riparte pulito. Ottenuto: riceve i tasti di prima. Se c'era RUN, il programma parte da solo.
+- Causa: `index.html:2182` e `1430`: la coda dei tasti non si svuotava.
+- Correzione: i tasti già lasciati si scordano, quelli ancora tenuti giù restano. Prova: «tasti in attesa».
+
+**B19. «CALL tutta insieme»** (`f41cac1`)
+- Passi: a velocità ridotta avvia una CALL con quel pulsante, poi RESET. Atteso: il monitor gira. Ottenuto: si ferma più tardi con «Sottoprogramma finito».
+- Causa: `index.html:3817`: la fermata in attesa non si cancellava. Correzione: RESET e Carica la annullano. Prova: «CALL tutta».
+
+**B20. Codice sovrapposto** (`dce5e11`)
+- Passi: ` org 1`, ` db 1,2`, ` org 2`, ` db 9`. Atteso: un avviso. Ottenuto: niente.
+- Causa: `assembler.js:191`. Correzione: avviso con l'indirizzo. Prova: `prova.js` prova 13.
+
+**B21. Lettere accentate** (`5fa0ea0`)
+- Passi: `defm "però"`. Atteso: un avviso, perché il display usa solo i codici ASCII. Ottenuto: F2 in silenzio, mentre z80asm ne scrive due.
+- Causa: `assembler.js:161`. Correzione: avviso; i byte non cambiano. Prova: `prova.js` prova 13.
+
+**B22. Nomi speciali** (`75a0586`)
+- Passi: `ld a,toString`, oppure un'etichetta `constructor:`. Atteso: errore nel primo caso, etichetta valida nel secondo. Ottenuto: il contrario.
+- Causa: `assembler.js:137`: la tabella dei nomi ereditava quelli di JavaScript. Correzione: tabella vuota. Prova: `prova.js` prova 13.
+
+## 4. Controllato senza trovare altri problemi
+
+| Area | Come |
+|---|---|
+| CPU | FUSE: 1354 prove su 1356 (le 2 diverse riguardano solo i bit 3 e 5 dei flag, non documentati, in SCF e CCF). 3.718.048 casi di calcolo contro un riferimento indipendente: 0 errori. Cicli di 2086 forme di istruzione contro le tabelle Zilog |
+| Assemblatore | Monitor, collaudo e 7 esempi identici ai `.bin`. 2500 programmi casuali contro z80asm: restano 2 differenze, stranezze di z80asm |
+| Esempi e guida | 64 percorsi completi seguendo la guida alla lettera: numeri 0, 1, 127, 128, 255, divisione per zero, frase vuota, 100 e 101 caratteri, accenti, emoji, `<b>`. Risultati e conti scritti nei testi tutti giusti |
+| Combinazioni | 50 sequenze di 90-100 comandi casuali (tasti, pausa, passo, RESET, esempi, viste, velocità). Dopo la correzione di B18 l'emulatore torna sempre a funzionare |
+| Tempo | 30, 60, 120 e 144 Hz, 5 velocità, con e senza didattica: errore sotto 1 su 1000. In secondo piano si ferma e riparte senza recuperare di colpo |
+| Diagnosi | Gli 11 guasti e la scheda sana: diagnosi giusta e guida uguale a quello che si vede |
+| Collegamento simulato | 60 casi di scollegamento, RESET, Carica o cambio guasto durante passi, prove e diagnosi: si ricollega sempre |
+| Browser | Chromium e Firefox: larghezze da 360 a 1440, esempio, assemblatore, Debug. WebKit: larghezze da 447 px in su, esempio e assemblatore |
+| Accessibilità | Nomi, `aria-selected`, ordine del fuoco, movimento ridotto, spazio di uno zoom al 200% |
+| Prestazioni | Da 2 a 7 minuti di fotogrammi per vista: memoria e numero di elementi stabili, da 1,5 a 5 ms per fotogramma |
+
+## 5. Non verificato
+
+- **ZEXDOC e ZEXALL**, e il confronto con un secondo emulatore: non eseguiti. Al loro posto ci sono FUSE e il riferimento di calcolo.
+- **Scheda ed ESP32 veri**: mai collegati. La finestra della scheda vera (`schedaVera`) è stata solo letta: controlla da quale finestra arrivano i messaggi, ma spedisce con destinazione `"*"`.
+- **Diagnosi in WebKit**: non completata, perché qui il browser era troppo lento. WebKit è quello per Linux, non Safari su un iPhone.
+- **Tocco con più dita su un telefono vero**: provato solo in emulazione.
+- **10 minuti pieni in ogni vista**: ci si è fermati prima (2,4 minuti nella vista esadecimale, circa 7 nelle altre più leggere), a memoria ferma.
+
+## Rilanciare le prove
+
+```
+node sim/emulatore/prova.js
+node sim/emulatore/prova_interfaccia.js     # serve Playwright con Chromium
+```
