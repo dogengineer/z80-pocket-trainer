@@ -1224,6 +1224,9 @@ var ESEMPI = [{"id":"1_somma","bin":[58,0,144,71,58,1,144,128,50,2,144,62,0,206,
 const {Scheda, TASTI, CLOCK_HZ} = SchedaZ80;
 const s = new Scheda(Z80Lib);
 window.schedaEmulata = s;   // per le prove automatiche
+// l'analizzatore logico registra sempre: negli esempi passo passo lo Z80 resta fermo tra un passo e l'altro,
+// e aprendo lo schema si devono vedere i cicli dell'istruzione appena eseguita
+s.tracciaBus(64);
 const $ = id => document.getElementById(id);
 const hx = (v, n=2) => v.toString(16).toUpperCase().padStart(n, "0");
 const ESEMPIO = [0x3E,0x42,0x32,0x00,0x90,0x76];
@@ -4563,7 +4566,8 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     sv.setAttribute("viewBox", `0 0 ${LARGO} ${top + righe.length * R + 4}`); sv.innerHTML = g;
     if (allaFine) { sc.scrollLeft = sc.scrollWidth; sc.dataset.visto = 1; }   // i cicli più recenti sono a destra
     const ult = cicli[cicli.length - 1];
-    $("ciAnalStato").textContent = (inPausa ? "Emulatore in pausa. " : "") + `Ultimo ciclo: ${TIPO[ult.t]} ${ult.t >= 3 ? "porta " + hx(ult.a & 0xFF) : "a " + hx(ult.a, 4)}, dato ${hx(ult.v)}.`;
+    const passo = did.on && !reale() && did.fase && !did.servizio;   // esempio passo passo: fermo sulla spiegazione
+    $("ciAnalStato").textContent = (inPausa ? "Emulatore in pausa. " : passo ? "Esempio passo passo: lo Z80 aspetta il prossimo passo. " : "") + `Ultimo ciclo: ${TIPO[ult.t]} ${ult.t >= 3 ? "porta " + hx(ult.a & 0xFF) : "a " + hx(ult.a, 4)}, dato ${hx(ult.v)}.`;
   }
   function giroSegnali(ora) {
     if (!segnali || $("circuito").hidden) { giroSegnali.attivo = false; return; }
@@ -4580,7 +4584,6 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     $("ciSchema").classList.toggle("segnali", on);
     $("ciLeg").hidden = !on; $("ciAnal").hidden = !on;
     $("ciSegnali").setAttribute("aria-pressed", on);
-    s.tracciaBus(on ? 64 : 0);
     if (!on) { LIV = null; if (vSchema) coloraFili(); return; }
     contaPrima = null; LIV = calcolaLivelli(); coloraFili(); disegnaAnal();
     if (!giroSegnali.attivo) { giroSegnali.attivo = true; requestAnimationFrame(giroSegnali); }
