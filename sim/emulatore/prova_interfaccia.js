@@ -58,6 +58,16 @@ prova("velocita' ridotta: cicli giusti nel ciclo principale", async () => {
   }
 });
 
+prova("telefono e finestre strette: riquadri larghi come la scheda, niente scorrimento di lato", async () => {
+  for (const larga of [320, 360, 500, 700, 860]) {
+    const p = await pagina({larga});
+    const r = await p.evaluate(() => { const L = e => Math.round(e.getBoundingClientRect().width), sch = L(document.querySelector(".pcb"));
+      return {sch, stretti: [...document.querySelectorAll("#vistaEmu .card")].filter(e => e.offsetParent && L(e) !== sch).map(e => `${e.id} ${L(e)}`), sborda: document.documentElement.scrollWidth - innerWidth}; });
+    ok(!r.stretti.length, `a ${larga} px tutti i riquadri sono larghi ${r.sch} px come la scheda${r.stretti.length ? ", tranne " + r.stretti.join(", ") : ""}`);
+    ok(r.sborda <= 0, `a ${larga} px la pagina non sborda (${r.sborda})`);
+  }
+});
+
 (async () => {
   const srv = http.createServer((q, r) => {
     const f = path.join(__dirname, q.url === "/" ? "index.html" : decodeURIComponent(q.url.split("?")[0]));
