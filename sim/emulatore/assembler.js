@@ -155,6 +155,8 @@
         if (!corpo) { if (passo === 2) info[n] = {ind: inizio, byte: []}; return; }
         try {
           const byte = [];
+          const strano = (args.match(/(["'])(.*?)\1/g) || []).join("").match(/[^\x00-\x7F]/u);
+          avvisa(strano, `«${strano}» non è un carattere ASCII: ne resta un byte solo, che non è una lettera del display`);
           if (mn === "equ") {
             if (!et) throw "equ vuole un nome davanti, per esempio «PORTA: equ 0»";
             const v = valuta(args, simboli, pc, passo === 1 ? [] : null);

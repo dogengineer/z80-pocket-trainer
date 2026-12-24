@@ -382,6 +382,7 @@ console.log("\nProva 13: assemblatore, numeri troppo grandi e casi trovati confr
   no(" ld a,toString", /non esiste/); da("constructor: jp constructor", "C3 00 00");
   da("A: equ B\nB: equ C\nC: equ 5\n db A", "05"); da(" defs N\nQUI: nop\n jp QUI\nN: equ 3", "00 00 00 00 C3 03 00"); da(" bit N,a\nQUI: jp QUI\nN: equ 1", "CB 4F C3 02 00"); no("A: equ B+1\nB: equ A", /dipende da se stesso/);
   { const r = assembla(" org 1\n db 1,2\n org 2\n db 9"); verifica(!r.errori.length && r.avvisi.length === 1 && r.avvisi[0].riga === 4, "codice scritto sopra altro codice: avviso"); }
+  avvisa(' defm "però"', "70 65 72 F2"); avvisa(' ld a,"è"', "3E E8");       // il display conosce solo i codici ASCII
   for (const x of [" dw 65535", " dw -32768", " defs 2,255"]) { const r = assembla(x); verifica(!r.errori.length && r.avvisi && !r.avvisi.length, `«${x.trim()}» senza avvisi`); }
 }
 
