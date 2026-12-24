@@ -158,6 +158,14 @@ prova("macchina a stati: un monitor senza qualche etichetta non la blocca", asyn
   ok(await p.evaluate(() => macchinaStati.cambiato === false), "il diagramma continua ad aggiornarsi");
 });
 
+prova("firmware: un commento con HTML resta testo", async () => {
+  const p = await pagina();
+  await firmware(p, ["inizio: nop ; nota <b>grassa</b> <img src=x onerror=window.bucato=1>", "  jr inizio"]);
+  const t = await spiega(p, "nop"); ok(/<img src=x/.test(t), "il commento si legge per intero nella spiegazione");
+  await p.waitForTimeout(200);
+  ok(!(await p.evaluate(() => window.bucato || document.querySelector(".fwdet img"))), "il codice nel commento non viene eseguito");
+});
+
 (async () => {
   const srv = http.createServer((q, r) => {
     const f = path.join(__dirname, q.url === "/" ? "index.html" : decodeURIComponent(q.url.split("?")[0]));

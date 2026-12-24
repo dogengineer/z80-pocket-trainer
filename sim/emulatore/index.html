@@ -3780,10 +3780,10 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
       const val = x => x.length === 1 ? hx(reg8[x]) : hx(r[x], 4);
       let v = `<b>Lo Z80 è fermo proprio qui</b>: è la prossima istruzione che eseguirà.`;
       if (usati.length) v += ` Adesso ${usati.map(x => `${x.toUpperCase()} vale ${val(x)}`).join(", ")}.`;
-      if (cond) { const [m, b] = FLAGBIT[cond], si = ((f & m) ? 1 : 0) === b; v += ` Il flag ${cond.replace("n", "").toUpperCase()} adesso vale ${f & m ? 1 : 0}, quindi ${p.mn === "ret" ? (si ? "uscirà da qui" : "non uscirà") : p.mn === "call" ? (si ? "farà la chiamata" : "non farà la chiamata") : (si ? `salterà a «${dest}»` : "non salterà")}.`; }
+      if (cond) { const [m, b] = FLAGBIT[cond], si = ((f & m) ? 1 : 0) === b; v += ` Il flag ${cond.replace("n", "").toUpperCase()} adesso vale ${f & m ? 1 : 0}, quindi ${p.mn === "ret" ? (si ? "uscirà da qui" : "non uscirà") : p.mn === "call" ? (si ? "farà la chiamata" : "non farà la chiamata") : (si ? `salterà a «${escF(dest)}»` : "non salterà")}.`; }
       if (p.mn === "djnz") v += ` B adesso vale ${hx(r.bc >> 8)}: ${(r.bc >> 8) === 1 ? "diventerà 0, quindi il ciclo finisce" : "dopo il DEC non sarà zero, quindi rifà il giro"}.`;
       if (p.mn === "cp") { const n = valore(O[0], M) ?? reg8[o[0]]; if (n !== undefined && n !== null) v += ` A (${hx(r.a)}) ${r.a === n ? "è uguale a" : r.a < n ? "è più piccolo di" : "è più grande di"} ${hx(n & 255)}: dopo questa riga Z sarà ${r.a === n ? 1 : 0} e C sarà ${r.a < n ? 1 : 0}.`; }
-      P.push(v);
+      P.push({html: v});
     }
     return P;
   }
@@ -3792,7 +3792,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const M = FW.M, p = M.parti[i], inf = M.a.righe[i], byte = inf && inf.byte ? inf.byte : [], d = DIZ[p.mn], istr = p.mn && !DIRETTIVE.has(p.mn);
     let h = `<div class="fwdet"><h4>Riga ${i + 1}${p.et ? ` · etichetta «${escF(p.et)}»` : ""}</h4>`;
     if (byte.length) h += `<p class="dove">indirizzo ${hx(inf.ind, 4)} · byte ${byte.slice(0, 16).map(b => hx(b)).join(" ")}${byte.length > 16 ? " …" : ""} (${byte.length} byte nella EEPROM)</p>`;
-    h += racconto(i).map(x => `<p class="racc">${x.includes("<b>") ? x : escF(x).replace(/«([^»]+)»/g, (m, n) => n in M.et ? `«<span class="lab" data-l="${escF(n)}">${escF(n)}</span>»` : m)}</p>`).join("");
+    h += racconto(i).map(x => `<p class="racc">${x.html ?? escF(x).replace(/«([^»]+)»/g, (m, n) => n in M.et ? `«<span class="lab" data-l="${escF(n)}">${escF(n)}</span>»` : m)}</p>`).join("");
     if (d) h += `<details class="scheda"><summary>Scheda dell'istruzione ${p.mn.toUpperCase()}: flag ed esempio</summary><p><b>${escF(d[0])}.</b> ${escF(d[1])}</p><p><b>Flag:</b> ${escF(d[2])}</p><p><b>Esempio:</b></p><pre>${escF(d[3])}</pre></details>`;
     if (istr && byte.length >= 2 && !/^(jr|djnz)$/.test(p.mn) && byte.length <= 4) h += `<p class="hint">Il primo byte (${hx(byte[0])}${[0xCB,0xDD,0xED,0xFD].includes(byte[0]) ? " " + hx(byte[1]) : ""}) dice allo Z80 che cosa fare; ${byte.length - ([0xCB,0xDD,0xED,0xFD].includes(byte[0]) ? 2 : 1) === 2 ? "gli ultimi due sono un numero da 16 bit scritto al contrario: prima la metà bassa, poi quella alta" : "il resto è il numero da usare"}.</p>`;
     h += `<div class="row">` + (istr && byte.length ? `<button class="b" data-az="bp">${FW.bpRighe.has(i) ? "Togli il breakpoint" : "● Breakpoint qui"}</button>` : "") +
@@ -4137,7 +4137,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     binDaInviare = new Uint8Array(FW.binProvato);
     finestraProg = window.open("http://" + ind + "/", "z80prog");
     $("fwEsito").insertAdjacentHTML("beforeend", finestraProg
-      ? `<div class="ok">Ho aperto la pagina della schedina (<b>http://${ind}</b>). Quando è pronta riceve <b>${binDaInviare.length} byte</b>: lì premi «Scrivi nella EEPROM». Se la pagina non si apre, controlla di essere collegato alla rete Wi-Fi <b>Z80-Trainer</b>.</div>`
+      ? `<div class="ok">Ho aperto la pagina della schedina (<b>http://${escF(ind)}</b>). Quando è pronta riceve <b>${binDaInviare.length} byte</b>: lì premi «Scrivi nella EEPROM». Se la pagina non si apre, controlla di essere collegato alla rete Wi-Fi <b>Z80-Trainer</b>.</div>`
       : `<div class="att">Il browser ha bloccato la nuova finestra: consenti i popup per questa pagina e riprova.</div>`);
   });
   window.addEventListener("message", e => {
