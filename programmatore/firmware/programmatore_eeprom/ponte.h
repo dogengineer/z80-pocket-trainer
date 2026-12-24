@@ -140,6 +140,8 @@ bool wsStretta() {                           // risponde alla richiesta del brow
 struct Comando { uint8_t cosa, arg; };
 Comando coda[8]; int codaN = 0;              // comandi che aspettano la cassetta libera
 bool inviato = false; uint8_t inviatoArg = 0; uint32_t inviatoQuando = 0;
+int modoDopo = -1;                           // cambio di modo che aspetta la fine del passo in corso (-1 = nessuno)
+bool inviatoPasso = false;                   // l'ultimo comando messo nella cassetta era un passo o la fine
 uint8_t vista[7]; bool vistaOk = false; uint32_t ultimaGuardata = 0, ultimoStato = 0;
 
 const char *CIFRE = "0123456789ABCDEF";
@@ -148,7 +150,8 @@ int valHex(char c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'A' && c <= 'F
 long leggiHex(const char *t, int n) { long v = 0; for (int i = 0; i < n; i++) { int c = valHex(t[i]); if (c < 0) return -1; v = v << 4 | c; } return v; }
 
 const char *ERR_BUS = "E lo Z80 non lascia il bus: RESET e' premuto?";
-void premiResetZ80() { codaN = 0; inviato = false; ctlUscita(B_RESET, LOW); delay(50); ctlLibera(B_RESET); }
+void codaVuota() { codaN = 0; inviato = inviatoPasso = false; modoDopo = -1; }   // lo Z80 riparte da capo
+void premiResetZ80() { codaVuota(); ctlUscita(B_RESET, LOW); delay(50); ctlLibera(B_RESET); }
 
 void ponteMessaggio(const char *m, int n) {
   static uint8_t b[PEZZO]; static char r[PEZZO * 2 + 8];
@@ -156,6 +159,10 @@ void ponteMessaggio(const char *m, int n) {
   switch (m[0]) {
     case 'M': {                              // modo: 0 scollegato, 1 collegato, 2 a passi
       uint8_t v = n > 1 ? (m[1] - '0') & 3 : 0;
+      bool passo = inviatoPasso;             // un passo o una fine ancora da prendere: il modo cambia dopo,
+      for (int i = 0; i < codaN; i++) passo |= coda[i].cosa > 1;   // se no resterebbero nella cassetta per sempre
+      if (passo) { modoDopo = v; break; }
+      modoDopo = -1;
       if (!prendiBus(5)) { manda(ERR_BUS); return; }
       scriviRam(P_MODO, &v, 1); rilasciaBus(false); vistaOk = false; break;
     }
@@ -210,12 +217,20 @@ void ponteGuarda(uint32_t ora) {
       uint8_t z = 0; scriviRam(P_CMD, &z, 1); cmd = 0;
       char *p = nessuno; *p++ = 'N'; mettiHex(p, inviatoArg); *p = 0;
     }
-    if (cmd == 0) inviato = false;
+    if (cmd == 0) inviato = inviatoPasso = false;
+  }
+  if (cmd > 1 && c[3] != 2) {                // un passo per un monitor che non va piu' a passi: non lo prenderebbe nessuno
+    uint8_t z = 0; scriviRam(P_CMD, &z, 1); cmd = 0; inviato = inviatoPasso = false;
+  }
+  if (!inviato && cmd == 0 && modoDopo >= 0) {
+    bool passo = false;
+    for (int i = 0; i < codaN; i++) passo |= coda[i].cosa > 1;
+    if (!passo) { c[3] = modoDopo; scriviRam(P_MODO, &c[3], 1); modoDopo = -1; }
   }
   if (!inviato && cmd == 0 && codaN > 0) {
     scriviRam(P_ARG, &coda[0].arg, 1);       // prima il tasto, poi il comando: lo Z80 non lo trova mai a meta'
     scriviRam(P_CMD, &coda[0].cosa, 1);
-    inviato = true; inviatoArg = coda[0].arg; inviatoQuando = ora;
+    inviato = true; inviatoPasso = coda[0].cosa > 1; inviatoArg = coda[0].arg; inviatoQuando = ora;
     codaN--; memmove(coda, coda + 1, codaN * sizeof coda[0]);
   }
   const uint8_t chiave[7] = {c[0], c[1], c[2], c[3], c[6], c[7], c[8]};   // firma, avvii, modo, stato, tasti, passi
@@ -236,7 +251,7 @@ void ponteGuarda(uint32_t ora) {
 // l'emulatore se n'e' andato: la scheda torna a lavorare da sola
 void ponteChiudi() {
   if (wsAperto && prendiBus(5)) { const uint8_t z[2] = {0, 0}; scriviRam(P_MODO, z, 2); rilasciaBus(false); }
-  wsAperto = false; wsN = 0; wsTestaN = 0; codaN = 0; inviato = false; vistaOk = false;
+  wsAperto = false; wsN = 0; wsTestaN = 0; codaVuota(); vistaOk = false;
   wsClient.stop();
 }
 

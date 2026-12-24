@@ -47,6 +47,7 @@ void delayMicroseconds(unsigned us) { usleep(us); }
 void vTaskDelay(int) { delay(1); }
 void pinMode(int, int) {}
 void digitalWrite(int, int);
+void esp_deep_sleep_start();
 uint32_t analogReadMilliVolts(int) { return 1950; }
 void analogSetPinAttenuation(int, int) {}
 struct SPISettings { SPISettings(int, int, int) {} };
@@ -136,11 +137,12 @@ struct MCP { uint8_t reg[0x16]{}; int st = 0; uint8_t addr = 0; bool rd = false;
 int csI = 1, csC = 1; bool wrPrima = true, resetPrima = true, ceduto = false; unsigned long ultimoZ80 = 0;
 bool uscita(MCP &m, int p, int b) { return !(m.reg[p] & 1 << b); }
 bool livello(MCP &m, int p, int b) { return uscita(m, p, b) ? m.reg[0x14 + p] >> b & 1 : true; }
+extern bool ci5V;
 int chiedi(const char *t) { printf("%s\n", t); fflush(stdout); int v = 0; if (scanf("%d", &v) != 1) exit(0); return v; }
 void errore(const char *t) { fprintf(stderr, "ERRORE SUL BUS: %s\n", t); exit(3); }
 void avanzaZ80() {                         // lo Z80 va avanti solo se il bus e' suo e non c'e' RESET
   unsigned long ora = micros(), us = ora - ultimoZ80; if (us < 200) return; ultimoZ80 = ora;
-  if (ceduto || !livello(U3m, 1, 5)) return;
+  if (!ci5V || ceduto || !livello(U3m, 1, 5)) return;
   char b[40]; snprintf(b, sizeof b, "X %lu", us); chiedi(b);
 }
 uint16_t indirizzoBus() { if (U2m.reg[0] || U2m.reg[1]) errore("indirizzi non pilotati"); return U2m.reg[0x14] | U2m.reg[0x15] << 8; }
@@ -160,7 +162,21 @@ void guardaBus() {
   wrPrima = wr;
 }
 uint8_t leggiDati() { if (livello(U3m, 1, 0) || livello(U3m, 1, 1)) return 0xFF; char b[40]; snprintf(b, sizeof b, "R %u", indirizzoBus()); return chiedi(b); }
+// L'IP5306 finto. CHIP=vero: KEY premuto piu' di 2 s toglie i 5 V; CHIP=clone: li tolgono due tocchi brevi vicini;
+// CHIP=sordo: non si spegne mai. Senza 5 V gli MCP23S17 perdono tutto e non rispondono (l'ESP32 resta acceso dal suo cavo USB).
+bool ci5V = true;
+void tastoKey(bool giu) {
+  static bool prima = false; static unsigned long da = 0, ultimoBreve = 0;
+  if (giu == prima) return;
+  prima = giu; unsigned long ora = millis(); if (giu) { da = ora; return; }
+  const char *e = getenv("CHIP"); std::string chip = e ? e : "vero"; unsigned long durata = ora - da;
+  bool doppio = durata < 2000 && ultimoBreve && ora - ultimoBreve < 1000; ultimoBreve = durata < 2000 ? ora : 0;
+  if (!ci5V) { if (durata < 2000) ci5V = true; return; }                      // un tocco breve lo riaccende
+  if (chip == "vero" ? durata > 2000 : chip == "clone" && doppio) { ci5V = false; U2m = U3m = MCP(); }
+}
+void esp_deep_sleep_start() { chiedi(ci5V ? "DORME ACCESA" : "DORME"); exit(0); }
 uint8_t spiXfer(uint8_t v) {
+  if (!ci5V) return 0;
   MCP *m = !csI ? &U2m : !csC ? &U3m : nullptr; if (!m) return 0;
   uint8_t r = 0;
   if (m->st == 0) { m->rd = v & 1; m->st = 1; } else if (m->st == 1) { m->addr = v; m->st = 2; }
@@ -171,5 +187,7 @@ uint8_t spiXfer(uint8_t v) {
   }
   return r;
 }
-void digitalWrite(int p, int v) { if (p == P_CS_IND) { csI = v; if (v) U2m.st = 0; } if (p == P_CS_CTL) { csC = v; if (v) U3m.st = 0; } }
+void digitalWrite(int p, int v) {
+  if (p == P_KEY) tastoKey(v);
+  if (p == P_CS_IND) { csI = v; if (v) U2m.st = 0; } if (p == P_CS_CTL) { csC = v; if (v) U3m.st = 0; } }
 int main() { signal(SIGPIPE, SIG_IGN); setup(); chiedi("PRONTO"); for (;;) { loop(); avanzaZ80(); usleep(100); } }

@@ -27,7 +27,8 @@
 //      basta spegnere e riaccendere il trainer con l'interruttore;
 //    - ogni 20 s un tocco breve su KEY tiene acceso l'IP5306 anche quando la
 //      scheda consuma poco (da solo si spegnerebbe sotto i 45 mA);
-//    - la pagina mostra la carica della batteria e ha il pulsante "Spegni".
+//    - la pagina mostra la carica della batteria e ha il pulsante "Spegni": KEY premuto
+//      per 2,5 s spegne l'uscita dell'IP5306 (due tocchi brevi, invece, sono la torcia).
 //
 //  Si carica con l'IDE Arduino: scheda "XIAO_ESP32C3" (pacchetto esp32 di
 //  Espressif), cavo USB-C nella fessura sul lato sinistro del case.
@@ -56,6 +57,7 @@ const int P_KEY = 7;    // D5: gate di Q1 (alto = tasto KEY premuto)
 
 // ---- MCP23S17 (BANK = 0) ----
 const uint8_t IODIRA = 0x00, IODIRB = 0x01, IOCON = 0x0A, GPIOA = 0x12, GPIOB = 0x13, OLATA = 0x14, OLATB = 0x15;
+const uint8_t DEFVALA = 0x06;   // registro che qui non serve ad altro: ci tengo un segno per capire se i 5 V sono andati via
 // bit della porta B di U3
 const uint8_t B_MREQ = 0, B_RD = 1, B_WR = 2, B_BUSREQ = 3, B_BUSACK = 4, B_RESET = 5, B_WE = 6, B_IORQ = 7;
 
@@ -347,7 +349,7 @@ if(location.search.includes('collega')&&window.opener){
   dillo('Il sito \u00ab'+(e.origin==='null'?'file sul computer':e.origin)+'\u00bb vuole comandare la scheda. Se non lo hai aperto tu, chiudi questa finestra.');
   const b=document.createElement('button');b.textContent='Permetti';b.onclick=()=>{b.remove();permetti(e.origin);};document.body.append(b);});
 }
-$('spegni').onclick=()=>{if(confirm('Spegnere il trainer? Per riaccenderlo usa l\'interruttore.'))manda('/spegni').then(()=>{$('esito').textContent='Spento.';});};
+$('spegni').onclick=()=>{if(confirm('Spegnere il trainer? Per riaccenderlo spegni e riaccendi l\'interruttore.'))manda('/spegni').then(r=>{$('esito').textContent=r.ok?'Si spegne in circa 3 secondi. Per riaccenderlo spegni e riaccendi l\'interruttore.':'Non spento: c\'è una scrittura in corso.';});};
 </script></body></html>)HTML";
 
 uint32_t ultimoUso = 0;       // quando qualcuno ha usato la pagina
@@ -383,6 +385,25 @@ uint32_t ultimoTocco = 0;
 bool wifiAcceso = true;
 
 void tocca(uint16_t ms) { digitalWrite(P_KEY, HIGH); delay(ms); digitalWrite(P_KEY, LOW); }
+
+// Spegne il trainer. L'IP5306 toglie i 5 V con una pressione di KEY piu' lunga di 2 s; alcuni chip compatibili
+// vogliono invece due tocchi brevi. Per sapere se i 5 V sono andati via scrivo un segno in un registro di U3:
+// se la corrente manca lo perde. Con la batteria si spegne anche l'ESP32, che non arriva in fondo; se resta
+// acceso dal suo cavo USB va a dormire, cosi' il tocco ogni 20 s non riaccende il trainer.
+const uint8_t SEGNO = 0x5A;
+bool spenta() {
+  digitalWrite(P_CS_CTL, LOW); digitalWrite(P_CS_IND, LOW);   // niente 3,3 V verso la scheda: i condensatori si svuotano
+  delay(1500);
+  digitalWrite(P_CS_CTL, HIGH); digitalWrite(P_CS_IND, HIGH);
+  return mcpLeggi(P_CS_CTL, DEFVALA) != SEGNO;
+}
+bool spegni() {
+  mcpScrivi(P_CS_CTL, DEFVALA, SEGNO);
+  tocca(2500);
+  bool ok = spenta();
+  if (!ok) { tocca(100); delay(300); tocca(100); ok = spenta(); }
+  return ok;
+}
 uint32_t batteriaMv() {                               // R6/R7 dimezzano la tensione
   uint32_t s = 0;
   for (int i = 0; i < 8; i++) s += analogReadMilliVolts(P_BAT);
@@ -416,10 +437,12 @@ void setup() {
     uint32_t mv = batteriaMv();
     server.send(200, "application/json", "{\"mv\":" + String(mv) + ",\"pc\":" + String(batteriaPercento(mv)) + "}");
   });
-  server.on("/spegni", HTTP_POST, [] { if (rifiutata(true)) return;               // doppio tocco breve su KEY = l'IP5306 spegne l'uscita
+  server.on("/spegni", HTTP_POST, [] { if (rifiutata(true)) return;
+    if (occupato) { server.send(500, "text/plain", "c'e' una scrittura in corso"); return; }
     server.send(200, "text/plain", "spengo");
     delay(200);
-    tocca(100); delay(300); tocca(100);
+    if (spegni()) esp_deep_sleep_start();             // acceso solo dal cavo USB: dorme fino al suo tasto RESET
+    ultimoTocco = millis();
   });
   server.on("/stato", HTTP_GET, [] { if (rifiutata()) return;
     server.send(200, "application/json", "{\"esito\":\"" + ultimoEsito + "\",\"byte\":" + String(lunghezza) + ",\"password\":" + (passwordCambiata ? "true" : "false") + "}");
@@ -431,7 +454,7 @@ void setup() {
   server.on("/scrivi", HTTP_POST, [] { if (rifiutata(true)) return;
     if (troppoGrande) ultimoEsito = "file troppo grande: la EEPROM contiene al massimo 32768 byte";
     else if (occupato) ultimoEsito = "c'e' gia' una scrittura in corso";
-    else { occupato = true; ultimoEsito = programma(); occupato = false; }
+    else { occupato = true; ultimoEsito = programma(); occupato = false; codaVuota(); }   // lo Z80 e' ripartito: i comandi vecchi non valgono piu'
     server.send(ultimoEsito.startsWith("ok") ? 200 : 500, "text/plain", ultimoEsito);
   }, ricevi);
   server.on("/leggi", HTTP_GET, [] { if (rifiutata(true)) return;   // ferma lo Z80 per un attimo

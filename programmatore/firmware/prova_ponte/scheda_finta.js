@@ -11,6 +11,7 @@ const vera = new Scheda(Z80Lib); vera.caricaEeprom(MON); vera.accendi(777);
 const WS = process.env.PORTA_WS || "81";
 const esp = spawn(path.join(__dirname, "prova"), [], {stdio: ["pipe", "pipe", "inherit"], env: {...process.env, PORTA_WS: WS}});
 let resto = "", pronto = null; const acceso = new Promise(si => { pronto = si; });
+let dorme = null; const addormentato = new Promise(si => { dorme = si; });
 esp.stdout.on("data", d => {
   resto += d; let i;
   while ((i = resto.indexOf("\n")) >= 0) {
@@ -20,6 +21,7 @@ esp.stdout.on("data", d => {
     else if (c === "Z") vera.reset();
     else if (c === "X") vera.esegui(Math.min(Number(a), 50000) / 1e6);
     else if (c === "PRONTO") pronto();
+    else if (c === "DORME") dorme(a || "spenta");
     esp.stdin.write(r + "\n");
   }
 });
@@ -28,7 +30,8 @@ const premi = (t, ms = 80) => new Promise(si => { vera.premuti.add(t); setTimeou
 const aspetta = ms => new Promise(si => setTimeout(si, ms));
 
 // tasti e display della scheda finta, per provare a mano
-if (process.argv[2] !== "prova") http.createServer(async (q, r) => {
+if (process.argv[2] === "spegni") provaSpegni(process.argv[3]).catch(e => { console.error(e); fine(1); });
+else if (process.argv[2] !== "prova") http.createServer(async (q, r) => {
   const u = new URL(q.url, "http://x");
   if (u.pathname === "/tasto") { await premi(u.searchParams.get("k"), Number(u.searchParams.get("ms") || 80)); r.end("ok"); }
   else if (u.pathname === "/reset") { vera.reset(); r.end("ok"); }
@@ -37,6 +40,16 @@ if (process.argv[2] !== "prova") http.createServer(async (q, r) => {
 }).listen(8090, "127.0.0.1", () => console.log("Scheda finta: http://127.0.0.1:8090  -  pagina dell'ESP32: http://127.0.0.1:8080"));
 else prova().catch(e => { console.error(e); fine(1); });
 function fine(c) { esp.removeAllListeners("exit"); esp.kill(); process.exit(c); }
+
+// ---------------- lo spegnimento, con l'ESP32 che resta acceso dal suo cavo USB ----------------
+async function provaSpegni(attesa) {
+  await acceso;
+  const chiama = (via, metodo) => new Promise(si => { const q = http.request({host: "127.0.0.1", port: 8080, path: via, method: metodo, headers: {"X-Trainer": "1", "Content-Length": 0}}, r => { r.resume(); r.on("end", () => si(r.statusCode)); }); q.on("error", () => si(0)); q.end(); });
+  const accettato = await chiama("/spegni", "POST") === 200, esito = await Promise.race([addormentato, aspetta(9000).then(() => "sveglia")]);
+  const bene = accettato && esito === attesa && (attesa !== "sveglia" || await chiama("/stato", "GET") === 200);
+  console.log(`  ${bene ? "OK  " : "NO  "} /spegni con IP5306 ${process.env.CHIP}: ${esito === "spenta" ? "5 V tolti, l'ESP32 dorme e non riaccende il trainer" : esito === "sveglia" ? "non si spegne, l'ESP32 resta sveglio" : esito}`);
+  fine(bene ? 0 : 1);
+}
 
 // ---------------- prova automatica: un emulatore senza pagina, collegato al firmware vero ----------------
 async function prova() {
@@ -55,7 +68,6 @@ async function prova() {
   ok((await chiama("/", "GET", {Host: "un-altro-sito.it"}))[0] === 403 && (await chiama("/stato", "GET", {Host: "127.0.0.1.un-altro-sito.it"}))[0] === 403, "con il nome di un altro sito no");
   ok((await chiama("/stato", "GET", {Host: "z80.local"}))[0] === 200, "http://z80.local va bene");
   for (const [via, m] of [["/scrivi", "POST"], ["/spegni", "POST"], ["/password", "POST"], ["/leggi", "GET"]]) ok((await chiama(via, m, {}, "p=qualcosa1"))[0] === 403, `${via} da un altro sito: rifiutato`);
-  ok((await chiama("/spegni", "POST", mia))[0] === 200, "/spegni dalla pagina: accettato");
   ok((await chiama("/password", "POST", mia, "p=corta"))[0] === 400 && JSON.parse((await chiama("/stato", "GET"))[1]).password === false, "password troppo corta: rifiutata");
   ok((await chiama("/password", "POST", mia, "p=lamiapassword"))[0] === 200 && JSON.parse((await chiama("/stato", "GET"))[1]).password === true, "password nuova: salvata");
   const ws = await apri("http://127.0.0.1:8080"); ok(!!ws, "stretta di mano del WebSocket");
@@ -141,6 +153,13 @@ async function prova() {
   L.allarme = null; vera.accendi(778); await aspetta(500); await calmo();
   vera.reset(); await aspetta(300); ok(L.attivo && /^ /.test(s.testoDisplay()), "RESET sulla scheda: riparte anche l'emulatore"); await calmo();
   const modoPrima = vera.sram[0x7F53]; ws.close(); await aspetta(300); ok(modoPrima > 0 && vera.sram[0x7F53] === 0, "chiusa la finestra la scheda torna libera");
+  // un passo ancora nella cassetta e subito dopo «non piu' a passi»: la scheda non deve restare bloccata
+  const w2 = await apri("http://127.0.0.1:8080"), manda2 = async (m, ms) => { w2.send(m); await aspetta(ms); };
+  const manda80 = async m => { await manda2("T0" + m, 250); };
+  await manda2("W8000 3E053D3D3DFF", 100); await manda2("M2", 100); await manda2("T10", 250); for (const k of "8000") await manda80(k); await manda2("T14", 500);
+  const aPassi = vera.peek(0xFF56); await manda2("PFF", 0); await manda2("M1", 2500);
+  const seq = vera.peek(0xFF57); await manda2("T10", 0); await manda2("T07", 1500);
+  ok(aPassi === 2 && vera.peek(0xFF54) === 0 && ((vera.peek(0xFF57) - seq) & 255) === 2, "passo e cambio di modo insieme: i tasti dopo vengono presi"); w2.close();
   clearInterval(giro); if (avvisi.length) console.log("  avvisi:", avvisi);
   console.log(falliti ? `${falliti} verifiche NON riuscite` : "Tutte le verifiche riuscite."); fine(falliti ? 1 : 0);
 }

@@ -13,4 +13,9 @@ open('sketch.inc', 'w').write(re.sub(r'#include <.*>\n', '', src))
 P
 g++ -std=c++17 -O1 -I../programmatore_eeprom -o prova finto_esp32.cpp
 trap 'rm -f prova sketch.inc' EXIT
-if [ "$1" = resta ]; then node scheda_finta.js; else node scheda_finta.js prova; fi
+if [ "$1" = resta ]; then node scheda_finta.js; else
+  CHIP=vero node scheda_finta.js spegni spenta
+  CHIP=clone node scheda_finta.js spegni spenta
+  CHIP=sordo node scheda_finta.js spegni sveglia
+  node scheda_finta.js prova
+fi
