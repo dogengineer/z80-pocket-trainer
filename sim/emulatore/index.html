@@ -3858,6 +3858,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     FW.fermoA = null;
     return passoPrima();
   };
+  { const reset = s.reset.bind(s); s.reset = () => { FW.tmp = null; reset(); }; }   // «CALL tutta insieme» finisce lì: quella CALL non tornerà più
   { const esegui = s.esegui.bind(s); s.esegui = sec => esegui(sec, () => inPausa); }
   // ripartendo dalla pausa non ci si ferma subito sullo stesso breakpoint
   $("pausa").addEventListener("click", () => { if (!inPausa) { FW.fermoA = s.cpu.regs.pc; FW.motivo = ""; } });

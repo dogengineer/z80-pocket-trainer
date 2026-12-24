@@ -218,6 +218,20 @@ prova("tasti in attesa: Carica e RESET ripartono senza i tasti di prima", async 
   }
 });
 
+prova("«CALL tutta insieme» interrotta da un RESET: nessuna fermata dopo", async () => {
+  for (const bottone of ["#kReset", "#carica"]) {
+    const p = await pagina(); await p.evaluate(() => { document.querySelector("#tProg").open = true; });
+    await p.click("#tabFw"); await p.click("#fwtStudia"); await p.selectOption("#fwVel", "0.001"); await p.click("#fwPausa");
+    await p.evaluate(() => { const passo = document.querySelector("#passo"), op = () => schedaEmulata.peek(schedaEmulata.cpu.regs.pc);
+      schedaEmulata.reset(); while (op() !== 0xCD) passo.click();
+      const dopo = schedaEmulata.cpu.regs.pc + 3; while (schedaEmulata.cpu.regs.pc !== dopo) passo.click(); while (op() !== 0xCD) passo.click(); });   // la seconda CALL dura di più
+    await p.click("#fwSopra"); await p.waitForTimeout(100);
+    ok(await p.textContent("#fwPausa") === "Pausa", "il sottoprogramma sta girando");
+    await p.evaluate(b => { document.querySelector(b).click(); document.querySelector("#vel").value = "1"; }, bottone); await p.waitForTimeout(1000);
+    ok(await p.textContent("#pausa") === "Pausa", `dopo ${bottone === "#carica" ? "Carica" : "RESET"} il monitor gira senza fermarsi`);
+  }
+});
+
 (async () => {
   const srv = http.createServer((q, r) => {
     const f = path.join(__dirname, q.url === "/" ? "index.html" : decodeURIComponent(q.url.split("?")[0]));
