@@ -420,7 +420,9 @@ void loop() {
     server.handleClient();
     if (ponteGiro()) ultimoUso = ora;                 // emulatore collegato: il Wi-Fi resta acceso
     if (WiFi.getMode() == WIFI_AP && WiFi.softAPgetStationNum() > 0) ultimoUso = ora;   // un telefono e' collegato
-    if (ora - ultimoUso > WIFI_ACCESO_MS && !occupato) {   // nessuno usa la pagina: Wi-Fi spento
+    // millis() va riletto qui: handleClient() puo' aver messo in ultimoUso un tempo piu' recente di «ora»,
+    // e la differenza senza segno diventerebbe enorme, spegnendo subito il Wi-Fi
+    if (millis() - ultimoUso > WIFI_ACCESO_MS && !occupato) {   // nessuno usa la pagina: Wi-Fi spento
       server.stop(); wsServer.stop(); MDNS.end();
       WiFi.softAPdisconnect(true); WiFi.disconnect(true); WiFi.mode(WIFI_OFF);
       wifiAcceso = false;
