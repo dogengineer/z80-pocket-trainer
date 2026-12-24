@@ -1539,7 +1539,8 @@ function rigaListato(a) { const e = guida.es; if (!e) return null; return e.righ
 // il byte in memoria è ancora quello del listato? (il passo-passo del monitor mette FF temporanei)
 const originale = a => { const r = rigaListato(a); return r && parseInt(r[1].split(" ")[0], 16) === s.readMemory(a) ? r : null; };
 const breakpoint = a => { const r = rigaListato(a); return !!r && s.readMemory(a) === 0xFF && !originale(a); };
-function lunghezza(a) { const r = rigaListato(a); return r ? r[1].split(" ").length : 0; }
+function lunghezza(a) { const r = originale(a);   // solo se in memoria c'è ancora l'istruzione del listato: l'utente può averne scritta un'altra
+  return r ? r[1].split(" ").length : 0; }
 function descrivi(pc) {
   const r = originale(pc);
   if (r) return {ist: r[3], com: r[4], byte: r[1]};
@@ -1620,6 +1621,7 @@ function costruisciFasi(pc, prima, dopo, bus, d, servizio) {
   const len = lunghezza(pc);
   nOp = len ? Math.max(0, len - (i)) : 0;
   if (!len) { let k = i; while (k < bus.length && bus[k].t === "R" && bus[k].a === ((pc + k) & 0xFFFF) && k < 4) k++; nOp = k - i; }
+  if (!len && !nOp && !prefissi.length && [0x10,0x20,0x28,0x30,0x38].includes(int.IR)) nOp = 1;   // salto relativo non eseguito: il core non legge lo spostamento, lo Z80 vero sì
   metti("Decodifica", N(`Il decodificatore (il circuito che riconosce le istruzioni) guarda IR = ${hx(int.IR)}.`,
     `Capisce che è l'istruzione «${d.ist}».`,
     nOp === 2 ? "Sa che servono altri 2 byte, che in memoria vengono subito dopo: un numero o un indirizzo a 16 bit." :
@@ -1957,7 +1959,7 @@ function scritturaMonitor(a, v, vecchio) {
 
 function passoUtente() {
   const r = s.cpu.regs, pc = r.pc, op = s.readMemory(pc), prima = fotografia();
-  did.scritture = []; did.porte = []; did.bus = []; did.letti = registriLetti(pc);
+  did.scritture = []; did.porte = []; did.letti = registriLetti(pc); did.bus = [];   // bus per ultimo: registriLetti guarda l'istruzione in memoria e non deve finire tra i cicli
   const tr = s.traccia, n0 = tr.n;
   s.cpu.step();
   const bus = did.bus; did.bus = null;
