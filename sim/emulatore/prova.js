@@ -232,9 +232,9 @@ console.log("\nProva 5: esempi spiegati (ESEMPI dentro index.html)");
   }
 
   carica("5_contatore");
-  s.esegui(0.25 * 10 - 0.05);
+  s.esegui(0.25 * 10 - 0.15);         // lontano dal momento in cui cambia il numero
   const c1 = d();
-  verifica(/^00[0-9A-F]{2}[0-9]{2}$/.test(c1) && parseInt(c1.slice(0, 4), 16) >= 8 && parseInt(c1.slice(0, 4), 16) === Number(c1.slice(4)),
+  verifica(/^00[0-9A-F]{2}[0-9]{2}$/i.test(c1) && parseInt(c1.slice(0, 4), 16) >= 8 && parseInt(c1.slice(0, 4), 16) === Number(c1.slice(4)),
     `contatore: a sinistra esadecimale, a destra decimale: "${c1}"`);
   premi("5"); s.esegui(0.3);          // tocco breve: 50 ms
   verifica(d().startsWith("PC."), `contatore: un tasto torna al monitor: "${d()}"`);

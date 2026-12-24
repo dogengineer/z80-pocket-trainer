@@ -5,7 +5,7 @@ set -e
 python3 - <<'P'
 src = open('../programmatore_eeprom/programmatore_eeprom.ino').read()
 a = src.index('// ---- piedini del XIAO')
-b = src.index('// ----------------------------- PAGINA WEB')
+b = src.index('#include "ponte.h"')
 open('core.inc', 'w').write(src[a:b].replace('WebServer server(80);', ''))
 P
 g++ -std=c++17 -O1 -o prova test.cpp

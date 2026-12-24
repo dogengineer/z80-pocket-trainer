@@ -16,3 +16,6 @@ production/
 *.rpt
 sim/spice/*.dat
 __pycache__/
+# File temporanei delle prove del firmware ESP32
+programmatore/firmware/prova_*/prova
+programmatore/firmware/prova_*/*.inc

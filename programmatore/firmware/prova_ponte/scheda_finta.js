@@ -1,0 +1,99 @@
+// Lo Z80, la RAM, i tasti e il display della scheda finta (vedi prova.sh). Il firmware dell'ESP32 e' il programma ./prova.
+"use strict";
+const fs = require("fs"), path = require("path"), vm = require("vm"), http = require("http"), {spawn} = require("child_process");
+const SIM = path.join(__dirname, "../../../sim");
+vm.runInThisContext(fs.readFileSync(path.join(SIM, "emulatore/z80-emulator.js"), "utf8"));
+const {Scheda, TASTI} = require(path.join(SIM, "emulatore/scheda.js"));
+const {Collegamento} = require(path.join(SIM, "emulatore/ponte.js"));
+const MON = fs.readFileSync(path.join(SIM, "firmware/monitor.bin"));
+const vera = new Scheda(Z80Lib); vera.caricaEeprom(MON); vera.accendi(777);
+
+const WS = process.env.PORTA_WS || "81";
+const esp = spawn(path.join(__dirname, "prova"), [], {stdio: ["pipe", "pipe", "inherit"], env: {...process.env, PORTA_WS: WS}});
+let resto = "", pronto = null; const acceso = new Promise(si => { pronto = si; });
+esp.stdout.on("data", d => {
+  resto += d; let i;
+  while ((i = resto.indexOf("\n")) >= 0) {
+    const [c, a, b] = resto.slice(0, i).split(" "); resto = resto.slice(i + 1); let r = 0;
+    if (c === "R") r = a & 0x8000 ? vera.sram[a & 0x7FFF] : vera.eeprom[a];
+    else if (c === "W") vera.writeMemory(Number(a), Number(b));
+    else if (c === "Z") vera.reset();
+    else if (c === "X") vera.esegui(Math.min(Number(a), 50000) / 1e6);
+    else if (c === "PRONTO") pronto();
+    esp.stdin.write(r + "\n");
+  }
+});
+esp.on("exit", c => { console.log("il firmware si e' fermato, codice", c); process.exit(c || 0); });
+const premi = (t, ms = 80) => new Promise(si => { vera.premuti.add(t); setTimeout(() => { vera.premuti.delete(t); setTimeout(si, 60); }, ms); });
+const aspetta = ms => new Promise(si => setTimeout(si, ms));
+
+// tasti e display della scheda finta, per provare a mano
+if (process.argv[2] !== "prova") http.createServer(async (q, r) => {
+  const u = new URL(q.url, "http://x");
+  if (u.pathname === "/tasto") { await premi(u.searchParams.get("k"), Number(u.searchParams.get("ms") || 80)); r.end("ok"); }
+  else if (u.pathname === "/reset") { vera.reset(); r.end("ok"); }
+  else if (u.pathname === "/display") r.end(vera.testoDisplay());
+  else { r.setHeader("Content-Type", "text/html; charset=utf-8"); r.end(`<title>Scheda finta</title><h1 id=d style="font:60px monospace;white-space:pre"></h1>${TASTI.map(x => x.map(t => `<button style="font-size:22px;margin:4px;width:90px" onclick="fetch('/tasto?k=${t}')" oncontextmenu="fetch('/tasto?k=${t}&ms=1200');return false">${t}</button>`).join("")).join("<br>")}<p>Tasto destro = tenuto 1 secondo. <button onclick="fetch('/reset')">RESET</button><script>setInterval(async()=>{d.textContent=await(await fetch('/display')).text()},200)</script>`); }
+}).listen(8090, "127.0.0.1", () => console.log("Scheda finta: http://127.0.0.1:8090  -  pagina dell'ESP32: http://127.0.0.1:8080"));
+else prova().catch(e => { console.error(e); fine(1); });
+function fine(c) { esp.removeAllListeners("exit"); esp.kill(); process.exit(c); }
+
+// ---------------- prova automatica: un emulatore senza pagina, collegato al firmware vero ----------------
+async function prova() {
+  await acceso;
+  let falliti = 0; const ok = (c, t) => { console.log(`  ${c ? "OK  " : "NO  "} ${t}`); if (!c) falliti++; };
+  const apri = origine => new Promise(si => { const w = new WebSocket(`ws://127.0.0.1:${WS}/`, {headers: {Origin: origine}}); w.onopen = () => si(w); w.onerror = () => si(null); });
+  ok(await apri("https://un-altro-sito.it") === null, "un altro sito non riesce a collegarsi");
+  const ws = await apri("http://127.0.0.1:8080"); ok(!!ws, "stretta di mano del WebSocket");
+  const s = new Scheda(Z80Lib); s.caricaEeprom(MON); s.accendi(1);
+  let passi = false; const visti = [], avvisi = [];
+  const L = new Collegamento({s, aPassi: () => passi, lunghezzaMonitor: () => MON.length, tastoVisto: c => visti.push(c), ripartito() {}, avviso: x => avvisi.push(x), cambiato() {}});
+  const t = {manda: m => ws.send(m), chiudi: () => ws.close(), suMessaggio: null}; ws.onmessage = e => t.suMessaggio && t.suMessaggio(e.data);
+  // l'emulatore: corre a velocita' reale, ma se si va a passi esegue un'istruzione del programma alla volta
+  let prima = performance.now(), servizio = null;
+  const giro = setInterval(() => {
+    const ora = performance.now(), fine = s.tStateCount + (ora - prima) * 4000; prima = ora; L.tick(); if (L.occupato) return;
+    const r = s.cpu.regs;                     // dopo un RESET e' un oggetto nuovo
+    while (s.tStateCount < fine) {
+      if (servizio && r.pc === servizio.ritorno) { if (servizio.tasto) L.passo({...servizio, tasto: r.a, pronto: true}); else L.pronto(); servizio = null; }
+      const pc = r.pc;
+      if (passi && !servizio && pc >= 0x8000 && pc < 0xFE00) {
+        if (!L.puoPartire()) return;
+        const op = s.readMemory(pc), scritture = [], w = s.writeMemory; s.writeMemory = (a, v) => { scritture.push(a); w.call(s, a, v); };
+        s.cpu.step(); delete s.writeMemory;
+        if (op === 0xFF) L.fine();
+        else if (r.pc < 0x8000) { servizio = {ist: "call", op, ritorno: pc + 3, tasto: r.pc === 0x46 || r.pc === 0x49}; if (!servizio.tasto) L.passo(servizio); }
+        else L.passo({ist: pc.toString(16), op, op2: s.readMemory(pc + 1), scritture, pronto: true});
+      } else s.cpu.step();
+    }
+  }, 4);
+  const calmo = async (ms = 6000) => { for (const f = Date.now() + ms; Date.now() < f;) { await aspetta(50); if (L.allarme || L.attivo && L.st.stato === 1 && L.v(0xFF56) === 1 && L.v(0xFF57) === L.st.seq && L.fattoSeq === L.st.seq) return true; } return false; };
+  const uguali = () => vera.testoDisplay() === s.testoDisplay() && !L.allarme;
+  await L.collega(t); ok(L.attivo, "collegati e allineati" + (L.testo ? ": " + L.testo : ""));
+  ok(vera.sram.slice(0, 0x7E00).every((v, i) => v === s.sram[i]), "RAM della scheda copiata nell'emulatore");
+  await calmo(); ok(uguali(), `dopo la scritta iniziale: "${vera.testoDisplay()}" e "${s.testoDisplay()}"`);
+  for (const k of ["ADDR", "9", "1", "0", "0", "DATA"]) await premi(k);
+  await calmo(); L.tasto(5); await calmo(); L.tasto(10); await calmo();
+  ok(uguali() && vera.testoDisplay() === "91005A." && vera.sram[0x1100] === 0x5A && s.sram[0x1100] === 0x5A, `tasti veri e tasti dell'emulatore mescolati: "${vera.testoDisplay()}"`);
+  const avviaA = async () => { for (const k of ["ADDR", "8", "0", "0", "0"]) await premi(k); await calmo(); };
+  // tutti gli esempi a passi, e lo stesso programma senza passi
+  const PROVE = {"1_somma": [[0x9000, 0x1E], [0x9001, 0x1E]], "3_moltiplicazione": [[0x9000, 7], [0x9001, 9]], "4_divisione": [[0x9000, 100], [0x9001, 7]]};
+  for (const [nome, dati] of Object.entries(PROVE)) for (const modo of ["a passi", "a piena velocita'"]) {
+    passi = modo === "a passi";
+    const bin = new Uint8Array(fs.readFileSync(path.join(SIM, "esempi", nome + ".bin"))); s.sram.set(bin); for (const [a, v] of dati) s.sram[a & 0x7FFF] = v;
+    await L.carica([[0x8000, bin], ...dati.map(([a, v]) => [a, Uint8Array.of(v)])]); await calmo(); await avviaA();
+    const n = L.confrontati, t0 = Date.now(); L.tasto(20); await aspetta(400); await calmo(30000);
+    ok(uguali() && vera.testoDisplay().startsWith("PC.") && (!passi || L.confrontati - n > 5), `${nome} ${modo}: "${vera.testoDisplay()}", ${L.confrontati - n} confronti in ${((Date.now() - t0) / 1000).toFixed(1)} s${L.allarme ? " " + JSON.stringify(L.allarme) : ""}`);
+  }
+  passi = true;                             // tasti dati al programma mentre va a passi, dalla scheda e dall'emulatore
+  { const bin = new Uint8Array(fs.readFileSync(path.join(SIM, "esempi/6_tasti.bin"))); s.sram.set(bin); await L.carica([[0x8000, bin]]); await calmo(); await avviaA(); L.tasto(20); await aspetta(1200);
+    await premi("5"); await aspetta(500); L.tasto(15); await aspetta(500); ok(uguali() && vera.testoDisplay() === "00020F", `esempio dei tasti a passi: "${vera.testoDisplay()}"`);
+    await premi("ADDR"); await aspetta(600); await calmo(); ok(uguali() && vera.testoDisplay().startsWith("PC."), `uscita con ADDR: "${vera.testoDisplay()}"`); }
+  await L.controllaRam(); ok(L.controllo && L.controllo.uguali, "controllo di tutta la RAM: uguale");
+  vera.sram[0x1234] ^= 0x10; await L.controllaRam();
+  ok(L.allarme && L.allarme.celle.length === 1 && L.allarme.celle[0].a === 0x9234, "una cella rovinata viene trovata: " + (L.allarme && L.allarme.indizio)); L.continua();
+  vera.reset(); await aspetta(300); ok(L.attivo && /^ /.test(s.testoDisplay()), "RESET sulla scheda: riparte anche l'emulatore"); await calmo();
+  const modoPrima = vera.sram[0x7F53]; ws.close(); await aspetta(300); ok(modoPrima > 0 && vera.sram[0x7F53] === 0, "chiusa la finestra la scheda torna libera");
+  clearInterval(giro); if (avvisi.length) console.log("  avvisi:", avvisi);
+  console.log(falliti ? `${falliti} verifiche NON riuscite` : "Tutte le verifiche riuscite."); fine(falliti ? 1 : 0);
+}

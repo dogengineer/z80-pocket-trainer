@@ -151,7 +151,7 @@ Il programma è in `firmware/programmatore_eeprom/` (Arduino).
 4. Facoltativo: in cima al file scrivi nome e password del Wi-Fi di casa (`RETE_CASA`, `PASSWORD_CASA`).
    Senza, l'ESP32 crea una rete sua.
 
-Il programma è stato compilato con il core esp32 2.0.9 (56% della memoria). Le versioni 3.x dovrebbero
+Il programma è stato compilato con il core esp32 2.0.9 (57% della memoria). Le versioni 3.x dovrebbero
 andare uguale; se dà errori, nel Gestore schede scegli una 2.0.x.
 
 ### Come scrive (e perché è sicuro)
@@ -185,10 +185,16 @@ pulsante; si apre la pagina dell'ESP32 e il programma parte da solo.
 Perché si apre una finestra: l'emulatore sta su https e il browser non lascia una pagina https parlare
 direttamente con un indirizzo http di casa. La pagina dell'ESP32 riceve il file dall'emulatore e lo scrive.
 
+## Collegamento con l'emulatore
+
+La stessa schedina può far andare insieme la scheda vera e l'emulatore: tasti nei due sensi, esempi fermi a ogni
+passo finché la spiegazione è finita, confronto di registri e RAM. Istruzioni, limiti e dettagli sono in
+[COLLEGAMENTO.md](COLLEGAMENTO.md).
+
 ## Note
 
 - Lo XIAO consuma circa 80-100 mA in Wi-Fi. Il Wi-Fi resta acceso 10 minuti dall'accensione (o dall'ultimo
-  uso della pagina), poi si spegne per far durare di più la batteria: per riaverlo spegni e riaccendi il
+  uso della pagina; resta acceso finché l'emulatore è collegato), poi si spegne per far durare di più la batteria: per riaverlo spegni e riaccendi il
   trainer.
 - Piedini dello XIAO: D8 SCK, D10 MOSI, D1 MISO, D3 /CS di U2, **D4 /CS di U3**, D2 batteria, D5 tasto KEY.
 - Mentre la EEPROM viene scritta lo Z80 è fermo: dopo la scrittura riparte da solo.
@@ -203,4 +209,5 @@ direttamente con un indirizzo http di casa. La pagina dell'ESP32 riceve il file 
 | `gerber_JLCPCB_programmatore.zip` | Gerber e forature per JLCPCB |
 | `schema_programmatore.pdf` | schema in PDF (con i fili, diviso in blocchi) |
 | `jlcpcb_pcba/` | BOM e CPL per far montare a JLCPCB le parti SMD (rigenerali con `genera_bom_cpl.py`) |
-| `firmware/` | programma Arduino per l'ESP32 e la prova simulata |
+| `firmware/` | programma Arduino per l'ESP32 (`ponte.h` è il collegamento con l'emulatore) e le prove al computer |
+| `COLLEGAMENTO.md` | come collegare la scheda vera all'emulatore |

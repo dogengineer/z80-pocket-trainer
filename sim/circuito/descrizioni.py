@@ -57,7 +57,8 @@ def principale():
         "dall'inizio, e il LED HALT si accende quando si ferma ad aspettare.",
         "Ogni istruzione dura da 4 a una ventina di colpi di clock. Nella rev. B i piedini /BUSREQ e /BUSACK servono al programmatore "
         "ESP32: quando lui chiede il bus, lo Z80 finisce l'istruzione, si ferma e «stacca» le sue linee, così la schedina può scrivere la "
-        "EEPROM senza litigare con la CPU.")
+        "EEPROM senza litigare con la CPU. Allo stesso modo, quando colleghi l'emulatore, legge e scrive qualche cella di RAM tra "
+        "un'istruzione e l'altra.")
     d['U2'] = voce("EEPROM AT28C256 (32 KB, la memoria del programma di base)",
         "È come una chiavetta USB piccolissima: conserva le informazioni anche quando togli la corrente. Dentro c'è il «monitor», il "
         "programma che fa funzionare la scheda appena la accendi.",
@@ -171,7 +172,7 @@ def principale():
         "Non serve per far funzionare la scheda: se non ci colleghi niente, resta lì senza fare nulla.")
     d['J3'] = voce("Connettore PROG 2 x 20 (rev. B, sotto la scheda)",
         "È la «presa» dove si innesta, da sotto, la schedina programmatore con l'ESP32: permette di riscrivere il programma della "
-        "scheda via Wi-Fi, senza togliere chip.",
+        "scheda via Wi-Fi, senza togliere chip, e di collegare la scheda all'emulatore.",
         "È saldato dal lato delle saldature, rivolto verso il basso. Porta alla schedina tutte le linee del bus dello Z80 (indirizzi "
         "A0-A15 e dati D0-D7), i segnali di controllo (/MREQ, /RD, /WR, /IORQ), /BUSREQ e /BUSACK per chiedere il bus alla CPU, la linea "
         "di scrittura della EEPROM, il nodo del RESET e i 5 volt.\n\n"
@@ -390,19 +391,22 @@ def programmatore():
         "computer e lo scrive nella memoria della scheda.",
         "Crea una sua rete Wi-Fi chiamata «Z80-Trainer» (oppure si collega a quella di casa) e mostra una pagina web dove mandi il file "
         ".bin. Puoi mandarlo anche direttamente dall'emulatore, con il pulsante «Invia alla scheda».\n\n"
+        "Fa anche da ponte tra la scheda e l'emulatore: circa 60 volte al secondo ferma lo Z80 per un attimo, legge nella RAM i tasti "
+        "premuti e i registri salvati dal monitor, e li manda all'emulatore. Nell'altro senso scrive nella RAM i tasti premuti "
+        "nell'emulatore e il «via» per il passo successivo.\n\n"
         "Per scrivere la EEPROM comanda i due chip U2 e U3 con quattro linee (si chiama bus SPI): uno per il ritmo (SCK), uno per i "
         "dati in andata (MOSI), uno per quelli di ritorno (MISO) e uno per scegliere con quale dei due chip parlare (CS1 e CS2).",
         "Lavora a 3,3 volt, mentre la scheda è a 5. I 5 volt della scheda entrano nel suo piedino 5V passando per il diodo D1, e il suo "
         "regolatore interno li abbassa. I segnali che manda passano per U4, che li alza a 5 volt. Non ha un modello 3D in KiCad: nella "
         "foto della scheda è disegnato a parte.\n\n"
-        "Piedini usati: D0 SCK, D1 CS1, D4 CS2, D9 MOSI, D10 MISO; D2 legge la tensione della batteria (BAT_ADC, tramite R6 e R7); "
+        "Piedini usati: D8 SCK, D10 MOSI, D1 MISO, D3 CS1, D4 CS2; D2 legge la tensione della batteria (BAT_ADC, tramite R6 e R7); "
         "D5 «preme» il tasto del chip di ricarica U5 attraverso Q1, per tenere accesa la scheda o spegnerla dalla pagina web. Se per "
         "10 minuti nessuno usa il Wi-Fi, il firmware lo spegne per consumare meno.")
     d['U2'] = voce("MCP23S17: le «mani» che scelgono l'indirizzo",
         "È un chip che dà all'ESP32 16 «mani» in più: 16 piedini che può accendere e spegnere a comando. L'ESP32 da solo non ne avrebbe "
         "abbastanza.",
         "I suoi 16 piedini sono collegati alle linee di indirizzo A0-A15 della scheda. Quando il programmatore ha preso il controllo, li "
-        "usa per scegliere la casella della EEPROM da scrivere o da leggere.\n\n"
+        "usa per scegliere la casella della EEPROM o della RAM da scrivere o da leggere.\n\n"
         "Quando non lavora, lascia i piedini «scollegati» e lo Z80 usa le sue linee come sempre.",
         "Si chiama «espansore di I/O». Riceve i comandi dall'ESP32 sul bus SPI. Gli ingressi di indirizzo A0-A2 sono collegati a massa: "
         "è il suo «numero civico» sul bus.")
@@ -414,7 +418,8 @@ def programmatore():
         "/BUSREQ per chiedere il bus allo Z80 e RESET per farlo ripartire alla fine. Uno è un ingresso: /BUSACK, con cui lo Z80 "
         "risponde «va bene, il bus è tuo».",
         "La sequenza è sempre la stessa: chiede il bus, aspetta il via, scrive la memoria a blocchi di 64 byte, controlla, lascia il "
-        "bus e fa ripartire lo Z80.")
+        "bus e fa ripartire lo Z80. Per parlare con l'emulatore invece usa la RAM (con /WR al posto di /ROMWE) e lascia il bus subito, "
+        "senza RESET: lo Z80 riprende da dove era.")
     d['U4'] = voce("74HCT125: il «traduttore» da 3,3 a 5 volt",
         "L'ESP32 «parla piano» (3,3 volt), gli altri chip sono abituati a «sentire forte» (5 volt). Questo chip fa da traduttore: "
         "riceve i segnali deboli e li ripete forti.",
@@ -750,8 +755,8 @@ def reti_principale():
                  "Se fosse a 0, lo Z80 allungherebbe il ciclo in corso di un colpo di clock alla volta. " + BARRA),
         'BUSREQ': ("Segnale /BUSREQ (richiesta del bus)",
                    "È come chiedere la parola in una riunione: qualcuno dice allo Z80 «fermati un momento, adesso le linee le uso io».",
-                   "Lo usa la schedina programmatore con l'ESP32: lo porta a 0 quando deve scrivere la EEPROM. Lo Z80 finisce "
-                   "l'istruzione in corso, si stacca dalle linee e lo conferma con /BUSACK. Quando la schedina non c'è, la resistenza "
+                   "Lo usa la schedina programmatore con l'ESP32: lo porta a 0 quando deve scrivere la EEPROM, oppure per un attimo "
+                   "quando la scheda è collegata all'emulatore e serve leggere la RAM. Lo Z80 finisce il ciclo in corso, si stacca dalle linee e lo conferma con /BUSACK. Quando la schedina non c'è, la resistenza "
                    "R4 lo tiene a 1.",
                    "Mentre ha ceduto il bus, lo Z80 non esegue niente: il tuo programma riprende dopo, oppure il programmatore "
                    "fa un RESET per partire con il firmware nuovo. " + BARRA),
@@ -974,7 +979,7 @@ def reti_programmatore():
             "linea resterebbe per aria e qualche chip della principale potrebbe attivarsi per sbaglio.")
     d['~{BUSREQ}'] = _rete("Richiesta del bus (/BUSREQ)",
         "È la «mano alzata» del programmatore: chiede allo Z80 di lasciargli le linee.",
-        "U3 lo porta a 0 quando deve scrivere la EEPROM. Lo Z80 finisce l'istruzione in corso e risponde con /BUSACK.",
+        "U3 lo porta a 0 quando deve scrivere la EEPROM o scambiare dati con l'emulatore attraverso la RAM. Lo Z80 finisce l'istruzione in corso e risponde con /BUSACK.",
         "Sulla scheda principale la resistenza R4 lo tiene a 1 quando il programmatore non lo usa.")
     d['~{BUSACK}'] = _rete("Risposta dello Z80 (/BUSACK)",
         "È il «prego, tocca a te» dello Z80.",

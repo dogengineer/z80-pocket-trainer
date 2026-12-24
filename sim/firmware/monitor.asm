@@ -32,6 +32,12 @@
 ;   FE00-FFFF  riservata al monitor
 ;   Il RESET non cancella la RAM: il programma resta dov'e'.
 ;
+; COLLEGAMENTO CON L'EMULATORE (facoltativo)
+;   La schedina ESP32 ferma lo Z80 per un attimo (/BUSREQ) e legge o scrive
+;   la "cassetta della posta" in FF50-FF6F: i tasti premuti, i tasti mandati
+;   dall'emulatore, il "via" per il passo successivo. Senza schedina non
+;   cambia niente. Spiegazione completa in programmatore/COLLEGAMENTO.md.
+;
 ; LIMITI DEL PASSO-PASSO (tecnica a "breakpoint": il monitor mette un FF
 ; temporaneo dopo l'istruzione e sull'eventuale destinazione del salto)
 ;   - funziona solo con programmi in RAM (da 8000h);
@@ -63,6 +69,22 @@ TASTO:   equ 0xFF14
 ; resta dopo un RESET (LUMIK = LUMI xor 5Ah dice se il valore e' buono)
 LUMI:    equ 0xFF40      ; livello 0-3
 LUMIK:   equ 0xFF41      ; controllo
+; cassetta della posta per la schedina ESP32 (FF50-FF6F)
+P_FIRMA: equ 0xFF50      ; 5A C1 = questo monitor sa usare il collegamento
+P_AVVII: equ 0xFF52      ; aumenta di 1 a ogni RESET
+P_MODO:  equ 0xFF53      ; lo scrive l'ESP32: 0 scollegato, 1 collegato, 2 a passi
+P_CMD:   equ 0xFF54      ; lo scrive l'ESP32, lo Z80 lo azzera quando lo prende:
+                         ;   1 = tasto, 2 = esegui un passo, 3 = fine programma
+P_ARG:   equ 0xFF55      ; codice del tasto (FF = nessuno; bit 6 e 7: vedi s_leggi)
+P_STATO: equ 0xFF56      ; 0 = al lavoro, 1 = il monitor aspetta un tasto,
+                         ;   2 = programma fermo tra due passi, 3 = servizio TASTO
+P_SEQ:   equ 0xFF57      ; quanti tasti sono stati presi finora
+P_PASSI: equ 0xFF58      ; quanti passi sono stati fatti finora
+P_ESITO: equ 0xFF59      ; ultimo passo: 0 = fatto, 1 = non si puo' fare
+P_TPASSO: equ 0xFF5A     ; tasto gia' pronto per TASTO e LEGGI (FF = nessuno)
+P_ULT:   equ 0xFF5B      ; ultima risposta di LEGGI (per segnare il tasto una volta)
+P_DENTRO: equ 0xFF5C     ; 1 = sta eseguendo un passo per l'emulatore
+P_CODA:  equ 0xFF60      ; ultimi 16 tasti presi (posizione = P_SEQ and 0F)
 ; registri salvati del programma
 S_PC:    equ 0xFF20
 S_AF:    equ 0xFF22
@@ -149,6 +171,10 @@ rientro_b1:
 rientro_reg:
          ld a,RIGHE
          out (PORTA),a
+         ld a,(P_DENTRO)         ; passo chiesto dall'emulatore: il display non cambia
+         dec a
+         jp z,pp_fatto
+rientro_mostra:
          ld a,2
          ld (MODO),a
          xor a
@@ -170,6 +196,7 @@ av_zero: ld (hl),0
          ld (S_PC),hl
          ld hl,USER_SP
          ld (S_SP),hl
+         call ponte_avvio        ; prepara la cassetta della posta
          call max_init
          call presenta           ; scritta "Z80 MAIErOn" che scorre
 
@@ -250,6 +277,9 @@ next_r2: ld (REGN),a
 
 ; --- RUN tenuto premuto: esecuzione a piena velocita'
 t_run:   call pc_da_memoria
+         ld a,(P_MODO)           ; collegato "a passi": aspetta l'emulatore
+         cp 2
+         jp z,ponte_passi
          jp riprendi
 
 ; --- RUN: un passo
@@ -261,9 +291,18 @@ t_passo: call pc_da_memoria
          ld hl,txt_halt
          call testo
          jp pr_tasto
-passo_2: ld a,h
+passo_2: call prepara_passo      ; piazza le trappole FF
+         jp nc,riprendi
+errore:  ld hl,txt_err
+         call testo
+         jp pr_tasto
+
+; prepara_passo: HL = PC. Mette gli FF dopo l'istruzione e sulla destinazione
+; del salto. CY=1 se il passo non si puo' fare.
+prepara_passo:
+         ld a,h
          and 0x80
-         jr z,errore             ; programma in EEPROM: niente passo-passo
+         jr z,passo_no           ; programma in EEPROM: niente passo-passo
          call analizza           ; B = lunghezza, C = 1 se c'e' un salto, DE = destinazione
          ld a,b
          ld (LUNG),a
@@ -298,7 +337,7 @@ passo_4: ld hl,(BP1)             ; almeno un breakpoint, altrimenti errore
          or l
          or d
          or e
-         jr z,errore
+         jr z,passo_no
          ld hl,(BP1)             ; piazza gli FF salvando i byte originali
          ld a,h
          or l
@@ -315,11 +354,11 @@ passo_5: ld hl,(BP2)
          ld (hl),0xFF
 passo_6: ld a,1
          ld (PASSO),a
-         jp riprendi
-
-errore:  ld hl,txt_err
-         call testo
-         jp pr_tasto
+         or a                    ; CY=0: tutto pronto
+         ret
+passo_no:
+         scf
+         ret
 
 ; In modo memoria il programma parte dall'indirizzo mostrato
 pc_da_memoria:
@@ -597,9 +636,16 @@ tab_reg: defb 0x67,0x4E
 ; oppure 21 se DATA e' stato tenuto premuto 1 secondo (luminosita' cambiata).
 ; ---------------------------------------------------------------------------
 attendi_tasto:
+         ld a,0xFF
+         ld (P_TPASSO),a
+         ld a,1
+         ld (P_STATO),a
+at_ciclo:
+         call ponte_tasto        ; tasto mandato dall'emulatore?
+         jr c,at_remoto
          call leggi_tasto
          cp 0xFF
-         jr z,attendi_tasto
+         jr z,at_ciclo
          ld (TASTO),a
          call pausa10
          ld b,100                ; conta quanto resta premuto (100 x 10 ms)
@@ -632,7 +678,25 @@ at_rilascio:
 at_lasciato:
          call pausa10
          ld a,(TASTO)
-         ret
+         jp ponte_evento         ; lo segna per l'emulatore e torna
+
+at_remoto:                       ; tasto dell'emulatore: stessi effetti di quello vero
+         and 0x3F
+         ld (TASTO),a
+         cp 20
+         jr z,at_rem_run
+         cp 21
+         jr nz,at_rem_fine
+         call luce_su            ; DATA lungo
+         ld a,80
+         call s_pausa            ; "Lu  n" resta visibile 0,8 s
+         jr at_rem_fine
+at_rem_run:
+         ld hl,txt_run           ; RUN lungo
+         call testo
+at_rem_fine:
+         ld a,(TASTO)
+         jp ponte_evento
 
 ; leggi_tasto: A = codice (riga*4 + colonna) o 0xFF
 leggi_tasto:
@@ -703,7 +767,20 @@ sp_fine: pop bc
 
 s_tasto: push bc
          push de
+         ld a,(P_TPASSO)         ; a passi: il tasto arriva con il passo
+         cp 0xFF
+         jr z,st_nostro
+         push af
+         ld a,0xFF
+         ld (P_TPASSO),a
+         pop af
+         jr st_fine
+st_nostro:
+         ld a,3
+         ld (P_STATO),a
 st_attendi:
+         call ponte_tasto        ; tasto mandato dall'emulatore?
+         jr c,st_remoto
          call leggi_tasto
          cp 0xFF
          jr z,st_attendi
@@ -715,13 +792,49 @@ st_rilascio:
          jr nz,st_rilascio
          call pausa10
          ld a,(TASTO)
-         pop de
+st_remoto:
+         and 0x3F
+         call ponte_evento
+st_fine: pop de
          pop bc
          ret
 
 s_leggi: push bc
          push de
+         ld a,(P_DENTRO)         ; a passi: risponde l'emulatore, non la tastiera
+         dec a
+         jr nz,sl_nostro
+         ld a,(P_TPASSO)
+         jr sl_fine
+; Un tasto vero, visto da LEGGI, di solito e' ancora premuto quando poi il programma
+; chiama TASTO. Quello mandato dall'emulatore no: lo tengo pronto per TASTO. Nella coda
+; il bit 6 dice "preso da LEGGI" e il bit 7 "tasto vero", cosi' l'emulatore puo' ripetere
+; la stessa cosa.
+sl_nostro:
+         call ponte_tasto
+         jr nc,sl_tastiera
+         set 6,a
+         call ponte_evento
+         bit 7,a
+         res 7,a                 ; (RES non cambia i flag)
+         res 6,a
+         jr nz,sl_fine
+         ld (P_TPASSO),a
+         jr sl_fine
+sl_tastiera:
          call leggi_tasto
+         ld b,a
+         ld a,(P_ULT)            ; segna il tasto solo quando viene premuto
+         cp b
+         ld a,b
+         jr z,sl_fine
+         ld (P_ULT),a
+         cp 0xFF
+         jr z,sl_fine
+         or 0xC0
+         call ponte_evento
+         and 0x3F
+sl_fine:
          pop de
          pop bc
          ret
@@ -748,6 +861,9 @@ pr_giro: push bc
          call testo              ; mostra i 6 byte da HL in poi
          ld b,20                 ; 20 x 10 ms = 0,2 secondi per passo
 pr_att:  call pausa10
+         ld a,(P_CMD)            ; un tasto dall'emulatore?
+         or a
+         jr nz,pr_salta
          push bc
          call leggi_tasto        ; un tasto premuto?
          pop bc
@@ -763,6 +879,128 @@ pr_salta:
          pop hl
          pop bc
          ret
+
+; ---------------------------------------------------------------------------
+; Collegamento con l'emulatore, attraverso la schedina ESP32
+; ---------------------------------------------------------------------------
+; ponte_avvio: dopo ogni RESET si riparte scollegati
+ponte_avvio:
+         ld hl,P_AVVII
+         inc (hl)
+         xor a
+         ld hl,P_MODO            ; FF53-FF59 = 0
+         ld b,7
+pa_zero: ld (hl),a
+         inc hl
+         djnz pa_zero
+         ld (P_DENTRO),a
+         dec a
+         ld (P_TPASSO),a         ; FF = nessun tasto
+         ld (P_ULT),a
+         ld hl,0xC15A            ; la firma per ultima: ora la cassetta e' valida
+         ld (P_FIRMA),hl
+         ret
+
+; ponte_tasto: CY=1 e A = codice se l'emulatore ha mandato un tasto
+ponte_tasto:
+         ld a,(P_CMD)
+         cp 1
+         jr z,pt_preso
+         or a                    ; CY=0
+         ret
+pt_preso:
+         ld a,(P_ARG)
+         push af
+         xor a
+         ld (P_CMD),a            ; preso: l'ESP32 puo' mandarne un altro
+         pop af
+         scf
+         ret
+
+; ponte_evento: segna il tasto A nella coda per l'ESP32. Conserva tutto.
+ponte_evento:
+         push hl
+         push af
+         xor a
+         ld (P_STATO),a
+         ld a,(P_SEQ)
+         and 0x0F
+         add a,0x60
+         ld l,a
+         ld h,0xFF               ; HL = P_CODA + (P_SEQ and 0F)
+         pop af
+         ld (hl),a
+         push af
+         ld hl,P_SEQ             ; il contatore per ultimo: la voce e' gia' scritta
+         inc (hl)
+         pop af
+         pop hl
+         ret
+
+; ponte_passi: il programma e' fermo tra due istruzioni e aspetta il "via".
+; Il display resta com'e' (lo tiene acceso il MAX7219 da solo). I tasti veri
+; vengono segnati nella coda: decide l'emulatore quando darli al programma.
+pp_fatto:
+         xor a
+         ld (P_ESITO),a
+pp_conta:
+         xor a
+         ld (P_DENTRO),a
+         dec a
+         ld (P_TPASSO),a
+         ld hl,P_PASSI
+         inc (hl)
+ponte_passi:
+         ld sp,MON_SP
+pp_aspetta:
+         ld a,2
+         ld (P_STATO),a
+pp_ciclo:
+         ld a,(P_MODO)           ; l'emulatore si e' staccato: avanti da solo
+         cp 2
+         jr nz,pp_libero
+         ld a,(P_CMD)
+         cp 2
+         jr z,pp_passo
+         cp 3
+         jr z,pp_fine
+         call leggi_tasto
+         cp 0xFF
+         jr z,pp_ciclo
+         ld (TASTO),a
+         call pausa10
+pp_rilascio:
+         call leggi_tasto
+         cp 0xFF
+         jr nz,pp_rilascio
+         call pausa10
+         ld a,(TASTO)
+         call ponte_evento
+         jr pp_aspetta
+pp_libero:
+         xor a
+         ld (P_STATO),a
+         jp riprendi
+pp_passo:
+         xor a
+         ld (P_STATO),a
+         ld a,(P_ARG)
+         ld (P_TPASSO),a
+         xor a
+         ld (P_CMD),a
+         ld hl,(S_PC)
+         call prepara_passo
+         jr c,pp_no
+         ld a,1
+         ld (P_DENTRO),a
+         jp riprendi
+pp_no:   ld a,1
+         ld (P_ESITO),a
+         jr pp_conta
+pp_fine: xor a
+         ld (P_STATO),a
+         ld (P_CMD),a
+         jp rientro_mostra
 
 ; ---------------------------------------------------------------------------
 ; MAX7219 (vedi test_scheda.asm per i dettagli)

@@ -1,0 +1,81 @@
+# Collegare la scheda vera all'emulatore
+
+La scheda e l'emulatore eseguono lo stesso programma nello stesso momento. I tasti passano da una parte
+all'altra e, a ogni istruzione, l'emulatore confronta i propri registri e le celle scritte con quelli dello
+Z80 vero. Se qualcosa è diverso si fermano tutti e due e l'emulatore dice che cosa non torna.
+
+Il circuito è quello della rev. B, senza modifiche. Il collegamento è stato provato **solo in simulazione**,
+non ancora su una scheda vera.
+
+## Cosa serve
+
+1. Il nuovo `sim/firmware/monitor.bin` nella EEPROM: con quello vecchio l'emulatore avvisa e non si collega.
+2. Il nuovo programma nell'ESP32 (cartella `firmware/programmatore_eeprom/`, si carica come spiegato nel
+   [README](README.md)).
+3. Computer (o telefono) ed ESP32 sulla stessa rete Wi-Fi.
+
+## Come si usa
+
+1. Nell'emulatore, riquadro **«Collega la scheda vera»**, scrivi l'indirizzo della schedina e premi
+   «Collega la scheda vera (Wi-Fi)». Si apre una finestrella: lasciala aperta, fa da tramite.
+2. L'emulatore copia nella scheda la propria RAM, da 8000 a FDFF. **I programmi che erano nella RAM della
+   scheda vengono sostituiti.** Da lì in poi le due RAM partono uguali.
+3. Carica un esempio e usa i tasti dell'emulatore o quelli della scheda, è lo stesso.
+4. Con la modalità didattica la scheda fa una istruzione e poi aspetta: riparte quando l'emulatore ha finito
+   la spiegazione. Il display resta acceso, perché il MAX7219 lo rinfresca da solo.
+5. **«Controlla tutta la RAM»** rilegge le 32256 celle da 8000 a FDFF e le confronta tutte.
+
+Senza scheda si può provare tutto con **«Prova con una scheda simulata»**; la casella «Guasto finto nella RAM» blocca a 1 il
+bit 0 della cella 9002, per vedere come viene segnalata una differenza.
+
+## Limiti
+
+- A piena velocità un programma non si può fermare a metà: il confronto si fa quando torna al monitor.
+- Non si vede ciò che succede *durante* un'istruzione sulla scheda vera: le fasi mostrate sono quelle
+  dell'emulatore.
+- LEGGI dipende dall'istante in cui si preme il tasto, e il registro R conta i cicli: per questi valori
+  l'emulatore prende quelli della scheda invece di segnalare una differenza. Fa lo stesso con `IN` e con i bit
+  3 e 5 dei flag, che non sono documentati.
+- Tutto passa dalla RAM: se la zona FF50-FF6F o le linee dei dati sono guaste, il collegamento non parte.
+
+## La cassetta della posta (FF50-FF6F)
+
+L'ESP32 non può leggere i registri dentro lo Z80. Ogni 15 ms chiede il bus con /BUSREQ, legge o scrive
+queste celle in meno di un millisecondo e lo restituisce. I registri li salva il monitor (FF20-FF37).
+
+| Cella | Nome | Chi la scrive | Cosa contiene |
+| --- | --- | --- | --- |
+| FF50-51 | P_FIRMA | monitor | `5A C1`: questo monitor sa usare il collegamento |
+| FF52 | P_AVVII | monitor | aumenta a ogni RESET |
+| FF53 | P_MODO | ESP32 | 0 scollegato, 1 collegato, 2 a passi |
+| FF54 | P_CMD | ESP32 | 1 tasto, 2 passo, 3 fine; il monitor rimette 0 quando lo prende |
+| FF55 | P_ARG | ESP32 | codice del tasto (FF = nessuno) |
+| FF56 | P_STATO | monitor | 0 al lavoro, 1 aspetta un tasto, 2 fermo tra due passi, 3 dentro TASTO |
+| FF57 | P_SEQ | monitor | quanti tasti sono stati presi |
+| FF58 | P_PASSI | monitor | quanti passi sono stati fatti |
+| FF59 | P_ESITO | monitor | ultimo passo: 0 fatto, 1 non si può fare |
+| FF5A-5C | | monitor | uso interno |
+| FF60-6F | P_CODA | monitor | ultimi 16 tasti; bit 7 = premuto sulla scheda, bit 6 = preso da LEGGI |
+
+## I messaggi tra finestrella ed ESP32
+
+WebSocket sulla porta 81, testo, numeri in esadecimale.
+
+| Verso la scheda | | Dalla scheda | |
+| --- | --- | --- | --- |
+| `M0` `M1` `M2` | modo | `S` + 68 byte | FF50-FF6F, FF00-FF0B, FF20-FF37 |
+| `T05` | tasto | `Daaaa bb..` | dati letti |
+| `P05` / `PFF` | passo, con o senza tasto | `Kaaaa` | scrittura fatta |
+| `F` | fine programma | `N05` | tasto non preso da nessuno |
+| `R` | RESET | `E testo` | errore |
+| `Laaaa nnnn` | leggi (al massimo 256 byte) | | |
+| `Waaaa bb..` | scrivi, solo in RAM | | |
+| `S` | chiedi lo stato | | |
+
+## Dove sta il codice
+
+- `sim/firmware/monitor.asm`: le routine `ponte_...` dentro il monitor.
+- `firmware/programmatore_eeprom/ponte.h`: la parte dell'ESP32.
+- `sim/emulatore/ponte.js`: la parte dell'emulatore e la scheda simulata.
+- `firmware/prova_ponte/`: prova sul computer il programma vero dell'ESP32 con uno Z80 simulato. Serve g++ e
+  Node.js; da quella cartella `sh prova.sh` (circa un minuto).

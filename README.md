@@ -26,7 +26,7 @@ Microcomputer didattico a 8 bit basato sullo Zilog Z80, ispirato ai sistemi di f
 - `gerber_JLCPCB_z80_pocket_trainer.zip`: Gerber e forature pronti per JLCPCB
 - `produzione/jlcpcb_pcba/`: BOM e CPL per farsi montare i componenti da JLCPCB, con la guida passo passo
 - `sim/`: prove digitali prima della produzione (verifica collegamenti, emulatore, firmware monitor, esempi): istruzioni in [sim/README.md](sim/README.md)
-- `programmatore/`: (rev. B) schedina con XIAO ESP32-C3 che scrive la EEPROM via Wi-Fi, con firmware Arduino: istruzioni in [programmatore/README.md](programmatore/README.md)
+- `programmatore/`: (rev. B) schedina con XIAO ESP32-C3 che scrive la EEPROM via Wi-Fi, con firmware Arduino: istruzioni in [programmatore/README.md](programmatore/README.md); può anche collegare la scheda all'emulatore, vedi [programmatore/COLLEGAMENTO.md](programmatore/COLLEGAMENTO.md)
 - `case/`: case stampabile in 3D (OpenSCAD + STL pronti), con display a raso, finestre su Z80 ed EEPROM sportellino sotto per lo XIAO e fessura per la sua USB-C (vano per power bank opzionale): istruzioni in [case/README.md](case/README.md)
 
 Stato verifiche: ERC 0 errori, DRC 0 errori e 0 collegamenti mancanti.

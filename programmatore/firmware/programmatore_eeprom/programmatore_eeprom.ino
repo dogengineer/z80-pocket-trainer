@@ -9,7 +9,9 @@
 //       dell'emulatore;
 //    3. prende il bus dello Z80 (/BUSREQ -> aspetta /BUSACK), scrive la
 //       AT28C256 a pagine da 64 byte, la rilegge per verificarla,
-//       rilascia il bus e fa ripartire lo Z80.
+//       rilascia il bus e fa ripartire lo Z80;
+//    4. fa da ponte tra la scheda e l'emulatore (file ponte.h): tasti nei due
+//       sensi, passo-passo insieme, confronto di registri e RAM.
 //
 //  Collegamenti (vedi programmatore/schema_programmatore.pdf):
 //    D8  = SCK    D10 = MOSI   D1 = MISO   (tramite 74HCT125 e partitore)
@@ -116,11 +118,11 @@ void tuttoIngresso() {
 // ----------------------------- BUS DELLO Z80 -------------------------
 const uint8_t CONTROLLI = (1 << B_MREQ) | (1 << B_RD) | (1 << B_WR) | (1 << B_IORQ) | (1 << B_WE);
 
-bool prendiBus() {
+bool prendiBus(uint32_t attesaMs = 200) {
   ctlUscita(B_BUSREQ, LOW);
   uint32_t t0 = millis();
   while (!busPreso()) {                               // lo Z80 risponde entro pochi microsecondi
-    if (millis() - t0 > 200) { ctlLibera(B_BUSREQ); return false; }
+    if (millis() - t0 > attesaMs) { ctlLibera(B_BUSREQ); return false; }
   }
   // lo Z80 ha lasciato il bus: prima i controlli a riposo (alti), poi gli indirizzi; i dati restano ingressi
   olatB |= CONTROLLI;
@@ -146,7 +148,7 @@ void rilasciaBus(bool riavvia) {
   }
 }
 
-void indirizzo(uint16_t a) { mcpScrivi2(P_CS_IND, OLATA, a & 0xFF, (a >> 8) & 0x7F); }   // A15 = 0: EEPROM
+void indirizzo(uint16_t a) { mcpScrivi2(P_CS_IND, OLATA, a & 0xFF, a >> 8); }   // A15 = 0: EEPROM, A15 = 1: RAM
 
 void datiUscita(bool uscita) { mcpScrivi(P_CS_CTL, IODIRA, uscita ? 0x00 : 0xFF); }
 
@@ -275,6 +277,8 @@ String programma() {
   return m;
 }
 
+#include "ponte.h"   // collegamento con l'emulatore
+
 // ----------------------------- PAGINA WEB ----------------------------
 const char PAGINA_HTML[] PROGMEM = R"HTML(<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -304,9 +308,20 @@ $('leggi').onclick=()=>{location.href='/leggi';};
 // dall'emulatore: ricevo il .bin con postMessage
 window.addEventListener('message',e=>{const m=e.data||{};if(m.tipo==='bin'){pronto(m.dati,m.nome||'emulatore.bin');if(m.scrivi)$('scrivi').click();}});
 if(window.opener)window.opener.postMessage({tipo:'pronto'},'*');
-fetch('/stato').then(r=>r.json()).then(s=>{$('esito').textContent='Ultima operazione: '+s.esito;});
+if(!location.search.includes('collega'))fetch('/stato').then(r=>r.json()).then(s=>{$('esito').textContent='Ultima operazione: '+s.esito;});
 function batt(){fetch('/batteria').then(r=>r.json()).then(b=>{$('batt').textContent=b.mv<2500?'Batteria: non collegata (alimentato da USB)':'Batteria: '+(b.mv/1000).toFixed(2)+' V, circa '+b.pc+'%';});}
 batt();setInterval(batt,15000);
+// collegamento con l'emulatore: questa finestra passa i messaggi tra l'emulatore (postMessage) e la scheda (WebSocket)
+if(location.search.includes('collega')&&window.opener){
+ const em=window.opener;for(const e of document.querySelectorAll('body > p, body > input, body > button'))e.hidden=true;
+ $('batt').hidden=false;document.querySelector('h1').textContent='Scheda collegata all\u2019emulatore';
+ const dillo=x=>{$('esito').textContent=x;};dillo('Mi collego alla scheda...');
+ const ws=new WebSocket('ws://'+location.hostname+':81/');
+ ws.onopen=()=>{em.postMessage({tipo:'ponte-pronto'},'*');dillo('Collegata. Lascia aperta questa finestra e torna all\u2019emulatore.');};
+ ws.onmessage=e=>em.postMessage({tipo:'ponte',t:e.data},'*');
+ ws.onclose=()=>{em.postMessage({tipo:'ponte-chiuso'},'*');dillo('Collegamento finito.');};
+ window.addEventListener('message',e=>{if(e.source===em&&e.data&&e.data.tipo==='ponte'&&ws.readyState===1)ws.send(e.data.t);});
+}
 $('spegni').onclick=()=>{if(confirm('Spegnere il trainer? Per riaccenderlo usa l\'interruttore.'))fetch('/spegni',{method:'POST'}).then(()=>{$('esito').textContent='Spento.';});};
 </script></body></html>)HTML";
 
@@ -396,15 +411,17 @@ void setup() {
     server.send_P(200, "application/octet-stream", (const char *)buf, DIM_EEPROM);
   });
   server.begin();
+  ponteInizio();
 }
 
 void loop() {
   uint32_t ora = millis();
   if (wifiAcceso) {
     server.handleClient();
+    if (ponteGiro()) ultimoUso = ora;                 // emulatore collegato: il Wi-Fi resta acceso
     if (WiFi.getMode() == WIFI_AP && WiFi.softAPgetStationNum() > 0) ultimoUso = ora;   // un telefono e' collegato
     if (ora - ultimoUso > WIFI_ACCESO_MS && !occupato) {   // nessuno usa la pagina: Wi-Fi spento
-      server.stop(); MDNS.end();
+      server.stop(); wsServer.stop(); MDNS.end();
       WiFi.softAPdisconnect(true); WiFi.disconnect(true); WiFi.mode(WIFI_OFF);
       wifiAcceso = false;
       Serial.println("Wi-Fi spento per risparmiare la batteria (spegni e riaccendi per riaverlo)");
