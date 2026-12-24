@@ -130,7 +130,8 @@ raggio_fondo_davanti = 14;
 // fianchi leggermente inclinati (gradi): il case si allarga salendo, sia il coperchio sia il fondo,
 // con la stessa pendenza, cosi' la linea scende continua dal bordo superiore fino ai raccordi
 inclinazione_fianchi = 2;
-// solco decorativo dove si incontrano coperchio e fondo (profondita' dello smusso su ciascun pezzo)
+// solco decorativo dove si incontrano coperchio e fondo (profondita' dello smusso, tutto sul fondo:
+// il bordo del coperchio e' gia' assottigliato per far posto al bordino e li' non si puo' togliere altro)
 solco = 0.8;
 // gommini adesivi sotto il fondo (sedi profonde 0,6 mm)
 diam_piedino = 10;
@@ -236,10 +237,10 @@ module guscio(z0, z1, s0 = 0, r1 = 0, s1 = 0) {
         else { if (s1 > 0) fetta(z1 - s1, 0); fetta(z1 - eps, s1); }
     }
 }
-// guscio del coperchio: solco sotto, bordo superiore arrotondato (piu' tondo a destra)
+// guscio del coperchio: bordo superiore arrotondato (piu' tondo a destra)
 function arco(r, d) = d >= r ? 0 : r - sqrt(r * r - (r - d) * (r - d));
 module guscio_coperchio() hull() {
-    fetta(0, solco);
+    fetta(0, 0);
     for (d = concat([for (i = [0 : 12]) raggio_bordo_destra * (1 - sin(90 * i / 12))],
                     [for (i = [0 : 8]) raggio_bordo * (1 - sin(90 * i / 8))])) {
         z = quota_cima - d;
@@ -294,9 +295,13 @@ module coperchio() {
                 prisma(quota_display, quota_cima + 1) zona_fascia(0);
             }
             // griglia delle guide dei tasti, sotto il piano (i fori la attraversano)
-            if (guida_tasti > 0) prisma(quota_cielo - guida_tasti, quota_cielo + eps)
-                for (t = tasti) if (guida_di(t) > 0) translate([t[0], t[1]])
-                    offset(r = 1 + parete_guida) square(tasto_lato + 2 * gioco_tasti - 2, center = true);
+            if (guida_tasti > 0) difference() {
+                prisma(quota_cielo - guida_tasti, quota_cielo + eps)
+                    for (t = tasti) if (guida_di(t) > 0) translate([t[0], t[1]])
+                        offset(r = 1 + parete_guida) square(tasto_lato + 2 * gioco_tasti - 2, center = true);
+                // posto per i distanziali (esagono da 5 mm, 5,8 sugli spigoli): quello di H3 sfiora il tasto RUN
+                for (f = fori) translate([f[0], f[1], 0]) cylinder(d = 6.2, h = lunghezza_distanziale + 0.2);
+            }
             // colonnine sopra i distanziali
             for (f = fori) translate([f[0], f[1], lunghezza_distanziale + 0.2])
                 cylinder(d = 6.5, h = quota_cielo - lunghezza_distanziale - 0.2 + eps);
@@ -412,19 +417,11 @@ module incisioni() {
 // ----------------------------- FONDO ---------------------------------
 module fondo() {
     difference() {
-        intersection() { guscio_fondo(); union() {
+        union() { intersection() { guscio_fondo(); union() {
             // pavimento + pareti fino alla faccia superiore della PCB
             difference() {
                 guscio_fondo();
                 cavita_fondo();
-            }
-            // bordino che entra nel coperchio
-            prisma(-eps, bordino) difference() {
-                intersection() {
-                    offset(delta = parete / 2 - 0.15) contorno_interno();
-                    offset(delta = -(parete / 2 + 0.15)) contorno_esterno();
-                }
-                contorno_interno();
             }
             // colonnine sotto i fori della PCB
             for (f = fori) translate([f[0], f[1], quota_pavimento - eps])
@@ -443,6 +440,15 @@ module fondo() {
             if (con_programmatore) for (f = prog_fori) translate([f[0], f[1], quota_pavimento - eps])
                 cylinder(d = 6, h = quota_prog_sotto - quota_pavimento + eps);
         } }
+        // bordino che entra nel coperchio: sta sopra il guscio, quindi fuori dall'intersezione
+        prisma(-3 * eps, bordino) difference() {
+            intersection() {
+                offset(delta = parete / 2 - 0.15) contorno_interno();
+                offset(delta = -(parete / 2 + 0.15)) contorno_esterno();
+            }
+            contorno_interno();
+        }
+        }
         // foro per il filetto maschio del distanziale (si autofilettta nella plastica)
         for (f = fori) translate([f[0], f[1], quota_pcb_sotto - 7]) cylinder(d = 2.2, h = 8);
         // USB-C della scheda
