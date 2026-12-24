@@ -548,6 +548,24 @@ body.conpieno{overflow:hidden}
   #fwHex .hxinfo{position:static}
 }
 @media(min-width:861px) and (max-width:1320px){#fwHex .hxwrap{grid-template-rows:1fr auto}}
+/* parti del monitor usate dall'esempio: verde acqua = usate dall'esempio, blu = usate dal passo in cui è fermo */
+:root{--uso:light-dark(#0b8f83,#2cc4b3);--usop:light-dark(#2f6fd6,#5b9bff)}
+.fwuso{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 8px}
+.fwuso[hidden]{display:none}
+.fwuso .testa{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.fwuso .testa b{display:block;font-size:15px}.fwuso .testa .pfase{flex:none}
+.fwuso .legg{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:var(--mut)}
+.fwuso .legg i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;background:var(--uso)}.fwuso .legg i.p{background:var(--usop)}
+.fwuso p{margin:6px 0 0;font-size:14px;line-height:1.45;height:2.9em;overflow-y:auto}
+.fwuso .parti{display:flex;gap:6px;overflow-x:auto;padding:6px 0 4px}
+.fwuso .parti button{appearance:none;flex:none;font:600 13px "Red Hat Mono",monospace;color:var(--ink);background:var(--card);border:1px solid var(--uso);border-radius:999px;padding:5px 11px;min-height:32px;cursor:pointer}
+.fwuso .parti button.p{background:var(--usop);border-color:var(--usop);color:light-dark(#fff,#0b1420)}
+.fr.uso{box-shadow:inset 4px 0 0 var(--uso)}.fr.uso.sel{box-shadow:inset 4px 0 0 var(--uso),inset 0 0 0 1px var(--acc)}
+.fr.usop{box-shadow:inset 4px 0 0 var(--usop)}.fr.usop:not(.pc):not(.mod):not(.rif){background:light-dark(#dfeafc,#18294a)}
+.righello i.uso{background:var(--uso);left:0;right:9px}.righello i.usop{background:var(--usop);left:0;right:5px}
+#hxDump .hb.uso{box-shadow:inset 0 -2px 0 var(--uso)}#hxDump .hb.uso:not(.mod):not(.rif):not(.usop):not(.selz){background:light-dark(#d5f0ec,#12332f)}
+#hxDump .hb.usop{box-shadow:inset 0 -2px 0 var(--usop)}#hxDump .hb.usop:not(.mod):not(.rif):not(.selz){background:var(--usop);color:light-dark(#fff,#0b1420)}
+@media(max-width:860px){.fwuso p{height:4.35em}.fwuso .testa{flex-wrap:wrap}.fwuso .testa .pfase{flex:1 0 100%}.fwpan.pieno .fwuso{padding:4px 8px}.fwpan.pieno .fwuso .legg,.fwpan.pieno .fwuso p{display:none}.fwpan.pieno .fwuso .testa{flex-wrap:nowrap}.fwpan.pieno .fwuso .testa .pfase{flex:none}.fwpan.pieno .fwuso .testa b{font-size:13px}}
 /* esadecimale a tutta finestra: l'elenco riempie lo spazio, i valori della cella restano sempre visibili (di lato, o sotto sul telefono) */
 #fwHex.pieno .hxwrap{flex:1 1 0;min-height:0;grid-template-columns:minmax(0,1fr) minmax(250px,340px);grid-template-rows:minmax(0,1fr);align-items:stretch}
 #fwHex.pieno .hxdump{contain:none;min-height:0;max-height:none;height:100%;box-sizing:border-box;font-size:14.5px}
@@ -759,7 +777,7 @@ body.conpieno{overflow:hidden}
     <h3>Il programma riga per riga</h3>
       <div style="overflow-x:auto"><table class="lst"><thead><tr><td>indirizzo</td><td>byte</td><td>istruzione</td><td>cosa fa</td></tr></thead><tbody id="esLst"></tbody></table></div>
     <h3>I segnali sulla scheda</h3><div id="esSegTesto"></div>
-    <div class="row"><button class="b p" id="esSegnali">Guarda i segnali nello schema</button></div>
+    <div class="row"><button class="b p" id="esSegnali">Guarda i segnali nello schema</button><button class="b" id="esFirmware">Guarda il firmware usato</button></div>
     </div>
       </details>
   </div>
@@ -844,7 +862,12 @@ body.conpieno{overflow:hidden}
         </div>
         <p class="hint fwleg">Tocca una riga per la spiegazione completa. Le <span class="lab">parole sottolineate</span> sono etichette: toccale per andare dove sono definite. A sinistra: pallino = breakpoint, poi indirizzo e byte che finiscono nella EEPROM.</p>
         <p class="hint fwlegmod" id="fwLegSt" hidden><i class="mk"></i> righe che hai cambiato o aggiunto <i class="mk rif"></i> righe uguali all'originale ma con byte diversi (l'indirizzo a cui puntano si è spostato)</p>
-        <div class="conrig"><div class="fwlst" id="fwLst" role="list"></div><div class="righello" id="fwRigSt" aria-hidden="true" title="Mappa del listato: arancione = righe modificate, giallo = cambiate di conseguenza, rosso = breakpoint, verde = PC. Tocca per andarci."></div></div>
+        <div class="fwuso" id="fwUso" hidden>
+          <div class="testa"><div><b id="fwUsoTit"></b><span class="legg"><span><i></i>usato dall'esempio</span><span><i class="p"></i>usato nel passo in cui sei</span></span></div><button class="b pfase" id="fwUsoAv" hidden>Prossima fase ▶</button></div>
+          <p id="fwUsoTesto" aria-live="polite"></p>
+          <div class="parti" id="fwUsoParti" role="group" aria-label="Parti del monitor usate dall'esempio: tocca per andarci"></div>
+        </div>
+        <div class="conrig"><div class="fwlst" id="fwLst" role="list"></div><div class="righello" id="fwRigSt" aria-hidden="true" title="Mappa del listato: arancione = righe modificate, giallo = cambiate di conseguenza, rosso = breakpoint, verde = PC; con un esempio caricato, verde acqua = usate dall'esempio, blu = usate in questo passo. Tocca per andarci."></div></div>
       </div>
 
       <div id="fwFacile" class="fwpan" hidden>
@@ -1404,6 +1427,7 @@ function carica(esempio) {
   const ram = lega.attivo ? s.sram.slice() : null;     // collegati: la RAM resta quella della scheda
   s.caricaEeprom(p); s.accendi(Date.now() & 0xFFFF);
   if (ram) { s.sram.set(ram); if (esempio !== true) lega.t.manda("R"); }
+  usoPulisci();
   impostaDidattica(false); $("diario").textContent = "";
   inPausa = false; $("pausa").textContent = "Pausa";
   try { localStorage.setItem("z80pt-prog", JSON.stringify({p:$("prog").value, h:$("hex").value})); } catch {}
@@ -1480,8 +1504,8 @@ function disegna() {
       .map(([k, n, x]) => `<div class="${fase.mod.has(k) ? "cambio" : ""}"><b>${n}</b>${x}</div>`).join("");
     if (fase.ciclo) $("busDia").innerHTML = diagrammaBus(fase.ciclo);
   }
-  for (const id of ["ciPassoAv", "ciAnalAv"]) {   // lo stesso «Prossima fase» anche nel tab Circuito
-    const b = $(id), no = !fermoAlPasso(); b.hidden = !did.on || reale();
+  for (const id of ["ciPassoAv", "ciAnalAv", "fwUsoAv"]) {   // lo stesso «Prossima fase» anche nei tab Circuito e Firmware
+    const b = $(id), no = !puoAvanzare(); b.hidden = !did.on || reale();
     if (b.disabled !== no) { b.disabled = no; b.title = no ? "Si accende quando tocca al programma dell'esempio (parte con il tasto RUN)" : ""; }
   }
   if (!did.on) $("gMano").hidden = true;
@@ -1498,11 +1522,11 @@ function disegna() {
 }
 
 // --- modalità didattica: il programma in RAM al rallentatore, con diario
-const did = {cicli: [], nCiclo: 0, istr: "", daFare: null, ripete: [], on: false, vista: null, bus: null, fasi: [], fase: null, ultimo: 0, mano: 0, servizio: null, cambiati: new Set(), letti: new Set(), memEvid: new Set(), scritture: null, porte: null};
+const did = {pcIstr: -1, usa: null, cicli: [], nCiclo: 0, istr: "", daFare: null, ripete: [], on: false, vista: null, bus: null, fasi: [], fase: null, ultimo: 0, mano: 0, servizio: null, cambiati: new Set(), letti: new Set(), memEvid: new Set(), scritture: null, porte: null};
 const utente = pc => pc >= 0x8000 && pc < 0xFE00;
 {
   const rm = s.readMemory.bind(s), wm = s.writeMemory.bind(s), wp = s.writePort.bind(s);
-  s.readMemory = a => { const v = rm(a); if (did.bus) did.bus.push({t: "R", a: a & 0xFFFF, v}); return v; };
+  s.readMemory = a => { const v = rm(a); if (did.servizio && s.dentro && !(a & 0x8000)) usoVisto(did.servizio.pc, a & 0xFFFF); if (did.bus) did.bus.push({t: "R", a: a & 0xFFFF, v}); return v; };
   s.writeMemory = (a, v) => { if (did.on && !did.bus && s.cpu.regs.pc === MON_SCRIVI_CIFRA + 1 && utente(a & 0xFFFF)) scritturaMonitor(a & 0xFFFF, v & 0xFF, rm(a)); if (did.scritture) did.scritture.push([a & 0xFFFF, v & 0xFF]); if (did.bus) did.bus.push({t: "W", a: a & 0xFFFF, v: v & 0xFF}); wm(a, v); };
   s.writePort = (a, v) => { if (did.porte) did.porte.push(v & 0xFF); wp(a, v); };
 }
@@ -1737,6 +1761,7 @@ function diagrammaBus(c) {
 }
 function mostraFase(f) { did.fase = f; const k = f.ciclo ? did.cicli.indexOf(f.ciclo) : did.cicli.length - 1; if (k >= 0 && (f.ciclo || did.nCiclo !== k && !/^Decodifica/.test(f.titolo))) did.nCiclo = k; }
 // l'esempio è fermo a un passo del programma? (se lavora il monitor no: i segnali sono quelli dal vivo)
+const puoAvanzare = () => did.on && !reale() && (did.fasi.length > 0 || !did.servizio && utente(s.cpu.regs.pc) && !s.cpu.regs.halted);   // tocca al programma, anche se non ha ancora eseguito niente
 const fermoAlPasso = () => did.on && !reale() && did.cicli.length > 0 && (did.fasi.length > 0 || !did.servizio && utente(s.cpu.regs.pc));
 // perché un registro è azzurro (letto) o giallo (scritto): una riga per registro, con il motivo
 const VAL = (o, n) => ({A: o.a, F: o.f, B: o.b, C: o.c, D: o.d, E: o.e, H: o.h, L: o.l})[n];
@@ -1942,6 +1967,7 @@ function passoUtente() {
     const io = [], c = ff.filter(f => f.ciclo).map(f => f.ciclo);
     for (let n = Math.max(n0, tr.n - tr.N); n < tr.n; n++) { const i = n % tr.N; if (tr.t[i] >= 3) io.push({t: tr.t[i] === 3 ? "IN" : "OUT", a: tr.a[i], v: tr.v[i]}); }
     if (io.length && io[0].t === "IN" && c[c.length - 1].t === "W") c.splice(-1, 0, ...io); else c.push(...io);   // INI: prima la porta, poi la memoria
+    did.pcIstr = pc; did.usa = op === 0xFF ? "fine" : null;
     did.cicli = c; did.nCiclo = fasiOn ? 0 : c.length - 1; did.istr = `${hx(pc,4)}  ${d.ist}`;
     // per l'analizzatore: i cicli venuti prima e poi quelli dell'istruzione, che restano anche se poi lavora il monitor
     const T = [], N = tr.N, foto = {t: new Uint8Array(N), a: new Uint16Array(N), v: new Uint8Array(N), N};
@@ -1956,7 +1982,7 @@ function passoUtente() {
     if (npc !== 0x46 && npc !== 0x49) did.daFare = {ist: `${hx(pc,4)}  ${d.ist}`, op};   // TASTO e LEGGI: alla fine, con la risposta
     did.servizio = {pc, prima, ritorno: (pc + 3) & 0xFFFF, sp: prima.sp, scritture: did.scritture, porte: did.porte};
     did.scritture = null; did.porte = [];          // dentro il servizio conto solo le scritture sulla porta
-    const ff = costruisciFasi(pc, prima, fotografia(), bus, d, true); segnaCicli(ff);
+    const ff = costruisciFasi(pc, prima, fotografia(), bus, d, true); segnaCicli(ff); did.usa = "serv";
     if (fasiOn) { did.servizio.d = d; did.servizio.fasi = ff; accoda(ff, 1); }
     return;
   }
@@ -2008,7 +2034,7 @@ function eseguiDidattico(secondi) {
   const fine = s.tStateCount + Math.round(secondi * CLOCK_HZ), ora = performance.now();
   while (s.tStateCount < fine) {
     if (did.fasi.length || inPausa) return;       // si aspetta che tutte le fasi siano state mostrate
-    if (did.daFare) { const f = did.daFare; did.daFare = null; if (f.fine) lega.fine(); else if (f.halt) lega.halt(); else lega.passo(f); }
+    if (did.daFare) { const f = did.daFare; did.daFare = null; if (f.fine) { did.cicli = []; did.usa = null; lega.fine(); } else if (f.halt) lega.halt(); else lega.passo(f); }
     const r = s.cpu.regs;
     if (did.servizio && r.pc === did.servizio.ritorno && r.sp === did.servizio.sp) { chiudiServizio(); continue; }
     if (!did.servizio && utente(r.pc) && !r.halted) {
@@ -2046,6 +2072,62 @@ $("didVel").addEventListener("change", () => {
     did.cicli = []; did.fasi = []; did.fase = null; did.bus = null; did.servizio = null; did.scritture = did.porte = null;
     did.vista = null; did.cambiati = new Set(); did.letti = new Set(); did.memEvid = new Set();
   };
+}
+// --- quali byte del monitor usa l'esempio: lo provo di nascosto su una seconda scheda emulata, a piena velocità.
+// avvio = dal tasto RUN alla prima istruzione del programma; serv = i servizi, per ogni CALL; fine = il ritorno al monitor (FF)
+const uso = {es: null, v: 0, giro: 0, avvio: new Set(), fine: new Set(), serv: new Map(), tutto: new Set()};
+function usoVisto(pc, a) {   // quello che si vede dal vivo si aggiunge alla prova
+  if (!uso.es) return;
+  let q = uso.serv.get(pc); if (!q) uso.serv.set(pc, q = new Set());
+  if (!q.has(a)) { q.add(a); uso.tutto.add(a); uso.v++; }
+}
+function usoPulisci() { uso.giro++; uso.es = null; uso.avvio = new Set(); uso.fine = new Set(); uso.serv = new Map(); uso.tutto = new Set(); uso.v++; }
+function* usoProva(e, bin, soloFine) {
+  const p = new Scheda(Z80Lib), r = p.cpu.regs, TETTO = 5 * CLOCK_HZ;
+  p.caricaEeprom(s.eeprom); p.accendi(1);
+  let qui = null, passi = 0; const rm = p.readMemory.bind(p);
+  p.readMemory = a => { const v = rm(a); if (qui && p.dentro && !(a & 0x8000)) qui.add(a & 0xFFFF); return v; };
+  const vai = function* (sec, ferma) { const f = p.tStateCount + sec * CLOCK_HZ; while (p.tStateCount < f && !(ferma && ferma())) { p.cpu.step(); if (++passi % 20000 === 0) yield; } };
+  const tasto = function* (k) { p.premuti.add(k); yield* vai(.06); p.premuti.delete(k); yield* vai(.06); };
+  yield* vai(.3); for (const k of ["ADDR", "8", "0", "0", "0"]) yield* tasto(k);
+  bin.forEach((b, i) => p.sram[i] = b); for (const [a, v] of e.dati) p.poke(a, v);
+  const inRam = () => utente(p.cpu.regs.pc);
+  qui = soloFine ? null : uso.avvio; p.premuti.add("RUN"); yield* vai(1.5, inRam); p.premuti.clear(); yield* vai(1, inRam);
+  if (!inRam()) return false;
+  // i tasti chiesti dalla guida dell'esempio, poi gli altri: servono ai programmi che aspettano una risposta
+  const chiesti = [...new Set([...e.passi.flatMap(x => x.tasti || []), ..."5A0F"])].filter(k => /^[0-9A-F]$/.test(k));
+  const t0 = p.tStateCount; let sv = null, m0 = 0;
+  while (p.tStateCount - t0 < TETTO && !r.halted) {
+    if (sv && p.cpu.regs.pc === sv.ret && p.cpu.regs.sp === sv.sp) { sv = null; qui = null; }
+    if (!sv && inRam()) {
+      const pc = p.cpu.regs.pc, sp = p.cpu.regs.sp, op = p.peek(pc);
+      if (op === 0xFF) { p.cpu.step(); qui = uso.fine; p.premuti.clear(); yield* vai(.08); return true; }
+      p.cpu.step();
+      if (!inRam()) { sv = {ret: (pc + 3) & 0xFFFF, sp}; if (!uso.serv.has(pc)) uso.serv.set(pc, new Set()); qui = uso.serv.get(pc); }
+    } else p.cpu.step();
+    const m = Math.floor((p.tStateCount - t0) / CLOCK_HZ / .2);
+    if (m > m0) { m0 = m; p.premuti.clear(); if (m >= 4 && m % 2) p.premuti.add(chiesti[(m >> 1) % chiesti.length]); }
+    if (++passi % 20000 === 0) yield;
+  }
+  return false;
+}
+function usoEsempio(e) {
+  usoPulisci(); uso.es = e; const giro = uso.giro;
+  const lavoro = (function* () { if (!(yield* usoProva(e, e.bin))) yield* usoProva(e, [0xFF], true); })();   // se non finisce da solo, il ritorno al monitor lo provo a parte
+  const avanti = () => {
+    if (giro !== uso.giro) return;
+    const t = performance.now(); let f = false;
+    while (!f && performance.now() - t < 8) f = lavoro.next().done;
+    uso.tutto = new Set([...uso.avvio, ...uso.fine, ...[...uso.serv.values()].flatMap(x => [...x])]); if (f) { uso.pronto = giro; uso.v++; return; }
+    setTimeout(avanti, 4);
+  };
+  setTimeout(avanti, 50);
+}
+// i byte del monitor usati dal passo in cui l'esempio è fermo
+function usoPasso() {
+  if (!uso.es || !did.on || reale()) return null;
+  if (did.servizio || fermoAlPasso()) return did.usa === "serv" ? uso.serv.get(did.pcIstr) || null : did.usa === "fine" ? uso.fine : null;
+  return null;
 }
 function impostaDidattica(on) {
   did.on = on; $("didOn").checked = on;
@@ -2837,7 +2919,7 @@ function caricaEsempio(manuale) {
   $("esStato").textContent = manuale ? ""
     : `Caricato: ${e.bin.length} byte da 8000` + (e.dati.length ? ", dati " + e.dati.map(([a, v]) => `${hx(a,4)}=${hx(v)}`).join(" ") : "") + ". Segui la guida qui sotto.";
   guida.passi = manuale ? [...passiScrittura(e), ...e.passi] : e.passi;
-  guida.es = e; mostraEsempio(e);
+  guida.es = e; mostraEsempio(e); usoEsempio(e);
   impostaDidattica(true);
   $("gTitolo").textContent = `Guida: ${e.titolo}`;
   $("gVuoto").hidden = true; $("gPasso").hidden = false;
@@ -3362,6 +3444,49 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   if (FIRMWARE_MONITOR.some((b, i) => M0.a.bin[i] !== b) || M0.a.bin.length !== FIRMWARE_MONITOR.length) console.warn("assemblatore: monitor diverso da monitor.bin");
   FW.M = M0;
   const lst = $("fwLst");
+  // --- parti del monitor usate dall'esempio caricato: righe (Studia) e byte (esadecimale)
+  const US = {righe: [], chiave: "", passo: ""};
+  // dove comincia il lavoro vero: i servizi partono da una tabella di salti (JP) e lì non c'è niente da leggere
+  const usoInizio = q => { let salta = false; for (const a of q) { const i = FW.M.riga.get(a); if (i === undefined) continue; if (!salta && FW.M.parti[i].mn === "jp") { salta = true; continue; } return a; } return -1; };
+  const usoNome = pc => { const d = s.peek(pc + 1) | s.peek(pc + 2) << 8; return {0x40: "MOSTRA", 0x43: "PAUSA", 0x46: "TASTO", 0x49: "LEGGI", 0x4C: "SEGM"}[d] || hx(d, 4); };
+  function usoVai(a) {
+    if (a < 0) return;
+    if (!$("fwHex").hidden) infoCella(a, true); else { const i = US.di.get(a); if (i !== undefined) scorriA(i, true); }
+  }
+  function aggiornaUso() {
+    const box = $("fwUso"), si = uso.es && FW.quale; box.hidden = !si;
+    if (!si && US.chiave === "no") return;
+    const hex = !$("fwHex").hidden, P = si ? usoPasso() : null, gira = did.servizio || fermoAlPasso();
+    const qui = hex ? $("fwHex") : $("fwStudia"), prima = hex ? qui.querySelector(".hxwrap") : qui.querySelector(".conrig");
+    if (box.nextElementSibling !== prima) prima.before(box);
+    const passo = si ? [did.on, reale(), !!gira, puoAvanzare(), did.pcIstr, did.usa, did.istr].join() : "", k = si ? [uso.v, passo, hex].join() : "no";
+    if (k === US.chiave) return; US.chiave = k;
+    const M = FW.M, righe = US.righe = []; US.di = new Map();
+    M.a.righe.forEach((f, i) => { if (!f || !f.byte) return; for (let j = 0; j < f.byte.length; j++) { const a = f.ind + j; US.di.set(a, i); if (si && uso.tutto.has(a)) righe[i] = Math.max(righe[i] || 0, P && P.has(a) ? 2 : 1); } });
+    for (let i = 0; i < M.righe.length; i++) righe[i] = righe[i] || 0;
+    for (const el of lst.querySelectorAll(".fr")) { const x = righe[el.dataset.i]; el.classList.toggle("uso", x === 1); el.classList.toggle("usop", x === 2); }
+    if (hex) for (const el of $("hxDump").querySelectorAll(".hb[data-a]")) { const a = +el.dataset.a, x = si && uso.tutto.has(a) ? (P && P.has(a) ? 2 : 1) : 0; el.classList.toggle("uso", x === 1); el.classList.toggle("usop", x === 2); }
+    if (!hex) righelloSt();
+    if (!si) return;
+    $("fwUsoTit").textContent = `Firmware usato da «${uso.es.titolo}»`;
+    const n = righe.filter(x => x === 2).length, tot = righe.filter(x => x).length, b = P ? P.size : 0;
+    const quanto = hex ? `${b} byte in blu` : `${n} righe in blu`;
+    $("fwUsoTesto").textContent = uso.pronto !== uso.giro ? "Sto provando l'esempio per vedere quali parti del monitor usa…"
+      : did.on && reale() ? "A velocità reale non ci si ferma ai passi: vedi solo tutto quello che l'esempio usa."
+      : !gira && puoAvanzare() ? "Il programma è partito e lo Z80 è fermo prima della prima istruzione. Premi «Prossima fase ▶» per andare avanti."
+      : !gira ? `In tutto l'esempio usa ${hex ? uso.tutto.size + " byte" : tot + " righe"} del monitor, compresi l'avvio con RUN e il ritorno alla fine. Quando il programma parte, qui vedi anche la parte usata da ogni passo.`
+      : did.usa === "serv" ? `${did.istr.trim()}: il programma chiede aiuto al servizio ${usoNome(did.pcIstr)} del monitor (${quanto}).`
+      : did.usa === "fine" ? `${did.istr.trim()}: il programma è finito e torna al monitor, che salva i registri e mostra l'indirizzo (${quanto}).`
+      : `${did.istr.trim()}: questa istruzione sta tutta nella RAM, quindi qui il monitor non fa niente.`;
+    const parti = new Map(); righe.forEach((x, i) => { const nome = M.routine[i]; if (x && nome) { const q = parti.get(nome); if (!q) parti.set(nome, [i, x]); else q[1] = Math.max(q[1], x); } });
+    $("fwUsoParti").innerHTML = [...parti].map(([nome, [i, x]]) => `<button data-u="${M.a.righe[i].ind}" class="${x === 2 ? "p" : ""}">${escF(nome)}</button>`).join("");
+    if (passo !== US.passo) {   // passo nuovo: porto in vista la parte che usa
+      US.passo = passo;
+      if (P && P.size && $("fwSegui").checked) { usoVai(usoInizio(P)); const c = $("fwUsoParti").querySelector(".p"); if (c) $("fwUsoParti").scrollLeft = c.offsetLeft - $("fwUsoParti").offsetLeft - 10; }
+    }
+  }
+  $("fwUsoParti").addEventListener("click", e => { const b = e.target.closest("[data-u]"); if (b) usoVai(Number(b.dataset.u)); });
+  $("fwUsoAv").addEventListener("click", () => $("didPasso").click());
   const rigaEl = i => lst.querySelector(`.fr[data-i="${i}"]`);
   // righe uguali fra due testi (sottosequenza comune più lunga): per ogni riga di B, la riga di A che le corrisponde o -1
   function diffRighe(A, B) {
@@ -3421,7 +3546,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
         `<span class="fa">${byte.length ? hx(inf.ind, 4) : ""}</span><span class="fb">${byte.slice(0, 4).map(b => hx(b)).join(" ")}${byte.length > 4 ? " …" : ""}</span>` +
         `<span class="fc">${colora(p, M) || " "}</span>` + (tr ? `<span class="ft">${escF(tr)}</span>` : "") + `</div>`);
     });
-    lst.innerHTML = out.join("");
+    lst.innerHTML = out.join(""); US.chiave = "";
     FW.pcRiga = -1; FW.aperta = -1;
     requestAnimationFrame(() => righelloSt());
   }
@@ -3431,6 +3556,8 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const M = FW.M, seg = [], cambiata = M === M0 ? [] : righeCambiate(M.righe), rif = M === M0 ? [] : confronto(M).cls;
     const pos = i => { const el = rigaEl(i); return el ? [el.offsetTop / tot, el.offsetHeight / tot] : null; };
     const metti = (g, cls, tit) => { for (const [a, b] of g) { const p = pos(a), q = pos(b); if (p && q) seg.push([p[0], q[0] + q[1] - p[0], cls, tit(a, b), a]); } };
+    metti(gruppi(US.righe.map(x => x > 0)), "uso", (a, b) => `righe ${a + 1}–${b + 1}: usate dall'esempio`);
+    metti(gruppi(US.righe.map(x => x === 2)), "usop", (a, b) => `righe ${a + 1}–${b + 1}: usate in questo passo`);
     metti(gruppi(cambiata), "", (a, b) => a === b ? `riga ${a + 1} modificata` : `righe ${a + 1}–${b + 1} modificate`);
     metti(gruppi(rif.map((x, k) => x === "rif" && !cambiata[k])), "rif", (a, b) => `riga ${a + 1}: cambiata di conseguenza`);
     for (const i of FW.bpRighe) { const p = pos(i); if (p) seg.push([p[0], p[1], "bp", `breakpoint alla riga ${i + 1}`, i]); }
@@ -3719,7 +3846,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   $("fwMobSopra").addEventListener("click", () => $("fwSopra").click());
   $("fwMobTasti").addEventListener("click", () => $("disp").closest(".pcb").scrollIntoView({behavior: "smooth", block: "start"}));
   $("fwStato").addEventListener("click", e => { const b = e.target.closest("[data-vista]"); if (b) mostraVista(b.dataset.vista); });
-  (function giroFw() { if (!$("firmware").hidden) { aggiornaFw(); if (!$("fwHex").hidden) pcHex(); } requestAnimationFrame(giroFw); })();
+  (function giroFw() { if (!$("firmware").hidden) { aggiornaFw(); if (!$("fwStudia").hidden || !$("fwHex").hidden) aggiornaUso(); if (!$("fwHex").hidden) pcHex(); } requestAnimationFrame(giroFw); })();
 
   // --- quale sorgente c'è in EEPROM: il listato, i breakpoint e la macchina a stati seguono quello
   function usaModello(M) {
@@ -4098,7 +4225,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     if (saltate) out.push(`<div class="hxr salto">… ${saltate} righe uguali all'originale</div>`);
     const testa = `<div class="hxr hxtesta"><span class="ha">Indir.</span><span class="hbs">${Array.from({length: N}, (_, k) => `<span class="hb">${hx(k)}</span>`).join("")}</span><span class="hts">${N === 8 ? (segMode() ? "Display" : "Testo") : segMode() ? "Come sul display" : "Testo ASCII"}</span></div>`;
     $("hxDump").innerHTML = testa + (out.join("") || `<div class="hxr salto">Nessuna cella cambiata.</div>`);
-    HX.pc = -1; if (HX.sel >= bin.length) HX.sel = 0;
+    US.chiave = ""; HX.pc = -1; if (HX.sel >= bin.length) HX.sel = 0;
     $("hxCodNota").innerHTML = segMode()
       ? "A destra ogni byte è disegnato come lo mostrerebbe il display: ogni bit accende un segmento (bit 6 = A … bit 0 = G, bit 7 = punto). Così leggi le scritte del monitor, per esempio quella di avvio verso 0720. Per i byte che sono istruzioni il disegno non vuol dire niente."
       : "A destra ogni byte è letto come una lettera ASCII, il codice dei computer (41 = «A»). Il monitor però non usa l'ASCII: le sue scritte sono disegni dei 7 segmenti, quindi qui sembrano lettere a caso. I puntini sono byte che non sono lettere stampabili.";
@@ -4140,6 +4267,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
         : c === "rif" ? `<p class="strif"><b>Cambiata di conseguenza</b>: la riga è uguale all'originale, ma l'indirizzo che contiene è cambiato perché il codice si è spostato.</p>`
         : c === "rifok" ? `<p>Questo byte è uguale all'originale; nella stessa istruzione sono cambiati gli altri byte, quelli dell'indirizzo.</p>`
         : M !== M0 ? `<p>Uguale alla riga corrispondente del monitor originale.</p>` : "";
+      if (uso.es && uso.tutto.has(a)) { const q = [uso.avvio.has(a) && "all'avvio con RUN", ...[...uso.serv].filter(([, x]) => x.has(a)).map(([pc]) => `dal servizio ${usoNome(pc)} (chiamato da ${hx(pc, 4)})`), uso.fine.has(a) && "al ritorno nel monitor"].filter(Boolean); h += `<p><b>Usata dall'esempio</b>: ${q.join(", ")}.</p>`; }
       h += `<div class="row"><button class="b" data-vedi="${i}">Vedi nel listato</button></div>`;
     }
     $("hxInfo").innerHTML = h;
@@ -4620,11 +4748,12 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     if (c && filoEsempio) { if (filo === filoEsempio) { scegli(null); vSchema.tutto(); vScheda.tutto(); } filoEsempio = null; }   // al primo passo si accendono tutte le linee usate, non una sola
     box.hidden = !(did.on && !reale());
     $("ciSchema").classList.toggle("passo", !!c);
-    const f = did.fase, k = JSON.stringify([!!c, !!did.servizio, did.istr, did.nCiclo, did.cicli, f && f.num, f && f.titolo, scelto, filo, scheda]);
+    const f = did.fase, k = JSON.stringify([!!c, puoAvanzare(), !!did.servizio, did.istr, did.nCiclo, did.cicli, f && f.num, f && f.titolo, scelto, filo, scheda]);
     if (k === passoVisto) return; passoVisto = k;
     if (!c) {
-      $("ciPassoIst").textContent = "Segnali dal vivo"; $("ciPassoFase").textContent = "Adesso lavora il monitor, a velocità piena.";
-      $("ciPassoCicli").replaceChildren(); $("ciPassoTesto").textContent = did.servizio ? "Il programma ha chiesto aiuto al monitor. Quando il monitor ha finito, qui si torna ai passi. Se aspetta un tasto, premilo dalla scheda «Emulatore» o dalla tastiera del computer." : "Appena il programma dell'esempio parte (tasto RUN), qui si ferma a ogni passo e nello schema restano accese solo le linee usate.";
+      const via = puoAvanzare();
+      $("ciPassoIst").textContent = via ? "Il programma è partito" : "Segnali dal vivo"; $("ciPassoFase").textContent = via ? "Lo Z80 è fermo prima della prima istruzione." : "Adesso lavora il monitor, a velocità piena.";
+      $("ciPassoCicli").replaceChildren(); $("ciPassoTesto").textContent = via ? "Premi «Prossima fase ▶»: si accendono le linee usate dal primo passo." : did.servizio ? "Il programma ha chiesto aiuto al monitor. Quando il monitor ha finito, qui si torna ai passi. Se aspetta un tasto, premilo dalla scheda «Emulatore» o dalla tastiera del computer." : "Appena il programma dell'esempio parte (tasto RUN), qui si ferma a ogni passo e nello schema restano accese solo le linee usate.";
     } else {
       $("ciPassoIst").textContent = did.istr;
       $("ciPassoFase").textContent = f && $("didFasi").checked ? `${(f.num || "").split(" · ")[0]}: ${f.titolo}` : "istruzione eseguita";
@@ -4780,6 +4909,7 @@ $("esSegnali").addEventListener("click", () => {
   const [n, t] = segnaliEsempio(e);
   apriSegnali(n, `${e.titolo}: ${t.split(":")[0]}.`);
 });
+$("esFirmware").addEventListener("click", () => { if (!uso.es) caricaEsempio(false); mostraVista("fw"); $("fwtStudia").click(); vaiA($("fwUso")); });
 $("esMano").addEventListener("click", () => caricaEsempio(true));
 $("gRic").addEventListener("click", caricaEsempio);
 $("gInd").addEventListener("click", () => vaiPasso(guida.n - 1));
