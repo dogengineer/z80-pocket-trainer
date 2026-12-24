@@ -57,6 +57,9 @@ Il trainer va a batteria: una cella **18650 protetta** (3,7 V) sta nel vano stam
 mollette, ed è collegata con due cavetti al connettore **J2 BATT** della schedina. Sulla scheda, accanto a J2 e J3, sono stampati
 **+** e **−**; nel fondo del case ci sono gli stessi segni accanto al vano.
 
+- **Quale cella**: deve accettare una ricarica di almeno **2,1 A** (sulla scheda tecnica «maximum charge current»). La Samsung
+  INR18650-30Q arriva a 4 A e va bene; la Panasonic NCR18650B si ferma a 1,6 A e **non va usata**. Il circuito non misura la
+  temperatura della cella: ricarica in casa, tra 0 e 45 °C, mai al sole o in un'auto calda.
 - **U5 IP5306** fa tutto da solo: carica la cella quando colleghi la USB-C (fino a 2,1 A) e alza la sua
   tensione a 5 V per tutto il trainer. Lo montano già i robot di JLCPCB insieme alla bobina L1 e ai
   condensatori C6-C10 e ai fusibili F1-F2 (sono SMD, vedi `jlcpcb_pcba/`).

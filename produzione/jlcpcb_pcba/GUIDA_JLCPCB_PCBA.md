@@ -34,8 +34,8 @@ I due CSV si rigenerano con `python3 produzione/jlcpcb_pcba/genera_bom_cpl.py` s
    - Ogni riga deve avere la spunta e il codice LCSC. Se una riga è rossa o dice *shortfall* (scorta insufficiente), premi la lente sulla riga e scegli un componente equivalente: stessa forma (THT), stesso valore e stesso passo dei piedini.
    - Il sito segnala DS1-DS6, H1-H4, J1, J3, F1, R12 e R13 come non montati: è giusto così.
 7. Premi **Next**. Appare l'anteprima 3D della scheda con i componenti:
-   - Controlla che ogni componente stia sulla sua impronta. Se un pezzo è girato (capita con zoccoli, LED, elettrolitico e diodi), cliccalo e ruotalo con il pulsante di rotazione finché la tacca o il segno coincidono con la serigrafia.
-   - Controlla in particolare la tacca degli zoccoli, il lato piatto dei LED, la striscia dei diodi e il segno meno dell'elettrolitico C11.
+   - Controlla che ogni componente stia sulla sua impronta. I versi nel file sono già adattati alla libreria di JLC, ma l'anteprima resta la prova finale. Se un pezzo è girato, cliccalo e ruotalo con il pulsante di rotazione finché la tacca o il segno coincidono con la serigrafia.
+   - Controlla in particolare la tacca degli zoccoli, il lato piatto dei LED, la striscia dei diodi (D1-D5: verso il **basso**, cioè verso i tasti; D6: a **sinistra**) e il segno meno dell'elettrolitico C11.
 8. Premi **Next**, indica che è un prodotto per uso personale o didattico (*DIY / Education*), poi **Save to cart**.
 9. Nel carrello scegli la spedizione (DHL o FedEx per l'Italia; l'IVA viene già incassata da JLC) e paga. Prima di pagare puoi fermarti al carrello e vedere il prezzo esatto senza impegno.
 

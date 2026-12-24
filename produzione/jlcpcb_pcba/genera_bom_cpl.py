@@ -45,6 +45,13 @@ metti(['U5'], 'Zoccolo DIP-16 (solo zoccolo, senza integrato)', 'C2326')
 metti(['U6', 'U7'], 'Zoccolo DIP-20 (solo zoccolo, senza integrato)', 'C2328')
 metti(['U8'], 'Zoccolo DIP-24 stretto (solo zoccolo, senza integrato)', 'C5289490')
 metti(['Y1'], 'Quarzo 4MHz HC-49S 20pF', 'C13761')
+# Gradi da aggiungere all'angolo di KiCad: nella libreria di JLC (EasyEDA) alcuni pezzi sono disegnati girati.
+# - Zoccoli e pettine: da JLC sono sdraiati (piedino 1 a sinistra in basso), in KiCad in piedi: -90.
+# - C2474 (D1-D5): da JLC il piedino 1 e' l'anodo, in KiCad il catodo: mezzo giro. Senza, i diodi della tastiera finirebbero al contrario.
+# Gli altri pezzi hanno lo stesso verso. Se cambi un codice LCSC, ricontrolla il suo verso nell'anteprima.
+GIRO = {'C2474': 180, 'C492408': -90,
+        'C2332': -90, 'C72121': -90, 'C2325': -90, 'C2326': -90, 'C2328': -90, 'C5289490': -90}
+
 # DS1-DS6 (display) e H1-H4 (fori) restano esclusi: i display li salda Davide.
 
 
@@ -105,7 +112,7 @@ def main():
                 continue
             cx, cy = centro(x0, y0, rot, pads)
             w.writerow([ref, f'{cx:.3f}mm', f'{-cy:.3f}mm',
-                        'Top' if lato.startswith('F') else 'Bottom', f'{rot % 360:g}'])
+                        'Top' if lato.startswith('F') else 'Bottom', f'{(rot + GIRO.get(PARTI[ref][1], 0)) % 360:g}'])
     giunti = sum(len(p[6]) for p in fps if p[0] in PARTI)
     print(f'{len(PARTI)} componenti montati da JLC, {len(gruppi)} righe di BOM, {giunti} saldature per scheda')
 

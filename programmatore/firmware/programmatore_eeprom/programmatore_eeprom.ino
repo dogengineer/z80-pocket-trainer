@@ -56,7 +56,7 @@ const int P_BAT = 4;    // D2: batteria / 2 (ingresso analogico)
 const int P_KEY = 7;    // D5: gate di Q1 (alto = tasto KEY premuto)
 
 // ---- MCP23S17 (BANK = 0) ----
-const uint8_t IODIRA = 0x00, IODIRB = 0x01, IOCON = 0x0A, GPIOA = 0x12, GPIOB = 0x13, OLATA = 0x14, OLATB = 0x15;
+const uint8_t IODIRA = 0x00, IODIRB = 0x01, IOCON = 0x0A, GPPUA = 0x0C, GPIOA = 0x12, GPIOB = 0x13, OLATA = 0x14, OLATB = 0x15;
 const uint8_t DEFVALA = 0x06;   // registro che qui non serve ad altro: ci tengo un segno per capire se i 5 V sono andati via
 // bit della porta B di U3
 const uint8_t B_MREQ = 0, B_RD = 1, B_WR = 2, B_BUSREQ = 3, B_BUSACK = 4, B_RESET = 5, B_WE = 6, B_IORQ = 7;
@@ -123,6 +123,9 @@ void tuttoIngresso() {
 const uint8_t CONTROLLI = (1 << B_MREQ) | (1 << B_RD) | (1 << B_WR) | (1 << B_IORQ) | (1 << B_WE);
 
 bool prendiBus(uint32_t attesaMs = 200) {
+  // Resistenze interne verso i 5 V su D0-D7 e /BUSACK: gli MCP23S17 leggono "1" con certezza solo sopra 4 V, mentre EEPROM e RAM
+  // ne garantiscono 2,4. Le riscrivo ogni volta: se i 5 V sono mancati, l'MCP23S17 le ha dimenticate.
+  mcpScrivi2(P_CS_CTL, GPPUA, 0xFF, 1 << B_BUSACK);
   ctlUscita(B_BUSREQ, LOW);
   uint32_t t0 = millis();
   while (!busPreso()) {                               // lo Z80 risponde entro pochi microsecondi

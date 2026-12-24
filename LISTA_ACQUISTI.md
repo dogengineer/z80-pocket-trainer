@@ -179,7 +179,7 @@ Se non monti la schedina, della rev. B servono solo R18 (10k, già nel kit) e ni
 | J4 | 1 | Connettore JST **PH** 2 poli orizzontale, passo 2 mm (interruttore) | JST S2B-PH-K-S | Mouser | circa 0,15 EUR |
 | | 2 | Cavetti JST **XH** 2,5 mm a 2 poli già crimpati (con la spina XHP-2), filo **22 AWG** | | Amazon | 5-8 EUR il kit |
 | | 1 | Cavetto JST **PH** 2,0 mm a 2 poli già crimpato (con la spina PHR-2) | | Amazon | 5-8 EUR il kit |
-| | 1 | Cella 18650 **protetta** 3,7 V circa 3000 mAh (con la protezione è lunga circa 69-70 mm) | es. Samsung 30Q / Panasonic NCR18650B protetta | negozi di batterie, Amazon | 8-12 EUR |
+| | 1 | Cella 18650 **protetta** 3,7 V circa 3000 mAh (con la protezione è lunga circa 69-70 mm) | es. Samsung INR18650-30Q **protetta**. Deve accettare una ricarica di almeno **2,1 A** («max charge current»): **non** la Panasonic NCR18650B, che si ferma a 1,6 A | negozi di batterie, Amazon | 8-12 EUR |
 | | 1 coppia | Contatti a molla per il vano 18650 stampato (molla per il -, piastrina per il +) | Keystone 209 + 5204 (o contatti da portapile) | Mouser, Amazon | 1-2 EUR |
 | | 1 | Modulo presa USB-C femmina a 2 poli con resistenze 5,1k (solo ricarica e alimentazione) | «USB-C 2 pin modulo» | Amazon | 3-5 EUR (5 pezzi) |
 | | 1 | Interruttore a bilanciere piccolo (foro 13 x 8,7 mm) | KCD11 | Amazon | 3-5 EUR (5 pezzi) |
