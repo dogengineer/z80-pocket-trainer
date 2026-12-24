@@ -57,7 +57,9 @@ coperchio torna alto con la fascia dei display ribassata.
   lungo `batt_lung + spazio_contatti` (8 mm per molla e piastrina).
 - **Contatti**: nelle fessure delle due testate si infilano dall'alto le lamelle dei contatti (molla per il
   polo -, piastrina per il +, per esempio Keystone 209 e 5204, o quelli di un portapile). I fili passano sotto
-  le testate e arrivano al connettore J2 BATT della schedina (cavetto JST PH: rosso al +).
+  le testate e arrivano al connettore J2 BATT della schedina (cavetto JST XH, passo 2,5 mm: rosso al +).
+- **Verso della cella**: accanto al vano sono incisi **+** (davanti, dalla parte dell'interruttore) e **−** (dietro). La piastrina va dalla
+  parte del +, la molla dalla parte del −.
 - **LED di ricarica**: forellino da 3,1 mm a sinistra della presa USB-C, alla stessa altezza, con un piccolo
   smusso fuori. Il LED da 3 mm entra da dentro finché la sua flangia tocca la parete (una goccia di colla a
   caldo lo tiene); due fili lo collegano ai forellini J6 della schedina (la resistenza R9 è già lì). Si toglie con `led_carica = false`.
@@ -66,6 +68,9 @@ coperchio torna alto con la fascia dei display ribassata.
 - **Interruttore**: il KCD11 si infila da fuori nel foro accanto (la parete lì è assottigliata a 1,5 mm per lo
   scatto). I due fili vanno a J4 ON/OFF.
 - Con l'interruttore spento la batteria si ricarica lo stesso dalla USB-C.
+
+- **Fessure per il calore**: sette sotto la sezione batteria e undici in alto nella parete dietro. L'aria entra da sotto ed esce da dietro;
+  non coprirle durante la ricarica. Si tolgono con `fessure_aria = false`.
 
 ## Sportellino e programmatore
 
@@ -115,7 +120,8 @@ In alternativa, da terminale nella cartella `case`: `sh genera_stl.sh` (rifà tu
 | Tasti (due file) | già capovolti (scritta sul piatto) | no | 0,12-0,16 mm per scritte nitide; per esempio cifre arancioni e comandi grigio scuro. Puoi ripassare le scritte con un pennarello o colore acrilico |
 | Prova | così com'è | no | |
 
-PLA o PETG vanno bene. Il coperchio misura 126 x 106 mm e sta su qualsiasi piatto da 180 mm in su.
+**Per il fondo usa il PETG**: durante la ricarica il chip della batteria scalda, e il PLA si ammorbidisce già verso i 55-60 °C. Anche un'auto al
+sole basta a deformarlo. Per coperchio e tasti PLA o PETG vanno bene. Il coperchio misura 126 x 106 mm e sta su qualsiasi piatto da 180 mm in su.
 
 ## Montaggio
 
@@ -123,25 +129,25 @@ Servono i 4 distanziali M2,5 maschio-femmina da 10 mm e 4 viti M2,5 da 6 mm (son
 
 1. Salda le 12 strip femmina ben appoggiate sulla PCB (salda un piedino, controlla che la strip sia dritta e
    a contatto, poi salda gli altri) e infila i display fino in fondo: l'altezza del "raso" conta da lì.
-2. (Rev. B, con il programmatore) Appoggia la schedina sulle sue 2 colonnine del fondo, componenti verso il
-   basso e connettore femmina verso l'alto, con la USB-C dello XIAO davanti alla fessura del fianco, e fissala con
-   2 viti M2,5 da 6 mm (si fanno il filetto nella plastica). Al passo 3 la scheda principale si innesta col
-   suo pettine J3 nella femmina: spingi piano e dritto.
-2. (Rev. B, con la batteria) Prima della schedina: infila i contatti nelle testate del vano, fissa presa
-   USB-C e interruttore sulla parete davanti e collega i cavetti a J2, J3 e J4 della schedina. La cella si
-   mette per ultima, col + verso la piastrina.
-2. (Solo con il vano power bank attivo) Metti il power bank nel fondo, con la presa verso l'apertura sul davanti.
-3. Appoggia la PCB sulle 4 colonnine del fondo e avvita i distanziali da sopra: il filetto maschio passa nel
-   foro della scheda e si avvita nella colonnina (la prima volta fa un po' di fatica perché crea il filetto
-   nella plastica). I distanziali tengono ferma la scheda.
-4. Infila i 21 cappucci nei fori del coperchio, da sotto (la flangia resta all'interno). Quello più basso è il
-   RESET, in alto a destra.
-5. Tieni il coperchio a testa in giù perché i cappucci non cadano, appoggialo sulla scheda e giralo; poi avvita
+2. (Rev. B, con la batteria) Infila i contatti nelle testate del vano: la piastrina dalla parte del **+** inciso nel fondo, la molla dalla
+   parte del **−**. Fissa la presa USB-C, il LED e l'interruttore sulla parete davanti. **Non mettere ancora la cella.**
+3. (Rev. B, con il programmatore) Collega i cavetti a J2, J3 e J4 della schedina, poi appoggiala sulle sue 2 colonnine del fondo,
+   componenti verso il basso e connettore femmina verso l'alto, con la USB-C dello XIAO davanti alla fessura del fianco. Fissala con
+   2 viti M2,5 da 6 mm (si fanno il filetto nella plastica).
+   (Solo con il vano power bank attivo, al posto dei passi 2 e 3: metti il power bank nel fondo, con la presa verso l'apertura sul davanti.)
+4. Appoggia la PCB sulle 4 colonnine del fondo: il suo pettine J3 si innesta nella femmina della schedina, spingi piano e dritto. Poi
+   avvita i distanziali da sopra: il filetto maschio passa nel foro della scheda e si avvita nella colonnina (la prima volta fa un po'
+   di fatica perché crea il filetto nella plastica). I distanziali tengono ferma la scheda.
+5. La prima volta fermati qui e segui [PRIMA_ACCENSIONE.md](../PRIMA_ACCENSIONE.md): 5 volt con gli zoccoli vuoti, poi i chip a gruppi, poi
+   la batteria. La cella si mette per ultima, a cavo USB-C staccato, col + verso il segno +: per arrivare al vano togli un momento la
+   scheda principale.
+6. Infila i 21 cappucci nei fori del coperchio, da sotto (la flangia resta all'interno). Quello più basso è il RESET, in alto a destra.
+7. Tieni il coperchio a testa in giù perché i cappucci non cadano, appoggialo sulla scheda e giralo; poi avvita
    le 4 viti M2,5 da 6 mm nei distanziali.
-6. Accendi con l'interruttore; per ricaricare collega un caricatore USB-C alla presa davanti. (Senza batteria
+8. Accendi con l'interruttore; per ricaricare collega un caricatore USB-C alla presa davanti. (Senza batteria
    della rev. B: alimenta la scheda dalla sua presa USB-C con il caricatore del telefono.) Con il vano power bank attivo, invece,
    colleghi il power bank alla presa della scheda con un cavo USB-C corto con gli spinotti a 90 gradi.
-7. Sotto il fondo ci sono 4 sedi da 10 mm per piedini adesivi in gomma, se lo appoggi spesso sul tavolo.
+9. Sotto il fondo ci sono 4 sedi da 10 mm per piedini adesivi in gomma: con i piedini l'aria passa meglio anche sul tavolo.
 
 ![Vista esplosa](render/esploso.png)
 

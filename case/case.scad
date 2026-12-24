@@ -73,6 +73,8 @@ interruttore_cx = 33.5;
 led_carica = true;
 led_carica_cx = 47;
 foro_interruttore = [13.2, 8.9];    // foro per KCD11 (13 x 8,7)
+// fessure per il calore: sotto la sezione batteria della schedina e nella parete dietro
+fessure_aria = true;
 // la presa USB-C della scheda principale (J1) non e' montata: nessuna apertura
 usb_principale = false;
 
@@ -467,6 +469,10 @@ module fondo() {
             translate([ext0[0] - 1, usb_prog_cy - spina_usb[0] / 2, usb_prog_cz - spina_usb[1] / 2])
                 cube([-ext0[0] + 1 + 3, spina_usb[0], spina_usb[1]]);
         }
+        if (con_programmatore && fessure_aria) fessure_calore();
+        // segni + e - accanto al vano della batteria: il + e' davanti, dalla parte del connettore J2
+        if (con_batteria) for (v = [["+", batt_y0 + 6], ["-", batt_y0 + vano_lung - 6]])
+            translate([batt_cx + 15.5, v[1], quota_pavimento - profondita_incisione]) segno(v[0]);
         // presa del power bank
         if (con_powerbank)
             translate([powerbank_pos[0] + powerbank_porta_x - 8, ext0[1] - 1,
@@ -475,9 +481,23 @@ module fondo() {
         // sedi dei gommini adesivi, dentro la parte piatta del fondo
         for (p = pos_piedini()) translate([p[0], p[1], quota_base - eps]) cylinder(d = diam_piedino + 0.4, h = 0.6);
         // scritta sotto
-        translate([con_programmatore ? 64 : pcb_larg / 2, pcb_alt / 2 - 6, quota_base - eps]) mirror([1, 0, 0])
-            scritta("Z80 POCKET TRAINER - rev. B", con_programmatore ? 3.6 : 5);
+        // (con la batteria su due righe, lontano dal vano: li' il pavimento e' spesso solo 0,8 mm)
+        if (con_programmatore) for (riga = [["Z80 POCKET TRAINER", 61], ["rev. B", 54]])
+            translate([50.5, riga[1], quota_base - eps]) mirror([1, 0, 0]) scritta(riga[0], 2.6);
+        else translate([pcb_larg / 2, pcb_alt / 2 - 6, quota_base - eps]) mirror([1, 0, 0])
+            scritta("Z80 POCKET TRAINER - rev. B", 5);
     }
+}
+
+// segno + o - inciso, largo 7 mm (fatto di rettangoli: si legge bene anche stampato)
+module segno(s) linear_extrude(profondita_incisione + eps) {
+    square([7, 1.6], center = true);
+    if (s == "+") square([1.6, 7], center = true);
+}
+// l'aria entra dal fondo, sotto l'IP5306 e la bobina, ed esce in alto dalla parete dietro
+module fessure_calore() {
+    for (x = [26 : 4 : 50]) hull() for (y = [18, 31]) translate([x, y, quota_base - 1]) cylinder(d = 2, h = spessore_fondo + 2, $fn = 24);
+    for (x = [40 : 4 : 80]) translate([x - 0.8, int1[1] - 1, quota_base + raggio_fondo_dietro + 1]) cube([1.6, parete + 2, 6]);
 }
 
 // ----------------------------- BATTERIA ------------------------------
@@ -591,7 +611,7 @@ module schedina_finta() {
         hull() for (p = prog_contorno) if (p[1] > 80) translate([p[0], p[1] - 3]) square(0.01);
     for (c = prog_ingombri) {
         n = c[1];
-        h = is_in(n, "XIAO") ? 4.2 : is_in(n, "DIP") ? 5.0 : is_in(n, "CP_Radial") ? 5.0 : 2.5;
+        h = is_in(n, "XIAO") ? 4.2 : is_in(n, "DIP") ? 5.0 : is_in(n, "CP_Radial") ? 5.0 : is_in(n, "JST_XH") ? 6.1 : is_in(n, "JST_PH") ? 5.0 : 2.5;
         col = is_in(n, "XIAO") ? "silver" : is_in(n, "DIP") ? [0.12, 0.12, 0.12] : "tan";
         color(col) box(allarga(c[2], -0.6), quota_prog_sotto - h, quota_prog_sotto);
     }
