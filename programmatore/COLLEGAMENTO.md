@@ -16,7 +16,7 @@ non ancora su una scheda vera.
 
 ## Come si usa
 
-1. Nell'emulatore, riquadro **«Collega la scheda vera»**, scrivi l'indirizzo della schedina e premi
+1. Nell'emulatore apri il riquadro **«Collega la scheda vera»**, scrivi l'indirizzo della schedina e premi
    «Collega la scheda vera (Wi-Fi)». Si apre una finestrella: lasciala aperta, fa da tramite.
 2. L'emulatore copia **dalla scheda** la RAM da 8000 a FDFF: i programmi scritti sulla scheda restano, e da lì
    in poi le due RAM partono uguali. Quando carichi un esempio, invece, le sue celle vengono scritte anche
@@ -26,9 +26,10 @@ non ancora su una scheda vera.
    la spiegazione. Il display resta acceso, perché il MAX7219 lo rinfresca da solo.
 5. **«Controlla tutta la RAM»** rilegge le 32256 celle da 8000 a FDFF e le confronta tutte.
 
-Senza scheda si può provare tutto con **«Prova con una scheda simulata»**; la casella «Guasto finto nella RAM» blocca a 1 il
-bit 0 della cella 9002, per vedere come viene segnalata una differenza. «Premi i
-tasti sulla scheda simulata» apre la sua tastiera, che fa la parte dei tasti veri.
+Senza scheda si può provare tutto con **«Prova con una scheda simulata»**. Accanto a RESET compare la casella
+«Guasto finto nella RAM», che blocca a 1 il bit 0 della cella 9002: serve a vedere come viene segnalata una
+differenza. La spia SCHEDA accanto a HALT è verde quando scheda ed emulatore sono uguali, rossa se c'è una
+differenza (e il riquadro si apre da solo).
 
 ## Limiti
 
