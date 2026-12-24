@@ -54,7 +54,8 @@ scrittura**, come nella rev. A.
 ## Batteria, ricarica e accensione
 
 Il trainer va a batteria: una cella **18650 protetta** (3,7 V) sta nel vano stampato nel case, con le
-mollette, ed è collegata con due cavetti al connettore **J2 BATT** della schedina.
+mollette, ed è collegata con due cavetti al connettore **J2 BATT** della schedina. Sulla scheda, accanto a J2 e J3, sono stampati
+**+** e **−**; nel fondo del case ci sono gli stessi segni accanto al vano.
 
 - **U5 IP5306** fa tutto da solo: carica la cella quando colleghi la USB-C (fino a 2,1 A) e alza la sua
   tensione a 5 V per tutto il trainer. Lo montano già i robot di JLCPCB insieme alla bobina L1 e ai
@@ -70,6 +71,10 @@ mollette, ed è collegata con due cavetti al connettore **J2 BATT** della schedi
   LCSC C21004), montati da JLCPCB. F1 è sull'ingresso USB (subito dopo J3), F2 sul + della batteria (subito
   dopo J2). Se un cavetto o la presa vanno in corto si scaldano e quasi bloccano la corrente; quando si
   raffreddano tornano a funzionare da soli. La cella protetta ha comunque anche la sua protezione interna.
+- **Q2** (AO3401A, SMD, montato da JLCPCB) protegge la schedina se la cella è messa **al contrario**: in quel caso resta chiuso e non
+  passa corrente. Funziona a caricatore staccato: **inserisci la cella sempre con il cavo USB-C scollegato**.
+- **R10-R13** (1k, SMD, montate da JLCPCB) stanno sulle quattro linee tra lo XIAO e U4. Se lo XIAO è acceso dal suo cavo USB e il trainer è
+  spento, impediscono allo XIAO di alimentare U4 attraverso i segnali.
 - **D4** (B5819W, SMD, montato da JLCPCB) porta i 5 V allo XIAO partendo subito dopo l'interruttore, prima di D2: così
   la corrente dell'ESP32 attraversa un diodo solo.
 - Batteria, ricarica e uscita a 5 V passano in **zone di rame larghe** sul lato B, non in piste sottili: scaldano meno e la
@@ -79,8 +84,9 @@ mollette, ed è collegata con due cavetti al connettore **J2 BATT** della schedi
   si può usare anche da sola, senza schedina.
 - **R6/R7** dimezzano la tensione della batteria per l'ESP32 (piedino D2): la pagina web mostra la carica.
 - **Q1** (2N7002): l'ESP32, dal piedino D5, «preme» il tasto KEY dell'IP5306. Un tocco ogni 20 s lo tiene
-  acceso anche quando il trainer consuma poco (sotto i 45 mA si spegnerebbe da solo dopo 32 s); due tocchi
-  veloci lo spengono (pulsante «Spegni il trainer» nella pagina). **J5 KEY** (non montato) serve solo se un
+  acceso anche quando il trainer consuma poco (sotto i 45 mA si spegnerebbe da solo dopo 32 s); una pressione
+  di 2,5 secondi lo spegne (pulsante «Spegni il trainer» nella pagina). Se il chip montato è un compatibile che si spegne con due
+  tocchi brevi, il programma se ne accorge e prova anche così. **J5 KEY** (non montato) serve solo se un
   giorno vuoi un pulsante esterno.
 
 Durata: la scheda consuma circa 100-150 mA a 5 V; una 18650 da 3000 mAh dura circa **15-20 ore** (meno con
@@ -112,7 +118,8 @@ fori. Un pettine con il cavallotto sarebbe alto 8,5 mm e non ci starebbe sotto l
 Tutti i componenti (tranne la femmina J1) stanno sul **lato B**, cioè guardano verso il fondo del case:
 le sigle in serigrafia sono su quel lato. Niente zoccoli: XIAO e integrati si saldano direttamente.
 
-**Altezza massima sotto la schedina: 6 mm.** Tutto deve stare più basso, altrimenti tocca il fondo:
+**Altezza massima sotto la schedina: 6,2 mm.** Con il vano della batteria ci sono circa 12 mm, ma restando bassi i cavetti hanno posto e
+la schedina entra anche nel case senza batteria:
 
 | Componente | Come montarlo |
 | --- | --- |
@@ -123,9 +130,10 @@ le sigle in serigrafia sono su quel lato. Niente zoccoli: XIAO e integrati si sa
 | C4, C5 | elettrolitici **bassi, 5 mm** (Nichicon serie UMA): quelli normali sono alti 11 mm e non ci stanno |
 | XIAO | **a raso**, appoggiato direttamente sulla schedina (circa 4,5 mm con la presa USB-C) |
 | JP1 | ponticello a filo, niente pettine |
-| U5, L1, C6-C11, R6-R9, Q1, D4, F1, F2 | SMD, li monta JLCPCB (file in `jlcpcb_pcba/`) |
+| U5, L1, C6-C11, R6-R13, Q1, Q2, D4, F1, F2 | SMD, li monta JLCPCB ([guida per l'ordine](jlcpcb_pcba/GUIDA_ORDINE_SCHEDINA.md)) |
 | D2 | sdraiato come D1 |
-| J2, J3, J4 | JST PH orizzontali (circa 5 mm), con l'apertura verso il bordo |
+| J2, J3 | JST **XH** orizzontali (passo 2,5 mm, 3 A, alti 6,1 mm), con l'apertura verso il bordo. Il filo rosso va sul **+** stampato |
+| J4 | JST **PH** orizzontale (passo 2 mm, circa 5 mm), con l'apertura verso il bordo |
 | J6 LED | niente connettore: due fili saldati direttamente nei forellini, verso il LED nel case |
 
 1. Resistenze, diodo D1 (la fascetta verso il segno sulla serigrafia), RN1 (il puntino è il pin 1), condensatori
@@ -143,6 +151,9 @@ le sigle in serigrafia sono su quel lato. Niente zoccoli: XIAO e integrati si sa
    Se misuri un valore diverso, scrivilo in `alt_connettore` dentro `case/case.scad` e rigenera gli STL.
 8. Avvita la schedina sulle due colonnine del fondo (fori H1 e H2, viti M2,5).
 
+Prima di dare corrente segui [PRIMA_ACCENSIONE.md](../PRIMA_ACCENSIONE.md): si parte con gli zoccoli vuoti e senza batteria.
+Nei cavetti JST già pronti i colori non sono sempre gli stessi: controlla il + con il tester prima di infilare la spina in J2 o J3.
+
 ## Firmware dell'ESP32
 
 Il programma è in `firmware/programmatore_eeprom/` (Arduino).
@@ -151,7 +162,7 @@ Il programma è in `firmware/programmatore_eeprom/` (Arduino).
    `https://espressif.github.io/arduino-esp32/package_esp32_index.json`.
 2. **Strumenti > Scheda > Gestore schede**: installa «esp32» di Espressif.
 3. Scegli la scheda **XIAO_ESP32C3**, collega il cavo USB-C dalla fessura nel fianco sinistro del case e premi
-   Carica. (Se non si collega: tieni premuto il tastino BOOT dello XIAO mentre inserisci il cavo.)
+   Carica. **Accendi prima il trainer** con l'interruttore, poi collega il cavo. (Se non si collega: tieni premuto il tastino BOOT dello XIAO mentre inserisci il cavo.)
 4. Facoltativo: in cima al file scrivi nome e password del Wi-Fi di casa (`RETE_CASA`, `PASSWORD_CASA`).
    Senza, l'ESP32 crea una rete sua.
 
@@ -208,6 +219,14 @@ La stessa schedina può far andare insieme la scheda vera e l'emulatore: tasti n
 passo finché la spiegazione è finita, confronto di registri e RAM. Istruzioni, limiti e dettagli sono in
 [COLLEGAMENTO.md](COLLEGAMENTO.md).
 
+## Spegnere e riaccendere
+
+- **Interruttore**: stacca tutto subito, è il modo normale.
+- **«Spegni il trainer»** nella pagina: il chip della batteria si spegne in circa 3 secondi. Per riaccendere sposta l'interruttore su
+  spento e poi su acceso; se non riparte, collega per un secondo il caricatore.
+- Se in quel momento lo XIAO è collegato al computer con il suo cavo, resta acceso solo lui e si mette a dormire, così non riaccende il
+  trainer. Per svegliarlo stacca e riattacca il suo cavo, oppure premi il suo tastino RESET.
+
 ## Note
 
 - Lo XIAO consuma circa 80-100 mA in Wi-Fi. Il Wi-Fi resta acceso 10 minuti dall'accensione (o dall'ultimo
@@ -225,6 +244,6 @@ passo finché la spiegazione è finita, confronto di registri e RAM. Istruzioni,
 | `lib/` | simbolo e impronta dello XIAO ESP32-C3 |
 | `gerber_JLCPCB_programmatore.zip` | Gerber e forature per JLCPCB |
 | `schema_programmatore.pdf` | schema in PDF (con i fili, diviso in blocchi) |
-| `jlcpcb_pcba/` | BOM e CPL per far montare a JLCPCB le parti SMD (rigenerali con `genera_bom_cpl.py`) |
+| `jlcpcb_pcba/` | BOM, CPL e [guida passo passo](jlcpcb_pcba/GUIDA_ORDINE_SCHEDINA.md) per far montare a JLCPCB le parti SMD (rigenera i due file con `genera_bom_cpl.py`) |
 | `firmware/` | programma Arduino per l'ESP32 (`ponte.h` è il collegamento con l'emulatore, `rete.h` il Wi-Fi e le protezioni) e le prove al computer |
 | `COLLEGAMENTO.md` | come collegare la scheda vera all'emulatore |

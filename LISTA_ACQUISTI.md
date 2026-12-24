@@ -173,10 +173,12 @@ Se non monti la schedina, della rev. B servono solo R18 (10k, già nel kit) e ni
 | D1 | 1 | 1N5819 | | li hai già | - |
 | JP1 | 1 | Ponticello a filo (un reoforo tagliato): il pettine sarebbe troppo alto | | - | - |
 | | 2 | Viti M2,5 x 6 mm per fissare la schedina al fondo | | kit viti | - |
-| U5, L1, C6-C11, R6-R9, Q1, D4, F1, F2 | 1 serie | IP5306, bobina 1 uH, condensatori e resistenze SMD, 2N7002, diodo B5819W, due fusibili ripristinabili 3 A 1812 (Ruilon SMD1812P300TF, LCSC C21004) sull'ingresso USB e sulla batteria (sezione batteria) | file `programmatore/jlcpcb_pcba/` | **montati da JLCPCB** (PCBA, lato sotto) | circa 3-5 EUR di parti + montaggio |
+| U5, L1, C6-C11, R6-R13, Q1, Q2, D4, F1, F2 | 1 serie | IP5306, bobina 1 uH, condensatori e resistenze SMD, 2N7002, AO3401A (protezione dalla cella al contrario), diodo B5819W, due fusibili ripristinabili 3 A 1812 (Ruilon SMD1812P300TF, LCSC C21004) sull'ingresso USB e sulla batteria (sezione batteria) | [guida e file](programmatore/jlcpcb_pcba/GUIDA_ORDINE_SCHEDINA.md) | **montati da JLCPCB** (PCBA, lato sotto) | circa 3-5 EUR di parti + montaggio |
 | D2 | 1 | 1N5819 | | li hai già | - |
-| J2, J3, J4 | 3 | Connettore JST PH 2 poli orizzontale | JST S2B-PH-K-S | Mouser | circa 0,15 EUR l'uno |
-| | 1 kit | Cavetti JST PH 2,0 a 2 poli già crimpati (con la spina PHR-2) | | Amazon | 5-8 EUR |
+| J2, J3 | 2 | Connettore JST **XH** 2 poli orizzontale, passo 2,5 mm, 3 A (batteria e USB-C) | JST S2B-XH-A(LF)(SN) | Mouser | circa 0,20 EUR l'uno |
+| J4 | 1 | Connettore JST **PH** 2 poli orizzontale, passo 2 mm (interruttore) | JST S2B-PH-K-S | Mouser | circa 0,15 EUR |
+| | 2 | Cavetti JST **XH** 2,5 mm a 2 poli già crimpati (con la spina XHP-2), filo **22 AWG** | | Amazon | 5-8 EUR il kit |
+| | 1 | Cavetto JST **PH** 2,0 mm a 2 poli già crimpato (con la spina PHR-2) | | Amazon | 5-8 EUR il kit |
 | | 1 | Cella 18650 **protetta** 3,7 V circa 3000 mAh (con la protezione è lunga circa 69-70 mm) | es. Samsung 30Q / Panasonic NCR18650B protetta | negozi di batterie, Amazon | 8-12 EUR |
 | | 1 coppia | Contatti a molla per il vano 18650 stampato (molla per il -, piastrina per il +) | Keystone 209 + 5204 (o contatti da portapile) | Mouser, Amazon | 1-2 EUR |
 | | 1 | Modulo presa USB-C femmina a 2 poli con resistenze 5,1k (solo ricarica e alimentazione) | «USB-C 2 pin modulo» | Amazon | 3-5 EUR (5 pezzi) |
@@ -224,11 +226,12 @@ CES-120-01-L-D,1
 4605X-101-103LF,1
 UMA1C100MDD,1
 UMA0J470MDD,1
-S2B-PH-K-S,3
+S2B-PH-K-S,1
+S2B-XH-A(LF)(SN),2
 ```
 
 Contenuto: 6 display SC39-11EWA (dei SURKWA Mouser ne aveva solo 2 a magazzino), MAX7219, 2 EEPROM (la seconda è il ricambio e porta il totale sopra i 75 EUR della spedizione gratuita), SRAM, i cinque integrati 74HCT/HCU, zoccoli Mill-Max per gli integrati e le 12 strip femmina che fanno da zoccolo ai display.
-Le ultime nove righe sono i pezzi della schedina programmatore: il pettine J3 da saldare sulla scheda principale, lo XIAO ESP32-C3, i due MCP23S17, il 74HCT125, la presa bassa 2 x 20, la rete di resistenze, i due elettrolitici bassi e i tre connettori JST. Se non monti la schedina, toglile.
+Le ultime dieci righe sono i pezzi della schedina programmatore: il pettine J3 da saldare sulla scheda principale, lo XIAO ESP32-C3, i due MCP23S17, il 74HCT125, la presa bassa 2 x 20, la rete di resistenze, i due elettrolitici bassi e i tre connettori JST. Se non monti la schedina, toglile.
 I contatti della pila (Keystone 209 e 5204) non sono nel file: mettili solo se non usi quelli di un portapile.
 Totale circa 100-110 EUR IVA esclusa, circa 120-135 EUR con IVA (di cui circa 25-30 EUR per la schedina). Prima di pagare controlla nel carrello che ogni riga sia "disponibile" e che i codici siano stati riconosciuti.
 
@@ -243,12 +246,13 @@ Sostituzioni rispetto allo schema (stessa piedinatura):
 - U7: **CD74HCT244E** (3119307), stesso 74HCT244 di Texas Instruments con un altro prefisso (lo SN74HCT244N in DIP Farnell non lo vende più). Scorte basse: se è esaurito, comprane uno su Mouser (SN74HCT244N). Non usare SN74LVC244AN: è per 3,3 V.
 - U5: **CD74AC139E** (3006305) al posto di CD74HCT139E, che Farnell non ha in DIP: va bene a 5 V perché i suoi ingressi arrivano dalla Z84C00, che è CMOS.
 
-Quantità minime imposte da Farnell: pulsanti B3F-1000 a multipli di 10 (30 per 21; sono alti 4,3 mm, vedi la nota sui pulsanti), fusibile PTC 5 pezzi,
+Quantità minime imposte da Farnell: pulsanti B3F-1000 a multipli di 10 (30 per 21; sono alti 4,3 mm, vedi la nota sui pulsanti),
 resistenze 10 pezzi per valore, zoccoli 24 e 20 pin 10 pezzi, zoccoli 16 e 14 pin 5 pezzi. La SRAM ha poche
 scorte (15 pezzi il 17/12). Il condensatore KEMET 1457699 (100 nF) è in arretrato fino ad aprile 2027:
-nel file c'è il Vishay 1141777.
+nel file c'è il Vishay 1141777. J1 (2924867) e F1 (2671596) non sono nel file perché non si montano: aggiungili solo se
+vuoi usare la scheda principale da sola.
 
-Non nel file (codice Farnell non trovato, da prendere su Amazon o Mouser, vedi sopra): diodo 1N4148, LED 3 mm, strip di pin 1 x 8, distanziali M2,5 e le 12 strip femmina 1 x 5 alte 8,5 mm per i display (Sullins PPTC051LFBN-RC, su Mouser).
+Non nel file (codice Farnell non trovato, da prendere su Amazon o Mouser, vedi sopra): diodo 1N4148, LED 3 mm, strip di pin 1 x 9, distanziali M2,5 e le 12 strip femmina 1 x 5 alte 8,5 mm per i display (Sullins PPTC051LFBN-RC, su Mouser).
 
 Totale indicativo circa 110 EUR IVA esclusa (circa 135 EUR con IVA), spedizione gratuita sopra 50 EUR.
 Attenzione: dal 1/7/2026 Farnell chiede una partita IVA UE; senza, l'ordine può subire ritardi o essere rifiutato.
