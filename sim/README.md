@@ -54,7 +54,8 @@ byte di z80asm, poi il nuovo monitor si prova nell'emulatore e si scarica come
 .bin da scrivere nella EEPROM.
 
 Il riquadro **Collega la scheda vera** fa andare insieme emulatore e scheda e li confronta a ogni passo
-(`emulatore/ponte.js`). Si prova anche senza hardware, con la scheda simulata: vedi
+(`emulatore/ponte.js`). Il tab **Debug** cerca la causa di
+un guasto e ne simula alcuni. Si prova anche senza hardware, con la scheda simulata: vedi
 [programmatore/COLLEGAMENTO.md](../programmatore/COLLEGAMENTO.md).
 
 ## 3. Firmware di collaudo

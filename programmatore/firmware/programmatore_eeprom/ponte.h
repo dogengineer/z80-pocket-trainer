@@ -29,7 +29,27 @@ void scriviRam(uint16_t a, const uint8_t *v, int n) {
   ctl(B_MREQ, HIGH);
   datiUscita(false);
 }
+// Prove del terminale di debug, col bus gia' preso: scrivono, rileggono e rimettono tutto com'era.
+void provaCelle(uint16_t a, uint8_t *v, int n);
+uint16_t provaIndirizzi();
 void leggiMemoria(uint16_t a, uint8_t *v, int n) { leggiBlocco(a, (uint32_t)a + n, v); }
+
+void provaCelle(uint16_t a, uint8_t *v, int n) {              // in v entrano i byte da provare, escono quelli riletti
+  static uint8_t prima[PEZZO];
+  leggiMemoria(a, prima, n); scriviRam(a, v, n); leggiMemoria(a, v, n); scriviRam(a, prima, n);
+}
+uint16_t provaIndirizzi() {                  // un bit a 1 per ogni linea A0-A14 che non funziona
+  const uint16_t base = 0x8000; const uint8_t v5 = 0x55, vA = 0xAA; uint16_t guaste = 0;
+  for (int i = 0; i < 15; i++) {
+    uint16_t o = base | (1 << i); uint8_t p, q, x, y;
+    leggiMemoria(base, &p, 1); leggiMemoria(o, &q, 1);
+    scriviRam(base, &v5, 1); scriviRam(o, &vA, 1);
+    leggiMemoria(base, &x, 1); leggiMemoria(o, &y, 1);
+    if (x == y) guaste |= 1 << i;            // la seconda scrittura e' finita nella stessa cella
+    scriviRam(base, &p, 1); scriviRam(o, &q, 1);
+  }
+  return guaste;
+}
 
 // ----------------------------- WEBSOCKET -----------------------------
 // Il minimo indispensabile, senza librerie da installare: un collegamento alla volta.
@@ -154,11 +174,23 @@ void ponteMessaggio(const char *m, int n) {
       for (int i = 0; i < q; i++) mettiHex(p, b[i]);
       *p = 0; manda(r); break;
     }
+    case 'A': {                              // prova delle linee A0-A14
+      if (!prendiBus(5)) { manda(ERR_BUS); return; }
+      uint16_t g = provaIndirizzi(); rilasciaBus(false);
+      snprintf(r, 8, "A%04X", g); manda(r); break;
+    }
+    case 'C':                                // Caaaa bbbb...: prova delle celle, il contenuto resta quello di prima
     case 'W': {                              // Waaaa bbbb...: solo in RAM, la EEPROM si scrive dalla pagina
       long a = n >= 8 ? leggiHex(m + 1, 4) : -1; int q = (n - 6) / 2;
       if (a < 0x8000 || q < 1 || q > PEZZO || a + q > 0x10000) { manda("E scrittura non valida"); return; }
       for (int i = 0; i < q; i++) { long v = leggiHex(m + 6 + 2 * i, 2); if (v < 0) { manda("E scrittura non valida"); return; } b[i] = v; }
       if (!prendiBus(5)) { manda(ERR_BUS); return; }
+      if (m[0] == 'C') {
+        provaCelle(a, b, q); rilasciaBus(false);
+        char *p = r; *p++ = 'C'; mettiHex(p, a >> 8); mettiHex(p, a & 0xFF); *p++ = ' ';
+        for (int i = 0; i < q; i++) mettiHex(p, b[i]);
+        *p = 0; manda(r); break;
+      }
       scriviRam(a, b, q); rilasciaBus(false);
       snprintf(r, 8, "K%04lX", a); manda(r); break;
     }

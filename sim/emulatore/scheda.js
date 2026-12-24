@@ -107,6 +107,9 @@
       this.conta = new Float64Array(6);
       this.traccia = null;
       this.m1 = false;
+      // guasto simulato della SRAM (null = nessuno): {cella, bit} bit bloccato a 1, {dato: n} linea Dn staccata,
+      // {indirizzo: n} linea An staccata, {muta: true} il chip non risponde
+      this.guasto = null;
       const passo = this.cpu.step.bind(this.cpu);
       // contano solo i cicli fatti dallo Z80 (non le letture dell'interfaccia per mostrare la memoria)
       this.dentro = false;
@@ -149,10 +152,24 @@
       this.tStateCount = 0;
     }
 
+    // un byte della memoria come si vede sul bus, guasti compresi (senza contare un ciclo di bus)
+    peek(a) {
+      a &= 0xFFFF;
+      if (!(a & 0x8000)) return this.eeprom[a];
+      const g = this.guasto; if (!g) return this.sram[a & 0x7FFF];
+      if (g.muta) return 0xFF;                       // nessuno guida il bus dati
+      const v = this.sram[(g.indirizzo === undefined ? a : a & ~(1 << g.indirizzo)) & 0x7FFF];
+      return g.dato !== undefined ? v | 1 << g.dato : a === g.cella ? v | 1 << g.bit : v;
+    }
+    poke(a, v) {                                     // solo SRAM
+      const g = this.guasto; if (g && g.muta) return;
+      this.sram[(g && g.indirizzo !== undefined ? a & ~(1 << g.indirizzo) : a) & 0x7FFF] = v & 0xFF;
+    }
+
     // --- interfaccia Hal del core Z80 ---
     readMemory(a) {
       a &= 0xFFFF;
-      const v = (a & 0x8000) ? this.sram[a & 0x7FFF] : this.eeprom[a];
+      const v = this.peek(a);
       if ((a & 0x8000) && this.dentro) this.conta[5]++;
       this.ciclo(this.m1 ? 0 : 1, a, v); this.m1 = false;
       return v;
@@ -160,7 +177,7 @@
     writeMemory(a, v) {
       a &= 0xFFFF;
       this.ciclo(2, a, v & 0xFF);
-      if (a & 0x8000) { if (this.dentro) this.conta[5]++; this.sram[a & 0x7FFF] = v & 0xFF; }
+      if (a & 0x8000) { if (this.dentro) this.conta[5]++; this.poke(a, v); }
       else this.scrittureEeprom++;      // /WE della EEPROM e' fisso a +5V
     }
     readPort(a) {

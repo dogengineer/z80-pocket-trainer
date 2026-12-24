@@ -24,12 +24,26 @@ non ancora su una scheda vera.
 3. Carica un esempio e usa i tasti dell'emulatore o quelli della scheda, è lo stesso.
 4. Con la modalità didattica la scheda fa una istruzione e poi aspetta: riparte quando l'emulatore ha finito
    la spiegazione. Il display resta acceso, perché il MAX7219 lo rinfresca da solo.
-5. **«Controlla tutta la RAM»** rilegge le 32256 celle da 8000 a FDFF e le confronta tutte.
+5. Se qualcosa non torna, apri il tab **Debug** (vedi sotto).
 
-Senza scheda si può provare tutto con **«Prova con una scheda simulata»**. Accanto a RESET compare la casella
-«Guasto finto nella RAM», che blocca a 1 il bit 0 della cella 9002: serve a vedere come viene segnalata una
-differenza. La spia SCHEDA accanto a HALT è verde quando scheda ed emulatore sono uguali, rossa se c'è una
-differenza (e il riquadro si apre da solo).
+Senza scheda si può provare tutto con **«Prova con una scheda simulata»**. La spia SCHEDA accanto a HALT è verde
+quando scheda ed emulatore sono uguali, rossa se c'è una differenza (e il riquadro si apre da solo). Toccandola si
+va al tab Debug.
+
+## Il tab Debug
+
+Il terminale scrive tutto quello che succede: tasti, passi, registri cambiati, differenze. ⛶ lo allarga a tutta la
+finestra. Nel tab c'è anche una guida passo passo.
+
+- **«Cerca il problema»** prova nell'ordine Z80, EEPROM, linee A0-A14 della RAM e ogni cella da 8000 a FDFF, poi
+  dice la causa più probabile e che cosa controllare. Il contenuto della RAM resta quello di prima. Lavora l'ESP32,
+  quindi funziona anche se il monitor non parte; se la scheda non riesce a collegarsi, la ricerca parte da sola.
+- **«Confronta la RAM»** rilegge le 32256 celle e le confronta con quelle dell'emulatore, senza scrivere.
+- **«Guasto da simulare»** mette un difetto in una scheda simulata: cella rovinata, linea D3 o A4 staccata, RAM che
+  non risponde, un byte del monitor sbagliato, scrittura a metà, EEPROM vuota, altro programma.
+
+La causa indicata è la più probabile, non una certezza. L'ESP32 è più lento dello Z80: un difetto che si vede solo a
+4 MHz, o un contatto che va e viene, può sfuggire. FE00-FFFF è del monitor e non viene provata cella per cella.
 
 ## Limiti
 
@@ -81,6 +95,8 @@ WebSocket sulla porta 81, testo, numeri in esadecimale.
 | `R` | RESET | `E testo` | errore |
 | `Laaaa nnnn` | leggi (al massimo 256 byte) | | |
 | `Waaaa bb..` | scrivi, solo in RAM | | |
+| `Caaaa bb..` | prova la RAM: scrive, rilegge e rimette a posto | `Caaaa bb..` | i byte riletti |
+| `A` | prova le linee A0-A14 | `Axxxx` | linee guaste, un bit per linea |
 | `S` | chiedi lo stato | | |
 
 ## Dove sta il codice
@@ -89,4 +105,4 @@ WebSocket sulla porta 81, testo, numeri in esadecimale.
 - `firmware/programmatore_eeprom/ponte.h`: la parte dell'ESP32.
 - `sim/emulatore/ponte.js`: la parte dell'emulatore e la scheda simulata.
 - `firmware/prova_ponte/`: prova sul computer il programma vero dell'ESP32 con uno Z80 simulato. Serve g++ e
-  Node.js; da quella cartella `sh prova.sh` (circa un minuto).
+  Node.js; da quella cartella `sh prova.sh` (circa due minuti).

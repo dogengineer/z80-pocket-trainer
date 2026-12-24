@@ -33,7 +33,14 @@ main{display:flex;flex-direction:column;gap:14px}main>section.info,main>section.
 .legaconf h3{margin:0 0 6px;font:700 17px "Red Hat Display",sans-serif}.legaconf table{border-collapse:collapse;font:14px "Red Hat Mono",monospace;width:100%}
 .legaconf td,.legaconf th{text-align:left;padding:4px 8px 4px 0;border-bottom:1px solid var(--line)}.legaconf th{font:600 13px "Red Hat Text",sans-serif;color:var(--mut)}
 .legaconf td mark{background:#c62828;color:#fff;border-radius:3px;padding:0 1px}.legaconf p{margin:8px 0 0;font-size:15px}
-#cLega>summary{gap:10px}#cLega>summary h2{flex:1}#lgFinto{flex:1 1 0;font-size:13px;line-height:1.3;color:inherit}#lgFinto.via{display:none}#kReset{margin-left:auto}#ledScheda[hidden]{display:none}#ledScheda.ok i{background:#4dff88;box-shadow:0 0 8px #4dff88}#ledScheda.attesa i{background:#ffe27a}#ledScheda.male i{background:#ff4a3d;box-shadow:0 0 8px #ff4a3d}
+#cLega>summary{gap:10px}#cLega>summary h2{flex:1}#ledScheda{background:none;border:0;padding:0;color:inherit;cursor:pointer}#ledScheda[hidden]{display:none}
+.dbtesta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dbtesta h2{margin:0}.dbcom{margin:10px 0}.dbcom .b:disabled{opacity:.45;cursor:default}
+@media(max-width:860px){.dbtesta h2{flex:1}.dbtesta .pillola{order:3}.dbcom{gap:8px}.dbcom .b{padding:0 12px;font-size:14px}#dbGuida .b.vedi{display:block;margin:6px 0 2px}}
+.dbterm{background:#101613;color:#d7e4dc;border-radius:10px;padding:12px 14px;height:min(56vh,560px);overflow:auto;font:15px/1.55 "Red Hat Mono",monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+.dbterm div{padding-left:2ch;text-indent:-2ch}.dbterm .titolo{color:#8fc7ff;font-weight:700;margin-top:10px}.dbterm .ok{color:#6fe39a}.dbterm .male{color:#ff9a90}.dbterm .causa{color:#ffe27a;font-weight:700}
+#dbGuasto{width:100%;font-size:16px}#dbGuida .lez{margin-top:8px}#dbGuida li{margin:4px 0}.dbpassi>li{padding:8px 0!important}.dbpassi>li>p{margin:3px 0 0}#dbGuida .b.vedi{min-height:40px;margin-left:6px}
+#dbCard.dbpieno{position:fixed;inset:0;z-index:900;border-radius:0;margin:0;padding:max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;box-sizing:border-box}
+#dbCard.dbpieno .dbterm{flex:1 1 auto;height:auto;min-height:0;font-size:17px}#ledScheda.ok i{background:#4dff88;box-shadow:0 0 8px #4dff88}#ledScheda.attesa i{background:#ffe27a}#ledScheda.male i{background:#ff4a3d;box-shadow:0 0 8px #ff4a3d}
 .legaind{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--mut)}.legaind input{width:12em}
 .scelte{margin:10px 0}.scelte input{font:16px "Red Hat Mono",monospace;padding:6px 8px;border-radius:8px;border:1px solid var(--mut);background:var(--bg);color:inherit}
 .scelte input[type=number]{width:6.5em}.scelte input[type=text]{width:100%;box-sizing:border-box;margin-top:4px}.scelte .op{font:700 20px "Red Hat Mono",monospace;align-self:center}
@@ -521,6 +528,7 @@ body.conpieno{overflow:hidden}
   <button role="tab" id="tabEmu" aria-selected="true" aria-controls="vistaEmu">Emulatore</button>
   <button role="tab" id="tabStati" aria-selected="false" aria-controls="stati">Macchina a stati</button>
   <button role="tab" id="tabFw" aria-selected="false" aria-controls="firmware">Firmware</button>
+  <button role="tab" id="tabDebug" aria-selected="false" aria-controls="debug">Debug</button>
   <button role="tab" id="tabCirc" aria-selected="false" aria-controls="circuito">Circuito scheda</button>
 </nav>
 <main id="vistaEmu">
@@ -573,13 +581,13 @@ body.conpieno{overflow:hidden}
     <div class="leds">
       <span class="led g on silk" id="ledPwr"><i></i>PWR</span>
       <span class="led r silk" id="ledHalt"><i></i>HALT</span>
-      <span class="led silk" id="ledScheda" hidden><i></i><span>SCHEDA</span></span>
+      <button class="led silk" id="ledScheda" title="Apri il Debug" hidden><i></i><span>SCHEDA</span></button>
       <span class="silk" id="stato" style="margin-left:auto"></span>
     </div>
     </div>
     <div class="keys" id="keys"></div>
     <div class="rst">
-      <label class="chk silk via" id="lgFinto"><input type="checkbox" id="lgGuasto"> Guasto finto nella RAM</label>
+      <span></span>
       <button class="key r" id="kReset" title="Esc">RESET</button>
     </div>
   </div>
@@ -590,7 +598,7 @@ body.conpieno{overflow:hidden}
       <div class="row"><button class="b p" id="lgSimula">Prova con una scheda simulata</button><button class="b" id="lgVera">Collega la scheda vera (Wi-Fi)</button></div>
       <label class="legaind">Indirizzo della schedina ESP32 <input id="lgInd" value="192.168.4.1" spellcheck="false" autocomplete="off"></label>
     </div>
-    <div class="row" id="lgComandi" hidden><button class="b" id="lgRam">Controlla tutta la RAM</button><button class="b" id="lgStacca">Scollega</button></div>
+    <div class="row" id="lgComandi" hidden><button class="b" id="lgDebug">Apri il Debug</button><button class="b" id="lgStacca">Scollega</button></div>
     <div class="legaconf" id="lgAllarme" role="alert" hidden></div>
   </details>
   <div class="card busbox" id="busDet" hidden>
@@ -1009,6 +1017,109 @@ body.conpieno{overflow:hidden}
 
       </div>
     </div>
+  </div>
+</section>
+<section class="statiwrap" id="debug" hidden>
+  <div class="statidx" id="dbScheda">
+    <div class="card" id="dbGuasti">
+      <h2>Prova con un guasto finto</h2>
+      <p class="hint">Scegli un guasto: l'emulatore si collega a una scheda simulata che ha proprio quel difetto. Poi guarda nel terminale se lo trova.</p>
+      <label for="dbGuasto">Guasto da simulare</label>
+      <select id="dbGuasto">
+        <option value="">Nessun guasto</option>
+        <optgroup label="RAM">
+          <option value="cella">Una cella rovinata (9002, bit 0 sempre a 1)</option>
+          <option value="dato">Linea dati D3 staccata</option>
+          <option value="indirizzo">Linea indirizzi A4 staccata</option>
+          <option value="ram">La RAM non risponde</option>
+        </optgroup>
+        <optgroup label="Firmware nella EEPROM">
+          <option value="byte">Un byte sbagliato</option>
+          <option value="meta">Scrittura interrotta a metà</option>
+          <option value="vuota">EEPROM vuota</option>
+          <option value="altro">Un altro programma al posto del monitor</option>
+        </optgroup>
+      </select>
+      <p class="hint" id="dbSpiega" style="margin:10px 0 0"></p>
+    </div>
+  </div>
+  <div class="statidx">
+  <div class="card" id="dbCard">
+    <div class="dbtesta"><h2>Terminale di debug</h2><span class="pillola" id="dbStato">non collegata</span><button class="b espandi" id="dbPieno">⛶</button></div>
+    <div class="row dbcom"><button class="b p" id="dbCerca">Cerca il problema</button><button class="b" id="dbRam">Confronta la RAM</button><button class="b" id="dbCollega">Collega la scheda</button><button class="b" id="dbCopia">Copia</button><button class="b" id="dbPulisci">Pulisci</button></div>
+    <div class="dbterm" id="dbTerm" role="log" tabindex="0" aria-label="Messaggi di debug"></div>
+  </div>
+  <div class="card" id="dbGuida">
+    <h2>Guida: a che cosa serve e come si usa</h2>
+    <details class="lez" open><summary><span class="lnum">1</span>A che cosa serve</summary>
+      <p>Quando un computer costruito da te non fa quello che dovrebbe, il colpevole può essere un componente, una saldatura oppure il programma. Da fuori sembrano tutti uguali: il display mostra una cosa strana e basta.</p>
+      <p>Il debug serve a capire <b>dove</b> guardare. L'idea è semplice: la scheda e l'emulatore fanno le stesse cose nello stesso momento. L'emulatore non ha saldature né contatti che si staccano, quindi fa da esempio di come dovrebbe andare. Se la scheda fa qualcosa di diverso, il problema è lì.</p>
+    </details>
+    <details class="lez"><summary><span class="lnum">2</span>Passo passo: trova il tuo primo guasto (senza scheda)</summary>
+      <ol class="dbpassi">
+        <li><b>Parti da una scheda sana.</b> <button class="b vedi" data-db="">Collega una scheda sana</button><p>Aspetta qualche secondo: accanto a «Terminale di debug» compare «uguali».</p><p class="hint">L'emulatore si è collegato a una scheda simulata, ha confrontato i due monitor e ha copiato la RAM. Prima di cercare un guasto conviene sempre vedere come va quando va bene.</p></li>
+        <li><b>Fai il controllo completo.</b> <button class="b vedi" data-db="cerca">Cerca il problema</button><p>Nel terminale leggi una riga verde per ogni prova, e alla fine «Nessun guasto trovato».</p><p class="hint">Hai appena provato lo Z80, la EEPROM, le linee e 32256 celle di RAM.</p></li>
+        <li><b>Rompi la scheda: stacca la linea D3.</b> <button class="b vedi" data-db="dato">Stacca D3</button><p>Questa volta non si collega. La ricerca parte da sola.</p><p class="hint">D3 è una delle otto linee che portano i dati. Se non arriva alla RAM, lo Z80 rilegge numeri diversi da quelli che ha scritto. Si perde quasi subito, e il display vero mostrerebbe cose senza senso.</p></li>
+        <li><b>Leggi la riga gialla.</b><p>Dice che la linea D3 non arriva alla RAM (U3).</p><p class="hint">Come ha fatto a capirlo? In ogni cella ha scritto un valore e poi il suo opposto. Il bit 3 è tornato sempre a 1, in tutta la RAM: se fosse rotta una cella sola, sbaglierebbe solo lei.</p></li>
+        <li><b>Leggi «Che cosa fare».</b><p>C'è scritto il piedino da controllare. Per vedere dov'è, apri il tab «Circuito scheda» e tocca U3.</p><p class="hint">Su una scheda vera, a questo punto controlleresti lo zoccolo e la saldatura di quel piedino.</p></li>
+        <li><b>Adesso prova un guasto del firmware.</b> <button class="b vedi" data-db="byte">Cambia un byte</button><p>Il terminale dice quale byte è sbagliato e in quale riga del monitor si trova.</p><p class="hint">La RAM qui è a posto: il confronto della EEPROM ha trovato una differenza, quindi il colpevole è il firmware. Il rimedio è riscriverlo.</p></li>
+        <li><b>Rimetti tutto a posto.</b> <button class="b vedi" data-db="">Nessun guasto</button></li>
+      </ol>
+    </details>
+    <details class="lez"><summary><span class="lnum">3</span>Passo passo: un guasto nascosto</summary>
+      <ol class="dbpassi">
+        <li><b>Rovina una sola cella della RAM, la 9002.</b> <button class="b vedi" data-db="cella">Rovina la cella 9002</button><p>La scheda si collega e sembra sana.</p><p class="hint">Il monitor non usa quella cella, quindi non se ne accorge nessuno. Succede anche nella realtà: un guasto può restare nascosto finché un programma non passa di lì.</p></li>
+        <li><b>Vai nel tab Emulatore e, in «Esempi spiegati», carica «Somma di due numeri».</b> <button class="b vedi" data-db="emu">Vai all'Emulatore</button><p>La somma scrive il suo risultato proprio nella cella 9002.</p></li>
+        <li><b>Premi ADDR, scrivi 8000, poi tieni premuto RUN finché leggi «run».</b><p>Il programma parte e si ferma a ogni istruzione.</p></li>
+        <li><b>Premi «Prossima fase» finché la spia SCHEDA diventa rossa.</b><p>Si fermano tutti e due e compare l'avviso, con il valore giusto e quello trovato.</p><p class="hint">L'emulatore ha appena scoperto che nella cella c'è un numero diverso da quello scritto.</p></li>
+        <li><b>Nell'avviso premi «Cerca il problema».</b><p>Torni qui e il terminale indica la cella 9002 e il bit rovinato.</p><p class="hint">Le linee sono a posto e sbaglia una cella sola: allora è il chip della RAM.</p></li>
+      </ol>
+    </details>
+    <details class="lez"><summary><span class="lnum">4</span>Passo passo: con la scheda vera</summary>
+      <ol class="dbpassi">
+        <li><b>Prepara la scheda, una volta sola.</b><p>Servono il nuovo monitor nella EEPROM e il nuovo programma nell'ESP32.</p><p class="hint">Se il monitor è vecchio, il terminale te lo dice.</p></li>
+        <li><b>Accendi il trainer e collega il computer alla sua rete Wi-Fi.</b><p>La rete si chiama Z80-Trainer, se non hai impostato quella di casa.</p></li>
+        <li><b>Nel tab Emulatore apri «Collega la scheda vera» e premi «Collega la scheda vera (Wi-Fi)».</b> <button class="b vedi" data-db="emu">Vai all'Emulatore</button><p>Si apre una finestrella: lasciala aperta.</p><p class="hint">È lei che fa passare i messaggi tra la scheda e questa pagina.</p></li>
+        <li><b>Se si collega, usa la scheda normalmente.</b><p>Finché la spia SCHEDA è verde, scheda ed emulatore vanno d'accordo.</p></li>
+        <li><b>Se non si collega, o se la spia diventa rossa, vieni qui e premi «Cerca il problema».</b><p>Con la scheda vera può volerci qualche decina di secondi.</p><p class="hint">Se non si collega, la ricerca parte da sola.</p></li>
+        <li><b>Spegni, controlla quello che dice «Che cosa fare», riaccendi e ripeti la prova.</b><p>Quando esce «Nessun guasto trovato», quel problema è risolto.</p><p class="hint">Una cosa alla volta: così sai qual era la causa.</p></li>
+      </ol>
+    </details>
+    <details class="lez"><summary><span class="lnum">5</span>Come si legge il terminale</summary>
+      <ul>
+        <li>Le righe <b>verdi</b> con ✓ dicono che la scheda e l'emulatore hanno dato lo stesso risultato.</li>
+        <li>Le righe <b>rosse</b> con ✗ dicono che cosa è diverso: prima il valore giusto, quello dell'emulatore, poi quello della scheda.</li>
+        <li>Le righe <b>gialle</b> con ► sono le conclusioni.</li>
+      </ul>
+      <p>Per esempio, «RAM 9002: emulatore 3C, scheda 3D» vuol dire che nella cella 9002 doveva esserci 3C e invece c'è 3D. Tra i due cambia un solo bit, l'ultimo.</p>
+      <p>Con ⛶ il terminale occupa tutta la finestra; con ✕, o con il tasto Esc, torna piccolo.</p>
+    </details>
+    <details class="lez"><summary><span class="lnum">6</span>Che cosa controlla «Cerca il problema»</summary>
+      <ol>
+        <li><b>Lo Z80.</b> L'ESP32 gli chiede di lasciare libero il bus. Se risponde, è acceso e riceve il clock.</li>
+        <li><b>Il firmware.</b> Rilegge il monitor dalla EEPROM e lo confronta con quello dell'emulatore, un byte alla volta. Così capisce se la EEPROM è vuota, scritta a metà, con qualche byte sbagliato o con un altro programma dentro.</li>
+        <li><b>Le linee della RAM.</b> Scrive due valori diversi in due celle diverse e controlla che restino separati. Se il secondo cancella il primo, una linea degli indirizzi è staccata o in corto.</li>
+        <li><b>Le celle della RAM.</b> In ogni cella scrive un valore, lo rilegge, poi prova con il valore opposto: un bit bloccato non può passarle tutte e due. Alla fine rimette tutto com'era, quindi il tuo programma resta.</li>
+      </ol>
+      <p>«Confronta la RAM» è più semplice: non scrive niente, guarda solo se le due memorie contengono le stesse cose.</p>
+    </details>
+    <details class="lez"><summary><span class="lnum">7</span>È la RAM, è il firmware o è il mio programma?</summary>
+      <ul>
+        <li><b>È la RAM</b> se un valore scritto torna indietro diverso. Un solo bit sbagliato dappertutto fa pensare a una linea dei dati; una sola cella sbagliata fa pensare al chip.</li>
+        <li><b>È il firmware</b> se la EEPROM non contiene il monitor giusto. Di solito basta riscriverlo con «Invia alla scheda», nel tab Firmware.</li>
+        <li><b>È il tuo programma</b> se la scheda e l'emulatore sono sempre uguali ma il risultato non è quello che volevi. La scheda sta facendo bene quello che le hai chiesto. Esegui il programma a passi e guarda qui in quale istruzione un registro prende un valore che non ti aspetti.</li>
+      </ul>
+    </details>
+    <details class="lez"><summary><span class="lnum">8</span>Che cosa non può vedere</summary>
+      <p>Il debug indica la causa più probabile, non una certezza. Prima di cambiare un chip, controlla sempre lo zoccolo e le saldature.</p>
+      <ul>
+        <li>L'ESP32 è più lento dello Z80: un difetto che si presenta solo a 4 MHz può sfuggirgli. Lo stesso vale per un contatto che va e viene: in quel caso ripeti la prova.</li>
+        <li>Se manca l'alimentazione, o lo Z80 è fermo, può dirti solo che non risponde.</li>
+        <li>Le ultime 512 celle della RAM, da FE00 a FFFF, le usa il monitor e non vengono provate una per una.</li>
+        <li>Display e tastiera non hanno una prova automatica: quelli li controlli tu, guardando e premendo.</li>
+      </ul>
+    </details>
+  </div>
   </div>
 </section>
 <section class="circwrap" id="circuito" hidden>
@@ -1832,11 +1943,13 @@ function premiCollegato(t, giu) {
 }
 const lega = new PonteZ80.Collegamento({s,
   aPassi: () => did.on && !reale(),
-  lunghezzaMonitor: () => { let n = s.eeprom.length; while (n > 1 && s.eeprom[n - 1] === 0xFF) n--; return n; },
+  lunghezzaMonitor: () => lega.lungo(),
   tastoVisto: c => { const n = nomeTasto(c); if (!n) return; tastiPremuti.push(n); mostraTasto(n, true); setTimeout(() => mostraTasto(n, false), 180); },
   ripartito: () => { const on = did.on; impostaDidattica(on); if (guida.es) guida.inizio = tastiPremuti.length; },
-  avviso: x => { lgNota = x; lgNotaFino = performance.now() + 8000; disegnaCollegamento(); },
+  registro: scriviDebug, dove: a => window.doveNelMonitor ? doveNelMonitor(a) : "",
+  avviso: x => { scriviDebug("info", x); lgNota = x; lgNotaFino = performance.now() + 8000; disegnaCollegamento(); },
   cambiato: () => disegnaCollegamento()});
+lega.lungo = () => { let n = s.eeprom.length; while (n > 1 && s.eeprom[n - 1] === 0xFF) n--; return n; };   // byte del monitor
 window.collegamento = lega;   // per le prove automatiche
 const escL = x => String(x).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
 // i bit di un valore, con quelli diversi segnati
@@ -1844,7 +1957,7 @@ const bitDiversi = (v, altro) => Array.from({length: 8}, (_, i) => { const b = v
 let lgDisegno = "", lgVisto = null;
 function disegnaCollegamento() {
   const f = lega.fase, a = lega.allarme, passo = lega.passi ? "a passi" : "";
-  const [classe, stato] = f === "no" ? ["", "non collegata"] : f === "preparo" ? ["attesa", "mi allineo…"] : a ? ["male", "diverse"] : ["ok", lega.confrontati ? `uguali · ${lega.confrontati} ${lega.confrontati === 1 ? "confronto" : "confronti"}` : "collegata"];
+  const [classe, stato] = lega.esame ? ["attesa", "cerco il problema…"] : f === "no" ? ["", "non collegata"] : f === "preparo" ? ["attesa", "mi allineo…"] : a ? ["male", "diverse"] : ["ok", lega.confrontati ? `uguali · ${lega.confrontati} ${lega.confrontati === 1 ? "confronto" : "confronti"}` : "collegata"];
   let testo = f === "no" ? (lega.testo || "La scheda e l'emulatore fanno le stesse cose insieme: premi un tasto su una e lo prende anche l'altro. A ogni passo i registri veri vengono confrontati con quelli dell'emulatore.")
     : f === "preparo" ? lega.testo
     : lega.controllo === "corso" ? "Rileggo tutta la RAM della scheda…"
@@ -1855,10 +1968,11 @@ function disegnaCollegamento() {
     : lega.libera && lega.st.stato !== 1 ? "Il programma corre da solo a piena velocità su tutti e due: si confrontano quando torna al monitor."
     : lega.controllo && lega.controllo.uguali ? "RAM controllata: 32256 celle, tutte uguali." : "Premi i tasti qui o sulla scheda: è la stessa cosa.";
   if (f !== "no" && lgNota && performance.now() < lgNotaFino) testo = lgNota;
+  disegnaDebug(classe, stato);
   const chiave = JSON.stringify([classe, stato, testo, passo, a && [a.titolo, a.registri, a.celle.slice(0, 9)], !!lgSim]);
   if (chiave === lgDisegno) return; lgDisegno = chiave;
   $("lgStato").className = "pillola " + classe; $("lgStato").textContent = stato; $("lgTesto").textContent = testo;
-  $("lgScelta").hidden = f !== "no"; $("lgComandi").hidden = f === "no"; $("lgFinto").classList.toggle("via", !lgSim);
+  $("lgScelta").hidden = f !== "no"; $("lgComandi").hidden = f === "no"; 
   // anche con la tendina chiusa si vede come va: spia sulla scheda, e se c'è una differenza la tendina si apre
   $("ledScheda").hidden = f === "no"; $("ledScheda").className = "led silk " + classe;
   $("lgAllarme").hidden = !a;
@@ -1869,22 +1983,21 @@ function disegnaCollegamento() {
       ...a.celle.slice(0, 8).map(c => [`RAM ${n4(c.a)}`, `${hx(c.emu)} <small>${bitDiversi(c.emu, c.scheda)}</small>`, `${hx(c.scheda)} <small>${bitDiversi(c.scheda, c.emu)}</small>`])];
     $("lgAllarme").innerHTML = `<h3>${a.limite ? "La scheda non può fare questo passo" : "La scheda è diversa dall'emulatore"}</h3><p style="margin:0 0 6px">${escL(a.titolo)}</p>` +
       (righe.length ? `<table><tr><th></th><th>emulatore</th><th>scheda</th></tr>${righe.map(x => `<tr>${x.map(y => `<td>${y}</td>`).join("")}</tr>`).join("")}</table>` : "") +
-      (a.celle.length > 8 ? `<p>…e altre ${a.celle.length - 8} celle.</p>` : "") + `<p>${escL(a.indizio)}</p><div class="row"><button class="b" id="lgContinua">${a.limite ? "Ho capito" : "Continua con i valori della scheda"}</button></div>`;
+      (a.celle.length > 8 ? `<p>…e altre ${a.celle.length - 8} celle.</p>` : "") + `<p>${escL(a.indizio)}</p><div class="row"><button class="b" id="lgContinua">${a.limite ? "Ho capito" : "Continua con i valori della scheda"}</button>${a.limite ? "" : `<button class="b p" id="lgCerca">Cerca il problema</button>`}</div>`;
     $("lgContinua").addEventListener("click", () => lega.continua());
+    if (!a.limite) $("lgCerca").addEventListener("click", () => { mostraVista("debug"); lega.cercaProblema(); });
     if (telefono()) vaiA($("cLega"));
   }
 }
 // la scheda simulata: un secondo Trainer completo, con la sua RAM casuale, collegato con lo stesso protocollo
 function schedaSimulata() {
-  const vera = new Scheda(Z80Lib), scrivi = vera.writeMemory.bind(vera);
+  const vera = new Scheda(Z80Lib);
   vera.caricaEeprom(s.eeprom.slice(0, 0x8000)); vera.accendi((Date.now() ^ 0x5A5A) & 0xFFFF);
-  const rotto = (a, v) => $("lgGuasto").checked && (a & 0xFFFF) === 0x9002 ? v | 1 : v;   // bit 0 della cella 9002 bloccato a 1
-  vera.writeMemory = (a, v) => scrivi(a, rotto(a, v));
+  vera.sram.set(s.sram.subarray(0, 0x7E00)); rompi(vera, $("dbGuasto").value);     // un esempio gia' caricato resta
   const sch = new PonteZ80.SchedinaSimulata(vera);
   lgSim = {vera, sch};
   return {manda: m => sch.manda(m), chiudi: () => { sch.chiudi(); lgSim = null; lgDisegno = ""; }, set suMessaggio(f) { sch.suMessaggio = f; }, apri: () => sch.apri()};
 }
-$("lgGuasto").addEventListener("change", () => { if (lgSim) { const v = lgSim.vera; v.writeMemory(0x9002, v.readMemory(0x9002)); } });
 // la scheda vera: la pagina dell'ESP32, aperta in una finestra, fa da tramite (una pagina https non puo' parlare
 // direttamente con un indirizzo http di casa, la finestra dell'ESP32 invece si')
 function schedaVera(indirizzo) {
@@ -1912,7 +2025,6 @@ $("lgVera").addEventListener("click", () => {
 function preparaCollegamento() { lgNota = ""; rilasciaTutti(); inPausa = false; $("pausa").textContent = "Pausa"; if ($("vel").value !== "1") $("vel").value = "1"; }
 try { const v = localStorage.getItem("z80pt_prog"); if (v) $("lgInd").value = v; } catch {}
 $("lgStacca").addEventListener("click", () => lega.stacca("Scollegata. La scheda continua da sola."));
-$("lgRam").addEventListener("click", () => lega.controllaRam());
 function giroCollegamento(ora, dt) {
   if (lgSim) { lgSim.vera.esegui(dt); lgSim.sch.tick(ora); }
   if (lega.fase === "no") return;
@@ -1920,6 +2032,69 @@ function giroCollegamento(ora, dt) {
   lega.tick(); disegnaCollegamento();
 }
 disegnaCollegamento();
+// --- tab Debug: il terminale scrive quello che succede tra scheda ed emulatore; la diagnosi e' in ponte.js
+function scriviDebug(tipo, testo) {
+  const T = $("dbTerm"), giu = T.scrollHeight - T.scrollTop - T.clientHeight < 40, d = document.createElement("div");
+  d.className = tipo; d.textContent = (({titolo: "== ", ok: "✓ ", male: "✗ ", causa: "► "})[tipo] || "  ") + testo + (tipo === "titolo" ? " ==" : "");
+  T.append(d); while (T.childElementCount > 600) T.firstChild.remove();
+  if (giu || tipo === "causa") T.scrollTop = T.scrollHeight;
+}
+function disegnaDebug(classe, stato) {
+  $("dbStato").className = "pillola " + classe; $("dbStato").textContent = stato;
+  $("dbCerca").disabled = !lega.attivo || lega.esame; $("dbRam").disabled = !lega.attivo || lega.esame;
+  $("dbCollega").hidden = lega.fase !== "no";
+}
+const GUASTI = {
+  "": "", cella: "Il monitor funziona. Premi «Cerca il problema», oppure esegui la somma a passi: la differenza compare quando il programma scrive in 9002.",
+  dato: "Quando legge la RAM, lo Z80 trova il bit 3 sempre a 1. Anche lo stack è in RAM, quindi il monitor si perde subito.",
+  indirizzo: "Due celle che cambiano solo per A4 diventano la stessa cella: chi scrive in una rovina l'altra.",
+  ram: "Il chip U3 non risponde, per esempio perché manca /RAMCS o è infilato male.",
+  byte: "Un solo bit cambiato in tutto il monitor: il disegno della cifra 5.",
+  meta: "La scrittura della EEPROM si è fermata, per esempio perché è mancata la corrente.",
+  vuota: "Una EEPROM nuova, mai scritta: contiene solo FF.",
+  altro: "Nella EEPROM c'è il firmware di collaudo invece del monitor."};
+// il guasto scelto, messo nella scheda simulata
+function rompi(vera, g) {
+  vera.guasto = {cella: {cella: 0x9002, bit: 0}, dato: {dato: 3}, indirizzo: {indirizzo: 4}, ram: {muta: true}}[g] || null;
+  const e = vera.eeprom, n = lega.lungo();
+  if (g === "byte") { const f = [0x7E, 0x30, 0x6D, 0x79, 0x33, 0x5B, 0x5F, 0x70]; let i = e.findIndex((_, k) => f.every((v, j) => e[k + j] === v)); i = i < 0 ? n >> 1 : i + 5; e[i] ^= 4; }
+  else if (g === "meta") e.fill(0xFF, (n >> 1) & ~63);
+  else if (g === "vuota") e.fill(0xFF);
+  else if (g === "altro") vera.caricaEeprom(FIRMWARE_COLLAUDO);
+}
+$("dbGuasto").addEventListener("change", () => {
+  const g = $("dbGuasto").value; $("dbSpiega").textContent = GUASTI[g];
+  if (lega.fase !== "no" && !lgSim) { $("dbSpiega").textContent = "Adesso è collegata la scheda vera: scollegala per usare i guasti finti."; $("dbGuasto").value = ""; return; }
+  if (lega.fase !== "no") lega.stacca();
+  scriviDebug("titolo", "Scheda simulata: " + $("dbGuasto").selectedOptions[0].textContent); $("lgSimula").click();
+});
+$("dbCerca").addEventListener("click", () => lega.cercaProblema());
+// i pulsanti dentro la guida fanno quello che dice il passo
+$("dbGuida").addEventListener("click", e => {
+  const b = e.target.closest("[data-db]"); if (!b) return; const x = b.dataset.db;
+  if (x === "emu") { mostraVista("emu"); scrollTo(0, 0); return; }
+  if (telefono()) $("dbCard").scrollIntoView({behavior: "smooth", block: "start"});
+  if (x === "cerca") { if (lega.attivo) lega.cercaProblema(); else scriviDebug("info", "Prima collega una scheda: premi il pulsante del passo precedente e aspetta «uguali»."); return; }
+  $("dbGuasto").value = x; $("dbGuasto").dispatchEvent(new Event("change"));
+});
+$("dbRam").addEventListener("click", () => { scriviDebug("info", "Confronto la RAM della scheda con quella dell'emulatore…"); lega.controllaRam(); });
+$("dbCollega").addEventListener("click", () => { mostraVista("emu"); $("cLega").open = true; $("cLega").scrollIntoView({behavior: "smooth", block: "center"}); });
+$("dbPulisci").addEventListener("click", () => { $("dbTerm").textContent = ""; });
+$("dbCopia").addEventListener("click", async () => {
+  let ok = true; try { await navigator.clipboard.writeText([...$("dbTerm").children].map(d => d.textContent).join("\n")); } catch { ok = false; }
+  $("dbCopia").textContent = ok ? "Copiato" : "Copia non permessa"; setTimeout(() => { $("dbCopia").textContent = "Copia"; }, 1500);
+});
+for (const id of ["ledScheda", "lgDebug"]) $(id).addEventListener("click", () => mostraVista("debug"));
+function dbPieno(on) {
+  $("dbCard").classList.toggle("dbpieno", on); const b = $("dbPieno"), T = $("dbTerm"); b.textContent = on ? "✕" : "⛶";
+  b.title = on ? "Torna alla dimensione normale (Esc)" : "Allarga a tutta la finestra (Esc per tornare)"; b.setAttribute("aria-label", on ? "Torna alla dimensione normale" : "Espandi a tutta la finestra"); b.setAttribute("aria-pressed", on);
+  document.body.classList.toggle("conpieno", on); T.scrollTop = T.scrollHeight;
+}
+$("dbPieno").addEventListener("click", () => dbPieno(!$("dbCard").classList.contains("dbpieno")));
+addEventListener("keydown", e => { if (e.key === "Escape" && $("dbCard").classList.contains("dbpieno")) { e.preventDefault(); e.stopImmediatePropagation(); dbPieno(false); } }, true);
+dbPieno(false);
+scriviDebug("info", "Qui leggi quello che succede tra la scheda e l'emulatore: tasti, passi, differenze e guasti.");
+scriviDebug("info", "Collega la scheda dal tab Emulatore, oppure scegli un guasto finto.");
 // --- esempi spiegati e guida passo passo (dati in ESEMPI, da sim/esempi/crea_esempi.py)
 $("esSel").innerHTML = ESEMPI.map((e, i) => `<option value="${i}"></option>`).join("");
 ESEMPI.forEach((e, i) => $("esSel").options[i].textContent = `${i+1}. ${e.titolo}`);
@@ -3653,6 +3828,11 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   $("fwLezioni").addEventListener("click", e => { const b = e.target.closest(".vedi"); if (!b) return; mostraSotto("studia"); vaiEtichetta(b.dataset.l); $("fwLst").scrollIntoView({block: "nearest", behavior: "smooth"}); });
   // dalla macchina a stati (o da altre parti) si apre il listato su un'etichetta
   window.vaiAlFirmware = et => { mostraVista("fw"); mostraSotto("studia"); setTimeout(() => { vaiEtichetta(et); $("fwLst").scrollIntoView({block: "nearest", behavior: "smooth"}); }, 30); };
+  // per il terminale di debug: riga e sottoprogramma di un indirizzo della EEPROM
+  window.doveNelMonitor = a => {
+    const M = FW.M, i = FW.quale ? M.a.righe.findIndex(x => x && x.byte && x.byte.length && a >= x.ind && a < x.ind + x.byte.length) : -1;
+    return i < 0 ? "" : `riga ${i + 1} del listato${M.routine[i] ? `, in «${M.routine[i]}»` : ""}`;
+  };
   window.firmwareStudio = FW;   // per le prove automatiche
   FW.primaVolta = true;
   fwMostrata = () => { if (FW.primaVolta) { FW.primaVolta = false; const i = FW.M.riga.get(s.cpu.regs.pc); if (i !== undefined) scorriA(i); } };
@@ -4140,10 +4320,10 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
 {
   const pcb = document.querySelector(".pcb"), posto = document.createComment("pcb");
   pcb.before(posto);
-  const V = {emu: ["tabEmu", "vistaEmu"], stati: ["tabStati", "stati"], fw: ["tabFw", "firmware"], circ: ["tabCirc", "circuito"]};
+  const V = {emu: ["tabEmu", "vistaEmu"], stati: ["tabStati", "stati"], fw: ["tabFw", "firmware"], debug: ["tabDebug", "debug"], circ: ["tabCirc", "circuito"]};
   window.mostraVista = v => {
     for (const [k, [b, p]] of Object.entries(V)) { $(b).setAttribute("aria-selected", k === v); $(p).hidden = k !== v; }
-    if (v === "stati") $("statiScheda").prepend(pcb); else if (v === "fw") $("fwScheda").prepend(pcb); else posto.after(pcb);
+    if (v === "stati") $("statiScheda").prepend(pcb); else if (v === "fw") $("fwScheda").prepend(pcb); else if (v === "debug") $("dbScheda").prepend(pcb); else posto.after(pcb);
     try { localStorage.setItem("z80pt-vista", v); } catch {}
     if (v === "fw") fwMostrata();
     if (v === "circ") circuitoMostrato();

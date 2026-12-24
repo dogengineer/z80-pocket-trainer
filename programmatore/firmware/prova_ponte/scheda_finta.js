@@ -15,7 +15,7 @@ esp.stdout.on("data", d => {
   resto += d; let i;
   while ((i = resto.indexOf("\n")) >= 0) {
     const [c, a, b] = resto.slice(0, i).split(" "); resto = resto.slice(i + 1); let r = 0;
-    if (c === "R") r = a & 0x8000 ? vera.sram[a & 0x7FFF] : vera.eeprom[a];
+    if (c === "R") r = vera.peek(Number(a));
     else if (c === "W") vera.writeMemory(Number(a), Number(b));
     else if (c === "Z") vera.reset();
     else if (c === "X") vera.esegui(Math.min(Number(a), 50000) / 1e6);
@@ -46,8 +46,8 @@ async function prova() {
   ok(await apri("https://un-altro-sito.it") === null, "un altro sito non riesce a collegarsi");
   const ws = await apri("http://127.0.0.1:8080"); ok(!!ws, "stretta di mano del WebSocket");
   const s = new Scheda(Z80Lib); s.caricaEeprom(MON); s.accendi(1);
-  let passi = false; const visti = [], avvisi = [];
-  const L = new Collegamento({s, aPassi: () => passi, lunghezzaMonitor: () => MON.length, tastoVisto: c => visti.push(c), ripartito() {}, avviso: x => avvisi.push(x), cambiato() {}});
+  let passi = false; const visti = [], avvisi = [], righe = [];
+  const L = new Collegamento({s, aPassi: () => passi, lunghezzaMonitor: () => MON.length, tastoVisto: c => visti.push(c), ripartito() {}, avviso: x => avvisi.push(x), registro: (t, x) => righe.push(x), cambiato() {}});
   const t = {manda: m => ws.send(m), chiudi: () => ws.close(), suMessaggio: null}; ws.onmessage = e => t.suMessaggio && t.suMessaggio(e.data);
   // l'emulatore: corre a velocita' reale, ma se si va a passi esegue un'istruzione del programma alla volta
   let prima = performance.now(), servizio = null;
@@ -92,6 +92,24 @@ async function prova() {
   await L.controllaRam(); ok(L.controllo && L.controllo.uguali, "controllo di tutta la RAM: uguale");
   vera.sram[0x1234] ^= 0x10; await L.controllaRam();
   ok(L.allarme && L.allarme.celle.length === 1 && L.allarme.celle[0].a === 0x9234, "una cella rovinata viene trovata: " + (L.allarme && L.allarme.indizio)); L.continua();
+  // terminale di debug: ogni guasto finto deve essere riconosciuto, e la RAM deve restare com'era
+  const esame = async (nome, dove, frase, metti, togli, impazzito) => {   // impazzito: lo Z80 non segue piu' il monitor e scrive a caso
+    metti(); const vista = () => Array.from({length: 0x7E00}, (_, i) => vera.peek(0x8000 + i)), prima = vista(), t0 = Date.now(), c = await L.cercaProblema(), secondi = ((Date.now() - t0) / 1000).toFixed(1), dopo = vista(), intatta = impazzito || prima.every((v, i) => v === dopo[i]); togli();
+    ok(intatta && (dove ? c.length === 1 && c[0].dove === dove && c[0].testo.includes(frase) : !c.length), `diagnosi, ${nome}: ${c.map(x => x.testo).join(" ") || "nessun guasto"} (${secondi} s${intatta ? "" : ", RAM ROVINATA"})`);
+  };
+  const g = x => () => { vera.guasto = x; }, sano = g(null), rom = f => () => f(vera.eeprom), rimetti = () => vera.caricaEeprom(MON);
+  await esame("scheda sana", "", "", sano, sano);
+  L.fineProva = 0x9400;                     // tutta la RAM si prova una volta sola: qui bastano le prime celle
+  await esame("cella rovinata", "RAM", "9002", g({cella: 0x9002, bit: 0}), sano);
+  await esame("un byte del monitor", "EEPROM", "0700", rom(e => { e[0x700] ^= 4; }), rimetti);
+  await esame("linea D3 della RAM", "RAM", "linea D3", g({dato: 3}), sano, true);
+  await esame("linea A4 della RAM", "RAM", "A4", g({indirizzo: 4}), sano);
+  await esame("RAM che non risponde", "RAM", "non risponde", g({muta: true}), sano);
+  await esame("EEPROM scritta a meta'", "EEPROM", "a metà", rom(e => e.fill(0xFF, 0x400)), rimetti, true);
+  await esame("EEPROM vuota", "EEPROM", "vuota", rom(e => e.fill(0xFF)), rimetti, true);
+  await esame("linea D5 della EEPROM", "EEPROM", "D5", rom(e => e.forEach((v, i) => { e[i] = v | 0x20; })), rimetti, true);
+  await esame("linea A3 della EEPROM", "EEPROM", "A3", rom(e => { const o = e.slice(); e.forEach((_, i) => { e[i] = o[i | 8]; }); }), rimetti, true);
+  L.allarme = null; vera.accendi(778); await aspetta(500); await calmo();
   vera.reset(); await aspetta(300); ok(L.attivo && /^ /.test(s.testoDisplay()), "RESET sulla scheda: riparte anche l'emulatore"); await calmo();
   const modoPrima = vera.sram[0x7F53]; ws.close(); await aspetta(300); ok(modoPrima > 0 && vera.sram[0x7F53] === 0, "chiusa la finestra la scheda torna libera");
   clearInterval(giro); if (avvisi.length) console.log("  avvisi:", avvisi);
