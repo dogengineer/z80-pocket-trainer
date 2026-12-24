@@ -35,15 +35,22 @@ va al tab Debug.
 Il terminale scrive tutto quello che succede: tasti, passi, registri cambiati, differenze. ⛶ lo allarga a tutta la
 finestra. Nel tab c'è anche una guida passo passo.
 
-- **«Cerca il problema»** prova nell'ordine Z80, EEPROM, linee A0-A14 della RAM e ogni cella da 8000 a FDFF, poi
-  dice la causa più probabile e che cosa controllare. Il contenuto della RAM resta quello di prima. Lavora l'ESP32,
-  quindi funziona anche se il monitor non parte; se la scheda non riesce a collegarsi, la ricerca parte da sola.
+- **«Diagnosi»** prova, nell'ordine: Z80, firmware nella EEPROM, linee A0-A14 e celle della RAM da 8000 a FDFF. Se sono
+  a posto manda alla scheda dei programmini (`sim/firmware/diagnosi.asm`): uno prova Z80 e memorie a 4 MHz, uno accende
+  tutto il display, uno legge i tasti. Per display, tastiera e RESET chiede a te che cosa vedi e ti fa premere i tasti.
+  Alla fine dice la causa più probabile e che cosa controllare. La RAM torna com'era; un programma in corso viene fermato.
+- **Se la scheda non riesce ad allinearsi** resta collegata in «solo comandi»: si può comunque provarla, perché le
+  memorie le legge l'ESP32 anche quando il monitor non parte. Con la scheda vera la ricerca della causa parte da sola.
+- **La riga dei comandi** sotto il terminale: `leggi`, `scrivi`, `prova`, `confronta`, `linee`, `tasto`, `esegui`,
+  `registri`, `reset`, `prova z80`, `prova display`, `prova tastiera`, `diagnosi`, `collega`. «aiuto» li spiega.
 - **«Confronta la RAM»** rilegge le 32256 celle e le confronta con quelle dell'emulatore, senza scrivere.
-- **«Guasto da simulare»** mette un difetto in una scheda simulata: cella rovinata, linea D3 o A4 staccata, RAM che
-  non risponde, un byte del monitor sbagliato, scrittura a metà, EEPROM vuota, altro programma.
+- **«Guasto da simulare»** mette un difetto in una scheda simulata (RAM, firmware, display o tastiera) e propone, passo
+  per passo, i comandi per scoprirlo.
 
-La causa indicata è la più probabile, non una certezza. L'ESP32 è più lento dello Z80: un difetto che si vede solo a
-4 MHz, o un contatto che va e viene, può sfuggire. FE00-FFFF è del monitor e non viene provata cella per cella.
+La causa indicata è la più probabile, non una certezza: un contatto che va e viene può comportarsi bene proprio durante
+la prova. FE00-FFFF è del monitor e non viene provata cella per cella.
+
+Dopo aver cambiato `diagnosi.asm`: `python3 sim/firmware/crea_diagnosi.py`, poi `node sim/emulatore/prova.js`.
 
 ## Limiti
 

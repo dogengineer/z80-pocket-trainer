@@ -107,8 +107,9 @@
       this.conta = new Float64Array(6);
       this.traccia = null;
       this.m1 = false;
-      // guasto simulato della SRAM (null = nessuno): {cella, bit} bit bloccato a 1, {dato: n} linea Dn staccata,
-      // {indirizzo: n} linea An staccata, {muta: true} il chip non risponde
+      // guasto simulato (null = nessuno): {cella, bit} bit bloccato a 1, {dato: n} linea Dn staccata,
+      // {indirizzo: n} linea An staccata, {muta: true} il chip non risponde, {lenta} cella che sbaglia solo a 4 MHz,
+      // {tasto: "7"} tasto che non fa contatto, {cifra: n} cifra del display spenta (da 0)
       this.guasto = null;
       const passo = this.cpu.step.bind(this.cpu);
       // contano solo i cicli fatti dallo Z80 (non le letture dell'interfaccia per mostrare la memoria)
@@ -163,13 +164,16 @@
     }
     poke(a, v) {                                     // solo SRAM
       const g = this.guasto; if (g && g.muta) return;
+      if (g && a === g.lenta) this.scrittaA = this.tStateCount;
       this.sram[(g && g.indirizzo !== undefined ? a & ~(1 << g.indirizzo) : a) & 0x7FFF] = v & 0xFF;
     }
 
     // --- interfaccia Hal del core Z80 ---
     readMemory(a) {
       a &= 0xFFFF;
-      const v = this.peek(a);
+      let v = this.peek(a);
+      const g = this.guasto;                         // appena scritta, la cella lenta da' ancora un bit vecchio
+      if (g && a === g.lenta && this.dentro && this.tStateCount - this.scrittaA < 40) v ^= 0x10;
       if ((a & 0x8000) && this.dentro) this.conta[5]++;
       this.ciclo(this.m1 ? 0 : 1, a, v); this.m1 = false;
       return v;
@@ -191,7 +195,7 @@
       for (let q = 0; q < 5; q++) {
         if ((this.latch >> q) & 1) continue;    // riga non selezionata
         for (let c = 0; c < 4; c++) {
-          if (this.premuti.has(TASTI[q][c])) col &= ~(1 << c);
+          if (this.premuti.has(TASTI[q][c]) && !(this.guasto && this.guasto.tasto === TASTI[q][c])) col &= ~(1 << c);
         }
       }
       return col;                       // 2A0-2A3 a massa: D4-D7 = 0

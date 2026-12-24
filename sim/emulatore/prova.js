@@ -279,5 +279,18 @@ console.log("\nProva 6: luminosita' del display (DATA tenuto premuto 1 s)");
   verifica(s.readMemory(0xFF0A) === 1 && s.max.intensita === 15, "DATA breve funziona come prima (modo dato)");
 }
 
+// ------------------------------------------------------------------
+console.log("\nProva 7: programma di prova della diagnosi, su uno Z80 sano");
+{
+  const { PROVE, FIRMA_Z80 } = require("./ponte.js"), rom = fs.readFileSync(path.join(QUI, "..", "firmware", "monitor.bin"));
+  const s = new Scheda(Z80Lib); s.caricaEeprom(rom); s.accendi(); s.sram.set(PROVE.veloce.bin);
+  s.sram[1] = rom.length & 0xFF; s.sram[2] = rom.length >> 8;
+  const prima = s.sram.slice(0x200, 0x7C00), r = s.cpu.regs; r.pc = 0x8000; r.sp = 0xFE00;
+  for (let i = 0; i < 2e6 && r.pc !== PROVE.veloce.fine; i++) s.cpu.step();
+  verifica(r.pc === PROVE.veloce.fine && r.bc === 0 && r.iy === (rom.reduce((a, b) => a + b, 0) & 0xFFFF), "nessuna cella sbagliata, somma della EEPROM giusta");
+  verifica(r.hl === FIRMA_Z80, `firma dei conti ${r.hl.toString(16)}`);
+  verifica(prima.every((v, i) => v === s.sram[0x200 + i]), "la RAM provata resta com'era");
+}
+
 console.log(falliti ? `\n${falliti} verifiche NON riuscite` : "\nTutte le verifiche riuscite.");
 process.exit(falliti ? 1 : 0);

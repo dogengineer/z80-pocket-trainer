@@ -94,7 +94,7 @@ async function prova() {
   ok(L.allarme && L.allarme.celle.length === 1 && L.allarme.celle[0].a === 0x9234, "una cella rovinata viene trovata: " + (L.allarme && L.allarme.indizio)); L.continua();
   // terminale di debug: ogni guasto finto deve essere riconosciuto, e la RAM deve restare com'era
   const esame = async (nome, dove, frase, metti, togli, impazzito) => {   // impazzito: lo Z80 non segue piu' il monitor e scrive a caso
-    metti(); const vista = () => Array.from({length: 0x7E00}, (_, i) => vera.peek(0x8000 + i)), prima = vista(), t0 = Date.now(), c = await L.cercaProblema(), secondi = ((Date.now() - t0) / 1000).toFixed(1), dopo = vista(), intatta = impazzito || prima.every((v, i) => v === dopo[i]); togli();
+    metti(); const vista = () => Array.from({length: 0x7E00}, (_, i) => vera.peek(0x8000 + i)), prima = vista(), t0 = Date.now(), c = await L.diagnosi(false), secondi = ((Date.now() - t0) / 1000).toFixed(1), dopo = vista(), intatta = impazzito || prima.every((v, i) => v === dopo[i]); togli();
     ok(intatta && (dove ? c.length === 1 && c[0].dove === dove && c[0].testo.includes(frase) : !c.length), `diagnosi, ${nome}: ${c.map(x => x.testo).join(" ") || "nessun guasto"} (${secondi} s${intatta ? "" : ", RAM ROVINATA"})`);
   };
   const g = x => () => { vera.guasto = x; }, sano = g(null), rom = f => () => f(vera.eeprom), rimetti = () => vera.caricaEeprom(MON);
@@ -109,6 +109,21 @@ async function prova() {
   await esame("EEPROM vuota", "EEPROM", "vuota", rom(e => e.fill(0xFF)), rimetti, true);
   await esame("linea D5 della EEPROM", "EEPROM", "D5", rom(e => e.forEach((v, i) => { e[i] = v | 0x20; })), rimetti, true);
   await esame("linea A3 della EEPROM", "EEPROM", "A3", rom(e => { const o = e.slice(); e.forEach((_, i) => { e[i] = o[i | 8]; }); }), rimetti, true);
+  // la diagnosi completa, con le risposte alle domande e i tasti veri; poi i comandi del terminale
+  L.allarme = null; vera.accendi(778); s.sram.set(vera.sram.subarray(0, 0x7E00)); await aspetta(500); await calmo();
+  const programma = vera.sram.slice(0, 0x200), chieste = [];
+  L.o.chiudiDomanda = () => {}; L.o.domanda = q => { chieste.push(q.titolo);
+    if (q.tasti) { (async () => { for (const k of TASTI.flat()) await premi(k); })(); return new Promise(() => {}); }
+    if (/RESET/.test(q.titolo)) { setTimeout(() => vera.reset(), 200); return new Promise(() => {}); }
+    return new Promise(si => setTimeout(() => si(0), 300)); };
+  const causeD = await L.diagnosi(); await calmo();
+  ok(!causeD.length && Object.values(L.esiti).every(x => x === "bene"), `diagnosi completa: ${JSON.stringify(L.esiti)} ${causeD.map(x => x.testo).join(" ")}`);
+  ok(L.attivo && !L.allarme && programma.every((v, i) => v === vera.sram[i]), "dopo la diagnosi si riparte insieme e il programma in RAM c'e' ancora");
+  vera.guasto = {lenta: 0x9100}; const lente = await L.diagnosi(); vera.guasto = null; await calmo();
+  ok(lente.length === 1 && /4 MHz.*9100/.test(lente[0].testo), "cella che sbaglia solo a 4 MHz: " + lente.map(x => x.testo).join(" "));
+  const di = async (c, atteso) => { righe.length = 0; await L.comando(c); ok(atteso.test(righe.join(" ")), `comando «${c}»: ${righe.slice(1).join(" / ")}`); };
+  await di("scrivi 9000 3C 42", /Scritto/); await di("leggi 9000 2", /3C 42/); await di("prova 9000 55", /giusto/); await di("confronta eeprom", /tutti uguali/);
+  await di("linee", /funzionano/); await di("tasto NEXT", /preso/); await di("leggi zz", /per esempio/); await di("registri", /HL=/);
   L.allarme = null; vera.accendi(778); await aspetta(500); await calmo();
   vera.reset(); await aspetta(300); ok(L.attivo && /^ /.test(s.testoDisplay()), "RESET sulla scheda: riparte anche l'emulatore"); await calmo();
   const modoPrima = vera.sram[0x7F53]; ws.close(); await aspetta(300); ok(modoPrima > 0 && vera.sram[0x7F53] === 0, "chiusa la finestra la scheda torna libera");
