@@ -378,6 +378,7 @@ console.log("\nProva 13: assemblatore, numeri troppo grandi e casi trovati confr
   const da = (src, byte) => { const r = assembla(src); verifica(!r.errori.length && h(r) === byte, `«${src.trim().replace(/\n/g, " / ")}» = ${byte}`); };
   const no = (src, perche) => { const r = assembla(src); verifica(r.errori.some(e => perche.test(e.msg)), `«${src.trim().replace(/\n/g, " / ")}» rifiutato`); };
   no(" dw 1/0", /divisione per zero/); no(" db 5%0", /divisione per zero/); no("Z: equ 0\n dw 7/Z", /divisione per zero/); da(" db 6/Z\nZ: equ 2", "03");
+  no(" ld a,toString", /non esiste/); da("constructor: jp constructor", "C3 00 00");
   for (const x of [" dw 65535", " dw -32768", " defs 2,255"]) { const r = assembla(x); verifica(!r.errori.length && r.avvisi && !r.avvisi.length, `«${x.trim()}» senza avvisi`); }
 }
 

@@ -135,7 +135,7 @@
 
   function assembla(testo) {
     const righe = testo.replace(/\r/g, "").split("\n"), errori = [], avvisi = [];
-    const simboli = {}, info = [];
+    const simboli = Object.create(null), info = [];
     // passaggio 1: indirizzi ed etichette
     for (let passo = 1; passo <= 2; passo++) {
       let pc = 0; const bin = new Map();
