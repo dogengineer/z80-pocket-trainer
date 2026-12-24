@@ -2867,8 +2867,8 @@ for (const id of ["esN1", "esN2"]) $(id).addEventListener("change", () => { $(id
       cosa: "Machine cycle one: dice «sto leggendo il codice di un'istruzione» (fetch dell'opcode). Insieme a /IORQ indica la risposta a un'interruzione.",
       quando: "All'inizio di ogni istruzione. Le istruzioni con prefisso (CB, DD, ED, FD) fanno due cicli M1 di fila.",
       esempio: "Un analizzatore logico su /M1 fa vedere dove inizia ogni istruzione. Le periferiche Z80 lo usano per riconoscere RETI, la fine di una routine di interruzione.",
-      scheda: "Non collegato.",
-      perche: "È un'uscita, quindi si può lasciare libera. Serve alle periferiche della famiglia Z80 (PIO, CTC, SIO) e alle interruzioni in modo IM 2, che sulla scheda non ci sono. Se un giorno aggiungerai un PIO, /M1 ti servirà."}],
+      scheda: "Va al piedino 9 del connettore DEBUG (J2), per l'analizzatore logico. Nessun chip della scheda lo usa.",
+      perche: "È il segnale migliore per capire dove comincia ogni istruzione. Serve anche alle periferiche della famiglia Z80 (PIO, CTC, SIO) e alle interruzioni in modo IM 2, che sulla scheda non ci sono. Se un giorno aggiungerai un PIO, /M1 ti servirà."}],
     28: ["RFSH", {low: 1, g: "mem", v: "u",
       cosa: "Refresh: dice «in A0-A6 c'è un indirizzo di rinfresco». Le RAM dinamiche (DRAM) perdono i dati in pochi millisecondi se non vengono rilette di continuo.",
       quando: "Negli ultimi due colpi di clock di ogni ciclo M1, subito dopo aver letto l'opcode. Intanto il registro R aumenta di 1.",
@@ -4481,7 +4481,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     L["+5V"] = 1; L.GND = 0; L.PWR_LED_A = 1; L.VBUS = 0;
     for (const n of ["XTAL_IN", "XTAL_OUT", "OSC_OUT", "CLK_BUF", "CLK"]) L[n] = gira ? 2 : 0;
     const m1 = d(0), rd = d(1), wr = d(2), inn = d(3), out = d(4), ram = d(5), mem = m1 + rd + wr;
-    Object.assign(L, {"~{MREQ}": at(mem), "~{IORQ}": at(inn + out), "~{RD}": at(m1 + rd + inn), "~{WR}": at(wr + out),
+    Object.assign(L, {"~{MREQ}": at(mem), "~{M1}": at(m1), "~{IORQ}": at(inn + out), "~{RD}": at(m1 + rd + inn), "~{WR}": at(wr + out),
       "~{RAMCS}": at(ram), "~{ROMCS}": at(mem - ram), "~{IORD}": at(inn), "~{IOWR}": at(out)});
     const h = s.haltAcceso;
     Object.assign(L, {"~{RESET}": 1, RST_RC: 1, RST_INV: 0, "~{HALT}": h ? 0 : 1, HALT_DRV: h ? 1 : 0, HALT_LED_A: h ? 1 : 0,

@@ -22,11 +22,12 @@ metti([f'C{i}' for i in range(1, 10)], '100nF 50V X7R radiale P5.08', 'C2836428'
 metti(['C10', 'C12'], '1uF 50V X7R radiale P5.08', 'C3148309')
 metti(['C11'], '10uF 16V elettrolitico 5x11 P2.0', 'C713147')
 metti(['C13', 'C14'], '22pF 50V C0G radiale P5.08', 'C123150')
+metti(['C15'], '10uF 25V X5R radiale P5.08', 'C2761733')
 metti([f'D{i}' for i in range(1, 6)], '1N5819 DO-41', 'C2474')
 metti(['D6'], '1N4148 DO-35', 'C116001')
 # F1 (fusibile della USB-C) non montato: serve solo con J1.
 # J1 (USB-C) non montata: la scheda e' alimentata dalla schedina con la batteria. L'impronta resta.
-metti(['J2'], 'Pin header 1x8 2.54mm', 'C492407')
+metti(['J2'], 'Pin header 1x9 2.54mm', 'C492408')
 metti(['L1'], 'LED 3mm verde', 'C2895476')
 metti(['L2'], 'LED 3mm rosso', 'C2895470')
 metti([f'R{i}' for i in range(1, 9)] + ['R18'], '10k 1% 1/4W', 'C57436')

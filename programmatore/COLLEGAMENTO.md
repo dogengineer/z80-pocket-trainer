@@ -69,7 +69,7 @@ Dopo aver cambiato `diagnosi.asm`: `python3 sim/firmware/crea_diagnosi.py`, poi 
 - **Dalla scheda**: i tasti, i registri a ogni passo del programma, le celle scritte, la RAM quando la controlli.
 - **Calcolati dall'emulatore**: la riga evidenziata nella scheda Firmware, le fasi delle istruzioni, i «Segnali
   dal vivo» nello schema e l'analizzatore logico. Mostrano come dovrebbe andare: l'ESP32 è troppo lento per
-  seguire quelle linee. Per vedere i segnali veri serve un analizzatore logico sul connettore J2.
+  seguire quelle linee. Per vedere i segnali veri serve un analizzatore logico sul connettore DEBUG (J2): il piedino 9 porta /M1, che segna l'inizio di ogni istruzione.
 - Breakpoint e pausa della scheda Firmware fermano solo l'emulatore.
 
 ## La cassetta della posta (FF50-FF6F)

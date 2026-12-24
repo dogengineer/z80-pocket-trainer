@@ -6,7 +6,7 @@
 	(paper "A3")
 	(title_block
 		(title "Z80 Pocket Trainer - programmatore EEPROM e batteria")
-		(date "2026-12-21")
+		(date "2026-12-24")
 		(rev "B")
 		(comment 1 "Schedina ESP32 innestata sotto la scheda principale, con batteria")
 	)
@@ -1374,7 +1374,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Interface_Expansion:MCP23S17_SP"
+		(symbol "Z80PT:MCP23S17_SP"
 			(pin_names
 				(offset 1.016)
 			)
@@ -6372,7 +6372,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Interface_Expansion:MCP23S17_SP")
+		(lib_id "Z80PT:MCP23S17_SP")
 		(at 238.76 71.12 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -6526,7 +6526,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Interface_Expansion:MCP23S17_SP")
+		(lib_id "Z80PT:MCP23S17_SP")
 		(at 238.76 162.56 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -7709,7 +7709,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm_ThermalVias"
+		(property "Footprint" "Z80PT:SOIC-8-1EP_ThermalVias_foro0.3mm"
 			(at 76.2 177.8 0)
 			(effects
 				(font
@@ -17882,6 +17882,129 @@
 				)
 			)
 		)
+	)
+	(symbol
+		(lib_id "Diode:1N5819")
+		(at 20.32 48.26 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "8feb0b44-3036-5896-a9df-cf8abff6b025")
+		(property "Reference" "D4"
+			(at 20.32 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "B5819W"
+			(at 20.32 45.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Diode_SMD:D_SOD-123"
+			(at 20.32 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C8598.html"
+			(at 20.32 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C8598"
+			(at 20.32 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Note" "Alimenta lo XIAO prima di D2: un diodo solo in serie, circa 4,7 V"
+			(at 20.32 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "f98797ad-a71f-57a8-a531-fd6073dfdf33")
+		)
+		(pin "2"
+			(uuid "035333d0-d14e-566b-b7e2-383070a7add0")
+		)
+		(instances
+			(project "programmatore"
+				(path "/aed0a2ee-6d57-53a2-9810-e7a36617ad8e"
+					(reference "D4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 16.51 48.26) (xy 13.97 48.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5604b729-1685-5e99-81a8-d4356aed5f02")
+	)
+	(label "VOUT_ON"
+		(at 13.97 48.26 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "f817f02c-0d18-5215-9399-97c666563d7f")
+	)
+	(wire
+		(pts
+			(xy 24.13 48.26) (xy 30.48 48.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7a0714f3-7926-590e-9d70-f5276df778eb")
+	)
+	(wire
+		(pts
+			(xy 30.48 48.26) (xy 30.48 55.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c02c4585-a004-5616-baad-0eb3d2645549")
+	)
+	(junction
+		(at 30.48 55.88)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "a2365cb8-9e73-5084-b96d-9c5a731e47d6")
 	)
 	(sheet_instances
 		(path "/"

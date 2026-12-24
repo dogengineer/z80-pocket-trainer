@@ -3,9 +3,10 @@ Comment,Designator,Footprint,LCSC Part #
 1uF 50V X7R radiale P5.08,"C10,C12",C_Disc_D5.0mm_W2.5mm_P5.00mm,C3148309
 10uF 16V elettrolitico 5x11 P2.0,C11,CP_Radial_D5.0mm_P2.00mm,C713147
 22pF 50V C0G radiale P5.08,"C13,C14",C_Disc_D5.0mm_W2.5mm_P5.00mm,C123150
+10uF 25V X5R radiale P5.08,C15,C_Disc_D5.0mm_W2.5mm_P5.00mm,C2761733
 1N5819 DO-41,"D1,D2,D3,D4,D5",D_DO-41_SOD81_P10.16mm_Horizontal,C2474
 1N4148 DO-35,D6,D_DO-35_SOD27_P7.62mm_Horizontal,C116001
-Pin header 1x8 2.54mm,J2,PinHeader_1x08_P2.54mm_Vertical,C492407
+Pin header 1x9 2.54mm,J2,PinHeader_1x09_P2.54mm_Vertical,C492408
 LED 3mm verde,L1,LED_D3.0mm,C2895476
 LED 3mm rosso,L2,LED_D3.0mm,C2895470
 10k 1% 1/4W,"R1,R2,R3,R4,R5,R6,R7,R8,R18",R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,C57436

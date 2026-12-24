@@ -10,8 +10,8 @@ JLCPCB può saldare quasi tutto: zoccoli, resistenze, condensatori, diodi, LED, 
 
 | File | Cosa contiene |
 | --- | --- |
-| `gerber_JLCPCB_z80_pocket_trainer.zip` (cartella principale della repo) | Il circuito stampato, già usato per l'ordine della sola PCB |
-| `produzione/jlcpcb_pcba/BOM_JLCPCB.csv` | La distinta: 23 righe, 70 componenti, ognuno con il suo codice LCSC |
+| `gerber_JLCPCB_z80_pocket_trainer.zip` (cartella principale della repo) | Il circuito stampato. Rifatto il 24/12/2026: non usare zip scaricati prima di quella data |
+| `produzione/jlcpcb_pcba/BOM_JLCPCB.csv` | La distinta: 24 righe, 71 componenti, ognuno con il suo codice LCSC |
 | `produzione/jlcpcb_pcba/CPL_JLCPCB.csv` | La posizione di ogni componente, nelle stesse coordinate dei Gerber |
 
 I due CSV si rigenerano con `python3 produzione/jlcpcb_pcba/genera_bom_cpl.py` se cambia la PCB. I codici LCSC sono scritti nello script, non nello schema KiCad.
@@ -48,13 +48,13 @@ Prezzi di listino JLCPCB per il montaggio Standard. Il preventivo esatto lo vedi
 | 5 PCB 120 x 100 mm, 2 strati | circa 8-15 $ |
 | Avvio montaggio (setup) | 25,56 $ |
 | Manodopera saldatura a mano | 3,58 $ |
-| Saldature: 374 per scheda x 0,0164 $ | 12,27 $ |
+| Saldature: 377 per scheda x 0,0164 $ | 12,37 $ |
 | Componenti LCSC (con i minimi d'ordine) | circa 10-15 $ |
 | Possibili voci extra (stencil, caricamento componenti) | 0-40 $ |
 | **Totale prima della spedizione** | **circa 60-110 $** |
 | Spedizione DHL e IVA | circa 25-40 $ |
 
-Con 5 schede montate le saldature diventano 30,67 $ e i componenti circa 20-25 $; il resto non cambia.
+Con 5 schede montate le saldature diventano 30,91 $ e i componenti circa 20-25 $; il resto non cambia.
 
 ## Cosa non serve più comprare da Mouser
 

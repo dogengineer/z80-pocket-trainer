@@ -108,9 +108,10 @@ w('led_halt = %s;' % centro(fps['L2'], 1.27, 0))
 # connettore USB-C: corpo (F.Fab)
 w('usb = %s;  // corpo del connettore, sporge oltre il bordo in basso' % bbox(fps['J1'], 'F.Fab'))
 
-# header DEBUG J2 1x8
-p1 = centro(fps['J2'], 0, 0); p8 = centro(fps['J2'], 0, 7 * 2.54)
-w('debug_j2 = [%s, %s];  // primo e ultimo piedino' % (p1, p8))
+# header DEBUG J2: il numero di piedini sta nel nome dell'impronta (PinHeader_1x09...)
+n_j2 = int(re.search(r'_1x(\d+)_', fps['J2']['name']).group(1))
+p1 = centro(fps['J2'], 0, 0); pn = centro(fps['J2'], 0, (n_j2 - 1) * 2.54)
+w('debug_j2 = [%s, %s];  // primo e ultimo piedino' % (p1, pn))
 
 # ingombri (courtyard) di tutti i componenti, per i controlli
 w('ingombri = [')

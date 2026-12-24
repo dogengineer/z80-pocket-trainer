@@ -93,11 +93,12 @@ nella foto con la tabella dei valori che ci siano 33, 5,1k e 62k. Alternativa pi
 | C1-C9 | 9 | 100 nF (sigla "104") ceramico multistrato, 50 V, passo 5 mm | |
 | C10, C12 | 2 | 1 uF (sigla "105") ceramico multistrato, 50 V, passo 5 mm | |
 | C13, C14 | 2 | 22 pF (sigla "22" o "220") ceramico, 50 V, passo 5 mm | Condensatori del quarzo: meglio NP0/C0G |
+| C15 | 1 | 10 uF (sigla "106") ceramico multistrato, 16 V o più, passo 5 mm | Riserva del MAX7219. Se fai montare la scheda a JLCPCB lo mettono loro (LCSC C2761733) |
 | C11 | 1 | 10 uF elettrolitico, 16 V o più, diametro 5 mm, passo 2 mm | Rispetta la polarità |
 
 **Dove comprare:**
 
-- Ceramici: [Amazon kit 18 valori x 10 pz, da 20 pF a 1 uF, passo 5,08 mm](https://www.amazon.it/dp/B0CG8WHZJD), circa 8-10 EUR. Contiene 22 pF, 100 nF e 1 uF in versione multistrato con passo 5 mm. Nei kit a 10 pezzi per valore i 100 nF sono solo 10: ne servono 9, quindi bastano. Se vuoi una scorta: [100 pz 1 uF](https://www.amazon.it/dp/B0F3CV8XGH).
+- Ceramici: [Amazon kit 18 valori x 10 pz, da 20 pF a 1 uF, passo 5,08 mm](https://www.amazon.it/dp/B0CG8WHZJD), circa 8-10 EUR. Contiene 22 pF, 100 nF e 1 uF in versione multistrato con passo 5 mm, ma **non** il 10 uF di C15: va preso a parte (cerca "106 ceramico multistrato passo 5 mm"). Nei kit a 10 pezzi per valore i 100 nF sono solo 10: ne servono 9, quindi bastano. Se vuoi una scorta: [100 pz 1 uF](https://www.amazon.it/dp/B0F3CV8XGH).
 - Elettrolitico: [Amazon kit 100 pz da 10 uF a 470 uF](https://www.amazon.it/dp/B07TC9GXNH), circa 7-9 EUR. Controlla che il 10 uF sia da 5 mm di diametro: i kit di solito usano 5 x 11 mm, che va bene.
 
 ## Quarzo
@@ -112,7 +113,7 @@ nella foto con la tabella dei valori che ci siano 33, 5,1k e 62k. Alternativa pi
 | --- | --- | --- | --- | --- | --- |
 | SW1-SW21 | 21 | Pulsante tattile 6 x 6 mm, THT 4 pin | Generico alto **6 mm** in tutto. L'Omron B3F-1000 è alto solo 4,3 mm: funziona sulla scheda ma i tasti del case resterebbero sotto il piano (vedi sotto) | [Amazon 100 pz 6 x 6 x 6 mm](https://www.amazon.it/dp/B08MTRP6QS) | 6-8 EUR |
 | J1 (facoltativa, **non montata**: la scheda prende i 5 V dalla schedina con la batteria; serve solo per usare la principale da sola) | 1 | Connettore USB-C 2.0, THT, 16 pin | GCT USB4085-GF-A | [Farnell 2924867](https://it.farnell.com/gct-global-connector-technology/usb4085-gf-a/usb-connector-2-0-type-c-rcpt/dp/2924865) | 1,15 EUR |
-| J2 | 1 | Pin header 1 x 8, passo 2,54 mm | Generico | [Amazon strip da 40 pin](https://www.amazon.it/dp/B01MQ5HJYQ) (si taglia un pezzo da 8) | 6-8 EUR |
+| J2 | 1 | Pin header 1 x 9, passo 2,54 mm | Generico | [Amazon strip da 40 pin](https://www.amazon.it/dp/B01MQ5HJYQ) (si taglia un pezzo da 9) | 6-8 EUR |
 | F1 (facoltativo, **non montato** come J1) | 1 | Fusibile PTC 500 mA, radiale, passo 5,1 mm | Bourns MF-RHT050-0 | [Farnell 2671596](https://it.farnell.com/bourns/mf-rht050-0/x/dp/2671596) (confezione minima 5 pz) | 3,95 EUR per 5 |
 
 Pulsanti: i kit "10 altezze x 20 pezzi" non bastano (servono 21 pulsanti uguali), meglio una busta da 100 della stessa altezza. Il case è disegnato per pulsanti alti 6 mm; se ne monti di un'altra altezza (per esempio i B3F-1000, da 4,3 mm) scrivila in `altezza_pulsante` dentro `case/case.scad` prima di stampare i tasti.
@@ -172,7 +173,7 @@ Se non monti la schedina, della rev. B servono solo R18 (10k, già nel kit) e ni
 | D1 | 1 | 1N5819 | | li hai già | - |
 | JP1 | 1 | Ponticello a filo (un reoforo tagliato): il pettine sarebbe troppo alto | | - | - |
 | | 2 | Viti M2,5 x 6 mm per fissare la schedina al fondo | | kit viti | - |
-| U5, L1, C6-C11, R6-R9, Q1, F1, F2 | 1 serie | IP5306, bobina 1 uH, condensatori e resistenze SMD, 2N7002, due fusibili ripristinabili 3 A 1812 (Ruilon SMD1812P300TF, LCSC C21004) sull'ingresso USB e sulla batteria (sezione batteria) | file `programmatore/jlcpcb_pcba/` | **montati da JLCPCB** (PCBA, lato sotto) | circa 3-5 EUR di parti + montaggio |
+| U5, L1, C6-C11, R6-R9, Q1, D4, F1, F2 | 1 serie | IP5306, bobina 1 uH, condensatori e resistenze SMD, 2N7002, diodo B5819W, due fusibili ripristinabili 3 A 1812 (Ruilon SMD1812P300TF, LCSC C21004) sull'ingresso USB e sulla batteria (sezione batteria) | file `programmatore/jlcpcb_pcba/` | **montati da JLCPCB** (PCBA, lato sotto) | circa 3-5 EUR di parti + montaggio |
 | D2 | 1 | 1N5819 | | li hai già | - |
 | J2, J3, J4 | 3 | Connettore JST PH 2 poli orizzontale | JST S2B-PH-K-S | Mouser | circa 0,15 EUR l'uno |
 | | 1 kit | Cavetti JST PH 2,0 a 2 poli già crimpati (con la spina PHR-2) | | Amazon | 5-8 EUR |

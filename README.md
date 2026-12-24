@@ -15,13 +15,14 @@ Microcomputer didattico a 8 bit basato sullo Zilog Z80, ispirato ai sistemi di f
 | I/O | 74HCT273 in uscita (righe tastiera e MAX7219), 74HCT244 in ingresso (colonne) |
 | Alimentazione | batteria 18650 sulla schedina programmatore (IP5306, fusibili PTC 3 A su USB e batteria); USB-C J1 con fusibile 500 mA predisposta ma non montata |
 | PCB | 120 x 100 mm, 2 strati, tutto a foro passante, integrati su zoccolo |
-| Debug | Connettore J2 a 8 pin per oscilloscopio o analizzatore logico |
+| Debug | Connettore J2 a 9 pin per oscilloscopio o analizzatore logico: GND, CLK, /MREQ, /IORQ, /RD, /WR, /HALT, /RESET, /M1 |
 | Programmatore | (rev. B) schedina sotto la scheda con ESP32 Wi-Fi che scrive la EEPROM senza toglierla: connettore PROG J3 2 x 20 |
 
 ## File
 
 - `z80_pocket_trainer.kicad_pro`, `.kicad_sch`, `.kicad_pcb`: progetto KiCad 9 (schema «classico» con i fili, diviso in blocchi)
 - `schema_z80_pocket_trainer.pdf`: lo schema in PDF
+- `lib/` e `fp-lib-table`: impronte del progetto (la USB-C J1 con la serigrafia fermata al bordo della scheda)
 - `z80_pocket_trainer.kicad_dru`: regole DRC aggiuntive (USB-C a passo fine)
 - `gerber_JLCPCB_z80_pocket_trainer.zip`: Gerber e forature pronti per JLCPCB
 - `produzione/jlcpcb_pcba/`: BOM e CPL per farsi montare i componenti da JLCPCB, con la guida passo passo
@@ -36,6 +37,9 @@ Stato verifiche: ERC 0 errori, DRC 0 errori e 0 collegamenti mancanti.
 - Connettore PROG (J3, 2 x 20) sul lato saldature, nella fascia tra display e Z80.
 - /WE della EEPROM non più fisso a +5 V: va al connettore, con pull-up R18 da 10k (senza schedina la EEPROM resta protetta come prima).
 - /BUSACK dello Z80 portato al connettore (nella rev. A era scollegato).
+- /M1 dello Z80 portato al connettore DEBUG, che ora ha 9 piedini.
+- C15 da 10 µF accanto al MAX7219, come chiede il costruttore.
+- Schedina: lo XIAO prende i 5 V con un solo diodo in serie (D4) quando si va a batteria; batteria, ricarica e uscita passano in zone di rame larghe.
 - Sbroglio rifatto; ERC 0 errori, DRC 0 errori e 0 collegamenti mancanti.
 - Case più alto (circa 40 mm invece di 25) per far stare sotto la schedina e la batteria 18650.
 - Alimentazione dalla schedina: batteria 18650 con caricatore IP5306, presa USB-C di ricarica e interruttore sul case.

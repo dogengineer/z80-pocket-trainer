@@ -164,11 +164,12 @@ def principale():
         "dicono al caricatore «sono un dispositivo, dammi 5 V»: senza di loro molti caricatori USB-C non darebbero corrente. "
         "Non usare insieme la presa J1 e la batteria accesa: la batteria è separata dal diodo D2 della schedina, ma è meglio una sola "
         "alimentazione alla volta.")
-    d['J2'] = voce("Connettore DEBUG (8 piedini)",
+    d['J2'] = voce("Connettore DEBUG (9 piedini)",
         "È una fila di piedini dove puoi attaccare uno strumento di misura per «spiare» cosa succede dentro la scheda mentre lavora.",
-        "Porta fuori i segnali più interessanti: massa, clock, /MREQ, /IORQ, /RD, /WR, /HALT e /RESET. Con un oscilloscopio o un "
+        "Porta fuori i segnali più interessanti: massa, clock, /MREQ, /IORQ, /RD, /WR, /HALT, /RESET e /M1. Con un oscilloscopio o un "
         "analizzatore logico (ce ne sono di economici da pochi euro) puoi vedere davvero gli stessi cicli che l'emulatore disegna "
-        "nella modalità didattica.",
+        "nella modalità didattica. L'ultimo piedino, /M1, segna l'inizio di ogni istruzione: è il riferimento giusto per far partire "
+        "la registrazione dell'analizzatore.",
         "Non serve per far funzionare la scheda: se non ci colleghi niente, resta lì senza fare nulla.")
     d['J3'] = voce("Connettore PROG 2 x 20 (rev. B, sotto la scheda)",
         "È la «presa» dove si innesta, da sotto, la schedina programmatore con l'ESP32: permette di riscrivere il programma della "
@@ -276,6 +277,12 @@ def principale():
         "Aiuta C11 a tenere pulita la corrente che alimenta la scheda.",
         "C11 è bravo con i disturbi lenti, questo con quelli veloci: insieme tengono i 5 volt stabili.",
         "È un condensatore ceramico: non ha verso, si può montare come si vuole.")
+    d['C15'] = voce("Condensatore 10 µF accanto al MAX7219",
+        "È la riserva di energia personale del chip che accende i display.",
+        "Il MAX7219 (U8) accende le sei cifre una alla volta, circa 800 volte al secondo per ciascuna, e a ogni cambio chiede uno strappo di corrente. C15 sta a "
+        "pochi millimetri dal suo piedino dei 5 volt e glielo dà subito, così la tensione non balla e i numeri restano fermi e puliti.\n\n"
+        "Lavora in coppia con C8 o C9, i condensatori piccoli da 100 nF: quelli coprono gli strappi velocissimi, C15 quelli più grandi.",
+        "È il costruttore del MAX7219 a chiedere due condensatori vicino al chip, uno da 10 µF e uno da 100 nF. È ceramico: non ha un verso.")
     d['C13'] = voce("Condensatore 22 pF del quarzo (lato ingresso)",
         "È uno dei due piccoli condensatori che aiutano il quarzo a vibrare alla frequenza giusta.",
         "Sta dal lato dell'ingresso della porta U9A. Insieme a C14 fa sì che il quarzo oscilli esattamente a 4 MHz.",
@@ -396,7 +403,7 @@ def programmatore():
         "nell'emulatore e il «via» per il passo successivo.\n\n"
         "Per scrivere la EEPROM comanda i due chip U2 e U3 con quattro linee (si chiama bus SPI): uno per il ritmo (SCK), uno per i "
         "dati in andata (MOSI), uno per quelli di ritorno (MISO) e uno per scegliere con quale dei due chip parlare (CS1 e CS2).",
-        "Lavora a 3,3 volt, mentre la scheda è a 5. I 5 volt della scheda entrano nel suo piedino 5V passando per il diodo D1, e il suo "
+        "Lavora a 3,3 volt, mentre la scheda è a 5. I 5 volt della scheda entrano nel suo piedino 5V passando per un diodo (D4 con la batteria, D1 con la presa della principale), e il suo "
         "regolatore interno li abbassa. I segnali che manda passano per U4, che li alza a 5 volt. Non ha un modello 3D in KiCad: nella "
         "foto della scheda è disegnato a parte.\n\n"
         "Piedini usati: D8 SCK, D10 MOSI, D1 MISO, D3 CS1, D4 CS2; D2 legge la tensione della batteria (BAT_ADC, tramite R6 e R7); "
@@ -433,7 +440,9 @@ def programmatore():
         "È un modello Samtec CES alto solo 4,6 mm: così la schedina sta vicina alla principale e il case resta basso.")
     d['D1'] = voce("Diodo 1N5819 che alimenta lo XIAO",
         "È una valvola a senso unico per la corrente: la lascia andare dalla scheda allo XIAO, ma non al contrario.",
-        "Porta i 5 volt della scheda al piedino 5V dello XIAO, come chiede il costruttore quando lo si alimenta da fuori.\n\n"
+        "Porta i 5 volt della scheda al piedino 5V dello XIAO, come chiede il costruttore quando lo si alimenta da fuori. Con la batteria "
+        "lavora il suo gemello D4, che prende la corrente un passo prima; D1 serve quando la scheda principale è alimentata dalla sua presa "
+        "USB-C J1, se la monti.\n\n"
         "Se colleghi lo XIAO al computer con il suo cavo USB (per caricargli il programma), il diodo impedisce che il computer provi ad "
         "alimentare tutta la scheda principale.",
         "È uno Schottky: fa cadere poca tensione (circa 0,3 volt), quindi allo XIAO arrivano quasi 5 volt pieni.")
@@ -481,7 +490,7 @@ def programmatore():
         "È un modello alto solo 5 mm, perché sotto la schedina lo spazio è poco. Ha un verso: la gamba + va verso i 5 volt.")
     d['C5'] = voce("Condensatore elettrolitico 47 µF (basso, 5 mm)",
         "È la riserva di energia dello XIAO: serve quando il Wi-Fi trasmette e chiede tanta corrente tutta in una volta.",
-        "Sta dopo il diodo D1, proprio sull'alimentazione dello XIAO. Quando il Wi-Fi trasmette, l'ESP32 chiede picchi di circa 350 "
+        "Sta dopo i diodi D1 e D4, proprio sull'alimentazione dello XIAO. Quando il Wi-Fi trasmette, l'ESP32 chiede picchi di circa 350 "
         "milliampere: C5 li fornisce subito, così la tensione non crolla e l'ESP32 non si riavvia.",
         "Anche lui è alto solo 5 mm e ha un verso: la gamba + va verso il piedino 5V dello XIAO.")
     # ------------------------------------------------- batteria, ricarica, accensione
@@ -544,6 +553,14 @@ def programmatore():
         "Porta i 5 volt dell'alzatensione (dopo l'interruttore J4) sui 5 volt della scheda principale. Se un giorno monti la presa "
         "USB-C J1 della principale, impedisce che quei 5 volt tornino indietro dentro U5.",
         "È uno Schottky: fa cadere solo circa 0,3 volt. È a fori passanti, si salda a mano.")
+    d['D4'] = voce("Diodo B5819W che alimenta lo XIAO dalla batteria",
+        "È una valvola a senso unico: porta la corrente della batteria allo XIAO per la strada più corta.",
+        "Prende i 5 volt subito dopo l'interruttore J4 e li porta al piedino 5V dello XIAO. Prima la corrente doveva passare da due diodi "
+        "in fila (D2 e poi D1) e ognuno si «mangia» circa 0,3 volt: allo XIAO ne arrivavano circa 4,4. Con D4 il diodo è uno solo e ne "
+        "arrivano circa 4,7, quindi c'è più margine quando il Wi-Fi trasmette.\n\n"
+        "Come D1, impedisce che il cavo USB dello XIAO alimenti il resto della scheda.",
+        "È lo stesso diodo 1N5819 in versione SMD (SOD-123), montato da JLCPCB. Con la scheda accesa D1 e D4 non si danno fastidio: "
+        "conduce quello che riceve la tensione più alta, cioè D4.")
     d['R9'] = voce("Resistenza 1 kΩ del LED di ricarica",
         "Fa da «rubinetto» per il LED di ricarica: lascia passare solo un filo di corrente, così il LED non si brucia.",
         "È una resistenza piccolissima (SMD) montata da JLCPCB vicino al connettore J3 USB IN. Prende i 5 volt del caricatore e li "
@@ -722,6 +739,12 @@ def reti_principale():
                "uscita con OUT. Arriva al piedino /WE della RAM e al 74HCT139, che con /IORQ ricava /IOWR.",
                "Alla EEPROM /WR non arriva: la sua scrittura ha una linea a parte (/ROMWE), così un programma sbagliato non può "
                "cancellare il monitor. " + BARRA),
+        'M1': ("Segnale /M1 (inizio di un'istruzione)",
+               "È lo Z80 che dice «adesso comincio un'istruzione nuova», come chi volta pagina ad alta voce mentre legge.",
+               "Va a 0 ogni volta che lo Z80 legge dalla memoria il primo byte di un'istruzione. Esce sul piedino 9 del connettore DEBUG: "
+               "se lo colleghi a un analizzatore logico vedi subito dove comincia ogni istruzione. Sulla scheda non lo usa nessun chip.",
+               "Nella vecchia versione della scheda questo piedino non era collegato. Le istruzioni con prefisso (CB, DD, ED, FD) fanno due cicli "
+               "/M1 di fila. " + BARRA),
         'RESET': ("Segnale /RESET (ripartenza)",
                   "È il «tasto riavvia» della scheda: quando è attivo, tutto torna allo stato iniziale, come quando riaccendi un "
                   "telefono bloccato.",
@@ -1027,8 +1050,9 @@ def reti_programmatore():
         "Un ingresso dell'ESP32 a 5 volt potrebbe rovinarsi col tempo: due resistenze bastano a evitarlo.")
     d['5V_XIAO'] = _rete("5 V dello XIAO",
         "È l'alimentazione privata dello XIAO.",
-        "Sono i 5 volt della scheda dopo il diodo D1, con la riserva C5 da 47 µF per i picchi di corrente del Wi-Fi.",
-        "Il diodo impedisce che, collegando lo XIAO al computer con il suo cavo, il computer alimenti tutta la scheda.")
+        "Sono i 5 volt dopo un diodo solo: D4 quando la scheda va a batteria, D1 quando è alimentata dalla presa della principale. C5 da "
+        "47 µF è la riserva per i picchi di corrente del Wi-Fi.",
+        "I due diodi impediscono che, collegando lo XIAO al computer con il suo cavo, il computer alimenti tutta la scheda.")
     d['+3V3'] = _rete("3,3 V dello XIAO",
         "È la tensione «bassa» con cui lavora l'ESP32.",
         "La produce il regolatore dentro lo XIAO a partire dai suoi 5 volt. Alimenta il lato a 3,3 V dei segnali.",
@@ -1036,7 +1060,7 @@ def reti_programmatore():
     d['+5V'] = _rete("Alimentazione +5 V",
         "È il «tubo dell'acqua» comune alle due schede.",
         "Nasce dalla batteria: U5 alza la tensione a 5 volt, poi passa per l'interruttore (J4) e il diodo D2. Da qui va alla scheda "
-        "principale attraverso il connettore e alimenta anche gli espansori e lo XIAO.",
+        "principale attraverso il connettore e alimenta anche gli espansori. Lo XIAO ha il suo diodo, D4, che parte subito dopo l'interruttore.",
         "Con l'interruttore spento questa pista resta a 0 volt, ma la batteria si ricarica lo stesso se colleghi il cavo USB-C.")
     d['GND'] = _rete("Massa (GND)",
         "È il «pavimento» elettrico, a 0 volt, comune a tutte e due le schede.",
@@ -1046,7 +1070,7 @@ def reti_programmatore():
         "È l'energia che arriva dal caricatore del telefono, collegato alla presa USB-C al centro della parete davanti del case, prima del fusibile.",
         "Va dal piedino 1 del connettore J3 al fusibile F1. È un tratto cortissimo: il fusibile sta subito dopo il connettore, così "
         "protegge tutto quello che viene dopo.",
-        "Queste piste sono larghe 0,8 mm, perché durante la ricarica passano circa 2 A.")
+        "Qui il rame è una zona larga, non una pista sottile, perché durante la ricarica passano circa 2 A.")
     d['LED_CARICA'] = _rete("Pista tra R9 e il LED di ricarica (LED_CARICA)",
         "È il pezzetto di pista che porta la corrente, già «frenata» da R9, al LED D3.",
         "Va da R9 al forellino 1 di J6 e da lì, con un filo, alla gamba lunga del LED nel case. Con il caricatore collegato qui ci "
@@ -1077,7 +1101,8 @@ def reti_programmatore():
         None)
     d['VOUT_ON'] = _rete("5 V dopo l'interruttore (VOUT_ON)",
         "Sono i 5 volt che passano solo se l'interruttore è acceso.",
-        "Tornano dall'interruttore sul connettore J4 e passano per il diodo D2, diventando +5V per tutte e due le schede.",
+        "Tornano dall'interruttore sul connettore J4 e prendono due strade: il diodo D2, che li fa diventare +5V per tutte e due le schede, e il "
+        "diodo D4, che li porta dritti allo XIAO.",
         None)
     d['BAT_ADC'] = _rete("Misura della batteria (BAT_ADC)",
         "È la pista con cui lo XIAO «guarda» quanto è carica la batteria.",

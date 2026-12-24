@@ -38,7 +38,7 @@ Z80 = {  # Z84C00, DIP-40
     13: "/D7", 14: "/D0", 15: "/D1", 16: "/~{INT}", 17: "/~{NMI}",
     18: "/~{HALT}", 19: "/~{MREQ}", 20: "/~{IORQ}", 21: "/~{RD}",
     22: "/~{WR}", 23: "/~{BUSACK}", 24: "/~{WAIT}", 25: "/~{BUSREQ}",
-    26: "/~{RESET}", 27: None, 28: None, 29: "GND",
+    26: "/~{RESET}", 27: "/~{M1}", 28: None, 29: "GND",
     30: "/A0", 31: "/A1", 32: "/A2", 33: "/A3", 34: "/A4", 35: "/A5",
     36: "/A6", 37: "/A7", 38: "/A8", 39: "/A9", 40: "/A10",
 }
@@ -86,12 +86,16 @@ MAX7219 = {
     18: "/ISET", 19: "+5V", 20: "/SEG_C", 21: "/SEG_E", 22: "/SEG_DP",
     23: "/SEG_D", 24: None,
 }
+DEBUG = {  # connettore per l'analizzatore logico
+    1: "GND", 2: "/CLK", 3: "/~{MREQ}", 4: "/~{IORQ}", 5: "/~{RD}",
+    6: "/~{WR}", 7: "/~{HALT}", 8: "/~{RESET}", 9: "/~{M1}",
+}
 CHIP = [
     ("U1", "Z80 CPU", Z80), ("U2", "EEPROM 28C256", EEPROM),
     ("U3", "SRAM 62256", SRAM), ("U4", "74HCT14", HCT14),
     ("U5", "74HCT139", HCT139), ("U6", "74HCT273", HCT273),
     ("U7", "74HCT244", HCT244), ("U8", "MAX7219", MAX7219),
-    ("U9", "74HCU04", HCU04),
+    ("U9", "74HCU04", HCU04), ("J2", "DEBUG", DEBUG),
 ]
 
 # Altri collegamenti che contano per il funzionamento
@@ -103,6 +107,7 @@ ALTRI = [
     ("R9 serie clock", "R9", "/CLK"), ("R10 reset RC", "R10", "/RST_RC"),
     ("C10 reset RC", "C10", "/RST_RC"), ("D6 scarica reset", "D6", "/RST_RC"),
     ("tasto RESET", "SW21", "/RST_RC"), ("ISET MAX7219", "R11", "/ISET"),
+    ("10 uF del MAX7219", "C15", "+5V"), ("10 uF del MAX7219", "C15", "GND"),
     ("quarzo", "Y1", "/XTAL_IN"), ("quarzo", "Y1", "/XTAL_OUT"),
     ("R16 polarizzazione", "R16", "/XTAL_IN"), ("R16 polarizzazione", "R16", "/OSC_OUT"),
     ("R17 serie oscillatore", "R17", "/XTAL_OUT"), ("C13 22p", "C13", "/XTAL_IN"),

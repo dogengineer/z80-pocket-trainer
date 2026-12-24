@@ -70,6 +70,10 @@ mollette, ed è collegata con due cavetti al connettore **J2 BATT** della schedi
   LCSC C21004), montati da JLCPCB. F1 è sull'ingresso USB (subito dopo J3), F2 sul + della batteria (subito
   dopo J2). Se un cavetto o la presa vanno in corto si scaldano e quasi bloccano la corrente; quando si
   raffreddano tornano a funzionare da soli. La cella protetta ha comunque anche la sua protezione interna.
+- **D4** (B5819W, SMD, montato da JLCPCB) porta i 5 V allo XIAO partendo subito dopo l'interruttore, prima di D2: così
+  la corrente dell'ESP32 attraversa un diodo solo.
+- Batteria, ricarica e uscita a 5 V passano in **zone di rame larghe** sul lato B, non in piste sottili: scaldano meno e la
+  tensione cala meno quando la corrente è alta.
 - **D2** (1N5819) separa la batteria da un alimentatore collegato alla scheda principale: la principale ha
   ancora le impronte della sua USB-C J1, del fusibile F1 e delle resistenze R12/R13 (tutti non montati), così
   si può usare anche da sola, senza schedina.
@@ -84,13 +88,13 @@ il Wi-Fi sempre acceso e i display al massimo).
 
 ## Alimentazione dell'ESP32
 
-Lo XIAO è sempre acceso insieme al trainer: prende i 5 V della schedina (gli stessi che vanno alla principale
-dai pin 31 e 33 del connettore) attraverso il diodo D1
-(1N5819) e li porta al suo piedino 5V. Dentro lo XIAO un regolatore li abbassa a 3,3 V per l'ESP32: non serve
-un regolatore in più. Il diodo è quello che chiede Seeed quando si alimenta lo XIAO dal piedino 5V, e impedisce
+Lo XIAO è sempre acceso insieme al trainer. Con la batteria prende i 5 V subito dopo l'interruttore, attraverso il
+diodo **D4**, e li riceve sul suo piedino 5V (circa 4,7 V). Se invece la scheda principale è alimentata dalla sua USB-C
+J1, i 5 V arrivano dai pin 31 e 33 del connettore attraverso il diodo **D1** (1N5819). Dentro lo XIAO un regolatore li abbassa a 3,3 V per l'ESP32: non serve
+un regolatore in più. Un diodo su questa strada lo chiede Seeed quando si alimenta lo XIAO dal piedino 5V, e impedisce
 che la USB dello XIAO (quando la colleghi per caricare il firmware) alimenti la scheda principale.
 
-Il Wi-Fi dell'ESP32 fa picchi di circa 350 mA: per questo dopo il diodo c'è C5 (47 µF), che dà la corrente dei
+Il Wi-Fi dell'ESP32 fa picchi di circa 350 mA: per questo dopo i diodi c'è C5 (47 µF), che dà la corrente dei
 picchi senza far scendere i 5 V dello XIAO. Consumo medio della schedina circa 80-100 mA: con la scheda
 principale si resta largamente sotto i 3 A dei fusibili. Gli MCP23S17 e il 74HCT125 sono alimentati a 5 V dalla scheda,
 non dai 3,3 V dello XIAO (che alimentano solo R1 e R2).
@@ -119,7 +123,7 @@ le sigle in serigrafia sono su quel lato. Niente zoccoli: XIAO e integrati si sa
 | C4, C5 | elettrolitici **bassi, 5 mm** (Nichicon serie UMA): quelli normali sono alti 11 mm e non ci stanno |
 | XIAO | **a raso**, appoggiato direttamente sulla schedina (circa 4,5 mm con la presa USB-C) |
 | JP1 | ponticello a filo, niente pettine |
-| U5, L1, C6-C11, R6-R9, Q1, F1, F2 | SMD, li monta JLCPCB (file in `jlcpcb_pcba/`) |
+| U5, L1, C6-C11, R6-R9, Q1, D4, F1, F2 | SMD, li monta JLCPCB (file in `jlcpcb_pcba/`) |
 | D2 | sdraiato come D1 |
 | J2, J3, J4 | JST PH orizzontali (circa 5 mm), con l'apertura verso il bordo |
 | J6 LED | niente connettore: due fili saldati direttamente nei forellini, verso il LED nel case |

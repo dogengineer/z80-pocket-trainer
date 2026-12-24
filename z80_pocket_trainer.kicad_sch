@@ -6,7 +6,7 @@
 	(paper "A2")
 	(title_block
 		(title "Z80 Pocket Trainer")
-		(date "2026-12-21")
+		(date "2026-12-24")
 		(rev "B")
 		(comment 1 "Microcomputer didattico Z80 - 4 MHz, 32K EEPROM + 32K SRAM")
 	)
@@ -6707,7 +6707,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Connector_Generic:Conn_01x08"
+		(symbol "Connector_Generic:Conn_01x09"
 			(pin_names
 				(offset 1.016)
 				(hide yes)
@@ -6716,14 +6716,14 @@
 			(in_bom yes)
 			(on_board yes)
 			(property "Reference" "J"
-				(at 0 10.16 0)
+				(at 0 12.7 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 				)
 			)
-			(property "Value" "Conn_01x08"
+			(property "Value" "Conn_01x09"
 				(at 0 -12.7 0)
 				(effects
 					(font
@@ -6749,7 +6749,7 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "Generic connector, single row, 01x08, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(property "Description" "Generic connector, single row, 01x09, script generated (kicad-library-utils/schlib/autogen/connector/)"
 				(at 0 0 0)
 				(effects
 					(font
@@ -6776,9 +6776,9 @@
 					(hide yes)
 				)
 			)
-			(symbol "Conn_01x08_1_1"
+			(symbol "Conn_01x09_1_1"
 				(rectangle
-					(start -1.27 8.89)
+					(start -1.27 11.43)
 					(end 1.27 -11.43)
 					(stroke
 						(width 0.254)
@@ -6786,6 +6786,17 @@
 					)
 					(fill
 						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 10.287)
+					(end 0 10.033)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
 					)
 				)
 				(rectangle
@@ -6877,7 +6888,7 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 7.62 0)
+					(at -5.08 10.16 0)
 					(length 3.81)
 					(name "Pin_1"
 						(effects
@@ -6895,7 +6906,7 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 5.08 0)
+					(at -5.08 7.62 0)
 					(length 3.81)
 					(name "Pin_2"
 						(effects
@@ -6913,7 +6924,7 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 2.54 0)
+					(at -5.08 5.08 0)
 					(length 3.81)
 					(name "Pin_3"
 						(effects
@@ -6931,7 +6942,7 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 0 0)
+					(at -5.08 2.54 0)
 					(length 3.81)
 					(name "Pin_4"
 						(effects
@@ -6949,7 +6960,7 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 -2.54 0)
+					(at -5.08 0 0)
 					(length 3.81)
 					(name "Pin_5"
 						(effects
@@ -6967,7 +6978,7 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 -5.08 0)
+					(at -5.08 -2.54 0)
 					(length 3.81)
 					(name "Pin_6"
 						(effects
@@ -6985,7 +6996,7 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 -7.62 0)
+					(at -5.08 -5.08 0)
 					(length 3.81)
 					(name "Pin_7"
 						(effects
@@ -7003,7 +7014,7 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 -10.16 0)
+					(at -5.08 -7.62 0)
 					(length 3.81)
 					(name "Pin_8"
 						(effects
@@ -7013,6 +7024,24 @@
 						)
 					)
 					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -10.16 0)
+					(length 3.81)
+					(name "Pin_9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -9685,7 +9714,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_USB:USB_C_Receptacle_GCT_USB4085"
+		(property "Footprint" "Z80PT:USB_C_Receptacle_GCT_USB4085"
 			(at 30.48 45.72 0)
 			(effects
 				(font
@@ -13014,8 +13043,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector_Generic:Conn_01x08")
-		(at 508 203.2 0)
+		(lib_id "Connector_Generic:Conn_01x09")
+		(at 508 205.74 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -13031,15 +13060,15 @@
 			)
 		)
 		(property "Value" "DEBUG"
-			(at 508 215.9 0)
+			(at 508 218.44 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical"
-			(at 508 203.2 0)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x09_P2.54mm_Vertical"
+			(at 508 205.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13048,7 +13077,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 508 203.2 0)
+			(at 508 205.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13079,6 +13108,9 @@
 		)
 		(pin "8"
 			(uuid "7e5e98c0-2918-53c1-8d90-29fdc9bf597e")
+		)
+		(pin "9"
+			(uuid "2e6912b2-a99d-5973-8a80-58d0ae78d4db")
 		)
 		(instances
 			(project "z80_pocket_trainer"
@@ -23827,10 +23859,6 @@
 	(no_connect
 		(at 45.72 60.96)
 		(uuid "74601bbc-9f4c-55e0-89fe-94ab354a3164")
-	)
-	(no_connect
-		(at 220.98 134.62)
-		(uuid "5bf00958-db08-5214-a63b-0df74c23e46f")
 	)
 	(no_connect
 		(at 220.98 152.4)
@@ -35860,6 +35888,259 @@
 			(justify right bottom)
 		)
 		(uuid "59e3ab6c-e05d-5361-83d9-cf8c72a81ba7")
+	)
+	(wire
+		(pts
+			(xy 220.98 134.62) (xy 219.71 134.62)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "55b53b31-4466-5c90-bdb3-45b865748dd6")
+	)
+	(label "~{M1}"
+		(at 219.71 134.62 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "8ceed2e0-2199-54e5-9a3d-204adca23712")
+	)
+	(wire
+		(pts
+			(xy 502.92 215.9) (xy 501.65 215.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bdd41837-4082-503f-94df-7c288e7bffaa")
+	)
+	(wire
+		(pts
+			(xy 501.65 215.9) (xy 501.65 218.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a2590fdd-c73f-5e4d-9dec-315d03ab3def")
+	)
+	(label "~{M1}"
+		(at 501.65 218.44 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "787e1956-4b76-5308-a0e3-893436038a8b")
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 152.4 78.74 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d53cb79b-bb92-548e-a19e-9430316c4a16")
+		(property "Reference" "C15"
+			(at 153.035 76.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10u"
+			(at 153.035 81.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
+			(at 152.4 78.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 152.4 78.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Note" "U8, 10 uF X5R accanto ai piedini 19 e 4"
+			(at 152.4 78.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "4caef987-8054-53bd-b77a-dffe829d8247")
+		)
+		(pin "2"
+			(uuid "f75b2a9a-5868-50cc-86e5-5ede0befa3e9")
+		)
+		(instances
+			(project "z80_pocket_trainer"
+				(path "/37ac94e7-7a49-5be4-b91a-eed2c7932fe9"
+					(reference "C15")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 152.4 72.39 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(dnp no)
+		(uuid "01b906ae-c966-5d3c-837b-ba75bcde65b9")
+		(property "Reference" "#PWR0190"
+			(at 152.4 76.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+5V"
+			(at 152.4 69.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 152.4 72.39 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 152.4 72.39 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "fb28d4da-478f-5844-9822-e52538e74504")
+		)
+		(instances
+			(project "z80_pocket_trainer"
+				(path "/37ac94e7-7a49-5be4-b91a-eed2c7932fe9"
+					(reference "#PWR0190")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 152.4 85.09 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(dnp no)
+		(uuid "ea3ced55-3e12-5b2e-a2f1-67d7057d2241")
+		(property "Reference" "#PWR0191"
+			(at 152.4 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 152.4 89.03 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 152.4 85.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 152.4 85.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "de107d3d-a744-5a33-b1ec-7ea88412f9b3")
+		)
+		(instances
+			(project "z80_pocket_trainer"
+				(path "/37ac94e7-7a49-5be4-b91a-eed2c7932fe9"
+					(reference "#PWR0191")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 152.4 74.93) (xy 152.4 72.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6f4e4421-2d51-5e01-83f8-6d27cca18e48")
+	)
+	(wire
+		(pts
+			(xy 152.4 82.55) (xy 152.4 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6a358bac-314c-593c-afc3-7174a5f67ab8")
 	)
 	(sheet_instances
 		(path "/"
