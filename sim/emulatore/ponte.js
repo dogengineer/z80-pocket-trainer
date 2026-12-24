@@ -34,12 +34,12 @@
   class SchedinaSimulata {
     constructor(scheda, ritardo = 25) {
       this.s = scheda; this.ritardo = ritardo; this.suMessaggio = () => {};
-      this.arrivo = []; this.partenza = []; this.comandi = []; this.inviato = null;
+      this.arrivo = []; this.partenza = []; this.comandi = []; this.inviato = null; this.modoDopo = null;
       this.ora = 0; this.ultimaLettura = -1e9; this.ultimoStato = -1e9; this.prima = ""; this.aperta = false;
     }
     apri() { this.aperta = true; this.prima = ""; }
     chiudi() {                              // l'emulatore se ne va: la scheda torna libera
-      this.aperta = false; this.arrivo = []; this.partenza = []; this.comandi = []; this.inviato = null;
+      this.aperta = false; this.arrivo = []; this.partenza = []; this.comandi = []; this.inviato = null; this.modoDopo = null;
       this.poke(P.MODO, 0); this.poke(P.CMD, 0);
     }
     manda(testo) { this.arrivo.push([this.ora + this.ritardo, testo]); }
@@ -55,9 +55,11 @@
     }
     esegui(m) {
       const c = m[0], r = m.slice(1);
-      if (c === "M") { this.poke(P.MODO, Number(r)); this.prima = ""; }
+      if (c === "M") {                       // un passo o una fine ancora da prendere: il modo cambia dopo
+        if (this.passoInAttesa()) this.modoDopo = Number(r); else { this.modoDopo = null; this.poke(P.MODO, Number(r)); this.prima = ""; }
+      }
       else if (c === "T" || c === "P" || c === "F") this.comandi.push([{T: 1, P: 2, F: 3}[c], c === "F" ? 0 : parseInt(r, 16)]);
-      else if (c === "R") { this.comandi = []; this.inviato = null; this.s.reset(); }
+      else if (c === "R") { this.comandi = []; this.inviato = null; this.modoDopo = null; this.s.reset(); }
       else if (c === "S") this.prima = "";
       else if (c === "L") { const [a, n] = r.split(" ").map(x => parseInt(x, 16)); this.rispondi("D" + h4(a) + " " + esa(Array.from({length: Math.min(n, PEZZO)}, (_, i) => this.peek((a + i) & 0xFFFF)))); }
       else if (c === "W") { const [a, b] = r.split(" "), ind = parseInt(a, 16); if (ind & 0x8000) { byteDa(b).forEach((v, i) => this.poke(ind + i, v)); this.rispondi("K" + a); } else this.rispondi("E in EEPROM non scrivo"); }
@@ -77,15 +79,18 @@
         this.rispondi("A" + h4(m));
       }
     }
+    passoInAttesa() { return !!(this.inviato && this.inviato.k > 1) || this.comandi.some(([k]) => k > 1); }
     guarda() {
-      const cmd = this.peek(P.CMD);
+      let cmd = this.peek(P.CMD);
       if (this.inviato && (cmd === 0 || this.ora - this.inviato.t > 2000)) {
         if (cmd === 1) { this.poke(P.CMD, 0); this.rispondi("N" + h2(this.inviato.arg)); }
         if (this.peek(P.CMD) === 0) this.inviato = null;
       }
+      if (cmd > 1 && this.peek(P.MODO) !== 2) { this.poke(P.CMD, 0); this.inviato = null; cmd = 0; }   // nessuno lo prenderebbe
+      if (this.modoDopo !== null && !this.inviato && cmd === 0 && !this.passoInAttesa()) { this.poke(P.MODO, this.modoDopo); this.modoDopo = null; }
       if (!this.inviato && cmd === 0 && this.comandi.length) {
         const [k, arg] = this.comandi.shift();
-        this.poke(P.ARG, arg); this.poke(P.CMD, k); this.inviato = {t: this.ora, arg};
+        this.poke(P.ARG, arg); this.poke(P.CMD, k); this.inviato = {t: this.ora, arg, k};
       }
       const chiave = [P.FIRMA, P.FIRMA + 1, P.AVVII, P.MODO, P.STATO, P.SEQ, P.PASSI].map(a => this.peek(a)).join();
       if (chiave !== this.prima || this.ora - this.ultimoStato > 1000) {

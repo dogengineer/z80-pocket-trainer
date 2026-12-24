@@ -4310,7 +4310,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     return S.reti[n] || null; };
   const nomeBus = n => n.startsWith("A[") ? "Bus indirizzi A0-A15" : n.startsWith("D[") ? "Bus dati D0-D7" : n.includes("SEG_") ? "Bus dei segmenti dei display" : "Bus " + n;
   // nomi: «bus» = gruppo di linee logiche, «linea» = un solo segnale logico, «pista» = alimentazione, massa, quarzo, LED, parti analogiche
-  const NON_LOGICI = new Set(["+5V", "+3V3", "5V_XIAO", "GND", "VBUS", "VBUS_IN", "VBUS_J3", "VBAT", "VBAT_J2", "VOUT_BAT", "VOUT_ON", "SW_L", "BAT_ADC", "ISET", "CC1", "CC2", "XTAL_IN", "XTAL_OUT", "RST_RC", "HALT_LED_A", "PWR_LED_A", "LED_CARICA"]);
+  const NON_LOGICI = new Set(["+5V", "+3V3", "5V_XIAO", "GND", "VBUS", "VBUS_IN", "VBUS_J3", "VBAT", "VBAT_J2", "VBAT_F", "VOUT_BAT", "VOUT_ON", "SW_L", "BAT_ADC", "ISET", "CC1", "CC2", "XTAL_IN", "XTAL_OUT", "RST_RC", "HALT_LED_A", "PWR_LED_A", "LED_CARICA"]);
   // --- schema o scheda a tutta finestra: «⛶ Espandi» / «✕ Riduci», anche con Esc
   function ciPieno(id) {
     for (const x of document.querySelectorAll(".civ.cipieno")) if (x.id !== id) x.classList.remove("cipieno");

@@ -430,7 +430,8 @@ def programmatore():
     d['U4'] = voce("74HCT125: il «traduttore» da 3,3 a 5 volt",
         "L'ESP32 «parla piano» (3,3 volt), gli altri chip sono abituati a «sentire forte» (5 volt). Questo chip fa da traduttore: "
         "riceve i segnali deboli e li ripete forti.",
-        "Le sue quattro porte ricevono dall'ESP32 i segnali SCK, MOSI, CS1 e CS2 e li mandano ai due MCP23S17 a 5 volt.",
+        "Le sue quattro porte ricevono dall'ESP32, attraverso le resistenze R10-R13, i segnali SCK, MOSI, CS1 e CS2 e li mandano ai due "
+        "MCP23S17 a 5 volt.",
         "È della famiglia «HCT», che riconosce come «1» già 2 volt: per questo capisce bene i 3,3 volt dell'ESP32. Il segnale che "
         "torna indietro (MISO) va nel verso opposto e lo abbassano invece R3 e R4.")
     d['J1'] = voce("Presa 2 x 20 a basso profilo",
@@ -498,13 +499,13 @@ def programmatore():
         "È il chip che si occupa della batteria: la ricarica quando colleghi il cavo USB-C e, quando sei senza cavo, trasforma i "
         "3,7 volt della batteria nei 5 volt che servono alla scheda. Fa lo stesso lavoro della scheda dentro un power bank.",
         "Dal piedino VIN riceve i 5 volt della presa USB-C (J3, passando dal fusibile F1) e ricarica la pila 18650 collegata a J2 "
-        "(piedino BAT, passando dal fusibile F2). Dal piedino VOUT "
+        "(piedino BAT, passando dal fusibile F2 e dal transistor Q2). Dal piedino VOUT "
         "esce la tensione per la scheda, che passa per l'interruttore J4 e il diodo D2. Funziona anche mentre ricarica: puoi usare la "
         "scheda con il cavo attaccato.",
         "Ricarica fino a 2,1 A con la curva giusta per il litio (prima corrente costante, poi tensione costante a 4,2 V) e protegge "
         "la pila da scarica eccessiva, cortocircuiti e calore. Per alzare la tensione accende e spegne velocissimo (circa 500 mila "
-        "volte al secondo) la corrente nella bobina L1. Il tasto KEY: una pressione breve accende l'uscita, due brevi la spengono; se "
-        "la scheda consuma meno di 45 mA per 32 secondi l'uscita si spegne da sola, per questo lo XIAO «preme» KEY ogni 20 secondi. "
+        "volte al secondo) la corrente nella bobina L1. Il tasto KEY: una pressione breve accende l'uscita, una più lunga di 2 secondi la spegne (due "
+        "brevi invece comandano la torcia, che qui non c'è); se la scheda consuma meno di 45 mA per 32 secondi l'uscita si spegne da sola, per questo lo XIAO «preme» KEY ogni 20 secondi. "
         "Sotto il chip c'è una piazzola di rame con fori pieni di stagno (vias) che porta via il calore. È montato da JLCPCB.")
     d['L1'] = voce("Bobina 1 µH (il «volano» dell'alzatensione)",
         "È un filo avvolto a spirale che accumula energia per un attimo e poi la restituisce, come un volano.",
@@ -545,9 +546,28 @@ def programmatore():
         "È un interruttore comandato dalla corrente: lo XIAO lo usa per premere il tasto di accensione del chip U5, come faresti tu "
         "con il dito.",
         "Quando il piedino D5 dello XIAO va alto, Q1 collega KEY a massa: per U5 è come una pressione del tasto. Una pressione ogni 20 "
-        "secondi tiene accesa l'uscita anche quando la scheda consuma poco; due pressioni veloci (pulsante «Spegni il trainer» nella "
-        "pagina web) la spengono.",
+        "secondi tiene accesa l'uscita anche quando la scheda consuma poco; una pressione di 2 secondi e mezzo (pulsante «Spegni il "
+        "trainer» nella pagina web) la spegne.",
         "È un MOSFET canale N piccolo (SOT-23), montato da JLCPCB.")
+    d['Q2'] = voce("Transistor AO3401A: la guardia contro la pila al contrario",
+        "È una porta che si apre solo se la pila è messa nel verso giusto. Se la infili girata, la porta resta chiusa e non si rompe "
+        "niente.",
+        "Sta sul + della pila, tra il fusibile F2 e il chip U5. Con la pila nel verso giusto il transistor si accende da solo e lascia "
+        "passare la corrente in tutti e due i versi: dalla pila quando usi il trainer, verso la pila quando la ricarichi. Con la pila "
+        "girata resta spento.\n\n"
+        "Metti sempre la pila con il cavo USB-C scollegato: con il caricatore attaccato U5 dà già tensione al transistor, e la "
+        "protezione contro la pila girata non è più sicura.",
+        "È un MOSFET canale P in SOT-23 montato da JLCPCB (LCSC C15127): gate a massa, drain verso la pila, source verso U5. Acceso ha "
+        "una resistenza di circa 0,06 ohm, quindi con 1 A perde solo 0,06 volt: un diodo al suo posto ne perderebbe 0,3 e non "
+        "lascerebbe ricaricare la pila.")
+    for ref, seg, chi in (('R10', 'SCK', 'il ritmo'), ('R11', 'MOSI', 'i dati'), ('R12', 'CS1', 'la «chiamata» di U2'), ('R13', 'CS2', 'la «chiamata» di U3')):
+        d[ref] = voce("Resistenza 1 kΩ sulla linea %s" % seg,
+            "Lascia passare il segnale %s (%s) ma frena la corrente, per proteggere lo XIAO e il chip U4." % (seg, chi),
+            "Sta tra lo XIAO e l'ingresso di U4. Se colleghi solo il cavo USB dello XIAO e il trainer è spento, lo XIAO è acceso ma U4 no: "
+            "senza la resistenza la corrente entrerebbe in U4 dal piedino del segnale e proverebbe ad alimentare mezza scheda. Così ne "
+            "passano solo pochi millesimi di ampere.",
+            "Quando tutto è acceso non cambia niente: l'ingresso di U4 non assorbe corrente e il segnale arriva uguale, in ritardo di "
+            "circa 10 miliardesimi di secondo.")
     d['D2'] = voce("Diodo 1N5819 dopo l'interruttore",
         "È una valvola a senso unico: lascia passare la corrente dalla batteria alla scheda, ma non al contrario.",
         "Porta i 5 volt dell'alzatensione (dopo l'interruttore J4) sui 5 volt della scheda principale. Se un giorno monti la presa "
@@ -603,20 +623,22 @@ def programmatore():
     d['J2'] = voce("Connettore della batteria (BATT)",
         "È la presa dove si attaccano i due fili che vengono dal vano della pila nel case.",
         "Porta alla schedina il + e il − della pila 18650, che sta nel vano stampato nel fondo del case con due mollette. Il + passa "
-        "subito dal fusibile F2.",
-        "È un JST PH a 2 poli (passo 2 mm). Attenzione al verso: il filo rosso (+) va sul piedino 1. Usa una 18650 «protetta» (con la "
+        "subito dal fusibile F2 e poi dal transistor Q2, che protegge la schedina se la pila è messa al contrario.",
+        "È un JST XH a 2 poli (passo 2,5 mm), adatto a 3 A. Attenzione al verso: il filo rosso (+) va sul piedino 1, dove sulla scheda "
+        "c'è scritto +. Usa una 18650 «protetta» (con la "
         "schedina di protezione incorporata).")
     d['J3'] = voce("Connettore dell'USB-C di ricarica (USB IN)",
         "Qui arriva, con due fili, la presa USB-C fissata al centro della parete davanti del case. È da lì che si ricarica la batteria.",
         "I 5 volt del caricatore entrano dalla presa sul case, arrivano qui con un cavetto, passano dal fusibile F1 e vanno al "
         "piedino VIN di U5.",
         "La presa sul case è una schedina USB-C a 2 poli con le resistenze da 5,1 kΩ già montate, incollata su un supporto del fondo. "
-        "Connettore JST PH a 2 poli.")
+        "Connettore JST XH a 2 poli (passo 2,5 mm, 3 A): il filo rosso (+) va dove sulla scheda c'è scritto +.")
     d['J4'] = voce("Connettore dell'interruttore (ON/OFF)",
         "Qui si collega, con due fili, l'interruttore di accensione sulla parete davanti del case.",
         "L'interruttore sta tra l'uscita di U5 e il resto della scheda: spento, la scheda non riceve corrente, ma la batteria si "
         "ricarica lo stesso se colleghi il cavo.",
-        "Interruttore a bilanciere piccolo (tipo KCD11, foro 13 x 8,7 mm). Connettore JST PH a 2 poli.")
+        "Interruttore a bilanciere piccolo (tipo KCD11, foro 13 x 8,7 mm). Connettore JST PH a 2 poli (passo 2 mm), più piccolo di J2 e J3: così "
+        "non puoi scambiarli.")
     d['J5'] = voce("Piazzola per un tasto KEY esterno (non montata)",
         "È il posto per un pulsante in più, se un giorno vuoi accendere o spegnere a mano il chip della batteria.",
         "È collegata in parallelo a Q1, sulla linea KEY di U5. Normalmente non si monta niente: ci pensa lo XIAO.",
@@ -1032,10 +1054,15 @@ def reti_programmatore():
            'CS1': ("la «chiamata» di U2", "Quando è a 0, U2 ascolta; U3 ignora tutto."),
            'CS2': ("la «chiamata» di U3", "Quando è a 0, U3 ascolta; U2 ignora tutto.")}
     for k, (cosa, dett) in spi.items():
+        res = {'SCK': 'R10', 'MOSI': 'R11', 'CS1': 'R12', 'CS2': 'R13'}[k]
         d['%s_3V3' % k] = _rete("%s a 3,3 V" % k,
             "È una delle quattro linee con cui l'ESP32 «parla» agli espansori: porta %s. Qui è ancora alla tensione dell'ESP32, 3,3 volt." % cosa,
-            "Esce dallo XIAO ed entra nel traduttore U4 (74HCT125), che lo ripete a 5 volt. " + dett,
+            "Esce dallo XIAO e arriva alla resistenza %s, che sta subito prima del traduttore U4. " % res + dett,
             "Il bus si chiama SPI: è veloce (qui alcuni milioni di bit al secondo) e serve per scrivere la EEPROM in pochi secondi.")
+        d['%s_U4' % k] = _rete("%s all'ingresso di U4" % k,
+            "È lo stesso segnale %s, dopo la resistenza %s." % (k, res),
+            "Va dalla resistenza %s all'ingresso del traduttore U4 (74HCT125), che lo ripete a 5 volt. " % res + dett,
+            "La resistenza serve quando il trainer è spento e lo XIAO è acceso dal suo cavo USB: ferma la corrente che entrerebbe in U4.")
         d['%s_5V' % k] = _rete("%s a 5 V" % k,
             "È lo stesso segnale %s, «alzato» a 5 volt." % k,
             "Esce da U4 e va ai due MCP23S17. " + dett,
@@ -1085,9 +1112,13 @@ def reti_programmatore():
         "È il + della pila 18650, così come arriva dai cavetti.",
         "Va dal piedino 1 del connettore J2 al fusibile F2, che sta subito accanto.",
         "Se c'è un corto dopo F2, su questo tratto resta la tensione della pila ma la corrente viene quasi bloccata.")
+    d['VBAT_F'] = _rete("+ della pila, dopo il fusibile (VBAT_F)",
+        "È il + della pila 18650, tra il fusibile F2 e il transistor Q2.",
+        "Va da F2 a Q2, che lo lascia passare verso il chip U5 solo se la pila è messa nel verso giusto.",
+        "Con la pila girata qui ci sarebbe una tensione negativa: Q2 resta chiuso e la ferma.")
     d['VBAT'] = _rete("Batteria (VBAT)",
-        "È il + della pila 18650, dopo il fusibile F2.",
-        "Va dal fusibile F2 al piedino BAT di U5 e al partitore R6/R7 che misura la carica. La tensione va da circa 3,0 volt "
+        "È il + della pila 18650, dopo il fusibile F2 e il transistor di protezione Q2.",
+        "Va da Q2 al piedino BAT di U5 e al partitore R6/R7 che misura la carica. La tensione va da circa 3,0 volt "
         "(scarica) a 4,2 volt (carica).",
         "Usa una 18650 «protetta»: ha dentro un piccolo circuito che la stacca se si scarica troppo o va in corto.")
     d['SW_L'] = _rete("Interruttore interno di U5 (SW_L)",
@@ -1113,7 +1144,7 @@ def reti_programmatore():
     d['KEY'] = _rete("Tasto KEY di U5",
         "È il «tasto di accensione» del chip della batteria, come quello di un power bank.",
         "Portarlo a 0 per un attimo equivale a premere il tasto. Lo fa il transistor Q1, comandato dallo XIAO: una pressione ogni 20 "
-        "secondi tiene accesa l'uscita anche quando la scheda consuma poco; due pressioni veloci la spengono.",
+        "secondi tiene accesa l'uscita anche quando la scheda consuma poco; una pressione più lunga di 2 secondi la spegne.",
         "Sulla piazzola J5 (non montata) puoi aggiungere un vero pulsante che fa la stessa cosa.")
     d['KEY_CTL'] = _rete("Comando di Q1 (KEY_CTL)",
         "È la linea con cui lo XIAO «preme» il tasto KEY.",

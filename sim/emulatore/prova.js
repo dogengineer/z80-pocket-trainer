@@ -13,7 +13,8 @@
  * Prova 7: il programma di prova della diagnosi
  * Prova 8: RST nel passo-passo (solo FF si puo' eseguire, gli altri danno "Err")
  * Prova 9: assemblatore della pagina, casi delicati
- * Prova 10: prefissi DD e FD che non servono
+ * Prova 10: prefissi DD e FD che non servono, ED 70
+ * Prova 11: collegamento con la scheda: passo e cambio di modo insieme
  */
 "use strict";
 const fs = require("fs");
@@ -340,6 +341,24 @@ console.log("\nProva 10: prefissi DD e FD che non servono, come sullo Z80 vero")
   let s = new Scheda(Z80Lib), nonGestiti = 0; const log = console.log; console.log = t => { if (String(t).startsWith("Unhandled")) nonGestiti++; };
   for (const p of [0xDD, 0xFD]) for (let o = 0; o < 256; o++) if (o !== 0xCB && o !== 0xED && o !== 0xDD && o !== 0xFD) fai([p, o, 0, 0], 1);
   console.log = log; verifica(nonGestiti === 0, "nessun codice con prefisso resta senza istruzione");
+  s = fai([0x01, 0x90, 0x5A, 0xED, 0x70], 2); verifica(s.cpu.regs.b === 0x5A && s.cpu.regs.c === 0x90 && s.cpu.regs.pc === 0x8005, "ED 70 (IN F,(C)): legge la porta, cambia solo i flag e lascia C com'era");
+}
+
+// ---------------------------------------------------------------------------
+console.log("\nProva 11: un passo seguito subito da «non piu' a passi» non blocca i tasti");
+{
+  const { SchedinaSimulata } = require("./ponte.js");
+  for (const attesa of [0, 10, 60]) {
+    const v = new Scheda(Z80Lib); v.caricaEeprom(fs.readFileSync(path.join(QUI, "../firmware/monitor.bin"))); v.accendi(7);
+    const t = new SchedinaSimulata(v, 25); t.suMessaggio = () => {}; t.apri(); let ora = 0;
+    const vai = ms => { for (let i = 0; i < ms; i++) { v.esegui(0.001); t.tick(++ora); } };
+    const manda = (m, ms) => { t.manda(m); vai(ms); };
+    vai(200); manda("T05", 1500); manda("W8000 3E053D3D3DFF", 100); manda("M2", 100); manda("T10", 300);
+    for (const k of "8000") manda("T0" + k, 300);
+    manda("T14", 500); const aPassi = v.peek(0xFF56); manda("PFF", attesa); manda("M1", 3000);
+    const seq = v.peek(0xFF57); manda("T10", 0); manda("T07", 3000);
+    verifica(aPassi === 2 && v.peek(0xFF54) === 0 && ((v.peek(0xFF57) - seq) & 255) === 2, `cambio di modo ${attesa} ms dopo il passo: i due tasti dopo vengono presi`);
+  }
 }
 
 console.log(falliti ? `\n${falliti} verifiche NON riuscite` : "\nTutte le verifiche riuscite.");
