@@ -273,6 +273,9 @@ body.conci{overflow:hidden}
 .key{appearance:none;border:0;border-radius:8px;min-height:44px;font:600 18px "Red Hat Mono",monospace;color:#222;background:linear-gradient(#f2f2ee,#cfd0c8);box-shadow:0 4px 0 #6d6f66,0 5px 6px #0006;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .key.f{font-size:14px;background:linear-gradient(#ffe9a8,#e5c25c)}
 .key.down{transform:translateY(3px);box-shadow:0 1px 0 #6d6f66}
+.key.dacmd{transform:translateY(3px);background:#ffe27a;box-shadow:0 0 0 3px #fff,0 0 16px #ffe27a}
+.dalcmd{margin-top:14px;padding:10px 12px;border-radius:8px;background:#0a2c1d;min-height:92px;font-size:15px}.dalcmd p{margin:0 0 6px}.dalcmd .tasti{font:600 15px/1.9 "Red Hat Mono",monospace}
+.dalcmd kbd{font:inherit;background:#e9f5ee;color:#17201c;border-radius:5px;padding:2px 6px}.dalcmd kbd.ora{background:#ffe27a}.dalcmd [hidden]{display:none!important}@media(max-width:860px){#debug .leds{gap:10px}}.dalcmd .row{margin-top:8px;flex-wrap:wrap}.dalcmd .b{max-width:100%}
 .key:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .rst{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px;flex-wrap:wrap}
 .key.r{background:linear-gradient(#ff6b6b,#c62828);color:#fff;min-width:110px;font-size:14px}
@@ -593,8 +596,13 @@ body.conpieno{overflow:hidden}
     </div>
     <div class="keys" id="keys"></div>
     <div class="rst">
-      <span></span>
+      <span><button class="b p" id="dcDopo" hidden>Comando dopo ▶</button></span>
       <button class="key r" id="kReset" title="Esc">RESET</button>
+    </div>
+    <div class="dalcmd" id="dalCmd" hidden>
+      <p class="tasti" id="dcTasti"></p>
+      <p id="dcEsito" aria-live="polite"></p>
+      <div class="row" id="dcGuida" hidden><button class="b" id="dcTorna">Torna alla guida</button></div>
     </div>
   </div>
   <details class="card tendina" id="cLega">
@@ -1054,7 +1062,7 @@ body.conpieno{overflow:hidden}
       <p id="dbSpiega" style="margin:10px 0 0"></p>
       <div id="dbCaccia" hidden>
         <h3 style="margin:14px 0 4px">Scoprilo tu, un comando alla volta</h3>
-        <p class="hint" style="margin:0">Tocca un comando per mandarlo alla scheda, oppure scrivilo nel terminale. Poi confronta la risposta con la spiegazione.</p>
+        <p class="hint" style="margin:0">Tocca un comando per mandarlo alla scheda, oppure scrivilo nel terminale. Sul tastierino si accendono i tasti che faresti tu, e il display mostra la risposta. Poi confrontala con la spiegazione.</p>
         <ol id="dbPassi"></ol>
         <p id="dbFine"></p>
       </div>
@@ -1131,6 +1139,8 @@ body.conpieno{overflow:hidden}
     <details class="lez"><summary><span class="lnum">7</span>I comandi del terminale</summary>
       <p>Nella riga sotto il terminale puoi scrivere un comando e mandarlo alla scheda. Gli indirizzi e i byte sono in esadecimale; quanti byte leggere si scrive in decimale.</p>
       <ul id="dbElenco"></ul>
+      <p>Ogni comando si vede anche sul tastierino: si illuminano i tasti da premere per fare la stessa cosa a mano, e il display mostra quello che ha risposto la scheda. Accanto al display c'è scritto «dal comando»; dopo dieci secondi, o appena premi un tasto, torna il display della scheda. Alcuni comandi non hanno tasti equivalenti, per esempio «linee»: in quel caso trovi scritto perché.</p>
+      <p>Puoi rifare le stesse prove sulla scheda vera premendo quei tasti. Ci sono due differenze. «prova» rimette il valore che c'era prima, mentre con i tasti resta quello che hai scritto. Inoltre con i tasti la cella viene scritta a ogni cifra: se è rovinata, può sbagliare già alla prima. Se il monitor è fermo i tasti non rispondono, e restano solo i comandi.</p>
       <p>I comandi funzionano anche quando la scheda è troppo guasta per andare insieme all'emulatore, perché leggi, scrivi e prova li esegue l'ESP32. Con la freccia in su ritrovi quelli già scritti.</p>
     </details>
     <details class="lez"><summary><span class="lnum">8</span>È la RAM, è il firmware o è il mio programma?</summary>
@@ -1239,6 +1249,7 @@ const coda = [], tastiPremuti = [];
 let attivo = null, pausaFino = {t: 0, r: 0};
 const mostraTasto = (t, giu) => { const el = document.querySelector(`[data-k="${t}"]`); if (el) el.classList.toggle("down", giu); };
 const premi = (t, giu) => {
+  if (giu) fineVetrina();
   if (suSimulata()) { premiSimulata(t, giu); return; }
   if (lega.attivo || lega.occupato) { premiCollegato(t, giu); return; }
   if (giu && [attivo, ...coda].some(x => x && x.k === t && !x.su)) return;   // gia' premuto
@@ -1333,13 +1344,13 @@ function disegna() {
     $("disp").style.setProperty("--seg", `rgb(${m(0x60, 0xff)},${m(0x10, 0x2a)},${m(0x10, 0x2a)})`);
   }
   for (let i = 0; i < 6; i++) {
-    const g = suSimulata() ? lgSim.vera : s, v = g.guasto && g.guasto.cifra === i ? 0 : g.max.segmenti(i);
+    const g = suSimulata() ? lgSim.vera : s, v = g.guasto && g.guasto.cifra === i ? 0 : vetrinaAperta() ? vetrina[i] : g.max.segmenti(i);
     ORD.forEach((k, j) => $(`s${i}${k}`).setAttribute("fill", (v >> (6-j)) & 1 ? "var(--seg)" : "#150707"));
     $(`s${i}p`).setAttribute("fill", v & 0x80 ? "var(--seg)" : "#150707");
   }
   $("ledHalt").classList.toggle("on", s.haltAcceso);
   $("buio").hidden = !s.max.shutdown;
-  $("stato").textContent = suSimulata() ? "scheda simulata" : inPausa ? "in pausa" : "";
+  $("stato").textContent = vetrinaAperta() ? "dal comando" : suSimulata() ? "scheda simulata" : inPausa ? "in pausa" : "";
   // in modalità didattica si vedono i registri del programma dell'esempio, non quelli del monitor
   const fase = did.on && $("didFasi").checked && !reale() ? did.fase : null;
   const live = did.on && (reale() || !fase && utente(s.cpu.regs.pc) && !did.servizio);
@@ -1966,7 +1977,7 @@ function premiSimulata(t, giu) {
   const v = lgSim.vera; mostraTasto(t, giu);
   if (giu) v.premuti.add(t); else setTimeout(() => v.premuti.delete(t), 90);
 }
-const premiReset = () => { if (suSimulata()) lgSim.vera.reset(); else if (lega.attivo) lega.t.manda("R"); else if (!lega.occupato) s.reset(); };
+const premiReset = () => { fineVetrina(); if (suSimulata()) lgSim.vera.reset(); else if (lega.attivo) lega.t.manda("R"); else if (!lega.occupato) s.reset(); };
 // tasto dell'emulatore quando si e' collegati: parte per la scheda, e torna indietro quando lei l'ha preso
 function premiCollegato(t, giu) {
   mostraTasto(t, giu);
@@ -2073,6 +2084,7 @@ function giroCollegamento(ora, dt) {
 disegnaCollegamento();
 // --- tab Debug: il terminale scrive quello che succede tra scheda ed emulatore; la diagnosi e' in ponte.js
 function scriviDebug(tipo, testo) {
+  if (raccolta && tipo !== "cmd") raccolta.push([tipo, testo]);
   const T = $("dbTerm"), giu = T.scrollHeight - T.scrollTop - T.clientHeight < 40, d = document.createElement("div");
   d.className = tipo; d.textContent = (({titolo: "== ", ok: "✓ ", male: "✗ ", causa: "► ", cmd: "› "})[tipo] || "  ") + testo + (tipo === "titolo" ? " ==" : "");
   T.append(d); while (T.childElementCount > 600) T.firstChild.remove();
@@ -2082,6 +2094,7 @@ function disegnaDebug(classe, stato) {
   $("dbStato").className = "pillola " + classe; $("dbStato").textContent = stato;
   $("dbCerca").disabled = !lega.attivo && !lega.soloComandi || lega.esame; $("dbRam").disabled = !lega.attivo || lega.esame;
   $("dbCollega").hidden = lega.fase !== "no";
+  $("dalCmd").hidden = lega.fase === "no" || $("debug").hidden; if ($("dalCmd").hidden) $("dcDopo").hidden = true;
   const E = lega.esiti, N = PonteZ80.PARTI, h = E ? Object.keys(N).map(k => `<li class="${E[k]}">${{bene: "✓ ", male: "✗ ", corso: "… ", salto: "– "}[E[k]] || ""}${N[k]}</li>`).join("") : "";
   if ($("dbEsiti").innerHTML !== h) { $("dbEsiti").innerHTML = h; $("dbEsiti").hidden = !h; }
 }
@@ -2090,10 +2103,11 @@ const GUASTI = {
   "": {t: "", passi: [], fine: ""},
   cella: {t: "Un solo bit di una sola cella è bloccato. Il monitor non usa quella cella, quindi la scheda sembra sana.", passi: [
     ["prova 9002 3C", "Scritto 3C, riletto 3D: sbagliato il bit 0.", "3C in binario finisce con 0, quello che torna finisce con 1."],
-    ["prova 9002 C3", "Questa volta è giusto!", "C3 finisce già con 1, e il bit è bloccato proprio a 1: qui il guasto non si vede. Per questo una cella si prova sempre con un valore e con il suo opposto."],
+    ["prova 9002 55", "Questa volta è giusto!", "55 in binario finisce già con 1, e il bit è bloccato proprio a 1: qui il guasto non si vede. Per questo una cella si prova sempre con più valori: ogni bit deve riuscire a stare sia a 0 sia a 1."],
     ["prova 9003 3C", "Giusto.", "La cella accanto funziona. Se fosse staccata la linea D0 sbaglierebbero tutte: qui sbaglia una cella sola."],
     ["scrivi 9002 3C", "Ora il valore resta scritto davvero.", "Prima «prova» rimetteva a posto il valore vecchio."],
     ["confronta 9000 4", "Nella cella 9002 l'emulatore ha 3C, la scheda ha 3D.", "È quello che si vede quando un programma vero passa di lì."]],
+    vera: "Si può fare anche solo con i tasti: ADDR, l'indirizzo, DATA, 3C, e guardi se il display mostra ancora 3C. Poi lo stesso con 55. Non sapendo quale cella è rotta, premi prima «Diagnosi»: te lo dice lei, e tu usi quell'indirizzo.",
     fine: "Una cella sola con un bit bloccato: è difettoso il chip della RAM (U3). Si cambia quello."},
   dato: {t: "La linea D3 non arriva alla RAM: lo Z80 legge sempre 1 al posto del bit 3. Anche lo stack è in RAM, quindi il monitor si perde subito.", passi: [
     ["reset", "Il monitor non parte.", "Lo Z80 lavora, ma quando torna da un sottoprogramma legge dallo stack un indirizzo sbagliato."],
@@ -2102,6 +2116,7 @@ const GUASTI = {
     ["prova 9000 FF", "Giusto.", "In FF il bit 3 è già 1, quindi l'errore si nasconde."],
     ["leggi 0000 8", "F3 C3 BE 00 e così via.", "La EEPROM usa le stesse linee dei dati e si legge bene: la linea D3 è buona fino a lì."],
     ["confronta eeprom", "Tutti uguali.", "Il firmware è a posto."]],
+    vera: "Con questo guasto i tasti non rispondono e il display non cambia, perché il monitor è fermo. Collega la scheda e usa i comandi: li esegue l'ESP32, senza il monitor. Se sbaglia sempre un altro bit, la linea è quella con lo stesso numero.",
     fine: "Il bit 3 sbaglia in tutta la RAM ma non nella EEPROM: la linea D3 si interrompe vicino alla RAM. Si controlla il piedino 15 di U3."},
   indirizzo: {t: "Due celle che cambiano solo per A4 diventano la stessa cella: chi scrive in una rovina l'altra.", passi: [
     ["prova 9000 55", "Giusto.", "Una cella da sola funziona sempre: un guasto così non si vede provando un indirizzo alla volta."],
@@ -2109,6 +2124,7 @@ const GUASTI = {
     ["linee", "Non funziona A4.", "9000 e 9010 sono distanti 10 in esadecimale, cioè 16: è proprio il peso della linea A4."],
     ["leggi 0010 8", "Risponde come sempre.", "Nella EEPROM l'indirizzo arriva giusto."],
     ["confronta eeprom", "Tutti uguali.", "La linea A4 arriva alla EEPROM ma non alla RAM."]],
+    vera: "Con i tasti scrivi 00 in 9000, poi 10 in 9010, e torna a 9000: se leggi 10 invece di 00, le due celle sono la stessa. Se la linea è un'altra può anche fermarsi il monitor: allora usa «linee» dal Debug.",
     fine: "Celle che si sovrascrivono a distanza fissa: una linea degli indirizzi. Distanza 10h, quindi A4: si controlla il piedino 6 di U3."},
   ram: {t: "Il chip U3 non risponde, per esempio perché manca /RAMCS o è infilato male.", passi: [
     ["prova 9000 55", "Scritto 55, riletto FF.", "Nessuno risponde, e le linee dei dati restano a 1."],
@@ -2116,11 +2132,13 @@ const GUASTI = {
     ["leggi 8000 16", "Sedici FF.", "Una RAM appena accesa contiene valori a caso, non tutti uguali."],
     ["linee", "Nessuna linea risponde.", "Se tutte le linee sembrano rotte insieme, il problema è un altro: il chip non è attivo."],
     ["confronta eeprom", "Tutti uguali.", "Bus, linee dei dati e EEPROM lavorano: resta solo U3."]],
+    vera: "Con questo guasto i tasti non rispondono e il display non cambia: senza RAM il monitor non può lavorare. Usa gli stessi comandi dal Debug.",
     fine: "Sempre FF, dappertutto: la RAM non è attiva. Si guarda il verso di U3 nello zoccolo, i 5 V (piedino 28) e /RAMCS (piedino 20)."},
   lenta: {t: "Una cella che funziona se la usi con calma e sbaglia quando lo Z80 la rilegge subito, a 4 MHz.", passi: [
     ["prova 9100 55", "Giusto.", "Qui scrive e legge l'ESP32, che è molto più lento dello Z80."],
     ["prova 9100 AA", "Giusto anche questo.", "Con le prove lente la cella è perfetta: il guasto non si vede."],
     ["prova z80", "A 4 MHz una cella sbaglia: 9100.", "Questa volta il comando manda un programma e lo fa eseguire allo Z80 vero, alla sua velocità."]],
+    vera: "Con i tasti non lo trovi: tra quando scrivi e quando guardi passa troppo tempo, e la cella risponde bene. Serve «prova z80» dal Debug.",
     fine: "Bene con calma, male in velocità: la SRAM è lenta o sta cedendo, oppure i 5 V vicino a U3 non sono puliti."},
   byte: {t: "Nel monitor è cambiato un solo bit. La scheda parte e i tasti rispondono, ma il disegno della cifra 5 è sbagliato.", passi: [
     ["reset", "Il monitor parte.", "Un firmware con un errore piccolo può sembrare sano."],
@@ -2128,33 +2146,39 @@ const GUASTI = {
     ["prova 9000 55", "Giusto.", "La RAM va bene: lo sbaglio è altrove."],
     ["confronta eeprom", "Un byte diverso, in {B}: 5B nell'emulatore, 5F sulla scheda.", "Ti dice anche la riga del monitor: «font», la tabella con il disegno delle cifre."],
     ["leggi {B}", "5F, in binario 01011111.", "5B sarebbe 01011011: è cambiato un bit, quello che accende un segmento in più."]],
+    vera: "Si vede già con i tasti: premi le cifre da 0 a F una alla volta e controlla che il disegno sia giusto. Per sapere quale byte è sbagliato serve «confronta eeprom» dal Debug.",
     fine: "La RAM è sana e la EEPROM ha un byte sbagliato: è il firmware. Si riscrive con «Invia alla scheda»."},
   meta: {t: "La scrittura della EEPROM si è fermata prima della fine, per esempio perché è mancata la corrente.", passi: [
     ["reset", "Il monitor non parte.", "Lo Z80 comincia bene, poi arriva dove il programma non c'è più."],
     ["leggi 0000 16", "F3 C3 BE 00… sono istruzioni vere.", "L'inizio c'è."],
     ["leggi {P} 16", "Fino a un certo punto numeri diversi, poi solo FF.", "FF è il valore di una cella di EEPROM mai scritta. Da lì in poi non è arrivato niente."],
     ["prova 9000 55", "Giusto.", "La RAM non c'entra."]],
+    vera: "Con questo guasto i tasti non rispondono e il display non cambia. Usa gli stessi comandi dal Debug. Se la scrittura si è fermata in un altro punto cambia l'indirizzo: lo trova «confronta eeprom».",
     fine: "L'inizio è giusto e il resto è FF: scrittura interrotta. Si riscrive il firmware, con la batteria carica."},
   vuota: {t: "Una EEPROM nuova, mai scritta.", passi: [
     ["leggi 0000 16", "Sedici FF.", "All'accensione lo Z80 parte sempre da 0000, e lì non trova un programma."],
     ["leggi 0400 16", "Ancora FF.", "Non è un pezzo mancante: è vuota ovunque."],
     ["prova 9000 55", "Giusto.", "Bus e linee dei dati lavorano, quindi gli FF arrivano davvero dalla EEPROM."],
     ["reset", "Il monitor non parte.", "FF per lo Z80 è l'istruzione RST 38: salta a 0038, trova un altro FF e ricomincia, all'infinito."]],
+    vera: "Con questo guasto i tasti non rispondono e il display non cambia. Usa gli stessi comandi dal Debug: leggono la EEPROM anche se il monitor non c'è.",
     fine: "Tutta FF: va scritto il firmware. Se dopo la scrittura è ancora FF, è il chip U2 che non risponde."},
   altro: {t: "Nella EEPROM c'è il firmware di collaudo invece del monitor. La scheda funziona, ma parla un'altra lingua.", passi: [
     ["leggi 0000 16", "Numeri diversi da FF: un programma c'è.", "Non basta però per dire che è quello giusto."],
     ["confronta eeprom", "Quasi tutti i byte sono diversi.", "Un guasto cambia pochi byte o sempre lo stesso bit. Se cambia tutto, è un altro programma."],
     ["tasto NEXT", "Il monitor non sta lavorando.", "Il collaudo non conosce i comandi dell'emulatore."],
     ["prova 9000 55", "Giusto.", "L'hardware sta bene."]],
+    vera: "Qui i tasti fanno quello che dice l'altro programma, non il monitor: non puoi usarli per leggere la memoria. Usa gli stessi comandi dal Debug.",
     fine: "Nessun guasto: è solo il firmware sbagliato. Si carica il monitor con «Invia alla scheda»."},
   cifra: {t: "La terza cifra del display non si accende. Lo Z80 non può accorgersene: il display non gli risponde mai.", passi: [
     ["tasto 8", "La scheda lo prende.", "Monitor e tasti lavorano."],
     ["leggi FF00 6", "Sei valori, uno per cifra: anche il terzo c'è.", "Qui il monitor tiene i segmenti che ha mandato al display. Per lo Z80 la terza cifra è accesa."],
     ["prova display", "Guarda il display qui sopra e rispondi alle domande.", "Solo i tuoi occhi possono dire che cosa si accende davvero. Rispondi «No» e poi «Una cifra intera è spenta»."]],
+    vera: "Con i tasti scrivi un indirizzo pieno di 8, cioè ADDR 8888: la cifra rotta resta buia. «prova display» dal Debug le accende tutte insieme.",
     fine: "Il dato è giusto ma la cifra è buia: il guasto sta tra il MAX7219 (U8) e quel display, cioè la linea DIG o una saldatura."},
   tasto: {t: "Il tasto 7 della scheda non fa contatto.", passi: [
     ["tasto 7", "La scheda lo prende.", "Questo 7 arriva dall'emulatore, senza passare dal tasto vero: il monitor sa che cosa farne."],
     ["prova tastiera", "Premi i tasti qui sopra: il 7 non diventa verde. Poi scegli «Gli altri non rispondono».", "Gli altri tasti della stessa riga e della stessa colonna funzionano, quindi le linee sono buone."]],
+    vera: "Premi ADDR e poi il tasto sulla scheda: se la cifra non compare, prova «tasto 7» dal Debug. Se così compare, il monitor è a posto e il problema è il tasto.",
     fine: "Funziona dall'emulatore ma non dal tasto: è il tasto, o una sua saldatura."}};
 const posFont = e => { const f = [0x7E, 0x30, 0x6D, 0x79, 0x33], i = e.findIndex((_, k) => f.every((v, j) => e[k + j] === v)); return i < 0 ? lega.lungo() >> 1 : i + 5; };
 const posMeta = () => (lega.lungo() >> 1) & ~63;
@@ -2162,13 +2186,106 @@ function mostraCaccia(g) {
   const G = GUASTI[g], x = v => v.replace(/\{B\}/g, hx(posFont(s.eeprom), 4)).replace(/\{P\}/g, hx(posMeta() - 8, 4));
   $("dbSpiega").textContent = G.t; $("dbCaccia").hidden = !G.passi.length;
   $("dbPassi").innerHTML = G.passi.map(([c, v, w]) => `<li><button class="cmdb" data-cmd="${x(c)}">› ${x(c)}</button><p>${x(v)}</p><p class="hint">${x(w)}</p></li>`).join("");
-  $("dbFine").innerHTML = `<b>Conclusione.</b> ${G.fine}`;
+  $("dbFine").innerHTML = `<b>Conclusione.</b> ${G.fine}` + (G.vera ? `<br><br><b>Sulla scheda vera.</b> ${G.vera}` : "");
 }
 $("dbPassi").addEventListener("click", async e => {
   const b = e.target.closest("[data-cmd]"); if (!b) return; b.classList.add("fatto");
-  if (telefono()) $("dbTerm").scrollIntoView({behavior: "smooth", block: "center"});
-  await lega.comando(b.dataset.cmd);
+  if (lega.esame || lega.inComando) { lega.comando(b.dataset.cmd); return; }
+  const P = document.querySelector(".pcb"), r = P.getBoundingClientRect();
+  if (r.top < 0 || r.bottom > innerHeight) P.scrollIntoView({behavior: "smooth", block: "start"});
+  await comanda(b.dataset.cmd, b);
 });
+// --- i comandi si vedono anche sul tastierino: si accendono i tasti che farebbero la stessa cosa e il display mostra
+// la risposta della scheda. E' una dimostrazione: i tasti non vengono premuti davvero (tranne «tasto», «esegui» e «reset»)
+const GLIFI = [0x7E, 0x30, 0x6D, 0x79, 0x33, 0x5B, 0x5F, 0x70, 0x7F, 0x7B, 0x77, 0x1F, 0x4E, 0x3D, 0x4F, 0x47];
+var vetrina = null, vetrinaTurno = 0, vetrinaTimer = 0, dcPasso = null, raccolta = null;
+function vetrinaAperta() { return !!vetrina && !$("debug").hidden; }
+function fineVetrina() {
+  vetrinaTurno++; clearTimeout(vetrinaTimer); vetrina = null;
+  for (const x of document.querySelectorAll(".key.dacmd")) x.classList.remove("dacmd");
+  for (const x of $("dcTasti").querySelectorAll(".ora")) x.classList.remove("ora");
+}
+function spiegaVetrina() {
+  $("dcTasti").textContent = "I comandi si vedono anche qui"; $("dcGuida").hidden = $("dcDopo").hidden = true; dcPasso = null;
+  $("dcEsito").textContent = "Si accendono i tasti che faresti tu, e il display mostra la risposta della scheda.";
+}
+// le cifre come le disegna il monitor della scheda simulata: se la sua tabella e' rovinata, si vede
+function glifo(n) {
+  const e = lgSim && lega.st && lega.st.firma ? lgSim.vera.eeprom : null, i = e ? posFont(s.eeprom) - 5 : 0;
+  return e && GLIFI.slice(0, 5).every((v, k) => e[i + k] === v) ? e[i + n] : GLIFI[n];
+}
+const PERCHE_NO = {linee: "Con i tasti servirebbero decine di prove: qui le fa tutte l'ESP32.", confronta: "Con i tasti dovresti leggere una cella alla volta: qui lo fa l'ESP32.", registri: "Con i tasti i registri si vedono dopo un passo con RUN, scorrendo con NEXT.",
+  "prova z80": "Nessun tasto: alla scheda arriva un programma, e lo esegue lo Z80."};
+async function comanda(riga, bottone = null) {
+  if (lega.esame || lega.inComando || lega.fase === "no" || lega.fase === "preparo") { lega.comando(riga); return; }
+  fineVetrina(); const turno = vetrinaTurno, p = riga.trim().toLowerCase().split(/\s+/), c = p[0];
+  const passi = [...$("dbPassi").querySelectorAll("[data-cmd]")], dopo = bottone && passi[passi.indexOf(bottone) + 1];
+  dcPasso = bottone; $("dcGuida").hidden = !bottone; $("dcDopo").hidden = !dopo; if (dopo) $("dcDopo").title = dopo.dataset.cmd;
+  $("dcTasti").textContent = "› " + riga.trim(); $("dcEsito").textContent = "…";
+  const pausa = ms => new Promise(si => setTimeout(si, ms)), vivo = () => turno === vetrinaTurno;
+  const batti = async (el, k, ms = 230) => {
+    if (!vivo()) return;
+    const t = k === "RESET" ? $("kReset") : document.querySelector(`#keys [data-k="${k}"]`);
+    t.classList.add("dacmd"); el.classList.add("ora"); await pausa(ms);
+    if (!vivo()) return; t.classList.remove("dacmd"); el.classList.remove("ora"); await pausa(80);
+  };
+  const scriviTasti = l => { $("dcTasti").innerHTML = l.map(k => `<kbd>${k}</kbd>`).join(" "); return [...$("dcTasti").children]; };
+  // «tasto», «esegui» e «reset» premono davvero: il display e' quello della scheda
+  const indirizzo = /^[0-9a-f]{1,4}h?$/.test(p[1] || "") ? hx(parseInt(p[1], 16), 4) : null;
+  const veri = c === "reset" ? ["RESET"] : c === "tasto" && CODICI.includes((p[1] || "").toUpperCase()) ? [p[1].toUpperCase()] : c === "esegui" && indirizzo ? ["ADDR", ...indirizzo, "RUN"] : null;
+  raccolta = []; const lavoro = lega.comando(riga), mie = raccolta;
+  if (veri) { const E = scriviTasti(veri); for (let i = 0; i < veri.length; i++) await batti(E[i], veri[i], c === "esegui" ? 160 : 450); }
+  await lavoro; if (raccolta === mie) raccolta = null;
+  if (!vivo()) return;
+  const R = t => mie.find(x => x[0] === t), esito = ((c === "tasto" || c === "esegui") && mie.find(x => /l.ha pres[oa]|Il monitor della scheda/.test(x[1])) || R("causa") || R("male") || R("ok") || R("info") || ["", ""])[1].replace(/\s+/g, " "), fermo = !(lega.st && lega.st.firma);
+  let C = lega.celle, nota = "";
+  if (C && C.a >= 0xFE00) { C = null; nota = "Con i tasti vedresti altri numeri: sono celle del monitor, e le cambia lui mentre scrive sul display."; }
+  const dici = x => { $("dcEsito").textContent = x; };
+  if (veri || !C) { dici([nota || !veri && (PERCHE_NO[p.slice(0, 2).join(" ")] || PERCHE_NO[c]), esito].filter(Boolean).join(" ")); return; }
+  if (fermo) {                    // i tasti veri non risponderebbero: si vede solo la risposta
+    dici(esito + " · Il monitor non sta lavorando: con i tasti della scheda questa prova non si può fare, la risposta arriva solo dal comando.");
+    for (let i = 0; i < Math.min(C.letti.length, 16); i++) { if (i) await pausa(400); if (!vivo()) return; vetrina = [...hx(C.a + i, 4) + hx(C.letti[i])].map(x => glifo(parseInt(x, 16))); }
+    vetrinaTimer = setTimeout(() => { if (vivo()) vetrina = null; }, 10000); return;
+  }
+  // «fila» con i tasti: bastano due celle, quella che ha perso il suo valore e quella che gliel'ha cambiato
+  if (p[2] === "fila") {
+    const i = Math.max(0, C.letti.findIndex((v, k) => v !== k)), j = C.letti[i] !== i && C.letti[i] < 32 ? C.letti[i] : 16;
+    const coppie = [[C.a + i, i], [C.a + j, j]], L = coppie.map(([a, b]) => ["ADDR", ...hx(a, 4), "DATA", ...hx(b)]).concat([["ADDR", ...hx(C.a + i, 4)]]), E = scriviTasti(L.flat());
+    let n = 0;
+    for (const g of L) for (let k = 0; k < g.length; k++) {
+      const A = g.slice(1, Math.min(k + 1, 5)).join("").padStart(4), D = g.slice(6, k + 1).join("").padStart(2);
+      if (!vivo()) return; vetrina = [...A + D].map((x, m) => (x === " " ? 0 : glifo(parseInt(x, 16))) | (m === (k < 5 ? 3 : 5) ? 0x80 : 0)); await batti(E[n], g[k], 180); n++;
+    }
+    if (!vivo()) return; vetrina = [...hx(C.a + i, 4) + hx(C.letti[i])].map((x, m) => glifo(parseInt(x, 16)) | (m === 3 ? 0x80 : 0));
+    dici(`Con i tasti bastano due celle: scrivi ${hx(i)} in ${hx(C.a + i, 4)}, ${hx(j)} in ${hx(C.a + j, 4)} e torna alla prima. Ci trovi ${hx(C.letti[i])}${C.letti[i] === i ? ": è rimasto il suo valore." : ": il secondo valore ha coperto il primo."}`);
+    vetrinaTimer = setTimeout(() => { if (vivo()) vetrina = null; }, 10000); return;
+  }
+  // celle lette o scritte: ADDR, indirizzo, DATA, byte; NEXT passa alla cella dopo
+  const cifre = (x, n) => [...hx(x, n)], S = C.scritti ? [...C.scritti] : [], N = Math.min(C.letti.length, S.length > 1 ? 8 : 16), scritte = S.slice(0, N);
+  const lista = ["ADDR", ...cifre(C.a, 4)]; scritte.forEach((b, i) => lista.push(i ? "NEXT" : "DATA", ...cifre(b, 2)));
+  if (S.length > 1) lista.push("ADDR", ...cifre(C.a, 4));
+  for (let i = 1; i < N; i++) lista.push("NEXT");
+  const E = scriviTasti(lista); let q = 0;
+  const mostra = (testo, punto) => { vetrina = [...testo].map((x, i) => (x === " " ? 0 : glifo(parseInt(x, 16))) | (i === punto ? 0x80 : 0)); };
+  const batto = async ms => { await batti(E[q], lista[q], ms); q++; };
+  const vai = async () => { mostra("      ", 3); await batto(); let t = ""; for (const x of hx(C.a, 4)) { if (!vivo()) return; t += x; mostra(t.padStart(4) + "  ", 3); await batto(); } };
+  await vai();
+  const veloce = lista.length > 14 ? 110 : 230;
+  for (let i = 0; i < scritte.length; i++) {
+    const A = hx(C.a + i, 4), B = hx(scritte[i]);
+    if (!vivo()) return; mostra(A + "  ", 5); await batto(veloce);
+    if (!vivo()) return; mostra(A + " " + B[0], 5); await batto(veloce);
+    if (!vivo()) return; mostra(A + B, 5); await batto(veloce);
+  }
+  if (S.length > 1) await vai(); else if (S.length) await pausa(400);
+  for (let i = 0; i < N; i++) { if (!vivo()) return; if (i) { await batto(300); if (!vivo()) return; } mostra(hx(C.a + i, 4) + hx(C.letti[i]), S.length === 1 ? 5 : 3); await pausa(N > 1 ? 350 : 0); }
+  if (!vivo()) return;
+  dici(esito);
+  vetrinaTimer = setTimeout(() => { if (vivo()) vetrina = null; }, 10000);        // poi torna il display della scheda
+}
+spiegaVetrina();
+$("dcTorna").addEventListener("click", () => { if (dcPasso) dcPasso.closest("li").scrollIntoView({behavior: "smooth", block: "center"}); });
+$("dcDopo").addEventListener("click", () => { const l = [...$("dbPassi").querySelectorAll("[data-cmd]")], b = l[l.indexOf(dcPasso) + 1]; if (b) b.click(); });
 // domande delle prove guidate: una alla volta, sopra il terminale
 let rispondi = null;
 function fammiDomanda({titolo, testo, scelte, tasti}) {
@@ -2189,7 +2306,7 @@ $("dbProva").addEventListener("pointerdown", e => {
 const storiaCmd = []; let posCmd = 0;
 $("dbForm").addEventListener("submit", e => {
   e.preventDefault(); const v = $("dbCmd").value.trim(); if (!v) return; $("dbCmd").value = ""; storiaCmd.push(v); posCmd = storiaCmd.length;
-  if (v.toLowerCase() === "pulisci") $("dbTerm").textContent = ""; else lega.comando(v);
+  if (v.toLowerCase() === "pulisci") $("dbTerm").textContent = ""; else comanda(v);
 });
 $("dbCmd").addEventListener("keydown", e => {       // freccia su e giu': comandi gia' scritti
   if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return; e.preventDefault();
@@ -2207,7 +2324,7 @@ function rompi(vera, g) {
   else if (g === "altro") vera.caricaEeprom(FIRMWARE_COLLAUDO);
 }
 $("dbGuasto").addEventListener("change", () => {
-  const g = $("dbGuasto").value; mostraCaccia(g);
+  const g = $("dbGuasto").value; mostraCaccia(g); fineVetrina(); spiegaVetrina();
   if (lega.fase !== "no" && !lgSim) { $("dbSpiega").textContent = "Adesso è collegata la scheda vera: scollegala per usare i guasti finti."; $("dbCaccia").hidden = true; $("dbGuasto").value = ""; return; }
   if (lega.fase !== "no") lega.stacca();
   scriviDebug("titolo", "Scheda simulata: " + $("dbGuasto").selectedOptions[0].textContent); $("lgSimula").click();

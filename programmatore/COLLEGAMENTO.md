@@ -43,6 +43,8 @@ finestra. Nel tab c'è anche una guida passo passo.
   memorie le legge l'ESP32 anche quando il monitor non parte. Con la scheda vera la ricerca della causa parte da sola.
 - **La riga dei comandi** sotto il terminale: `leggi`, `scrivi`, `prova`, `confronta`, `linee`, `tasto`, `esegui`,
   `registri`, `reset`, `prova z80`, `prova display`, `prova tastiera`, `diagnosi`, `collega`. «aiuto» li spiega.
+- **I comandi si vedono anche sul tastierino**: si illuminano i tasti equivalenti (per esempio ADDR 9002 DATA 3C) e il
+  display mostra la risposta della scheda. È una dimostrazione: solo `tasto`, `esegui` e `reset` premono davvero.
 - **«Confronta la RAM»** rilegge le 32256 celle e le confronta con quelle dell'emulatore, senza scrivere.
 - **«Guasto da simulare»** mette un difetto in una scheda simulata (RAM, firmware, display o tastiera) e propone, passo
   per passo, i comandi per scoprirlo.

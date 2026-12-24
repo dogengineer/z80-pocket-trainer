@@ -661,22 +661,23 @@
       const byte = l => l.length && l.every(v => /^[0-9a-f]{1,2}h?$/i.test(v)) ? Uint8Array.from(l, v => parseInt(v, 16)) : null;
       const righe = (a, b, cosa = "") => { for (let i = 0; i < b.length; i += 8) this.nota("info", `${h4(a + i)}: ${Array.from(b.slice(i, i + 8), h2).join(" ")}${b.length === 1 ? `  (in binario ${bin8(b[0])})` : ""}${cosa}`); };
       const ram = (a, n) => { if (a === null || a < RAM || a + n > FINE_RAM) { this.nota("male", "Serve un indirizzo tra 8000 e FDFF: più su lavora il monitor, più giù c'è la EEPROM."); return false; } return true; };
-      this.inComando = true;
+      this.inComando = true; this.celle = null;      // celle: quello che il comando ha scritto e riletto, per il tastierino
       try {
         if (c === "leggi") {
           const a = ind(p[1]), n = p[2] === undefined ? 1 : Number(p[2]);
           if (a === null || !(n >= 1 && n <= 256) || a + n > 0x10000) this.nota("male", "Scrivi per esempio: leggi 9000 16 (l'indirizzo è esadecimale, il numero di byte decimale, fino a 256).");
-          else righe(a, await this.leggi(a, n));
+          else { const v = await this.leggi(a, n); this.celle = {a, letti: v}; righe(a, v); }
         } else if (c === "scrivi") {
           const a = ind(p[1]), b = byte(p.slice(2));
           if (!b) this.nota("male", "Scrivi per esempio: scrivi 9000 3C 42");
-          else if (ram(a, b.length)) { await this.scrivi(a, b); if (this.attivo) b.forEach((v, i) => this.metti(a + i, v)); this.nota("info", `Scritto da ${h4(a)}: ${Array.from(b, h2).join(" ")}`); }
+          else if (ram(a, b.length)) { await this.scrivi(a, b); if (this.attivo) b.forEach((v, i) => this.metti(a + i, v)); this.nota("info", `Scritto da ${h4(a)}: ${Array.from(b, h2).join(" ")}`); this.celle = {a, scritti: b, letti: await this.leggi(a, b.length)}; }
         } else if (c === "prova" && ["z80", "display", "tastiera"].includes(x)) await this.provaSola(x === "z80" ? "veloce" : x);
         else if (c === "prova") {
           const a = ind(p[1]), b = p[2] === "fila" ? Uint8Array.from({length: 32}, (_, i) => i) : byte(p.slice(2));
           if (!b) this.nota("male", "Scrivi per esempio: prova 9000 55 oppure prova 9000 fila");
           else if (ram(a, b.length)) {
             const v = await this.chiedi(`C${h4(a)} ${esa(b)}`, "C" + h4(a)), e = b.reduce((k, y, i) => k | (y ^ v[i]), 0);
+            this.celle = {a, scritti: b, letti: v};
             if (b.length === 1) this.nota(e ? "male" : "ok", `${h4(a)}: scritto ${h2(b[0])} (${bin8(b[0])}), riletto ${h2(v[0])} (${bin8(v[0])})${e ? ` · sbagliato il bit ${bitDi(e).join(", ")}` : " · giusto"}`);
             else { for (let i = 0; i < b.length; i += 8) { const s = b.slice(i, i + 8), l = v.slice(i, i + 8), ok = s.every((y, q) => y === l[q]); this.nota(ok ? "ok" : "male", `${h4(a + i)}: scritto ${Array.from(s, h2).join(" ")}\n        riletto ${Array.from(l, h2).join(" ")}`); } }
           }
@@ -685,6 +686,8 @@
           if (a === null || !(n >= 1 && n <= 4096 || tutto) || a + n > 0x10000) this.nota("male", "Scrivi per esempio: confronta 9000 16 oppure confronta eeprom");
           else {
             const v = await this.leggi(a, n), d = []; v.forEach((y, i) => { const e = a + i & 0x8000 ? this.v(a + i) : this.s.eeprom[a + i]; if (e !== y) d.push([a + i, e, y]); });
+            if (d.length && d[0][0] - a > 15) this.celle = {a: d[0][0], letti: [d[0][2]]};
+            else if (d.length || !tutto) this.celle = {a, letti: v.slice(0, d.length ? d[0][0] - a + 1 : 16)};
             for (const [q, e, y] of d.slice(0, 8)) { const w = q < RAM && this.o.dove && this.o.dove(q); this.nota("male", `${h4(q)}: emulatore ${h2(e)}, scheda ${h2(y)}${w ? ` (${w})` : ""}`); }
             this.nota(d.length ? "male" : "ok", d.length ? `${d.length} byte ${d.length === 1 ? "diverso" : "diversi"} su ${n}.` : `${n} byte, tutti uguali.`);
           }
