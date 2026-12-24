@@ -115,7 +115,7 @@ nella foto con la tabella dei valori che ci siano 33, 5,1k e 62k. Alternativa pi
 | J2 | 1 | Pin header 1 x 8, passo 2,54 mm | Generico | [Amazon strip da 40 pin](https://www.amazon.it/dp/B01MQ5HJYQ) (si taglia un pezzo da 8) | 6-8 EUR |
 | F1 (facoltativo, **non montato** come J1) | 1 | Fusibile PTC 500 mA, radiale, passo 5,1 mm | Bourns MF-RHT050-0 | [Farnell 2671596](https://it.farnell.com/bourns/mf-rht050-0/x/dp/2671596) (confezione minima 5 pz) | 3,95 EUR per 5 |
 
-Pulsanti: i kit "10 altezze x 20 pezzi" non bastano (servono 21 pulsanti uguali), meglio una busta da 100 della stessa altezza. Il case è disegnato per pulsanti alti 6 mm; se ne monti di un'altra altezza (quelli del montaggio JLCPCB sono da 5 mm, i B3F-1000 da 4,3 mm) scrivila in `altezza_pulsante` dentro `case/case.scad` prima di stampare i tasti.
+Pulsanti: i kit "10 altezze x 20 pezzi" non bastano (servono 21 pulsanti uguali), meglio una busta da 100 della stessa altezza. Il case è disegnato per pulsanti alti 6 mm; se ne monti di un'altra altezza (per esempio i B3F-1000, da 4,3 mm) scrivila in `altezza_pulsante` dentro `case/case.scad` prima di stampare i tasti.
 
 ## Zoccoli
 
@@ -215,10 +215,21 @@ SN74HCU04N,1
 110-43-316-41-001000,1
 110-43-314-41-001000,2
 PPTC051LFBN-RC,12
+10129381-940002BLF,1
+113991054,1
+MCP23S17-E/SP,2
+SN74HCT125N,1
+CES-120-01-L-D,1
+4605X-101-103LF,1
+UMA1C100MDD,1
+UMA0J470MDD,1
+S2B-PH-K-S,3
 ```
 
 Contenuto: 6 display SC39-11EWA (dei SURKWA Mouser ne aveva solo 2 a magazzino), MAX7219, 2 EEPROM (la seconda è il ricambio e porta il totale sopra i 75 EUR della spedizione gratuita), SRAM, i cinque integrati 74HCT/HCU, zoccoli Mill-Max per gli integrati e le 12 strip femmina che fanno da zoccolo ai display.
-Totale circa 75-80 EUR IVA esclusa, circa 90-95 EUR con IVA. Prima di pagare controlla nel carrello che ogni riga sia "disponibile" e che i codici siano stati riconosciuti.
+Le ultime nove righe sono i pezzi della schedina programmatore: il pettine J3 da saldare sulla scheda principale, lo XIAO ESP32-C3, i due MCP23S17, il 74HCT125, la presa bassa 2 x 20, la rete di resistenze, i due elettrolitici bassi e i tre connettori JST. Se non monti la schedina, toglile.
+I contatti della pila (Keystone 209 e 5204) non sono nel file: mettili solo se non usi quelli di un portapile.
+Totale circa 100-110 EUR IVA esclusa, circa 120-135 EUR con IVA (di cui circa 25-30 EUR per la schedina). Prima di pagare controlla nel carrello che ogni riga sia "disponibile" e che i codici siano stati riconosciuti.
 
 ## Riepilogo carrello Farnell Italia (alternativa al carrello A)
 

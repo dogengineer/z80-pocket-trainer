@@ -66,6 +66,6 @@ Restano su Mouser i 6 display SC39-11EWA, il MAX7219, le EEPROM, la SRAM e i cin
 
 - Gli zoccoli LCSC sono a lamella (economici), non a tulipano come i Mill-Max. Vanno bene; per la EEPROM, che estrarrai spesso, puoi sempre aggiungere sopra uno zoccolo a tulipano o a leva (ZIF).
 - Se un giorno vuoi usare la scheda principale da sola, salda a mano J1 (GCT USB4085-GF-A), F1 (Bourns MF-RHT050, 500 mA) e R12/R13 (5,1 kΩ): sono nella lista acquisti come facoltativi.
-- I pulsanti sono 6 x 6 mm alti 5 mm. Il case nella repo è disegnato per pulsanti alti **6 mm**: con quelli da 5 mm i tasti sporgono appena 0,2 mm. Prima di stampare i tasti scrivi `altezza_pulsante = 5` in `case/case.scad` e rigenera `tasti_cifre` e `tasti_comandi`, oppure nella tabella del punto 6 cerca "6x6x6" e scegli pulsanti da 6 mm.
+- I pulsanti sono 6 x 6 mm alti **6 mm** (XUNPU TS-1002-06026, C455093), come li vuole il case. Se sono esauriti cerca "6x6x6" e prendine altri a 4 piedini passanti (THT, non SMD). Quelli alti 5 mm (C110153) vanno bene solo se prima di stampare i tasti scrivi `altezza_pulsante = 5` in `case/case.scad`: altrimenti sporgono appena 0,2 mm.
 - Il quarzo Y1 lo monta JLC (HC-49S 4 MHz). Quello del kit ti resta come ricambio.
 - Le scorte LCSC cambiano ogni giorno: i codici sono stati controllati il 13/12/2026, ma il sito al punto 6 mostra la situazione vera.

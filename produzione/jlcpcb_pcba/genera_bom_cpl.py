@@ -36,7 +36,7 @@ metti(['R11'], '62k 1% 1/4W', 'C58632')
 # R12, R13 (5,1k sui piedini CC della USB-C) non montate: servono solo con J1.
 metti(['R14', 'R15', 'R17'], '1k 1% 1/4W', 'C57435')
 metti(['R16'], '1M 1% 1/4W', 'C58596')
-metti([f'SW{i}' for i in range(1, 22)], 'Pulsante 6x6 THT h5mm', 'C110153')
+metti([f'SW{i}' for i in range(1, 22)], 'Pulsante 6x6 THT h6mm', 'C455093')
 metti(['U1'], 'Zoccolo DIP-40 largo (solo zoccolo, senza integrato)', 'C2332')
 metti(['U2', 'U3'], 'Zoccolo DIP-28 largo (solo zoccolo, senza integrato)', 'C72121')
 metti(['U4', 'U9'], 'Zoccolo DIP-14 (solo zoccolo, senza integrato)', 'C2325')

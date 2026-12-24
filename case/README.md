@@ -87,7 +87,7 @@ arrivano i pezzi. Si cambiano in cima a `case.scad`.
 2. **Altezza dei pulsanti** (`altezza_pulsante`, di serie 6 mm). Misura dalla base del pulsante alla cima del
    pistoncino. Se è più alta del valore scritto, i tasti restano sempre premuti; se è più bassa
    scendono della differenza: con pulsanti da 5 mm sporgono solo 0,2 mm, con quelli da 4,3 mm finiscono sotto
-   il piano. Se i tuoi non sono da 6 mm scrivi qui l'altezza giusta e rigenera i tasti (JLCPCB monta quelli da 5 mm).
+   il piano. Se i tuoi non sono da 6 mm scrivi qui l'altezza giusta e rigenera i tasti. Quelli scelti per il montaggio JLCPCB sono da 6 mm.
 3. **Power bank** (solo se un giorno lo vuoi): metti `con_powerbank = true` e scrivi in `powerbank`,
    `powerbank_porta_x` e `powerbank_porta_z` larghezza, profondità, spessore e posizione della sua presa. Il fondo
    diventa più alto di 10,8 mm.

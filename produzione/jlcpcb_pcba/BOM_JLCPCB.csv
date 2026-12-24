@@ -14,7 +14,7 @@ LED 3mm rosso,L2,LED_D3.0mm,C2895470
 62k 1% 1/4W,R11,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,C58632
 1k 1% 1/4W,"R14,R15,R17",R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,C57435
 1M 1% 1/4W,R16,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,C58596
-Pulsante 6x6 THT h5mm,"SW1,SW2,SW3,SW4,SW5,SW6,SW7,SW8,SW9,SW10,SW11,SW12,SW13,SW14,SW15,SW16,SW17,SW18,SW19,SW20,SW21",SW_PUSH_6mm,C110153
+Pulsante 6x6 THT h6mm,"SW1,SW2,SW3,SW4,SW5,SW6,SW7,SW8,SW9,SW10,SW11,SW12,SW13,SW14,SW15,SW16,SW17,SW18,SW19,SW20,SW21",SW_PUSH_6mm,C455093
 "Zoccolo DIP-40 largo (solo zoccolo, senza integrato)",U1,DIP-40_W15.24mm_Socket_LongPads,C2332
 "Zoccolo DIP-28 largo (solo zoccolo, senza integrato)","U2,U3",DIP-28_W15.24mm_Socket_LongPads,C72121
 "Zoccolo DIP-14 (solo zoccolo, senza integrato)","U4,U9",DIP-14_W7.62mm_Socket_LongPads,C2325
