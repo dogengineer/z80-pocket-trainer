@@ -3345,6 +3345,8 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     out:  ["OUT, «scrivi su una porta»", "Manda un byte a una porta di uscita. Su questa scheda è il 74HCT273: bit 0-4 = righe della tastiera, bit 5 DIN, bit 6 CLK, bit 7 LOAD per il MAX7219 del display.", "nessuno.", "ld a,RIGHE\nout (PORTA),a"],
     cpi:  ["CPI", "Confronta A con la cella (HL), poi HL avanza e BC scende.", "Z = 1 se uguali.", "cpi"],
     cpir: ["CPIR", "Ripete CPI finché trova A o BC arriva a 0: cerca un byte in un blocco.", "Z = 1 se trovato.", "cpir"],
+    cpd:  ["CPD", "Confronta A con la cella (HL), poi HL torna indietro di 1 e BC scende.", "Z = 1 se uguali.", "cpd"],
+    cpdr: ["CPDR", "Ripete CPD finché trova A o BC arriva a 0: cerca un byte in un blocco, partendo dal fondo.", "Z = 1 se trovato.", "cpdr"],
     org:  ["ORG, direttiva", "Non è un'istruzione dello Z80: dice all'assemblatore a che indirizzo mettere il codice che segue.", "—", "org 0x0000"],
     equ:  ["EQU, direttiva", "Dà un nome a un numero. Non occupa memoria: ovunque scrivi il nome, l'assemblatore mette il numero.", "—", "PORTA: equ 0x00\nout (PORTA),a"],
     defb: ["DEFB, direttiva", "Scrive in memoria questi byte così come sono: sono dati, non istruzioni (per esempio i segmenti di una scritta o una tabella).", "—", "defb 0x6D,0x7F,0x7E   ; «Z80»"],
@@ -3352,7 +3354,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     defs: ["DEFS, direttiva", "Riserva un certo numero di byte, riempiti con un valore (0 se non lo scrivi).", "—", "defs 8,0xFF"],
     defm: ["DEFM, direttiva", "Scrive i codici ASCII di un testo.", "—", "defm \"CIAO\""],
   };
-  DIZ.db = DIZ.defb; DIZ.dw = DIZ.defw; DIZ.ds = DIZ.defs; DIZ.cpd = DIZ.cpi; DIZ.cpdr = DIZ.cpir;
+  DIZ.db = DIZ.defb; DIZ.dw = DIZ.defw; DIZ.ds = DIZ.defs;
   for (const k of ["ini","inir","ind","indr"]) DIZ[k] = DIZ.in;
   for (const k of ["outi","otir","outd","otdr"]) DIZ[k] = DIZ.out;
 
@@ -3363,14 +3365,15 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const cod = k < 0 ? t : t.slice(0, k), cm = k < 0 ? "" : t.slice(k + 1).trim();
     const m = /^\s*([A-Za-z_.][\w.]*):/.exec(cod), et = m ? m[1] : null, resto = m ? cod.slice(m[0].length) : cod;
     const corpo = resto.trim(), [mn0, ...r] = corpo.split(/\s+/), mn = (mn0 || "").toLowerCase(), args = r.join(" ");
-    const ops = args ? args.split(",").map(x => x.trim()) : [];
+    const ops = args ? Z80Asm.dividi(args) : [];     // le virgole tra virgolette non separano
+    if (/^(and|or|xor|cp|sub)$/.test(mn) && ops.length === 2 && /^a$/i.test(ops[0])) ops.shift();   // «and a,3» è un altro modo di scrivere «and 3»
     return {cod, cm, cmRaw: k < 0 ? "" : t.slice(k), et, corpo, mn, ops, args};
   }
 
   // modello del sorgente: righe, indirizzi, etichette, variabili
   function modello(src) {
     const a = Z80Asm.assembla(src), righe = src.replace(/\r/g, "").split("\n");
-    const M = {src, a, righe, parti: righe.map((r, i, R) => analizzaRiga(r)), riga: new Map(), et: {}, equ: {}, routine: []};
+    const M = {src, a, righe, parti: righe.map((r, i, R) => analizzaRiga(r)), riga: new Map(), et: Object.create(null), equ: Object.create(null), routine: []};
     M.parti.forEach((p, i) => { for (let k = i - 1; k >= 0 && k >= i - 3; k--) if (M.parti[k].mn) { p.prima = M.parti[k]; break; } });
     let rout = null;
     // una «routine» comincia con un'etichetta chiamata con CALL o preceduta da una riga vuota o di commento
@@ -3470,7 +3473,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
       case "daa": return "sistema A perché si legga in decimale";
       case "org": return `il codice che segue parte dall'indirizzo ${hx(valore(p.args, M) ?? 0, 4)}`;
       case "equ": { const v = valore(p.args, M); return `${p.et} è un nome per il numero ${v !== null ? hxh(v) : p.args}: non occupa memoria`; }
-      case "defb": case "db": return `dati: ${ops.length} byte scritti così come sono, non sono istruzioni`;
+      case "defb": case "db": { const f = M.a.righe[M.parti.indexOf(p)], n = f && f.byte ? f.byte.length : ops.length; return `dati: ${n} byte scritti così come sono, non sono istruzioni`; }
       case "defw": case "dw": return `dati: ${ops.length} numer${ops.length === 1 ? "o" : "i"} da 16 bit (prima la metà bassa)`;
       case "defs": case "ds": return `riempi ${valore(ops[0], M) ?? ops[0]} byte con ${ops[1] ? N(ops[1]) : "0"}`;
     }
@@ -3720,6 +3723,8 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   };
   const DOMANDA = {z: ["è uguale a", "vale zero"], nz: ["è diverso da", "non vale zero"], c: ["è più piccolo di", null], nc: ["è maggiore o uguale a", null]};
   const FLAGBIT = {z: [0x40, 1], nz: [0x40, 0], c: [0x01, 1], nc: [0x01, 0], m: [0x80, 1], p: [0x80, 0], pe: [0x04, 1], po: [0x04, 0]};
+  const NOMEFLAG = {z: "Z", nz: "Z", c: "C", nc: "C", m: "S", p: "S", pe: "P/V", po: "P/V"};
+  // un paragrafo è un testo; se contiene HTML della pagina è {html}, e quello che viene dal sorgente va passato da escF
   function racconto(i) {
     const M = FW.M, p = M.parti[i], O = p.ops, o = O.map(x => x.toLowerCase()), R = M.routine[i], P = [];
     const inf = M.a.righe[i], L = inf && inf.byte ? inf.byte.length : 0;
@@ -3749,7 +3754,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
         P.push(`${cond ? `Prima controlla una condizione${domanda ? `, in pratica ${domanda}` : ` (${COND[cond]})`}: solo se la risposta è sì fa quello che segue. ` : ""}Qui il monitor ha bisogno di un lavoro che sta scritto altrove, in ${dove(dest)}${dsc(dest)}. Invece di ripetere quelle istruzioni le «chiama»: lo Z80 si annota sullo stack che poi dovrà tornare alla ${rN(dopo)}, e salta lì. Quando ${dest} finisce con RET, si riprende dalla ${rN(dopo)}.`); break;
       case "jp": case "jr":
         if (/^\(/.test(o[0])) { P.push(`Qui il programma salta a un indirizzo che non è scritto nell'istruzione: lo prende dal registro ${O[0].slice(1, -1).toUpperCase()}. È il modo per saltare a un punto che si conosce solo mentre il programma gira.`); break; }
-        if (cond) P.push(`Questo è un bivio. ${domanda ? `La domanda è ${domanda}: la risposta sta nel flag ${cond.replace("n", "").toUpperCase()}, acceso o spento dall'istruzione appena prima.` : `Lo Z80 guarda il flag ${cond.replace("n", "").toUpperCase()}: salta ${COND[cond]}.`} Se la risposta è sì ${verso(dest)}; se è no non salta e continua con la ${rN(dopo)}.`);
+        if (cond) P.push(`Questo è un bivio. ${domanda ? `La domanda è ${domanda}: la risposta sta nel flag ${NOMEFLAG[cond]}, acceso o spento dall'istruzione appena prima.` : `Lo Z80 guarda il flag ${NOMEFLAG[cond]}: salta ${COND[cond]}.`} Se la risposta è sì ${verso(dest)}; se è no non salta e continua con la ${rN(dopo)}.`);
         else P.push(`Qui il programma non va alla riga sotto: ${verso(dest)}.${p.mn === "jr" ? " JR è un salto «vicino»: occupa solo 2 byte." : ""}`);
         break;
       case "djnz": P.push(`È la fine di un ciclo che si ripete, e B fa da contatore. A ogni giro lo Z80 toglie 1 da B: se B non è ancora zero torna a ${dove(dest)} e rifà il giro; quando B arriva a zero esce dal ciclo e continua con la ${rN(dopo)}.`); break;
@@ -3780,9 +3785,9 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
       const val = x => x.length === 1 ? hx(reg8[x]) : hx(r[x], 4);
       let v = `<b>Lo Z80 è fermo proprio qui</b>: è la prossima istruzione che eseguirà.`;
       if (usati.length) v += ` Adesso ${usati.map(x => `${x.toUpperCase()} vale ${val(x)}`).join(", ")}.`;
-      if (cond) { const [m, b] = FLAGBIT[cond], si = ((f & m) ? 1 : 0) === b; v += ` Il flag ${cond.replace("n", "").toUpperCase()} adesso vale ${f & m ? 1 : 0}, quindi ${p.mn === "ret" ? (si ? "uscirà da qui" : "non uscirà") : p.mn === "call" ? (si ? "farà la chiamata" : "non farà la chiamata") : (si ? `salterà a «${escF(dest)}»` : "non salterà")}.`; }
+      if (cond) { const [m, b] = FLAGBIT[cond], si = ((f & m) ? 1 : 0) === b; v += ` Il flag ${NOMEFLAG[cond]} adesso vale ${f & m ? 1 : 0}, quindi ${p.mn === "ret" ? (si ? "uscirà da qui" : "non uscirà") : p.mn === "call" ? (si ? "farà la chiamata" : "non farà la chiamata") : (si ? `salterà a «${escF(dest)}»` : "non salterà")}.`; }
       if (p.mn === "djnz") v += ` B adesso vale ${hx(r.bc >> 8)}: ${(r.bc >> 8) === 1 ? "diventerà 0, quindi il ciclo finisce" : "dopo il DEC non sarà zero, quindi rifà il giro"}.`;
-      if (p.mn === "cp") { const n = valore(O[0], M) ?? reg8[o[0]]; if (n !== undefined && n !== null) v += ` A (${hx(r.a)}) ${r.a === n ? "è uguale a" : r.a < n ? "è più piccolo di" : "è più grande di"} ${hx(n & 255)}: dopo questa riga Z sarà ${r.a === n ? 1 : 0} e C sarà ${r.a < n ? 1 : 0}.`; }
+      if (p.mn === "cp") { const e = valore(O[0], M), n = e === null ? reg8[o[0]] : e & 255; if (n !== undefined) v += ` A (${hx(r.a)}) ${r.a === n ? "è uguale a" : r.a < n ? "è più piccolo di" : "è più grande di"} ${hx(n)}: dopo questa riga Z sarà ${r.a === n ? 1 : 0} e C sarà ${r.a < n ? 1 : 0}.`; }
       P.push({html: v});
     }
     return P;
@@ -3794,7 +3799,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     if (byte.length) h += `<p class="dove">indirizzo ${hx(inf.ind, 4)} · byte ${byte.slice(0, 16).map(b => hx(b)).join(" ")}${byte.length > 16 ? " …" : ""} (${byte.length} byte nella EEPROM)</p>`;
     h += racconto(i).map(x => `<p class="racc">${x.html ?? escF(x).replace(/«([^»]+)»/g, (m, n) => n in M.et ? `«<span class="lab" data-l="${escF(n)}">${escF(n)}</span>»` : m)}</p>`).join("");
     if (d) h += `<details class="scheda"><summary>Scheda dell'istruzione ${p.mn.toUpperCase()}: flag ed esempio</summary><p><b>${escF(d[0])}.</b> ${escF(d[1])}</p><p><b>Flag:</b> ${escF(d[2])}</p><p><b>Esempio:</b></p><pre>${escF(d[3])}</pre></details>`;
-    if (istr && byte.length >= 2 && !/^(jr|djnz)$/.test(p.mn) && byte.length <= 4) h += `<p class="hint">Il primo byte (${hx(byte[0])}${[0xCB,0xDD,0xED,0xFD].includes(byte[0]) ? " " + hx(byte[1]) : ""}) dice allo Z80 che cosa fare; ${byte.length - ([0xCB,0xDD,0xED,0xFD].includes(byte[0]) ? 2 : 1) === 2 ? "gli ultimi due sono un numero da 16 bit scritto al contrario: prima la metà bassa, poi quella alta" : "il resto è il numero da usare"}.</p>`;
+    if (istr && byte.length >= 2 && !/^(jr|djnz)$/.test(p.mn) && byte.length <= 4) h += `<p class="hint">Il primo byte (${hx(byte[0])}${[0xCB,0xDD,0xED,0xFD].includes(byte[0]) ? " " + hx(byte[1]) : ""}) dice allo Z80 che cosa fare; ${byte.length > 2 && /\(i[xy]\s*[+-]/i.test(p.args) ? `il terzo (${hx(byte[2])}) è lo spostamento, cioè quanto aggiungere a ${/iy/i.test(p.args) ? "IY" : "IX"}${byte.length < 4 ? "" : byte[1] === 0xCB ? "; il quarto completa l'istruzione" : "; il quarto è il numero da usare"}` : byte.length - ([0xCB,0xDD,0xED,0xFD].includes(byte[0]) ? 2 : 1) === 2 ? "gli ultimi due sono un numero da 16 bit scritto al contrario: prima la metà bassa, poi quella alta" : "il resto è il numero da usare"}.</p>`;
     h += `<div class="row">` + (istr && byte.length ? `<button class="b" data-az="bp">${FW.bpRighe.has(i) ? "Togli il breakpoint" : "● Breakpoint qui"}</button>` : "") +
       `<button class="b" data-az="mod">✎ Modifica questa riga</button><button class="b" data-az="chiudi">Chiudi</button></div></div>`;
     return h;
@@ -4111,7 +4116,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const ch = uguale ? [] : cambiateRoutine(M);
     out.push(`<div class="ok"><b>Fatto: il monitor è partito nell'emulatore.</b> Sono ${M.a.bin.length} byte, da 0000 a ${hx(M.a.bin.length - 1, 4)}${uguale ? ", identici all'originale" : ""}. Guarda la scheda e prova i tasti.` +
       (ch.length ? `<br>Parti cambiate rispetto all'originale: ${ch.slice(0, 12).map(x => `«${escF(x)}»`).join(", ")}${ch.length > 12 ? " …" : ""}.` : "") + `</div>`);
-    if (M.a.avvisi.length) out.push(`<div class="att"><b>Attenzione, numeri troppo grandi:</b><ul>${M.a.avvisi.slice(0, 30).map(e => `<li><button class="riga" data-riga="${e.riga}">riga ${e.riga}</button>: ${escF(e.msg)}</li>`).join("")}</ul></div>`);
+    if (M.a.avvisi.length) out.push(`<div class="att"><b>Attenzione:</b><ul>${M.a.avvisi.slice(0, 30).map(e => `<li><button class="riga" data-riga="${e.riga}">riga ${e.riga}</button>: ${escF(e.msg)}</li>`).join("")}</ul></div>`);
     if (c.att.length) out.push(`<div class="att"><b>Attenzione, zone delicate:</b><ol>${c.att.map(x => `<li>${escF(x)}</li>`).join("")}</ol>Se qualcosa non va: RESET sulla scheda, oppure «Torna all'originale».</div>`);
     esito.innerHTML = out.join("");
     aggiornaScarica();
@@ -4324,8 +4329,8 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
       const p = M.parti[i], f = M.a.righe[i], k = a - f.ind, istr = p.mn && !DIRETTIVE.has(p.mn);
       h += `<h4 style="margin-top:10px">Da dove viene</h4><p><b>Riga ${i + 1}</b>${M.routine[i] ? ` (in «${escF(M.routine[i])}»)` : ""}: <code>${escF(p.corpo)}</code>${f.byte.length > 1 ? `, byte ${k + 1} di ${f.byte.length}` : ""}.</p>`;
       if (istr) {
-        const pref = [0xCB, 0xDD, 0xED, 0xFD].includes(f.byte[0]) ? (f.byte[0] === 0xDD || f.byte[0] === 0xFD) && f.byte[1] === 0xCB ? 2 : 2 : 1;
-        h += `<p>${k < pref ? "Questo byte è il <b>codice dell'istruzione</b> (opcode): dice allo Z80 che cosa fare." : f.byte.length - pref === 2 && !/^(jr|djnz)$/.test(p.mn) ? `Questo byte è la metà ${k === pref ? "<b>bassa</b>" : "<b>alta</b>"} del numero da 16 bit ${hx(f.byte[pref + 1] << 8 | f.byte[pref], 4)}.` : /^(jr|djnz)$/.test(p.mn) ? `Questo byte dice <b>di quanto saltare</b>: ${s8 >= 0 ? "+" : ""}${s8} byte.` : "Questo byte è il <b>numero</b> che l'istruzione usa."}</p>`;
+        const pref = [0xCB, 0xDD, 0xED, 0xFD].includes(f.byte[0]) ? 2 : 1, sposta = f.byte.length > 2 && /\(i[xy]\s*[+-]/i.test(p.args);
+        h += `<p>${sposta && k === 2 ? `Questo byte è lo <b>spostamento</b>: quanto aggiungere a ${f.byte[0] === 0xDD ? "IX" : "IY"} (${s8 >= 0 ? "+" : ""}${s8}).` : k < pref || sposta && f.byte[1] === 0xCB ? "Questo byte è il <b>codice dell'istruzione</b> (opcode): dice allo Z80 che cosa fare." : f.byte.length - pref === 2 && !sposta && !/^(jr|djnz)$/.test(p.mn) ? `Questo byte è la metà ${k === pref ? "<b>bassa</b>" : "<b>alta</b>"} del numero da 16 bit ${hx(f.byte[pref + 1] << 8 | f.byte[pref], 4)}.` : /^(jr|djnz)$/.test(p.mn) ? `Questo byte dice <b>di quanto saltare</b>: ${s8 >= 0 ? "+" : ""}${s8} byte.` : "Questo byte è il <b>numero</b> che l'istruzione usa."}</p>`;
       } else if (p.mn) h += `<p>È un byte di <b>dati</b>: non è un'istruzione.</p>`;
       if (p.mn) h += `<p class="dove">${escF(traduci(p, M))}</p>`;
       const c = C.classe(a) || (C.cls[i] === "rif" ? "rifok" : ""), v0 = a < M0.a.bin.length ? M0.a.bin[a] : null;

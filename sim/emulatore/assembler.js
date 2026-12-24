@@ -216,6 +216,6 @@
     }
   }
   const TUTTI = new Set(Object.keys(TAB).map(k => k.split(" ")[0]));
-  const api = {assembla, valuta, TAB};
+  const api = {assembla, valuta, TAB, dividi};
   if (typeof module !== "undefined") module.exports = api; else radice.Z80Asm = api;
 })(typeof window !== "undefined" ? window : globalThis);

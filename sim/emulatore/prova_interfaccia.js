@@ -166,6 +166,27 @@ prova("firmware: un commento con HTML resta testo", async () => {
   ok(!(await p.evaluate(() => window.bucato || document.querySelector(".fwdet img"))), "il codice nel commento non viene eseguito");
 });
 
+prova("firmware: spiegazioni giuste per righe scritte dall'utente", async () => {
+  const p = await pagina();
+  await firmware(p, ["; prova", "inizio: ld a,5", "  and a,3 ; terzo", "  xor a,5", "  or a,c", "  cp a,(hl)", "  jp m,inizio", "  jp pe,inizio",
+    "  ld (ix+2),7", "  set 1,(iy+3)", "  cpd", "dati: defb \"CIAO, a te\",0"]);
+  let t = await spiega(p, "and a,3"); ok(/il numero 03h/.test(t) && !/accesi anche in A/.test(t), "and a,3: filtra con 3");
+  t = await spiega(p, "xor a,5"); ok(/il numero 05h/.test(t) && !/azzera A/.test(t.split("\n")[0]), "xor a,5 non «azzera A»");
+  t = await spiega(p, "or a,c"); ok(/accesi in C/.test(t) && !/controlla se A è zero/.test(t), "or a,c accende i bit di C");
+  t = await spiega(p, "cp a,(hl)"); ok(/confronta A con la cella indicata da HL/.test(t), "cp a,(hl): confronta con la cella");
+  t = await spiega(p, "jp m,"); ok(/flag S\b/.test(t) && !/flag M\b/.test(t), "jp m guarda il flag S");
+  t = await spiega(p, "jp pe,"); ok(/flag P\/V/.test(t) && !/flag PE\b/.test(t), "jp pe guarda il flag P/V");
+  t = await spiega(p, "ld (ix+2),7"); ok(!/16 bit/.test(t) && /spostamento/.test(t), "ld (ix+2),7: spostamento e numero, non un numero da 16 bit");
+  t = await spiega(p, "set 1,(iy+3)"); ok(!/16 bit/.test(t) && /spostamento/.test(t), "set 1,(iy+3): spostamento, non un numero da 16 bit");
+  t = await spiega(p, "cpd"); ok(!/HL avanza/.test(t), "cpd: HL torna indietro");
+  t = await spiega(p, "defb"); ok(/dati: 11 byte/.test(t), "defb con un testo: 11 byte");
+  // nella vista esadecimale, i byte di ld (ix+2),7
+  await p.click("#fwtHex");
+  const cella = async testo => p.evaluate(t => { const M = firmwareStudio.M, i = M.righe.findIndex(r => r.includes(t)), f = M.a.righe[i]; return f.byte.map((b, k) => { document.querySelector(`#hxDump [data-a="${f.ind + k}"]`).click(); return document.querySelector("#hxInfo").innerText; }); }, testo);
+  let c = await cella("ld (ix+2),7"); ok(/spostamento/.test(c[2]) && /è il numero/.test(c[3]) && !/16 bit \d/.test(c.join()), "esadecimale: spostamento e numero di ld (ix+2),7");
+  c = await cella("set 1,(iy+3)"); ok(/spostamento/.test(c[2]) && /codice dell'istruzione/.test(c[3]), "esadecimale: spostamento e codice di set 1,(iy+3)");
+});
+
 (async () => {
   const srv = http.createServer((q, r) => {
     const f = path.join(__dirname, q.url === "/" ? "index.html" : decodeURIComponent(q.url.split("?")[0]));
