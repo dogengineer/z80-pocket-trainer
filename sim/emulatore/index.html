@@ -3985,7 +3985,8 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     riass.push(ne ? `<button class="e" data-salta="err">⛔ ${ne === 1 ? "1 errore" : ne + " errori"}</button>` : `<span class="k">✓ nessun errore</span>`);
     if (nw) riass.push(`<button class="w" data-salta="avv">⚠ ${nw === 1 ? "1 avviso" : nw + " avvisi"}</button>`);
     if (mod) riass.push(`<button class="m" data-salta="mod">● ${mod === 1 ? "1 riga modificata" : mod + " righe modificate"}</button>`);
-    const h = (out.length ? `<span class="msg">${out[0]}</span>` : "") + riass.join("") + `<span class="pos">Riga ${k + 1}, col ${col}</span>`;
+    if (nonSalvato) out.push(`<span class="w">⚠ Il browser non mi lascia salvare: il codice non è salvato, copialo da qualche parte prima di chiudere la pagina.</span>`);
+    const h = out.map(x => `<span class="msg">${x}</span>`).join("") + riass.join("") + `<span class="pos">Riga ${k + 1}, col ${col}</span>`;
     if ($("fwBarra").innerHTML !== h) $("fwBarra").innerHTML = h;
   }
   // il bottone nella barra porta al prossimo errore (o avviso, o modifica) dopo il cursore
@@ -4000,7 +4001,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   // rimpicciolendo tutto il riquadro: così il carattere resta 16 px e l'iPhone non fa lo zoom
   const SCALE = [0.6, 0.7, 0.8, 0.9, 1, 1.15, 1.3];
   const ED = {acapo: telefono(), scala: telefono() ? 0.8 : 1};
-  try { const v = JSON.parse(localStorage.getItem("z80pt-editor") || "null"); if (v) Object.assign(ED, v); } catch {}
+  try { const v = JSON.parse(localStorage.getItem("z80pt-editor") || "null"); if (v) { ED.acapo = !!v.acapo; if (SCALE.includes(v.scala)) ED.scala = v.scala; } } catch {}
   function vistaEd(salva) {
     edBox.classList.toggle("acapo", !!ED.acapo); $("edAcapo").checked = !!ED.acapo;
     const f = ED.scala; edBox.style.transform = f === 1 ? "" : `scale(${f})`;
@@ -4024,9 +4025,16 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     $("fwLegEd").hidden = !tot; $("fwLegEdN").textContent = tot === 1 ? "1 riga" : tot + " righe";
     if (txt.value === controllato) disegnaEd(); else controllaOra();
   }
+  // salva il sorgente nel browser; se la memoria è piena o bloccata lo dice nella barra, invece di perdere il lavoro in silenzio
+  let nonSalvato = false;
+  function salvaSrc(testo) {
+    let male = false;
+    try { if (testo === ORIG) localStorage.removeItem(K_SRC); else localStorage.setItem(K_SRC, testo); } catch { male = testo !== ORIG; }
+    if (male !== nonSalvato) { nonSalvato = male; barra(); }
+  }
   txt.addEventListener("input", () => {
     numeri(); clearTimeout(salvaTimer); clearTimeout(segnaTimer); segnaTimer = setTimeout(segna, 400);
-    salvaTimer = setTimeout(() => { try { if (txt.value === ORIG) localStorage.removeItem(K_SRC); else localStorage.setItem(K_SRC, txt.value); } catch {} }, 400);
+    salvaTimer = setTimeout(() => salvaSrc(txt.value), 400);
     aggiornaScarica();
   });
   txt.addEventListener("scroll", () => { num.scrollTop = txt.scrollTop; $("fwSotto").style.transform = `translateY(${-txt.scrollTop}px)`; vistaRighello(rigEd, txt); });
@@ -4231,7 +4239,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   $("fpApplica").addEventListener("click", () => {
     const {testo, cambi} = applicaFacile(txt.value);
     if (!cambi.length) { if (prova(testo, "fpEsito")) $("fpEsito").insertAdjacentHTML("afterbegin", `<div class="ok">Nessun valore è cambiato rispetto al codice attuale: ho solo ricaricato il monitor nell'emulatore.</div>`); return; }
-    txt.value = testo; segna(); try { if (testo === ORIG) localStorage.removeItem(K_SRC); else localStorage.setItem(K_SRC, testo); } catch {}
+    txt.value = testo; segna(); salvaSrc(testo);
     const ok = prova(testo, "fpEsito");
     if (ok) $("fpEsito").insertAdjacentHTML("afterbegin", `<div class="ok"><b>Righe cambiate nel sorgente</b> (le trovi anche in «Modifica il codice»):` +
       cambi.sort((a, b) => a[0] - b[0]).map(([k, v, n]) => `<pre>riga ${k + 1}, prima:\n${escF(v)}\nadesso:\n${escF(n)}</pre>`).join("") + `Premi RESET sulla scheda per rivedere la scritta. Se ti piace, «Scarica .bin» è in «Modifica il codice».</div>`);
@@ -4412,7 +4420,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     txt.value = sv || ORIG;
     if (sv) { const Mm = modello(sv); if (!Mm.a.errori.length && !controlli(Mm).err.length) { fwMio = Mm.a.bin; FW.srcMio = sv; FW.Mmio = Mm; FW.provato = sv; FW.binProvato = Mm.a.bin; } }
     const v = localStorage.getItem("z80pt-fw-vista"); if (SOTTO[v]) mostraSotto(v);
-  } catch { txt.value = ORIG; }
+  } catch { if (!txt.value) txt.value = ORIG; }       // il codice salvato resta nell'editor anche se qualcosa va storto
   vistaEd(false); segna(); aggiornaScarica(); righeHTML(); riempiVai(); ricalcolaBp(); leggiFacile();
   if (telefono()) $("fwCome").open = false;
 }
@@ -4756,7 +4764,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
       $(pan).parentElement.querySelector(".cizoom").addEventListener("click", e => { if (e.target.closest("[data-cipieno]")) return; const z = e.target.closest("button[data-z]"); if (!z) return; const z0 = +z.dataset.z; if (!z0) v().tutto(); else v().zoom(z0 > 0 ? 1.5 : 1 / 1.5); });
     let st = {};
     try { st = JSON.parse(localStorage.getItem("z80pt-circ") || "{}") || {}; } catch {}
-    apriScheda(D[st.s] ? st.s : Object.keys(D)[0]);
+    apriScheda(Object.keys(D).includes(st.s) ? st.s : Object.keys(D)[0]);
     if (st.r && comp(st.r)) { scelto = st.r; info(); elenco(); }
     pronto = true;
   }
@@ -4995,6 +5003,7 @@ $("gAv").addEventListener("click", () => {
   else { guida.fatto = true; $("gBar").style.width = "100%"; $("gNum").textContent = "Esempio finito"; }
 });
 try { const v = localStorage.getItem("z80pt-es"); if (v !== null && ESEMPI[v]) $("esSel").value = v; } catch {}
+if ($("esSel").selectedIndex < 0) $("esSel").selectedIndex = 0;
 aggiornaScelte();
 mostraEsempio(ESEMPI[$("esSel").value]);
 

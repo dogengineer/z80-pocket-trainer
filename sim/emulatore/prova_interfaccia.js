@@ -187,6 +187,22 @@ prova("firmware: spiegazioni giuste per righe scritte dall'utente", async () => 
   c = await cella("set 1,(iy+3)"); ok(/spostamento/.test(c[2]) && /codice dell'istruzione/.test(c[3]), "esadecimale: spostamento e codice di set 1,(iy+3)");
 });
 
+prova("dati salvati rovinati, memoria del browser piena o bloccata", async () => {
+  const p = await pagina({salvati: {"z80pt-editor": '{"scala":0,"acapo":true}', "z80pt-es": "length", "z80pt-circ": '{"s":"toString"}'}});
+  await p.click("#tabFw"); await p.click("#fwtModifica");
+  ok(await p.textContent("#edDim") === "100%", "dimensione del testo non valida: si torna al 100%");
+  await p.click("#tabCirc"); ok(await p.isVisible("#circuito"), "scheda salvata che non esiste: si apre quella principale");
+  await p.click("#tabEmu"); ok(await p.inputValue("#esSel") === "0", "esempio salvato che non esiste: si parte dal primo");
+  await p.click("#esCarica"); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => { const t = schedaEmulata.tStateCount; return new Promise(si => setTimeout(() => si(schedaEmulata.tStateCount > t), 200)); }), "l'emulatore gira");
+  for (const [nome, prima] of [["piena", () => { Storage.prototype.setItem = () => { throw new DOMException("piena", "QuotaExceededError"); }; }],
+                               ["bloccata", () => { Object.defineProperty(window, "localStorage", {get() { throw new DOMException("bloccata", "SecurityError"); }}); }]]) {
+    const p = await browser.newPage(); p.on("pageerror", e => ok(false, "eccezione: " + e.message)); await p.addInitScript(prima); await p.goto(indirizzo);
+    await p.click("#tabFw"); await p.click("#fwtModifica"); await p.fill("#fwTxt", "  nop"); await p.waitForTimeout(900);
+    ok(/non.*salvat/i.test(await p.innerText("#fwBarra")), `memoria ${nome}: l'editor avvisa che il codice non è salvato`); await p.close();
+  }
+});
+
 (async () => {
   const srv = http.createServer((q, r) => {
     const f = path.join(__dirname, q.url === "/" ? "index.html" : decodeURIComponent(q.url.split("?")[0]));
