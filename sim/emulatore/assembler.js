@@ -75,6 +75,7 @@
         if (!op) return v;
         i += op.length;
         const w = bin(liv + 1);
+        if ((op === "/" || op === "%") && w === 0) { if (mancanti && mancanti.length) return 0; throw `divisione per zero in «${s.trim()}»`; }
         v = op === "|" ? v | w : op === "^" ? v ^ w : op === "&" ? v & w : op === "<<" ? v << w : op === ">>" ? v >> w :
             op === "+" ? v + w : op === "-" ? v - w : op === "*" ? v * w : op === "/" ? Math.trunc(v / w) : v % w;
       }
