@@ -1,6 +1,6 @@
 # Ordinare la schedina a JLCPCB con le parti SMD già montate
 
-La schedina programmatore ha 21 componenti piccolissimi (SMD) della sezione batteria e dei segnali: li monta JLCPCB, tutti sul
+La schedina programmatore ha 22 componenti piccolissimi (SMD) della sezione batteria e dei segnali: li monta JLCPCB, tutti sul
 **lato sotto** (Bottom). Il resto (XIAO, integrati DIP, connettori, D1, D2, elettrolitici) lo saldi tu, vedi [README](../README.md#montaggio).
 
 È un ordine **separato** da quello della scheda principale. Per la prima volta ordina la quantità minima: è un prototipo.
@@ -9,8 +9,8 @@ La schedina programmatore ha 21 componenti piccolissimi (SMD) della sezione batt
 
 | File | Cosa contiene |
 | --- | --- |
-| `programmatore/gerber_JLCPCB_programmatore.zip` | Il circuito stampato, 62,5 x 67,5 mm, 2 strati. Rifatto con la protezione della batteria e i connettori da 3 A: se lo avevi già scaricato, riscaricalo |
-| `programmatore/jlcpcb_pcba/BOM_JLCPCB.csv` | La distinta: 11 righe, 21 componenti, ognuno con il suo codice LCSC |
+| `programmatore/gerber_JLCPCB_programmatore.zip` | Il circuito stampato, 62,5 x 67,5 mm, 2 strati. Rifatto con la protezione dai picchi della presa USB (D5): se lo avevi già scaricato, riscaricalo |
+| `programmatore/jlcpcb_pcba/BOM_JLCPCB.csv` | La distinta: 12 righe, 22 componenti, ognuno con il suo codice LCSC |
 | `programmatore/jlcpcb_pcba/CPL_JLCPCB.csv` | Posizione e angolo di ogni componente |
 
 I due CSV si rigenerano con `python3 programmatore/jlcpcb_pcba/genera_bom_cpl.py`.
@@ -36,11 +36,12 @@ I due CSV si rigenerano con `python3 programmatore/jlcpcb_pcba/genera_bom_cpl.py
 | --- | --- |
 | **U5** (IP5306) | il pallino del piedino 1 è in basso a destra, dalla parte del triangolino bianco vicino a F1 |
 | **D4** | la fascetta chiara (catodo) è a destra, verso C10 |
+| **D5** | la fascetta chiara (catodo) è a destra, verso F1 |
 | **Q1** e **Q2** | il lato con due piedini è a destra, dove c'è il triangolino bianco; il piedino singolo è a sinistra |
 | Tutti gli altri | non hanno un verso: basta che stiano sulle loro piazzole |
 
    Se un pezzo è girato cliccalo e ruotalo finché coincide. Gli angoli del file sono già convertiti nella convenzione di JLCPCB, ma
-   il sito l'ha cambiata più volte in passato: **quello che conta è l'anteprima**. Non confermare se U5, D4, Q1 o Q2 sono girati.
+   il sito l'ha cambiata più volte in passato: **quello che conta è l'anteprima**. Non confermare se U5, D4, D5, Q1 o Q2 sono girati.
 7. **Next**, uso personale o didattico (*DIY / Education*), **Save to cart**. Dal carrello vedi il prezzo esatto prima di pagare.
 
 Puoi mettere nello stesso carrello la scheda principale (vedi la sua

@@ -581,6 +581,16 @@ def programmatore():
         "Come D1, impedisce che il cavo USB dello XIAO alimenti il resto della scheda.",
         "È lo stesso diodo 1N5819 in versione SMD (SOD-123), montato da JLCPCB. Con la scheda accesa D1 e D4 non si danno fastidio: "
         "conduce quello che riceve la tensione più alta, cioè D4.")
+    d['D5'] = voce("Diodo di protezione dai picchi della presa USB (TVS)",
+        "È una valvola di sfogo: se dalla presa USB arriva un colpo di tensione troppo alto, lo scarica a massa invece di farlo arrivare "
+        "al chip della batteria.",
+        "Sta tra i 5 volt del caricatore, subito dopo il fusibile F1, e la massa. Con 5 volt normali è come se non ci fosse. Quando infili il "
+        "cavo, o se tocchi la presa con una scossa elettrostatica, la tensione può saltare in alto per un attimo: D5 si apre da "
+        "solo e taglia il picco. U5 sopporta al massimo 5,5 volt, quindi più il picco è basso e corto, meglio sta.\n\n"
+        "Aiuta anche se i fili di J3 vengono scambiati: la corrente passa in D5, il fusibile F1 si scalda e la blocca quasi tutta.",
+        "È un SMF5.0A (contenitore SOD-123FL, codice LCSC C19077497), montato da JLCPCB. Comincia a condurre verso i 6,4-7 volt e con "
+        "picchi molto forti tiene la tensione sotto i 9,2: riduce i picchi, non li annulla. Non è fatto per una tensione sbagliata che dura: "
+        "usa sempre un caricatore da 5 volt.")
     d['R9'] = voce("Resistenza 1 kΩ del LED di ricarica",
         "Fa da «rubinetto» per il LED di ricarica: lascia passare solo un filo di corrente, così il LED non si brucia.",
         "È una resistenza piccolissima (SMD) montata da JLCPCB vicino al connettore J3 USB IN. Prende i 5 volt del caricatore e li "
@@ -630,7 +640,7 @@ def programmatore():
     d['J3'] = voce("Connettore dell'USB-C di ricarica (USB IN)",
         "Qui arriva, con due fili, la presa USB-C fissata al centro della parete davanti del case. È da lì che si ricarica la batteria.",
         "I 5 volt del caricatore entrano dalla presa sul case, arrivano qui con un cavetto, passano dal fusibile F1 e vanno al "
-        "piedino VIN di U5.",
+        "piedino VIN di U5. Il diodo D5 taglia i picchi di tensione.",
         "La presa sul case è una schedina USB-C a 2 poli con le resistenze da 5,1 kΩ già montate, incollata su un supporto del fondo. "
         "Connettore JST XH a 2 poli (passo 2,5 mm, 3 A): il filo rosso (+) va dove sulla scheda c'è scritto +.")
     d['J4'] = voce("Connettore dell'interruttore (ON/OFF)",
@@ -1105,7 +1115,7 @@ def reti_programmatore():
         None)
     d['VBUS_IN'] = _rete("5 V del caricatore (VBUS_IN)",
         "È l'energia del caricatore, dopo il fusibile F1.",
-        "Esce dal fusibile F1 ed entra nel piedino VIN di U5, che la usa per ricaricare la batteria (e intanto "
+        "Esce dal fusibile F1, passa accanto al diodo D5, che taglia i picchi, ed entra nel piedino VIN di U5, che la usa per ricaricare la batteria (e intanto "
         "alimentare la scheda, se è accesa).",
         "Mentre carica, U5 si regola da solo e si ferma quando la pila è piena (4,2 volt).")
     d['VBAT_J2'] = _rete("+ della pila, prima del fusibile (VBAT_J2)",

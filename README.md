@@ -41,7 +41,7 @@ Stato verifiche: ERC 0 errori, DRC 0 errori e 0 collegamenti mancanti.
 - /M1 dello Z80 portato al connettore DEBUG, che ora ha 9 piedini.
 - C15 da 10 µF accanto al MAX7219, come chiede il costruttore.
 - Schedina: lo XIAO prende i 5 V con un solo diodo in serie (D4) quando si va a batteria; batteria, ricarica e uscita passano in zone di rame larghe.
-- Schedina: protezione se la batteria è messa al contrario (Q2), segni + e −, connettori da 3 A per batteria e USB-C, resistenze R10-R13 tra XIAO e U4.
+- Schedina: protezione dai picchi della presa USB-C (D5) e se la batteria è messa al contrario (Q2), segni + e −, connettori da 3 A per batteria e USB-C, resistenze R10-R13 tra XIAO e U4.
 - Sbroglio rifatto; ERC 0 errori, DRC 0 errori e 0 collegamenti mancanti.
 - Case più alto (circa 40 mm invece di 25) per far stare sotto la schedina e la batteria 18650.
 - Alimentazione dalla schedina: batteria 18650 con caricatore IP5306, presa USB-C di ricarica e interruttore sul case; fessure per il calore nel fondo e dietro.

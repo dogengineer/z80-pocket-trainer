@@ -74,6 +74,9 @@ mollette, ed è collegata con due cavetti al connettore **J2 BATT** della schedi
   LCSC C21004), montati da JLCPCB. F1 è sull'ingresso USB (subito dopo J3), F2 sul + della batteria (subito
   dopo J2). Se un cavetto o la presa vanno in corto si scaldano e quasi bloccano la corrente; quando si
   raffreddano tornano a funzionare da soli. La cella protetta ha comunque anche la sua protezione interna.
+- **D5** (TVS SMF5.0A, SMD, LCSC C19077497, montato da JLCPCB) sta subito dopo F1, tra i 5 V del caricatore e la massa: taglia i
+  picchi di tensione quando infili il cavo USB-C e le scariche elettrostatiche. U5 regge al massimo 5,5 V. Riduce i picchi, non protegge da
+  un caricatore che dà una tensione sbagliata: usane uno da 5 V.
 - **Q2** (AO3401A, SMD, montato da JLCPCB) protegge la schedina se la cella è messa **al contrario**: in quel caso resta chiuso e non
   passa corrente. Funziona a caricatore staccato: **inserisci la cella sempre con il cavo USB-C scollegato**.
 - **R10-R13** (1k, SMD, montate da JLCPCB) stanno sulle quattro linee tra lo XIAO e U4. Se lo XIAO è acceso dal suo cavo USB e il trainer è
@@ -133,7 +136,7 @@ la schedina entra anche nel case senza batteria:
 | C4, C5 | elettrolitici **bassi, 5 mm** (Nichicon serie UMA): quelli normali sono alti 11 mm e non ci stanno |
 | XIAO | **a raso**, appoggiato direttamente sulla schedina (circa 4,5 mm con la presa USB-C) |
 | JP1 | ponticello a filo, niente pettine |
-| U5, L1, C6-C11, R6-R13, Q1, Q2, D4, F1, F2 | SMD, li monta JLCPCB ([guida per l'ordine](jlcpcb_pcba/GUIDA_ORDINE_SCHEDINA.md)) |
+| U5, L1, C6-C11, R6-R13, Q1, Q2, D4, D5, F1, F2 | SMD, li monta JLCPCB ([guida per l'ordine](jlcpcb_pcba/GUIDA_ORDINE_SCHEDINA.md)) |
 | D2 | sdraiato come D1 |
 | J2, J3 | JST **XH** orizzontali (passo 2,5 mm, 3 A, alti 6,1 mm), con l'apertura verso il bordo. Il filo rosso va sul **+** stampato |
 | J4 | JST **PH** orizzontale (passo 2 mm, circa 5 mm), con l'apertura verso il bordo |

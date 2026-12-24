@@ -4393,7 +4393,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const i = lista.indexOf(c), prec = lista[(i - 1 + lista.length) % lista.length], succ = lista[(i + 1) % lista.length];
     const tit = c.t.match(/^(.*?)(?: \((.*)\))?$/);
     box.innerHTML = `<div class="cititolo"><span class="ciref">${c.r}</span><div><h2>${esc(tit[1])}</h2>${tit[2] ? `<div class="hint" style="margin:0">${esc(tit[2])}</div>` : ""}</div></div>
-      <div class="cimeta"><span>Valore <b>${esc(c.v)}</b></span><span>Lato <b>${c.l === "B" ? "sotto" : c.l === "F" ? "fuori scheda" : "sopra"}</b></span><span>Impronta <b>${esc(c.f.replace(/_/g, " "))}</b></span></div>
+      <div class="cimeta"><span>Valore <b>${esc(c.v)}</b></span><span>Lato <b>${!c.p ? "fuori scheda" : c.l === "B" ? "sotto" : "sopra"}</b></span><span>Impronta <b>${esc(c.f.replace(/_/g, " "))}</b></span></div>
       <div class="citesto">${c.d.split(/\n\n/).map(p => p.startsWith("## ") ? `<h3>${esc(p.slice(3))}</h3>` : `<p>${esc(p)}</p>`).join("")}</div>
       <div class="cinav"><button class="b" data-r="${prec.r}">‹ ${prec.r}</button><button class="b" data-r="${succ.r}">${succ.r} ›</button>
         <button class="b vai" data-vai="schema">Vedi nello schema</button>${c.p ? `<button class="b vai" data-vai="scheda">Vedi sulla scheda</button>` : ""}<button class="b" data-r="">Togli selezione</button></div>`;

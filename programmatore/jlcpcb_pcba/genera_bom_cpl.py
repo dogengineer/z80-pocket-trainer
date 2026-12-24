@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """BOM e CPL per far montare a JLCPCB le parti SMD della schedina programmatore
-(sezione batteria e resistenze R6-R13: IP5306, bobina, condensatori, fusibili, Q1, Q2, D4).
+(sezione batteria e resistenze R6-R13: IP5306, bobina, condensatori, fusibili, Q1, Q2, D4, D5).
 Sono tutte sul lato B (sotto).
 Il resto (DIP, XIAO, connettori, D1/D2, elettrolitici) si salda a mano.
 
@@ -21,6 +21,7 @@ GIRO = {
     'C181692': 270,  # U5 IP5306 (SOIC-8: piedino 1 in basso a sinistra)
     'C8545': 180,    # Q1 2N7002 (SOT-23)
     'C15127': 180,   # Q2 AO3401A (SOT-23)
+    'C19077497': 0,  # D5 SMF5.0A (catodo a sinistra come in KiCad)
     'C8598': 0,      # D4 B5819W (catodo a sinistra come in KiCad)
 }
 PCB = os.path.join(QUI, '..', 'programmatore.kicad_pcb')

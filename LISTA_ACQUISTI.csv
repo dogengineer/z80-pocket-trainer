@@ -43,7 +43,7 @@ Rev. B programmatore,D1,1,"1N5819",,gia' tuo,,,0,
 Rev. B programmatore,JP1,1,"Ponticello a filo (reoforo)",,-,,,0,Niente pettine: troppo alto
 Rev. B programmatore,,2,"Viti M2,5 x 6",,kit,,,0,
 Rev. B programmatore,,5,"PCB schedina programmatore",JLCPCB,JLCPCB,,https://jlcpcb.com,5-10,programmatore/gerber_JLCPCB_programmatore.zip
-Rev. B batteria,"U5,L1,C6-C11,R6-R13,Q1,Q2,D4,F1,F2",1,"Sezione batteria SMD (IP5306, fusibili 3 A 1812 ecc.)",programmatore/jlcpcb_pcba,JLCPCB PCBA,,,3-5,Montati da JLCPCB sul lato sotto
+Rev. B batteria,"U5,L1,C6-C11,R6-R13,Q1,Q2,D4,D5,F1,F2",1,"Sezione batteria SMD (IP5306, fusibili 3 A 1812 ecc.)",programmatore/jlcpcb_pcba,JLCPCB PCBA,,,3-5,Montati da JLCPCB sul lato sotto
 Rev. B batteria,D2,1,"1N5819",,gia' in casa,,,0,
 Rev. B batteria,"J2,J3",2,"JST XH 2 poli orizzontale passo 2,5 mm",JST S2B-XH-A(LF)(SN),Mouser,,,0.40,Batteria e USB-C (3 A)
 Rev. B batteria,J4,1,"JST PH 2 poli orizzontale passo 2 mm",JST S2B-PH-K-S,Mouser,,,0.15,Interruttore

@@ -173,7 +173,7 @@ Se non monti la schedina, della rev. B servono solo R18 (10k, già nel kit) e ni
 | D1 | 1 | 1N5819 | | li hai già | - |
 | JP1 | 1 | Ponticello a filo (un reoforo tagliato): il pettine sarebbe troppo alto | | - | - |
 | | 2 | Viti M2,5 x 6 mm per fissare la schedina al fondo | | kit viti | - |
-| U5, L1, C6-C11, R6-R13, Q1, Q2, D4, F1, F2 | 1 serie | IP5306, bobina 1 uH, condensatori e resistenze SMD, 2N7002, AO3401A (protezione dalla cella al contrario), diodo B5819W, due fusibili ripristinabili 3 A 1812 (Ruilon SMD1812P300TF, LCSC C21004) sull'ingresso USB e sulla batteria (sezione batteria) | [guida e file](programmatore/jlcpcb_pcba/GUIDA_ORDINE_SCHEDINA.md) | **montati da JLCPCB** (PCBA, lato sotto) | circa 3-5 EUR di parti + montaggio |
+| U5, L1, C6-C11, R6-R13, Q1, Q2, D4, D5, F1, F2 | 1 serie | IP5306, bobina 1 uH, condensatori e resistenze SMD, 2N7002, AO3401A (protezione dalla cella al contrario), diodo B5819W, diodo SMF5.0A (picchi della presa USB, LCSC C19077497), due fusibili ripristinabili 3 A 1812 (Ruilon SMD1812P300TF, LCSC C21004) sull'ingresso USB e sulla batteria (sezione batteria) | [guida e file](programmatore/jlcpcb_pcba/GUIDA_ORDINE_SCHEDINA.md) | **montati da JLCPCB** (PCBA, lato sotto) | circa 3-5 EUR di parti + montaggio |
 | D2 | 1 | 1N5819 | | li hai già | - |
 | J2, J3 | 2 | Connettore JST **XH** 2 poli orizzontale, passo 2,5 mm, 3 A (batteria e USB-C) | JST S2B-XH-A(LF)(SN) | Mouser | circa 0,20 EUR l'uno |
 | J4 | 1 | Connettore JST **PH** 2 poli orizzontale, passo 2 mm (interruttore) | JST S2B-PH-K-S | Mouser | circa 0,15 EUR |
