@@ -377,6 +377,7 @@ console.log("\nProva 13: assemblatore, numeri troppo grandi e casi trovati confr
   avvisa(" dw 70000", "70 11"); avvisa(" dw -40000", "C0 63"); avvisa(" defs 2,300", "2C 2C");
   const da = (src, byte) => { const r = assembla(src); verifica(!r.errori.length && h(r) === byte, `«${src.trim().replace(/\n/g, " / ")}» = ${byte}`); };
   const no = (src, perche) => { const r = assembla(src); verifica(r.errori.some(e => perche.test(e.msg)), `«${src.trim().replace(/\n/g, " / ")}» rifiutato`); };
+  da(' defm "A  B"', "41 20 20 42"); da(' defb "a;  b",0', "61 3B 20 20 62 00"); da(' defb "a"+1', "62"); no(' defb "a"+"b"+300', /non sta in un byte/); da(' defb "a"-"b"+2', "01"); no(" defb 1,", /non capisco/);
   no(" dw 1/0", /divisione per zero/); no(" db 5%0", /divisione per zero/); no("Z: equ 0\n dw 7/Z", /divisione per zero/); da(" db 6/Z\nZ: equ 2", "03");
   no(" ld a,toString", /non esiste/); da("constructor: jp constructor", "C3 00 00");
   da("A: equ B\nB: equ C\nC: equ 5\n db A", "05"); da(" defs N\nQUI: nop\n jp QUI\nN: equ 3", "00 00 00 00 C3 03 00"); da(" bit N,a\nQUI: jp QUI\nN: equ 1", "CB 4F C3 02 00"); no("A: equ B+1\nB: equ A", /dipende da se stesso/);
