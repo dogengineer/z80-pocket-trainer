@@ -389,7 +389,7 @@ def programmatore():
     d['U1'] = voce("Seeed XIAO ESP32-C3 (Wi-Fi)",
         "È un piccolo computer grande come un francobollo, con il Wi-Fi. È lui che riceve il nuovo programma dal telefono o dal "
         "computer e lo scrive nella memoria della scheda.",
-        "Crea una sua rete Wi-Fi chiamata «Z80-Trainer» (oppure si collega a quella di casa) e mostra una pagina web dove mandi il file "
+        "Crea una sua rete Wi-Fi chiamata «Z80-Trainer» (oppure si collega a quella di casa, e se cade crea la sua) e mostra una pagina web dove mandi il file "
         ".bin. Puoi mandarlo anche direttamente dall'emulatore, con il pulsante «Invia alla scheda».\n\n"
         "Fa anche da ponte tra la scheda e l'emulatore: circa 60 volte al secondo ferma lo Z80 per un attimo, legge nella RAM i tasti "
         "premuti e i registri salvati dal monitor, e li manda all'emulatore. Nell'altro senso scrive nella RAM i tasti premuti "

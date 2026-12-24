@@ -254,7 +254,7 @@ def main():
             dr = sc['reti']()
             mancano = sorted(n for n in rr['reti'] if n not in dr)
             if mancano:
-                sys.exit('Mancano le spiegazioni dei fili (reti_%s in descrizioni.py) di: %s' % (sc['id'], ', '.join(mancano)))
+                sys.exit('Mancano le spiegazioni delle linee (reti_%s in descrizioni.py) di: %s' % (sc['id'], ', '.join(mancano)))
             for n, r in rr['reti'].items(): r['t'], r['d'] = dr[n]
             tutto[sc['id']] = dict(nome=sc['nome'], schema=sch, scheda=imm, comp=comp, reti=rr['reti'], bus=rr['bus'])
     finally:

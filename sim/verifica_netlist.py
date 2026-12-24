@@ -200,7 +200,7 @@ def main():
             ram_w = o.get("/~{RAMCS}") == 0 and wr == 0
             cosa = ("legge EEPROM" if rom else "legge SRAM" if ram_r
                     else "scrive SRAM" if ram_w
-                    else "scrittura ignorata (EEPROM con /WE fisso alto)")
+                    else "scrittura ignorata (la EEPROM la scrive solo il programmatore: /WE tenuto alto da R18)")
             ind = "8000-FFFF" if a15 else "0000-7FFF"
             print(f"  {ind} {op:9}: attivi {attivi} -> {cosa}")
     s = {"/~{MREQ}": 1, "/A15": 0, "/~{RD}": 1, "/~{WR}": 1, "/~{IORQ}": 1}

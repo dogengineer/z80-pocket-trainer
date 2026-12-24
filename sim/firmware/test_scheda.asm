@@ -1,5 +1,5 @@
 ; ===========================================================================
-; test_scheda.asm - firmware di collaudo per lo Z80 Pocket Trainer rev. A
+; test_scheda.asm - firmware di collaudo per lo Z80 Pocket Trainer rev. B
 ;
 ; Serve sia nell'emulatore sia sulla scheda vera, appena montata:
 ;   1. prova tutta la SRAM (8000-FFFF) con due passate;

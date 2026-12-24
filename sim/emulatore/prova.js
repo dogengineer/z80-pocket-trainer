@@ -13,6 +13,7 @@
  * Prova 7: il programma di prova della diagnosi
  * Prova 8: RST nel passo-passo (solo FF si puo' eseguire, gli altri danno "Err")
  * Prova 9: assemblatore della pagina, casi delicati
+ * Prova 10: prefissi DD e FD che non servono
  */
 "use strict";
 const fs = require("fs");
@@ -315,9 +316,30 @@ console.log("\nProva 9: assemblatore, casi delicati");
   const { assembla } = require("./assembler.js");
   const da = t => { const a = assembla(t); return a.errori.length ? "errore" : [...a.bin].map(b => hex(b)).join(" "); };
   // un numero o un'etichetta non devono diventare il registro E
-  for (const t of ["inc 5", "ld 5,a", "out (c),0", "in 3,(c)", "X: equ 5\n inc X", "defs 0x7FFFFFFF"]) verifica(da(t) === "errore", `«${t.replace("\n", " / ")}» rifiutato`);
+  for (const t of ["inc 5", "ld 5,a", "out (c),3", "in 3,(c)", "ld f,3", "adc 5", "sub b,a", "sub a,b,c", "ld a,(3)+", "X: equ 5\n inc X", "defs 0x7FFFFFFF"]) verifica(da(t) === "errore", `«${t.replace("\n", " / ")}» rifiutato`);
   verifica(da("inc e") === "1C" && da("ld e,a") === "5F", "inc e / ld e,a");
   verifica(da("Q: jr Q") === "18 FE" && da("Q: djnz Q") === "10 FE" && da("Q: jr nz,Q") === "20 FE" && da("Q: jr c,Q") === "38 FE", "jr e djnz verso un'etichetta");
+  // forme che z80asm accetta: la A scritta o sottintesa, parentesi che non sono un indirizzo, le due porte rare
+  const uguali = {"sub a,b": "90", "and a,3": "E6 03", "or a,c": "B1", "xor a,(ix+3)": "DD AE 03", "cp a,(hl)": "BE", "sub a": "97", "add b": "80", "add 5": "C6 05",
+    "ld a,(3)+(4)": "3E 07", "ld a,(3+4)": "3A 07 00", "ld a,((3)+(4))": "3A 07 00", "ld hl,(3)*(4)": "21 0C 00", "cp ')'": "FE 29", "in f,(c)": "ED 70", "out (c),0": "ED 71"};
+  for (const [t, b] of Object.entries(uguali)) verifica(da(t) === b, `«${t}» = ${b}${da(t) === b ? "" : " invece di " + da(t)}`);
+}
+
+// ---------------------------------------------------------------------------
+console.log("\nProva 10: prefissi DD e FD che non servono, come sullo Z80 vero");
+{
+  const fai = (byte, n) => {          // esegue n istruzioni dalla RAM e ridà la scheda
+    const s = new Scheda(Z80Lib); s.caricaEeprom([0xC3, 0x00, 0x80]); s.accendi();
+    byte.forEach((b, i) => s.writeMemory(0x8000 + i, b)); s.cpu.step(); s.cpu.regs.sp = 0xF000;
+    for (let i = 0; i < n; i++) s.cpu.step(); return s;
+  };
+  let r = fai([0xDD, 0x06, 0x42], 1).cpu.regs; verifica(r.b === 0x42 && r.pc === 0x8003, "DD 06 42 = LD B,42h");
+  r = fai([0xFD, 0x3E, 0x11, 0xDD, 0xC6, 0x22], 2).cpu.regs; verifica(r.a === 0x33 && r.pc === 0x8006, "FD 3E 11 / DD C6 22: A = 33h");
+  r = fai([0xDD, 0xC3, 0x34, 0x92], 1).cpu.regs; verifica(r.pc === 0x9234, "DD C3 34 92 = JP 9234h");
+  r = fai([0xDD, 0xFD, 0x21, 0x34, 0x12], 1).cpu.regs; verifica(r.iy === 0x1234 && r.ix !== 0x1234, "DD FD 21: vale l'ultimo prefisso (LD IY)");
+  let s = new Scheda(Z80Lib), nonGestiti = 0; const log = console.log; console.log = t => { if (String(t).startsWith("Unhandled")) nonGestiti++; };
+  for (const p of [0xDD, 0xFD]) for (let o = 0; o < 256; o++) if (o !== 0xCB && o !== 0xED && o !== 0xDD && o !== 0xFD) fai([p, o, 0, 0], 1);
+  console.log = log; verifica(nonGestiti === 0, "nessun codice con prefisso resta senza istruzione");
 }
 
 console.log(falliti ? `\n${falliti} verifiche NON riuscite` : "\nTutte le verifiche riuscite.");

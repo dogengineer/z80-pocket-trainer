@@ -1,12 +1,12 @@
 /*
- * scheda.js - modello digitale dello Z80 Pocket Trainer rev. A
+ * scheda.js - modello digitale dello Z80 Pocket Trainer rev. B
  *
  * Ogni parte segue i collegamenti dello schema (vedi sim/verifica_netlist.py,
  * che controlla che la netlist sia proprio questa):
  *
  *   U1 Z80 a 4 MHz (quarzo Y1)        -> core Z80 di z80-emulator (MIT)
  *   U5A 74HCT139: /MREQ + A15         -> A15=0 EEPROM U2, A15=1 SRAM U3
- *   U2 EEPROM 0000-7FFF, /WE a +5V    -> in esecuzione e' sola lettura
+ *   U2 EEPROM 0000-7FFF, /WE tirato a +5V da R18 -> per lo Z80 e' sola lettura
  *   U3 SRAM   8000-FFFF               -> contenuto casuale all'accensione
  *   U5B 74HCT139: /IORQ + /RD + /WR   -> nessun indirizzo: ogni porta va bene
  *   U6 74HCT273 (OUT)                 -> D0-D4 righe, D5 DIN, D6 CLK, D7 LOAD
@@ -182,7 +182,7 @@
       a &= 0xFFFF;
       this.ciclo(2, a, v & 0xFF);
       if (a & 0x8000) { if (this.dentro) this.conta[5]++; this.poke(a, v); }
-      else this.scrittureEeprom++;      // /WE della EEPROM e' fisso a +5V
+      else this.scrittureEeprom++;      // lo Z80 non comanda /WE della EEPROM (R18 lo tiene a +5V)
     }
     readPort(a) {
       const v = this.leggiPorta();

@@ -1,5 +1,5 @@
 ; ===========================================================================
-; monitor.asm - firmware monitor dello Z80 Pocket Trainer rev. A
+; monitor.asm - firmware monitor dello Z80 Pocket Trainer rev. B
 ;
 ; Assemblare (Ubuntu: sudo apt install z80asm):
 ;     z80asm -i monitor.asm -o monitor.bin
@@ -529,14 +529,27 @@ an_idx2: cp 0xE9                 ; JP (IX) / JP (IY)
          ld b,2
          ld c,1
          ret
-an_idx3: call lung_base
-         ld b,a
-         and 3
-         inc a                   ; + il prefisso
-         bit 2,b                 ; usa (HL)? allora c'e' lo spostamento d
+an_idx3: ld b,0                  ; prefisso + HALT o due prefissi: "Err"
+         cp 0x76
+         ret z
+         and 0xDF
+         cp 0xDD
+         ret z
+         ld a,(hl)
+         push hl
+         call lung_base
+         pop hl
+         bit 2,a                 ; usa (HL)? allora c'e' lo spostamento d
          jr z,an_idx4
-         inc a
-an_idx4: ld b,a
+         and 3
+         add a,2                 ; + il prefisso e lo spostamento
+         ld b,a
+         ret
+an_idx4: call analizza           ; gli altri: come senza prefisso, salti compresi
+         ld a,b
+         or a
+         ret z                   ; RST: resta "Err"
+         inc b                   ; + il prefisso
          ret
 
 ; lung_base: A = codice operativo -> A = voce della tabella
