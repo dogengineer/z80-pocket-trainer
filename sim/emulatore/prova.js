@@ -385,5 +385,13 @@ console.log("\nProva 13: assemblatore, numeri troppo grandi e casi trovati confr
   for (const x of [" dw 65535", " dw -32768", " defs 2,255"]) { const r = assembla(x); verifica(!r.errori.length && r.avvisi && !r.avvisi.length, `«${x.trim()}» senza avvisi`); }
 }
 
+console.log("\nProva 14: registro R, contano solo i 7 bit bassi (il bit 7 cambia solo con LD R,A)");
+for (const [a, atteso] of [[0x00, 0x02], [0x80, 0x82]]) {
+  const s = new Scheda(Z80Lib); s.accendi(); s.sram.fill(0);
+  [0x3E, a, 0xED, 0x4F].forEach((b, i) => s.eeprom[i] = b); s.eeprom.fill(0, 4);      // LD A,n / LD R,A / NOP...
+  for (let i = 0; i < 132; i++) s.cpu.step();
+  verifica(s.cpu.regs.r === atteso, `LD R,A con ${hex(a)} e 130 NOP: R = ${hex(s.cpu.regs.r)} (atteso ${hex(atteso)})`);
+}
+
 console.log(falliti ? `\n${falliti} verifiche NON riuscite` : "\nTutte le verifiche riuscite.");
 process.exit(falliti ? 1 : 0);
