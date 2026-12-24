@@ -3241,7 +3241,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
 
   function scegli(k) {
     M.sel = k; const n = ST[k];
-    const ind = n.cod.length ? hx4(L[n.cod[0][0]]) + "h" : "";
+    const a = n.cod.length ? L[n.cod[0][0]] : undefined, ind = a === undefined ? "" : hx4(a) + "h";   // un monitor modificato può non avere l'etichetta
     $("statoDet").innerHTML = `<h3><span class="pall" style="background:${COL[GRP[k]]}"></span>${n.t}</h3><p class="dove">${n.sub}${ind && !n.sub.includes(ind) ? " · da " + ind : ""}</p><p>${n.cosa}</p>` +
       (n.cod.length ? `<h3 style="font-size:15px;margin-top:12px">Il pezzo di monitor.asm che lo fa</h3><pre class="asm">${codice(n.cod)}</pre>` : `<p class="hint">Questo stato non è codice del monitor: è lo Z80 stesso, fermo dopo HALT.</p>`) +
       (n.cod.length ? `<button class="b" data-fw="${n.cod[0][0]}" style="margin-top:8px">Studia questo pezzo nella scheda Firmware</button>` : "");

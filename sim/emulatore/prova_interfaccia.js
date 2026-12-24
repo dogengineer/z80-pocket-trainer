@@ -18,7 +18,7 @@ const ok = (vero, testo) => { console.log(`  ${vero ? "OK  " : "ERRORE"} ${testo
 // una pagina nuova con la memoria del browser vuota (o con i valori dati); gli errori della pagina fanno fallire la prova
 async function pagina({larga = 1440, alta = 900, salvati = {}, prima = null, ...altro} = {}) {
   const c = await browser.newContext({viewport: {width: larga, height: alta}, ...altro}), p = await c.newPage();
-  p.on("pageerror", e => ok(false, "eccezione nella pagina: " + e.message));
+  p.on("pageerror", e => ok(false, "eccezione nella pagina: " + (e.stack || e.message)));
   p.on("console", m => { if (m.type() === "error") ok(false, "errore in console: " + m.text()); });
   await p.addInitScript(v => { if (!sessionStorage.fatto) { sessionStorage.fatto = 1; for (const k in v) localStorage.setItem(k, v[k]); } }, salvati);
   if (prima) await p.addInitScript(prima);
@@ -139,6 +139,23 @@ prova("didattica: scritture nello stack e byte FF scritto dall'utente", async ()
   const somma = await p.evaluate(() => ESEMPI[0].bin);
   t = (await fasi(p, [...somma.slice(0, 3), 0xFF, ...somma.slice(4)], {}, 2)).join("\n");
   ok(/8003 rst 0x38/.test(t), "FF scritto in 8003: la fine del programma è spiegata");
+});
+
+// scheda Firmware con un sorgente scritto dall'utente; spiega(p, testo) apre la riga che contiene il testo e ne dà la spiegazione
+async function firmware(p, righe) {
+  await p.click("#tabFw"); await p.click("#fwtModifica"); await p.fill("#fwTxt", righe.join("\n"));
+  await p.click("#fwAssembla"); await p.waitForTimeout(200); await p.click("#fwtStudia");
+}
+async function spiega(p, testo) {
+  return p.evaluate(t => { const el = [...document.querySelectorAll("#fwLst .fr")].find(x => x.querySelector(".fc").textContent.includes(t)); if (!el.querySelector(".fwdet")) el.querySelector(".fb").click();
+    const d = document.querySelector(".fwdet"); return el.querySelector(".ft")?.textContent + "\n" + d.innerText + "\n" + d.innerHTML; }, testo);
+}
+
+prova("macchina a stati: un monitor senza qualche etichetta non la blocca", async () => {
+  const p = await pagina();
+  await firmware(p, ["  nop", "inizio: nop", "  jr inizio"]); await p.waitForTimeout(200);
+  await p.evaluate(() => macchinaStati.cambiato = true); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => macchinaStati.cambiato === false), "il diagramma continua ad aggiornarsi");
 });
 
 (async () => {
