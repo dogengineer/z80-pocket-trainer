@@ -70,7 +70,7 @@ uint8_t readData(){ // valore su D0-D7 letto da U3 porta A
   return 0xFF;
 }
 uint8_t spiXfer(uint8_t v){
-  now_us+=1.6; // ~1 byte a 8 MHz + overhead
+  now_us+=2.6; // ~1 byte a 4 MHz + overhead
   MCP* m = !csI? &U2m : !csC? &U3m : nullptr;
   if(!m) return 0;
   uint8_t ret=0;

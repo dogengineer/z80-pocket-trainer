@@ -82,7 +82,10 @@ rigenera gli STL. Il gioco dello sportellino è `gioco_sportellino` (0,2 mm).
 
 ## Prima di stampare: tre misure col calibro
 
-Le misure di serie vanno bene per i componenti della lista acquisti, ma tre cose conviene controllarle quando
+Prima di tutto misura la distanza tra le due schede innestate (`alt_connettore`, vedi sopra): col pettine della lista acquisti può
+venire circa 8,9 mm invece di 7,1, e le colonnine del fondo dipendono da questa misura.
+
+Le altre misure di serie vanno bene per i componenti della lista acquisti, ma tre cose conviene controllarle quando
 arrivano i pezzi. Si cambiano in cima a `case.scad`.
 
 1. **Altezza di display e zoccoli** (`altezza_display`, di serie 7,0 mm, e `altezza_zoccolo_display`, di

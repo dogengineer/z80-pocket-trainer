@@ -64,7 +64,9 @@ const uint8_t B_MREQ = 0, B_RD = 1, B_WR = 2, B_BUSREQ = 3, B_BUSACK = 4, B_RESE
 const uint32_t DIM_EEPROM = 32768;
 const uint16_t PAGINA = 64;
 
-SPISettings spiMcp(8000000, MSBFIRST, SPI_MODE0);
+// 4 MHz: tra R10, U4, la risposta dell'MCP23S17 (45 ns al massimo) e il partitore il dato puo' tornare dopo circa 90 ns;
+// a 8 MHz lo XIAO lo legge gia' dopo 62 ns, a 4 MHz dopo 125.
+SPISettings spiMcp(4000000, MSBFIRST, SPI_MODE0);
 WebServer server(80);
 
 uint8_t buf[DIM_EEPROM];      // immagine da scrivere

@@ -58,7 +58,9 @@ Con 5 schede montate le saldature diventano 30,91 $ e i componenti circa 20-25 $
 
 ## Cosa non serve più comprare da Mouser
 
-Se JLC monta gli zoccoli, dal carrello Mouser (`ordini/mouser_ordine.txt`) si possono togliere gli zoccoli Mill-Max 110-43-* (7 righe, circa 25-30 EUR).
+Se JLC monta gli zoccoli, dal carrello Mouser (`ordini/mouser_ordine.txt`) si possono togliere gli zoccoli Mill-Max 110-43-* (7 righe, circa 25-30 EUR). Fallo solo dopo aver visto
+che il sito li ha tutti: dello zoccolo di U8 (C5289490) LCSC ne aveva solo 20 il 13/12/2026. Se manca, lascia U8 non montato e tieni nel
+carrello Mouser il 110-43-324-41-001000.
 
 Restano su Mouser i 6 display SC39-11EWA, il MAX7219, le EEPROM, la SRAM e i cinque 74HCT/HCU. La CPU resta da eBay.
 

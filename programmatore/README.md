@@ -154,7 +154,9 @@ la schedina entra anche nel case senza batteria:
 6. Sulla principale salda il pettine maschio 2 x 20 J3 **dal lato saldature**, con i pin rivolti verso il basso.
 7. Prima di innestare, misura con il calibro: dalla faccia inferiore della principale alla faccia superiore
    della schedina devono esserci circa **7,1 mm** (altezza della femmina CES più la plastica del maschio).
-   Se misuri un valore diverso, scrivilo in `alt_connettore` dentro `case/case.scad` e rigenera gli STL.
+   È facile che siano di più: i pin del pettine Amphenol sono lunghi 5,84 mm, ma la femmina CES li accetta solo fino a 4,06 mm. Se il
+   pettine non arriva a battuta non forzarlo: le due schede restano a circa **8,9 mm**. Scrivi il valore misurato in
+   `alt_connettore` dentro `case/case.scad` e rigenera gli STL (nel fondo c'è posto). Fallo **prima di stampare il fondo**.
 8. Avvita la schedina sulle due colonnine del fondo (fori H1 e H2, viti M2,5).
 
 Prima di dare corrente segui [PRIMA_ACCENSIONE.md](../PRIMA_ACCENSIONE.md): si parte con gli zoccoli vuoti e senza batteria.
