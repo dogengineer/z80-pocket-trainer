@@ -1329,7 +1329,8 @@ let attivo = null, pausaFino = {t: 0, r: 0};
 const mostraTasto = (t, giu) => { const el = document.querySelector(`[data-k="${t}"]`); if (el) el.classList.toggle("down", giu); };
 const premi = (t, giu) => {
   if (giu) fineVetrina();
-  if (suSimulata()) { premiSimulata(t, giu); return; }
+  else if (lgSim && lgSim.vera.premuti.has(t)) { premiSimulata(t, false); return; }   // si alza dove era stato premuto, anche se intanto è cambiata la vista
+  if (giu && suSimulata()) { premiSimulata(t, giu); return; }
   if (lega.attivo || lega.occupato) { premiCollegato(t, giu); return; }
   if (giu && [attivo, ...coda].some(x => x && x.k === t && !x.su)) return;   // gia' premuto
   if (giu) { tastiPremuti.push(t); coda.push({k: t, su: false}); mostraTasto(t, true); return; }
@@ -1352,9 +1353,12 @@ for (const el of document.querySelectorAll("#keys .key")) {
   el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); premi(el.dataset.k, true); });
   for (const ev of ["pointerup","pointercancel","lostpointercapture"]) el.addEventListener(ev, () => premi(el.dataset.k, false));
   el.addEventListener("contextmenu", e => e.preventDefault());   // tocco lungo sul telefono: niente menu
-  el.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); premi(el.dataset.k, true); } });
-  el.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") premi(el.dataset.k, false); });
+  el.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!e.repeat) daTastiera(e, el.dataset.k); } });
 }
+// tasti tenuti giù con la tastiera del PC: tasto fisico -> tasto della scheda. Al rilascio conta quello, non dove sta il fuoco
+// né come si chiama adesso il tasto (con Maiusc il 5 diventa %)
+const tenuti = new Map(), fisico = e => e.code || e.key;
+const daTastiera = (e, t) => { tenuti.set(fisico(e), t); premi(t, true); };
 const MAPPA = {z:"ADDR", x:"DATA", n:"NEXT", r:"RUN"};
 const daTasto = e => {
   if (["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)) return null;
@@ -1365,11 +1369,11 @@ const daTasto = e => {
 addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;   // Ctrl+C, Ctrl+F, Ctrl+R... restano al browser
   if (e.key === "Escape" && !["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)) { premiReset(); resetGiu(true); setTimeout(() => resetGiu(false), 150); return; }
-  const t = daTasto(e); if (t && !e.repeat) { e.preventDefault(); premi(t, true); }
+  const t = daTasto(e); if (t && !e.repeat) { e.preventDefault(); daTastiera(e, t); }
 });
-addEventListener("keyup", e => { const t = daTasto(e); if (t) premi(t, false); });
+addEventListener("keyup", e => { const t = tenuti.get(fisico(e)); if (t) { tenuti.delete(fisico(e)); premi(t, false); } });
 // se la pagina perde il fuoco (telefono, cambio scheda) nessun tasto resta premuto
-const rilasciaTutti = () => { for (const x of [attivo, ...coda]) if (x) x.su = true; };
+const rilasciaTutti = () => { for (const t of tenuti.values()) premi(t, false); tenuti.clear(); for (const x of [attivo, ...coda]) if (x) x.su = true; };
 addEventListener("blur", rilasciaTutti);
 document.addEventListener("visibilitychange", () => { if (document.hidden) rilasciaTutti(); });
 $("kReset").addEventListener("click", () => premiReset());
