@@ -35,7 +35,7 @@ main{display:flex;flex-direction:column;gap:14px}main>section.info,main>section.
 .legaconf td,.legaconf th{text-align:left;padding:4px 8px 4px 0;border-bottom:1px solid var(--line)}.legaconf th{font:600 13px "Red Hat Text",sans-serif;color:var(--mut)}
 .legaconf td mark{background:#c62828;color:#fff;border-radius:3px;padding:0 1px}.legaconf p{margin:8px 0 0;font-size:15px}
 .pcb.vera{padding:12px;margin-top:12px}.pcb.vera .disp{padding:8px;gap:4px}.pcb.vera .disp svg{max-height:62px}.pcb.vera .keys{gap:7px;margin-top:10px}.pcb.vera .key{min-height:44px;font-size:15px}.pcb.vera .key.f{font-size:12px}
-.pcb.vera .sotto2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}.pcb.vera .silk{font-size:12px}
+.pcb.vera .sotto2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}.pcb.vera .silk{font-size:12px}.pcb.vera .chk{margin-top:10px}.lgtasti summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}.lgtasti summary::before{content:"▸"}.lgtasti[open] summary::before{content:"▾"}.pcb.vera .lgtasti .sotto2{justify-content:flex-end}
 .legaind{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--mut)}.legaind input{width:12em}
 .scelte{margin:10px 0}.scelte input{font:16px "Red Hat Mono",monospace;padding:6px 8px;border-radius:8px;border:1px solid var(--mut);background:var(--bg);color:inherit}
 .scelte input[type=number]{width:6.5em}.scelte input[type=text]{width:100%;box-sizing:border-box;margin-top:4px}.scelte .op{font:700 20px "Red Hat Mono",monospace;align-self:center}
@@ -594,10 +594,13 @@ body.conpieno{overflow:hidden}
     <div class="row" id="lgComandi" hidden><button class="b" id="lgRam">Controlla tutta la RAM</button><button class="b" id="lgStacca">Scollega</button></div>
     <div class="legaconf" id="lgAllarme" role="alert" hidden></div>
     <div class="pcb vera" id="lgScheda" hidden>
-      <div class="silk" style="margin-bottom:6px">SCHEDA VERA (SIMULATA)</div>
+      <div class="silk" style="margin-bottom:6px">DISPLAY DELLA SCHEDA SIMULATA</div>
       <div class="disp" id="lgDisp"></div>
-      <div class="keys" id="lgKeys"></div>
-      <div class="sotto2"><label class="chk silk"><input type="checkbox" id="lgGuasto"> Guasto finto nella RAM</label><button class="key r" id="lgReset">RESET</button></div>
+      <label class="chk silk"><input type="checkbox" id="lgGuasto"> Guasto finto nella RAM</label>
+      <details class="lgtasti"><summary class="silk">Premi i tasti sulla scheda simulata</summary>
+        <div class="keys" id="lgKeys"></div>
+        <div class="sotto2"><button class="key r" id="lgReset">RESET</button></div>
+      </details>
     </div>
   </div>
   <div class="card busbox" id="busDet" hidden>

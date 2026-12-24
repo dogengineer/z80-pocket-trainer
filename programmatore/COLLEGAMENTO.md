@@ -18,15 +18,17 @@ non ancora su una scheda vera.
 
 1. Nell'emulatore, riquadro **«Collega la scheda vera»**, scrivi l'indirizzo della schedina e premi
    «Collega la scheda vera (Wi-Fi)». Si apre una finestrella: lasciala aperta, fa da tramite.
-2. L'emulatore copia nella scheda la propria RAM, da 8000 a FDFF. **I programmi che erano nella RAM della
-   scheda vengono sostituiti.** Da lì in poi le due RAM partono uguali.
+2. L'emulatore copia **dalla scheda** la RAM da 8000 a FDFF: i programmi scritti sulla scheda restano, e da lì
+   in poi le due RAM partono uguali. Quando carichi un esempio, invece, le sue celle vengono scritte anche
+   nella RAM della scheda.
 3. Carica un esempio e usa i tasti dell'emulatore o quelli della scheda, è lo stesso.
 4. Con la modalità didattica la scheda fa una istruzione e poi aspetta: riparte quando l'emulatore ha finito
    la spiegazione. Il display resta acceso, perché il MAX7219 lo rinfresca da solo.
 5. **«Controlla tutta la RAM»** rilegge le 32256 celle da 8000 a FDFF e le confronta tutte.
 
 Senza scheda si può provare tutto con **«Prova con una scheda simulata»**; la casella «Guasto finto nella RAM» blocca a 1 il
-bit 0 della cella 9002, per vedere come viene segnalata una differenza.
+bit 0 della cella 9002, per vedere come viene segnalata una differenza. «Premi i
+tasti sulla scheda simulata» apre la sua tastiera, che fa la parte dei tasti veri.
 
 ## Limiti
 
@@ -37,6 +39,14 @@ bit 0 della cella 9002, per vedere come viene segnalata una differenza.
   l'emulatore prende quelli della scheda invece di segnalare una differenza. Fa lo stesso con `IN` e con i bit
   3 e 5 dei flag, che non sono documentati.
 - Tutto passa dalla RAM: se la zona FF50-FF6F o le linee dei dati sono guaste, il collegamento non parte.
+
+## Che cosa arriva davvero dalla scheda
+
+- **Dalla scheda**: i tasti, i registri a ogni passo del programma, le celle scritte, la RAM quando la controlli.
+- **Calcolati dall'emulatore**: la riga evidenziata nella scheda Firmware, le fasi delle istruzioni, i «Segnali
+  dal vivo» nello schema e l'analizzatore logico. Mostrano come dovrebbe andare: l'ESP32 è troppo lento per
+  seguire quelle linee. Per vedere i segnali veri serve un analizzatore logico sul connettore J2.
+- Breakpoint e pausa della scheda Firmware fermano solo l'emulatore.
 
 ## La cassetta della posta (FF50-FF6F)
 
