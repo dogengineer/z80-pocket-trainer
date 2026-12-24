@@ -1561,9 +1561,8 @@ function disassembla(a) {
   }
   return {ist, com: "", byte: b.slice(0, n).map(x => hx(x)).join(" "), arg: v[1].slice(ix || b[0] === 0xCB || b[0] === 0xED ? 2 : 1)};
 }
-const breakpoint = a => { const r = rigaListato(a); return !!r && s.readMemory(a) === 0xFF && !originale(a); };
-function lunghezza(a) { const r = originale(a) || disassembla(a);
-  return r ? (r.byte || r[1]).split(" ").length : 0; }
+// un FF messo dal passo-passo del monitor, che si segna dove (PASSO, BP1 e BP2 in monitor.asm); un FF scritto dall'utente è invece la fine del programma
+const breakpoint = a => s.peek(0xFF0C) === 1 && [0xFF0D, 0xFF10].some(p => (s.peek(p) | s.peek(p + 1) << 8) === a) && s.peek(a) === 0xFF;
 function descrivi(pc) {
   const r = originale(pc);
   if (r) return {ist: r[3], com: r[4], byte: r[1], arg: (disassembla(pc) || {}).arg};
@@ -1672,7 +1671,8 @@ function costruisciFasi(pc, prima, dopo, bus, d, servizio) {
     const {t, a, v} = bus[i];
     if (t === "R") metti("Lettura dalla memoria", N(`Lo Z80 mette ${hx(a,4)} sul bus indirizzi: è la cella che vuole leggere.`, `Attiva /MREQ e /RD: «memoria, voglio leggere».`, `Risponde ${chip(a)}: mette ${hx(v)} sul bus dati.`), {BA: a, BD: v});
     else metti(PILA(a) ? "Scrittura nello stack" : "Scrittura in memoria", N(`Lo Z80 mette ${hx(a,4)} sul bus indirizzi: è la cella in cui vuole scrivere.`, `Mette ${hx(v)} sul bus dati: è il byte da scrivere.`, `Attiva /MREQ e /WR: «memoria, scrivi».`, `La SRAM memorizza ${hx(v)} nella cella ${hx(a,4)}.`,
-      PILA(a) && "Questa zona è lo stack: lo Z80 ci mette da parte l'indirizzo a cui tornare, un byte alla volta, prima quello alto."), {BA: a, BD: v});
+      PILA(a) && (/^(call|rst)$/.test(m) ? "Questa zona è lo stack: lo Z80 ci mette da parte l'indirizzo a cui tornare, un byte alla volta, prima quello alto."
+        : /^(push|ex)$/.test(m) ? `Questa zona è lo stack: lo Z80 ci mette da parte ${parti(d.ist)[1].pop().toUpperCase()}, un byte alla volta, prima quello alto.` : "Questa zona è lo stack.")), {BA: a, BD: v});
     ciclo({t, a, v});
   }
   // 5. esecuzione e risultato
@@ -2094,7 +2094,7 @@ function eseguiDidattico(secondi) {
       if (breakpoint(r.pc)) { s.cpu.step(); continue; }      // FF messo dal passo-passo: torna al monitor
       if (!lega.puoPartire()) return;                       // la scheda collegata non ha ancora finito il passo di prima
       const ff = s.readMemory(r.pc) === 0xFF;
-      const len = lunghezza(r.pc), passoSingolo = len > 0 && breakpoint((r.pc + len) & 0xFFFF);
+      const passoSingolo = s.peek(0xFF0C) === 1;             // un passo con RUN: niente attese tra le fasi
       const int = Number($("didVel").value);
       const fasiOn = $("didFasi").checked;
       if ((!ff || fasiOn) && !passoSingolo) {

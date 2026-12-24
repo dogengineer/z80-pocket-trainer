@@ -128,6 +128,19 @@ prova("didattica: spiegazioni giuste per tutte le istruzioni scritte a mano", as
   }
 });
 
+prova("didattica: scritture nello stack e byte FF scritto dall'utente", async () => {
+  const p = await pagina();
+  let t = (await fasi(p, [0xD5], {de: 0x1234})).join("\n");
+  ok(/mette da parte DE, un byte/.test(t) && !/indirizzo a cui tornare/.test(t), "PUSH DE: nello stack va DE, non un indirizzo di ritorno");
+  t = (await fasi(p, [0xCD, 0x00, 0x90])).join("\n");
+  ok(/indirizzo a cui tornare/.test(t), "CALL: nello stack va l'indirizzo di ritorno");
+  // esempio 1 caricato, l'utente mette FF al posto della seconda istruzione: è una fine vera, va spiegata
+  await p.selectOption("#esSel", "0"); await p.click("#esCarica"); await p.waitForTimeout(300);
+  const somma = await p.evaluate(() => ESEMPI[0].bin);
+  t = (await fasi(p, [...somma.slice(0, 3), 0xFF, ...somma.slice(4)], {}, 2)).join("\n");
+  ok(/8003 rst 0x38/.test(t), "FF scritto in 8003: la fine del programma è spiegata");
+});
+
 (async () => {
   const srv = http.createServer((q, r) => {
     const f = path.join(__dirname, q.url === "/" ? "index.html" : decodeURIComponent(q.url.split("?")[0]));
