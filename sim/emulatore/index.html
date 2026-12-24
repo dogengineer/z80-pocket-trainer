@@ -548,6 +548,17 @@ body.conpieno{overflow:hidden}
   #fwHex .hxinfo{position:static}
 }
 @media(min-width:861px) and (max-width:1320px){#fwHex .hxwrap{grid-template-rows:1fr auto}}
+/* esadecimale a tutta finestra: l'elenco riempie lo spazio, i valori della cella restano sempre visibili (di lato, o sotto sul telefono) */
+#fwHex.pieno .hxwrap{flex:1 1 0;min-height:0;grid-template-columns:minmax(0,1fr) minmax(250px,340px);grid-template-rows:minmax(0,1fr);align-items:stretch}
+#fwHex.pieno .hxdump{contain:none;min-height:0;max-height:none;height:100%;box-sizing:border-box;font-size:14.5px}
+#fwHex.pieno .hxinfo{position:static;overflow:auto;min-height:0}
+#fwHex.pieno #hxRias{margin-top:0}
+@media(min-width:1300px){#fwHex.pieno .hxdump{font-size:19px}#fwHex.pieno .hxtesta,#fwHex.pieno .hxtesta .hts{font-size:16px}#fwHex.pieno .hxtesta{font-size:19px}#fwHex.pieno .hxr .hc.g{width:18px;height:25px;margin-right:2px}}
+@media(max-width:860px){
+  #fwHex.pieno .hxwrap{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,36dvh)}
+  #fwHex.pieno .hxdump{font-size:12px}
+  #fwHex.pieno .hxleg,#fwHex.pieno #hxRias{display:none}
+}
 .hxtab td{white-space:nowrap}.hxtab td .nota{display:block;white-space:normal;line-height:1.3}.hxinfo code{word-break:break-all}
 @media(max-width:860px){.hxr{padding:0 6px}.hxr .hts{margin-left:8px;padding-left:8px}.hxdump{max-height:50vh;font-size:12px}}
 
@@ -906,6 +917,7 @@ body.conpieno{overflow:hidden}
           <label class="chk"><input type="checkbox" id="hxSolo"> Mostra solo le righe con celle cambiate</label>
           <label class="hxsel">Testo decodificato:
             <select id="hxCod" autocomplete="off"><option value="seg">come sul display (7 segmenti)</option><option value="ascii">ASCII (come VS Code)</option></select></label>
+          <button class="b espandi" data-pieno="fwHex" aria-label="Espandi a tutta la finestra" title="Allarga l'esadecimale a tutta la finestra (Esc per tornare)">⛶</button>
         </div>
         <p class="hint" id="hxCodNota"></p>
         <div class="hxwrap">
@@ -4174,7 +4186,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   addEventListener("keydown", e => { if (e.key === "Escape" && pienoAperto()) { e.preventDefault(); e.stopImmediatePropagation(); pieno(null); } }, true);
   setInterval(() => { if (pienoAperto() !== "fwStudia") return; $("fwPienoPausa").textContent = $("fwPausa").textContent; const t = `PC ${hx(s.cpu.regs.pc, 4)}`; if ($("fwPienoPc").textContent !== t) $("fwPienoPc").textContent = t; }, 200);
   function mostraSotto(v) {
-    const pa = pienoAperto(); if (pa) pieno(v === "studia" ? "fwStudia" : v === "modifica" ? "fwModifica" : null);
+    const pa = pienoAperto(); if (pa) pieno(v === "studia" ? "fwStudia" : v === "modifica" ? "fwModifica" : v === "hex" ? "fwHex" : null);
     for (const [k, [t, p]] of Object.entries(SOTTO)) { $(t).setAttribute("aria-selected", k === v); $(p).hidden = k !== v; }
     if (v === "modifica") segna();
     if (v === "studia") requestAnimationFrame(righelloSt);
