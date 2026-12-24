@@ -203,6 +203,21 @@ prova("dati salvati rovinati, memoria del browser piena o bloccata", async () =>
   }
 });
 
+prova("tasti in attesa: Carica e RESET ripartono senza i tasti di prima", async () => {
+  for (const [nome, bottone] of [["Carica", "#carica"], ["RESET", "#kReset"]]) {
+    const p = await pagina();
+    await p.evaluate(() => { document.querySelector("#tProg").open = true; });
+    await p.click("#pausa");                       // in pausa la scheda non legge i tasti: restano in coda
+    for (const t of ["ADDR", "9", "1", "2", "3"]) await p.click(`#keys [data-k="${t}"]`);
+    await p.click(bottone);
+    if (await p.evaluate(() => document.querySelector("#pausa").textContent) === "Riprendi") await p.click("#pausa");
+    await p.waitForTimeout(2500);
+    const r = await p.evaluate(() => ({d: schedaEmulata.testoDisplay(), giu: document.querySelectorAll("#keys .down").length, modo: schedaEmulata.peek(0xFF08) | schedaEmulata.peek(0xFF09) << 8}));
+    ok(r.modo !== 0x9123, `${nome}: i tasti premuti in pausa non arrivano al monitor ripartito`);
+    ok(r.giu === 0, `${nome}: nessun tasto resta disegnato premuto`);
+  }
+});
+
 (async () => {
   const srv = http.createServer((q, r) => {
     const f = path.join(__dirname, q.url === "/" ? "index.html" : decodeURIComponent(q.url.split("?")[0]));

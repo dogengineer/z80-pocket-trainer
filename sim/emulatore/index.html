@@ -1349,6 +1349,12 @@ function rilasci(ora) {
     s.premuti.add(attivo.k);
   }
 }
+// scheda che riparte (Carica, RESET): i tasti già lasciati ma non ancora letti non devono arrivare al programma nuovo
+function scordaTasti() {
+  for (const x of [attivo, ...coda]) if (x && x.su) mostraTasto(x.k, false);
+  if (attivo && attivo.su) { s.premuti.delete(attivo.k); attivo = null; }
+  coda.splice(0, coda.length, ...coda.filter(x => !x.su));
+}
 for (const el of document.querySelectorAll("#keys .key")) {
   el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); premi(el.dataset.k, true); });
   for (const ev of ["pointerup","pointercancel","lostpointercapture"]) el.addEventListener(ev, () => premi(el.dataset.k, false));
@@ -1431,7 +1437,7 @@ function carica(esempio) {
   erroreProgramma("");
   if (lega.fase !== "no" && Array.from(p).some((b, i) => s.eeprom[i] !== b)) lega.stacca("Hai caricato un altro programma in EEPROM: l'emulatore non è più uguale alla scheda.");
   const ram = lega.attivo ? s.sram.slice() : null;     // collegati: la RAM resta quella della scheda
-  s.caricaEeprom(p); s.accendi(Date.now() & 0xFFFF);
+  scordaTasti(); s.caricaEeprom(p); s.accendi(Date.now() & 0xFFFF);
   if (ram) { s.sram.set(ram); if (esempio !== true) lega.t.manda("R"); }
   usoPulisci();
   impostaDidattica(false); $("diario").textContent = "";
@@ -2222,7 +2228,7 @@ function premiSimulata(t, giu) {
   const v = lgSim.vera; mostraTasto(t, giu);
   if (giu) v.premuti.add(t); else setTimeout(() => v.premuti.delete(t), 90);
 }
-const premiReset = () => { fineVetrina(); if (suSimulata()) lgSim.vera.reset(); else if (lega.attivo) lega.t.manda("R"); else if (!lega.occupato) s.reset(); };
+const premiReset = () => { fineVetrina(); if (suSimulata()) lgSim.vera.reset(); else if (lega.attivo) lega.t.manda("R"); else if (!lega.occupato) { scordaTasti(); s.reset(); } };
 // tasto dell'emulatore quando si e' collegati: parte per la scheda, e torna indietro quando lei l'ha preso
 function premiCollegato(t, giu) {
   mostraTasto(t, giu);
