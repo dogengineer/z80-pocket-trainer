@@ -137,7 +137,10 @@
     const righe = testo.replace(/\r/g, "").split("\n"), errori = [], avvisi = [];
     const simboli = Object.create(null), info = [];
     // passaggio 1: indirizzi ed etichette
-    for (let passo = 1; passo <= 2; passo++) {
+    // il passaggio 2 si ripete finche' i nomi non cambiano piu': un equ puo' usare un nome definito piu' in basso
+    for (let passo = 1, giro = 0; ;) {
+      let cambia = null; if (passo === 2) avvisi.length = 0;
+      const primaDi2 = errori.length;
       let pc = 0; const bin = new Map();
       righe.forEach((riga, n) => {
         const err = msg => { if (passo === 2 || /etichetta.*gi/.test(msg) || /istruzione/.test(msg)) errori.push({riga: n + 1, msg}); };
@@ -148,6 +151,7 @@
         const inizio = pc;
         const mn0 = corpo.split(/\s+/, 1)[0], mn = mn0.toLowerCase(), args = corpo.slice(mn0.length).trim();   // gli spazi dentro le virgolette restano come sono
         if (et && passo === 1 && mn !== "equ") { if (et in simboli) err(`l'etichetta «${et}» è già usata`); simboli[et] = pc; }
+        else if (et && passo === 2 && mn !== "equ" && !primaDi2 && simboli[et] !== pc) { simboli[et] = pc; cambia = {riga: n + 1, et}; }
         if (!corpo) { if (passo === 2) info[n] = {ind: inizio, byte: []}; return; }
         try {
           const byte = [];
@@ -155,6 +159,7 @@
             if (!et) throw "equ vuole un nome davanti, per esempio «PORTA: equ 0»";
             const v = valuta(args, simboli, pc, passo === 1 ? [] : null);
             if (passo === 1 && et in simboli && simboli[et] !== v) err(`l'etichetta «${et}» è già usata`);
+            if (passo === 2 && simboli[et] !== v) cambia = {riga: n + 1, et};
             simboli[et] = v;
           } else if (mn === "org") { pc = valuta(args, simboli, pc) & 0xFFFF; }
           else if (mn === "defb" || mn === "db" || mn === "defm") {
@@ -194,7 +199,12 @@
           pc += byte.length;
         } catch (e) { err(typeof e === "string" ? e : String(e.message || e)); if (passo === 1) pc += 0; }
       });
-      if (passo === 2) {
+      if (passo === 1) { passo = 2; continue; }
+      if (cambia && !primaDi2) {
+        if (++giro < 20) { errori.length = 0; continue; }
+        errori.push({riga: cambia.riga, msg: `il valore di «${cambia.et}» non si riesce a calcolare: dipende da se stesso`});
+      }
+      {
         let max = -1; for (const a of bin.keys()) if (a > max) max = a;
         const out = new Uint8Array(max + 1).fill(0);
         for (const [a, b] of bin) out[a] = b;
