@@ -3921,12 +3921,13 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
       try {
         const M = modello(testo);
         for (const e of M.a.errori) if (e.riga && !errEd.has(e.riga - 1)) errEd.set(e.riga - 1, e.msg);
+        for (const e of M.a.avvisi) if (!errEd.has(e.riga - 1)) avvEd.set(e.riga - 1, e.msg);
         const c = controlli(M);
         for (const [r, m] of c.err) if (r && !errEd.has(r - 1)) errEd.set(r - 1, m);
         if (!M.a.errori.length) for (const [da, a, nome, perche] of DELICATE) {
           if (pezzo(M0, da, a, true) === pezzo(M, da, a, true)) continue;
           const i = M.et[da]; let j = a ? M.et[a] : M.righe.length; if (i === undefined) continue; if (j === undefined) j = M.righe.length;
-          for (let k = i; k < j; k++) if (cambiateEd[k] && !errEd.has(k)) avvEd.set(k, `zona delicata, ${nome}: ${perche}`);
+          for (let k = i; k < j; k++) if (cambiateEd[k] && !errEd.has(k) && !avvEd.has(k)) avvEd.set(k, `zona delicata, ${nome}: ${perche}`);
         }
       } catch (e) { console.warn(e); }
     }
@@ -3940,7 +3941,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     else if (avvEd.has(k)) out.push(`<span class="w">⚠ Riga ${k + 1}: ${escF(avvEd.get(k))}</span>`);
     const riass = [];
     riass.push(ne ? `<button class="e" data-salta="err">⛔ ${ne === 1 ? "1 errore" : ne + " errori"}</button>` : `<span class="k">✓ nessun errore</span>`);
-    if (nw) riass.push(`<button class="w" data-salta="avv">⚠ ${nw === 1 ? "1 riga in zona delicata" : nw + " righe in zone delicate"}</button>`);
+    if (nw) riass.push(`<button class="w" data-salta="avv">⚠ ${nw === 1 ? "1 avviso" : nw + " avvisi"}</button>`);
     if (mod) riass.push(`<button class="m" data-salta="mod">● ${mod === 1 ? "1 riga modificata" : mod + " righe modificate"}</button>`);
     const h = (out.length ? `<span class="msg">${out[0]}</span>` : "") + riass.join("") + `<span class="pos">Riga ${k + 1}, col ${col}</span>`;
     if ($("fwBarra").innerHTML !== h) $("fwBarra").innerHTML = h;
@@ -4073,6 +4074,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const ch = uguale ? [] : cambiateRoutine(M);
     out.push(`<div class="ok"><b>Fatto: il monitor è partito nell'emulatore.</b> Sono ${M.a.bin.length} byte, da 0000 a ${hx(M.a.bin.length - 1, 4)}${uguale ? ", identici all'originale" : ""}. Guarda la scheda e prova i tasti.` +
       (ch.length ? `<br>Parti cambiate rispetto all'originale: ${ch.slice(0, 12).map(x => `«${escF(x)}»`).join(", ")}${ch.length > 12 ? " …" : ""}.` : "") + `</div>`);
+    if (M.a.avvisi.length) out.push(`<div class="att"><b>Attenzione, numeri troppo grandi:</b><ul>${M.a.avvisi.slice(0, 30).map(e => `<li><button class="riga" data-riga="${e.riga}">riga ${e.riga}</button>: ${escF(e.msg)}</li>`).join("")}</ul></div>`);
     if (c.att.length) out.push(`<div class="att"><b>Attenzione, zone delicate:</b><ol>${c.att.map(x => `<li>${escF(x)}</li>`).join("")}</ol>Se qualcosa non va: RESET sulla scheda, oppure «Torna all'originale».</div>`);
     esito.innerHTML = out.join("");
     aggiornaScarica();

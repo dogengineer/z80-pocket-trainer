@@ -68,6 +68,14 @@ prova("telefono e finestre strette: riquadri larghi come la scheda, niente scorr
   }
 });
 
+prova("editor: avviso su un dw troppo grande", async () => {
+  const p = await pagina(); await p.click("#tabFw"); await p.click("#fwtModifica");
+  await p.evaluate(() => { const t = document.querySelector("#fwTxt"); t.value += "\n  dw 70000\n"; t.dispatchEvent(new Event("input")); }); await p.waitForTimeout(900);
+  ok(/1 avviso/.test(await p.textContent("#fwBarra")), "la barra dell'editor segnala l'avviso");
+  await p.click("#fwAssembla"); const e = await p.textContent("#fwEsito");
+  ok(/il monitor è partito/.test(e) && /70000 non sta in 16 bit.*4464/.test(e), "«Assembla e prova» carica lo stesso, e spiega che resta 4464");
+});
+
 (async () => {
   const srv = http.createServer((q, r) => {
     const f = path.join(__dirname, q.url === "/" ? "index.html" : decodeURIComponent(q.url.split("?")[0]));
