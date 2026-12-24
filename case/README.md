@@ -15,7 +15,7 @@ posizioni reali dei componenti nel file `z80_pocket_trainer.kicad_pcb`.
 | Tasti | cappucci più grandi (8,2 mm) con la cima smussata e la scritta incisa; le cifre 0-F e i comandi (ADDR, DATA, NEXT, RUN, RESET) sono in due file separati, così li stampi in **due colori**; il RESET sporge meno per non premerlo per sbaglio. Sotto il coperchio una **griglia di guide** allunga i fori dei 20 tasti di 4,5 mm (guida totale 6,5 mm): il tasto scorre dritto e non balla |
 | Altro | fori per i LED PWR e HALT, fessura per l'header DEBUG. La presa USB-C della scheda principale non è più montata: niente apertura (si rimette con `usb_principale = true`) |
 | Batteria (rev. B) | **vano per una 18650 stampato nel fondo**, sotto i tasti 0/4/8/C: culla con le sponde, due testate con le fessure per i contatti a molla, la cella affonda 1,2 mm nel pavimento. Sulla parete davanti: presa **USB-C di ricarica** al centro della parete, come sui telefoni, alla stessa altezza dell'interruttore (modulino a 2 poli su un piedistallo) e foro per l'**interruttore** KCD11 |
-| Programmatore (rev. B) | sotto la PCB ci sono 15,1 mm per la schedina con lo XIAO ESP32-C3: due colonnine per avvitarla, uno **sportellino a scatto** nel fondo proprio sotto lo XIAO e una fessura nel fianco sinistro per il cavo USB-C. Si spegne tutto con `con_programmatore = false` |
+| Programmatore (rev. B) | sotto la PCB ci sono 20,8 mm (15,1 senza la batteria) per la schedina con lo XIAO ESP32-C3: due colonnine per avvitarla, uno **sportellino a scatto** nel fondo proprio sotto lo XIAO e una fessura nel fianco sinistro per il cavo USB-C. Si spegne tutto con `con_programmatore = false` |
 | Sotto | senza programmatore restano 6 mm liberi sotto la PCB. Il vano per un power bank piatto c'è già nel disegno ma è spento: si accende con `con_powerbank = true` |
 
 ![Fascia dei display](render/display.png)
@@ -85,8 +85,9 @@ arrivano i pezzi. Si cambiano in cima a `case.scad`.
    femmina. Il datasheet Kingbright SC39-11 dice 7 mm: se il tuo misura 6,8 scrivi 6.8, e il piano si abbassa
    della stessa quantità. Sono queste due misure che rendono il display a raso.
 2. **Altezza dei pulsanti** (`altezza_pulsante`, di serie 6 mm). Misura dalla base del pulsante alla cima del
-   pistoncino. Se è più alta del valore scritto, i tasti restano sempre premuti; se è più bassa hanno solo un
-   po' di gioco. Per questo il valore di serie è quello alto (6 mm): se i tuoi sono da 5 mm, scrivi 5.
+   pistoncino. Se è più alta del valore scritto, i tasti restano sempre premuti; se è più bassa
+   scendono della differenza: con pulsanti da 5 mm sporgono solo 0,2 mm, con quelli da 4,3 mm finiscono sotto
+   il piano. Se i tuoi non sono da 6 mm scrivi qui l'altezza giusta e rigenera i tasti (JLCPCB monta quelli da 5 mm).
 3. **Power bank** (solo se un giorno lo vuoi): metti `con_powerbank = true` e scrivi in `powerbank`,
    `powerbank_porta_x` e `powerbank_porta_z` larghezza, profondità, spessore e posizione della sua presa. Il fondo
    diventa più alto di 10,8 mm.

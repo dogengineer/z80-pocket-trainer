@@ -8,9 +8,9 @@ cambiano spesso e vanno controllati prima di ordinare.
 
 | Carrello | Cosa ci metti | Totale indicativo |
 | --- | --- | --- |
-| **A. Mouser Italia** (mouser.it) | Integrati originali (compreso il 74HCT139), display, connettore USB-C, fusibile PTC | circa 80-95 EUR, spedizione gratuita sopra 75 EUR; dazi e IVA già compresi |
+| **A. Mouser Italia** (mouser.it) | Integrati originali (compreso il 74HCT139), display, zoccoli | circa 80-95 EUR, spedizione gratuita sopra 75 EUR; dazi e IVA già compresi |
 | **B. Amazon.it** | Kit di resistenze, condensatori, zoccoli, pulsanti, LED, diodi, distanziali, strip di pin | circa 70-85 EUR (restano tanti pezzi per i prossimi progetti) |
-| **C. eBay** | CPU Z80 (non si trova più dai distributori) e il 74HCT139 | circa 15-25 EUR |
+| **C. eBay** | CPU Z80 (non si trova più dai distributori) | circa 12-25 EUR |
 | PCB JLCPCB | 5 schede 120 x 100 mm | circa 15-25 EUR con spedizione economica |
 
 **Totale stimato per la prima scheda: circa 180-215 EUR**, di cui circa 75 EUR sono kit che ti
@@ -110,12 +110,12 @@ nella foto con la tabella dei valori che ci siano 33, 5,1k e 62k. Alternativa pi
 
 | Rif. | Qtà | Descrizione | Codice | Dove comprare | Prezzo indicativo |
 | --- | --- | --- | --- | --- | --- |
-| SW1-SW21 | 21 | Pulsante tattile 6 x 6 mm, THT 4 pin | Omron B3F-1000 o equivalente | [Amazon 100 pz 6 x 6 x 6 mm](https://www.amazon.it/dp/B08MTRP6QS) | 6-8 EUR |
+| SW1-SW21 | 21 | Pulsante tattile 6 x 6 mm, THT 4 pin | Generico alto **6 mm** in tutto. L'Omron B3F-1000 è alto solo 4,3 mm: funziona sulla scheda ma i tasti del case resterebbero sotto il piano (vedi sotto) | [Amazon 100 pz 6 x 6 x 6 mm](https://www.amazon.it/dp/B08MTRP6QS) | 6-8 EUR |
 | J1 (facoltativa, **non montata**: la scheda prende i 5 V dalla schedina con la batteria; serve solo per usare la principale da sola) | 1 | Connettore USB-C 2.0, THT, 16 pin | GCT USB4085-GF-A | [Farnell 2924867](https://it.farnell.com/gct-global-connector-technology/usb4085-gf-a/usb-connector-2-0-type-c-rcpt/dp/2924865) | 1,15 EUR |
 | J2 | 1 | Pin header 1 x 8, passo 2,54 mm | Generico | [Amazon strip da 40 pin](https://www.amazon.it/dp/B01MQ5HJYQ) (si taglia un pezzo da 8) | 6-8 EUR |
 | F1 (facoltativo, **non montato** come J1) | 1 | Fusibile PTC 500 mA, radiale, passo 5,1 mm | Bourns MF-RHT050-0 | [Farnell 2671596](https://it.farnell.com/bourns/mf-rht050-0/x/dp/2671596) (confezione minima 5 pz) | 3,95 EUR per 5 |
 
-Pulsanti: i kit "10 altezze x 20 pezzi" non bastano (servono 21 pulsanti uguali), meglio una busta da 100 della stessa altezza.
+Pulsanti: i kit "10 altezze x 20 pezzi" non bastano (servono 21 pulsanti uguali), meglio una busta da 100 della stessa altezza. Il case è disegnato per pulsanti alti 6 mm; se ne monti di un'altra altezza (quelli del montaggio JLCPCB sono da 5 mm, i B3F-1000 da 4,3 mm) scrivila in `altezza_pulsante` dentro `case/case.scad` prima di stampare i tasti.
 
 ## Zoccoli
 
@@ -217,7 +217,7 @@ SN74HCU04N,1
 PPTC051LFBN-RC,12
 ```
 
-Contenuto: 6 display SC39-11EWA (dei SURKWA Mouser ne aveva solo 2 a magazzino), MAX7219, 2 EEPROM (la seconda è il ricambio e porta il totale sopra i 75 EUR della spedizione gratuita), SRAM, i cinque integrati 74HCT/HCU, presa USB-C, fusibile PTC, zoccoli Mill-Max per gli integrati e le 12 strip femmina che fanno da zoccolo ai display.
+Contenuto: 6 display SC39-11EWA (dei SURKWA Mouser ne aveva solo 2 a magazzino), MAX7219, 2 EEPROM (la seconda è il ricambio e porta il totale sopra i 75 EUR della spedizione gratuita), SRAM, i cinque integrati 74HCT/HCU, zoccoli Mill-Max per gli integrati e le 12 strip femmina che fanno da zoccolo ai display.
 Totale circa 75-80 EUR IVA esclusa, circa 90-95 EUR con IVA. Prima di pagare controlla nel carrello che ogni riga sia "disponibile" e che i codici siano stati riconosciuti.
 
 ## Riepilogo carrello Farnell Italia (alternativa al carrello A)
@@ -231,7 +231,7 @@ Sostituzioni rispetto allo schema (stessa piedinatura):
 - U7: **CD74HCT244E** (3119307), stesso 74HCT244 di Texas Instruments con un altro prefisso (lo SN74HCT244N in DIP Farnell non lo vende più). Scorte basse: se è esaurito, comprane uno su Mouser (SN74HCT244N). Non usare SN74LVC244AN: è per 3,3 V.
 - U5: **CD74AC139E** (3006305) al posto di CD74HCT139E, che Farnell non ha in DIP: va bene a 5 V perché i suoi ingressi arrivano dalla Z84C00, che è CMOS.
 
-Quantità minime imposte da Farnell: pulsanti B3F-1000 a multipli di 10 (30 per 21), fusibile PTC 5 pezzi,
+Quantità minime imposte da Farnell: pulsanti B3F-1000 a multipli di 10 (30 per 21; sono alti 4,3 mm, vedi la nota sui pulsanti), fusibile PTC 5 pezzi,
 resistenze 10 pezzi per valore, zoccoli 24 e 20 pin 10 pezzi, zoccoli 16 e 14 pin 5 pezzi. La SRAM ha poche
 scorte (15 pezzi il 17/12). Il condensatore KEMET 1457699 (100 nF) è in arretrato fino ad aprile 2027:
 nel file c'è il Vishay 1141777.
