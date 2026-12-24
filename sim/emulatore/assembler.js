@@ -195,7 +195,9 @@
               else if (x === "e") { const dd = v - (inizio + L); if (dd < -128 || dd > 127) throw `il salto relativo arriva solo a 128 byte: qui servono ${dd}. Usa JP al posto di JR`; byte.push(dd & 0xFF); }
             }
           }
-          if (passo === 2) { byte.forEach((b, j) => bin.set((inizio + j) & 0xFFFF, b)); info[n] = {ind: inizio, byte}; }
+          if (passo === 2) {
+            avvisa(byte.some((b, j) => bin.has((inizio + j) & 0xFFFF)), `questi byte vanno sopra altri già scritti in ${(inizio & 0xFFFF).toString(16).toUpperCase().padStart(4, "0")}h: controlla gli ORG`);
+            byte.forEach((b, j) => bin.set((inizio + j) & 0xFFFF, b)); info[n] = {ind: inizio, byte}; }
           pc += byte.length;
         } catch (e) { err(typeof e === "string" ? e : String(e.message || e)); if (passo === 1) pc += 0; }
       });
