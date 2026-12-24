@@ -43,7 +43,7 @@ main{display:flex;flex-direction:column;gap:14px}main>section.info,main>section.
 .dbesiti .bene{border-color:#1f7a4d;color:light-dark(#1f7a4d,#6fe39a)}.dbesiti .male{background:#c62828;border-color:#c62828;color:#fff}.dbesiti .corso{background:#ffe27a;border-color:#ffe27a;color:#17201c}
 .dbprova{border:2px solid var(--acc);border-radius:12px;padding:12px 14px;margin:0 0 10px}.dbprova h3{margin:0 0 4px;font:700 17px "Red Hat Display",sans-serif}.dbprova p{margin:0 0 10px}
 .dbtasti{display:grid;grid-template-columns:repeat(4,minmax(0,90px));gap:6px;margin:0 0 12px}.dbtasti span{user-select:none;touch-action:manipulation;border:1px solid var(--line);border-radius:8px;text-align:center;padding:6px 2px;font:600 14px "Red Hat Mono",monospace}.dbtasti .ok{background:#1f7a4d;color:#fff;border-color:#1f7a4d}
-#dbPassi{padding-left:1.4em;margin:8px 0 0}#dbPassi li{margin:0 0 14px}#dbPassi li::marker{font-weight:700;color:var(--acc)}#dbPassi p{margin:4px 0 0}#dbPassi .cmdb{display:inline-block;font:600 15px "Red Hat Mono",monospace;background:#101613;color:#fff;border:0;border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer;text-align:left}#dbPassi .cmdb.fatto{outline:2px solid #1f7a4d}
+#dbPassi{padding-left:1.4em;margin:8px 0 0}#dbPassi li{margin:0 0 14px}#dbPassi li::marker{font-weight:700;color:var(--acc)}#dbPassi p{margin:6px 0 0}#dbPassi .fai{margin:0 0 6px;font-weight:600}#dbPassi .cmdb{display:inline-block;font:600 15px "Red Hat Mono",monospace;background:#101613;color:#fff;border:0;border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer;text-align:left}#dbPassi .cmdb.fatto{outline:2px solid #1f7a4d}
 #dbGuasto{width:100%;font-size:16px}#dbGuida .lez{margin-top:8px}#dbGuida li{margin:4px 0}.dbpassi>li{padding:8px 0!important}.dbpassi>li>p{margin:3px 0 0}#dbGuida .b.vedi{min-height:40px;margin-left:6px}
 #dbCard.dbpieno{position:fixed;inset:0;z-index:900;border-radius:0;margin:0;padding:max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;box-sizing:border-box}
 #dbCard.dbpieno .dbterm{flex:1 1 auto;height:auto;min-height:0;font-size:17px}#ledScheda.ok i{background:#4dff88;box-shadow:0 0 8px #4dff88}#ledScheda.attesa i{background:#ffe27a}#ledScheda.male i{background:#ff4a3d;box-shadow:0 0 8px #ff4a3d}
@@ -1062,7 +1062,7 @@ body.conpieno{overflow:hidden}
       <p id="dbSpiega" style="margin:10px 0 0"></p>
       <div id="dbCaccia" hidden>
         <h3 style="margin:14px 0 4px">Scoprilo tu, un comando alla volta</h3>
-        <p class="hint" style="margin:0">Tocca un comando per mandarlo alla scheda, oppure scrivilo nel terminale. Sul tastierino si accendono i tasti che faresti tu, e il display mostra la risposta. Poi confrontala con la spiegazione.</p>
+        <p class="hint" style="margin:0">Fai un passo alla volta. Leggi che cosa stai per provare, tocca il comando e guarda la risposta sul display. Sotto trovi che cosa vuol dire. Nel terminale le caselle della memoria si chiamano «celle».</p>
         <ol id="dbPassi"></ol>
         <p id="dbFine"></p>
       </div>
@@ -2098,95 +2098,95 @@ function disegnaDebug(classe, stato) {
   const E = lega.esiti, N = PonteZ80.PARTI, h = E ? Object.keys(N).map(k => `<li class="${E[k]}">${{bene: "✓ ", male: "✗ ", corso: "… ", salto: "– "}[E[k]] || ""}${N[k]}</li>`).join("") : "";
   if ($("dbEsiti").innerHTML !== h) { $("dbEsiti").innerHTML = h; $("dbEsiti").hidden = !h; }
 }
-// per ogni guasto: che cos'e', i comandi per scoprirlo [comando, che cosa rispondera', che cosa vuol dire], la conclusione
+// per ogni guasto: che cos'e', i passi per scoprirlo [che cosa fai, comando, che cosa vedi e perche'], la conclusione, la scheda vera
 const GUASTI = {
   "": {t: "", passi: [], fine: ""},
-  cella: {t: "Un solo bit di una sola cella è bloccato. Il monitor non usa quella cella, quindi la scheda sembra sana.", passi: [
-    ["prova 9002 3C", "Scritto 3C, riletto 3D: sbagliato il bit 0.", "3C in binario finisce con 0, quello che torna finisce con 1."],
-    ["prova 9002 55", "Questa volta è giusto!", "55 in binario finisce già con 1, e il bit è bloccato proprio a 1: qui il guasto non si vede. Per questo una cella si prova sempre con più valori: ogni bit deve riuscire a stare sia a 0 sia a 1."],
-    ["prova 9003 3C", "Giusto.", "La cella accanto funziona. Se fosse staccata la linea D0 sbaglierebbero tutte: qui sbaglia una cella sola."],
-    ["scrivi 9002 3C", "Ora il valore resta scritto davvero.", "Prima «prova» rimetteva a posto il valore vecchio."],
-    ["confronta 9000 4", "Nella cella 9002 l'emulatore ha 3C, la scheda ha 3D.", "È quello che si vede quando un programma vero passa di lì."]],
-    vera: "Si può fare anche solo con i tasti: ADDR, l'indirizzo, DATA, 3C, e guardi se il display mostra ancora 3C. Poi lo stesso con 55. Non sapendo quale cella è rotta, premi prima «Diagnosi»: te lo dice lei, e tu usi quell'indirizzo.",
-    fine: "Una cella sola con un bit bloccato: è difettoso il chip della RAM (U3). Si cambia quello."},
-  dato: {t: "La linea D3 non arriva alla RAM: lo Z80 legge sempre 1 al posto del bit 3. Anche lo stack è in RAM, quindi il monitor si perde subito.", passi: [
-    ["reset", "Il monitor non parte.", "Lo Z80 lavora, ma quando torna da un sottoprogramma legge dallo stack un indirizzo sbagliato."],
-    ["prova 9000 00", "Scritto 00, riletto 08: sbagliato il bit 3.", "08 in binario è 00001000: è acceso il bit 3, contando da destra e partendo da 0."],
-    ["prova B000 00", "Ancora 08.", "Una cella lontanissima sbaglia allo stesso modo: allora non è una cella rovinata."],
-    ["prova 9000 FF", "Giusto.", "In FF il bit 3 è già 1, quindi l'errore si nasconde."],
-    ["leggi 0000 8", "F3 C3 BE 00 e così via.", "La EEPROM usa le stesse linee dei dati e si legge bene: la linea D3 è buona fino a lì."],
-    ["confronta eeprom", "Tutti uguali.", "Il firmware è a posto."]],
-    vera: "Con questo guasto i tasti non rispondono e il display non cambia, perché il monitor è fermo. Collega la scheda e usa i comandi: li esegue l'ESP32, senza il monitor. Se sbaglia sempre un altro bit, la linea è quella con lo stesso numero.",
-    fine: "Il bit 3 sbaglia in tutta la RAM ma non nella EEPROM: la linea D3 si interrompe vicino alla RAM. Si controlla il piedino 15 di U3."},
-  indirizzo: {t: "Due celle che cambiano solo per A4 diventano la stessa cella: chi scrive in una rovina l'altra.", passi: [
-    ["prova 9000 55", "Giusto.", "Una cella da sola funziona sempre: un guasto così non si vede provando un indirizzo alla volta."],
-    ["prova 9000 fila", "Hai scritto 00, 01, 02… ma nelle prime celle trovi 10, 11, 12…", "Il valore destinato a 9010 è finito in 9000, sopra quello di prima."],
-    ["linee", "Non funziona A4.", "9000 e 9010 sono distanti 10 in esadecimale, cioè 16: è proprio il peso della linea A4."],
-    ["leggi 0010 8", "Risponde come sempre.", "Nella EEPROM l'indirizzo arriva giusto."],
-    ["confronta eeprom", "Tutti uguali.", "La linea A4 arriva alla EEPROM ma non alla RAM."]],
-    vera: "Con i tasti scrivi 00 in 9000, poi 10 in 9010, e torna a 9000: se leggi 10 invece di 00, le due celle sono la stessa. Se la linea è un'altra può anche fermarsi il monitor: allora usa «linee» dal Debug.",
-    fine: "Celle che si sovrascrivono a distanza fissa: una linea degli indirizzi. Distanza 10h, quindi A4: si controlla il piedino 6 di U3."},
-  ram: {t: "Il chip U3 non risponde, per esempio perché manca /RAMCS o è infilato male.", passi: [
-    ["prova 9000 55", "Scritto 55, riletto FF.", "Nessuno risponde, e le linee dei dati restano a 1."],
-    ["prova 9000 00", "Ancora FF.", "Qualunque cosa scrivi torna FF: non è un bit, è tutto il chip."],
-    ["leggi 8000 16", "Sedici FF.", "Una RAM appena accesa contiene valori a caso, non tutti uguali."],
-    ["linee", "Nessuna linea risponde.", "Se tutte le linee sembrano rotte insieme, il problema è un altro: il chip non è attivo."],
-    ["confronta eeprom", "Tutti uguali.", "Bus, linee dei dati e EEPROM lavorano: resta solo U3."]],
-    vera: "Con questo guasto i tasti non rispondono e il display non cambia: senza RAM il monitor non può lavorare. Usa gli stessi comandi dal Debug.",
-    fine: "Sempre FF, dappertutto: la RAM non è attiva. Si guarda il verso di U3 nello zoccolo, i 5 V (piedino 28) e /RAMCS (piedino 20)."},
-  lenta: {t: "Una cella che funziona se la usi con calma e sbaglia quando lo Z80 la rilegge subito, a 4 MHz.", passi: [
-    ["prova 9100 55", "Giusto.", "Qui scrive e legge l'ESP32, che è molto più lento dello Z80."],
-    ["prova 9100 AA", "Giusto anche questo.", "Con le prove lente la cella è perfetta: il guasto non si vede."],
-    ["prova z80", "A 4 MHz una cella sbaglia: 9100.", "Questa volta il comando manda un programma e lo fa eseguire allo Z80 vero, alla sua velocità."]],
-    vera: "Con i tasti non lo trovi: tra quando scrivi e quando guardi passa troppo tempo, e la cella risponde bene. Serve «prova z80» dal Debug.",
-    fine: "Bene con calma, male in velocità: la SRAM è lenta o sta cedendo, oppure i 5 V vicino a U3 non sono puliti."},
-  byte: {t: "Nel monitor è cambiato un solo bit. La scheda parte e i tasti rispondono, ma il disegno della cifra 5 è sbagliato.", passi: [
-    ["reset", "Il monitor parte.", "Un firmware con un errore piccolo può sembrare sano."],
-    ["tasto 5", "La scheda lo prende, ma guarda il display: al posto del 5 compare un 6.", "Il tasto è giusto, il disegno no."],
-    ["prova 9000 55", "Giusto.", "La RAM va bene: lo sbaglio è altrove."],
-    ["confronta eeprom", "Un byte diverso, in {B}: 5B nell'emulatore, 5F sulla scheda.", "Ti dice anche la riga del monitor: «font», la tabella con il disegno delle cifre."],
-    ["leggi {B}", "5F, in binario 01011111.", "5B sarebbe 01011011: è cambiato un bit, quello che accende un segmento in più."]],
-    vera: "Si vede già con i tasti: premi le cifre da 0 a F una alla volta e controlla che il disegno sia giusto. Per sapere quale byte è sbagliato serve «confronta eeprom» dal Debug.",
-    fine: "La RAM è sana e la EEPROM ha un byte sbagliato: è il firmware. Si riscrive con «Invia alla scheda»."},
-  meta: {t: "La scrittura della EEPROM si è fermata prima della fine, per esempio perché è mancata la corrente.", passi: [
-    ["reset", "Il monitor non parte.", "Lo Z80 comincia bene, poi arriva dove il programma non c'è più."],
-    ["leggi 0000 16", "F3 C3 BE 00… sono istruzioni vere.", "L'inizio c'è."],
-    ["leggi {P} 16", "Fino a un certo punto numeri diversi, poi solo FF.", "FF è il valore di una cella di EEPROM mai scritta. Da lì in poi non è arrivato niente."],
-    ["prova 9000 55", "Giusto.", "La RAM non c'entra."]],
-    vera: "Con questo guasto i tasti non rispondono e il display non cambia. Usa gli stessi comandi dal Debug. Se la scrittura si è fermata in un altro punto cambia l'indirizzo: lo trova «confronta eeprom».",
-    fine: "L'inizio è giusto e il resto è FF: scrittura interrotta. Si riscrive il firmware, con la batteria carica."},
-  vuota: {t: "Una EEPROM nuova, mai scritta.", passi: [
-    ["leggi 0000 16", "Sedici FF.", "All'accensione lo Z80 parte sempre da 0000, e lì non trova un programma."],
-    ["leggi 0400 16", "Ancora FF.", "Non è un pezzo mancante: è vuota ovunque."],
-    ["prova 9000 55", "Giusto.", "Bus e linee dei dati lavorano, quindi gli FF arrivano davvero dalla EEPROM."],
-    ["reset", "Il monitor non parte.", "FF per lo Z80 è l'istruzione RST 38: salta a 0038, trova un altro FF e ricomincia, all'infinito."]],
-    vera: "Con questo guasto i tasti non rispondono e il display non cambia. Usa gli stessi comandi dal Debug: leggono la EEPROM anche se il monitor non c'è.",
-    fine: "Tutta FF: va scritto il firmware. Se dopo la scrittura è ancora FF, è il chip U2 che non risponde."},
-  altro: {t: "Nella EEPROM c'è il firmware di collaudo invece del monitor. La scheda funziona, ma parla un'altra lingua.", passi: [
-    ["leggi 0000 16", "Numeri diversi da FF: un programma c'è.", "Non basta però per dire che è quello giusto."],
-    ["confronta eeprom", "Quasi tutti i byte sono diversi.", "Un guasto cambia pochi byte o sempre lo stesso bit. Se cambia tutto, è un altro programma."],
-    ["tasto NEXT", "Il monitor non sta lavorando.", "Il collaudo non conosce i comandi dell'emulatore."],
-    ["prova 9000 55", "Giusto.", "L'hardware sta bene."]],
-    vera: "Qui i tasti fanno quello che dice l'altro programma, non il monitor: non puoi usarli per leggere la memoria. Usa gli stessi comandi dal Debug.",
-    fine: "Nessun guasto: è solo il firmware sbagliato. Si carica il monitor con «Invia alla scheda»."},
-  cifra: {t: "La terza cifra del display non si accende. Lo Z80 non può accorgersene: il display non gli risponde mai.", passi: [
-    ["tasto 8", "La scheda lo prende.", "Monitor e tasti lavorano."],
-    ["leggi FF00 6", "Sei valori, uno per cifra: anche il terzo c'è.", "Qui il monitor tiene i segmenti che ha mandato al display. Per lo Z80 la terza cifra è accesa."],
-    ["prova display", "Guarda il display qui sopra e rispondi alle domande.", "Solo i tuoi occhi possono dire che cosa si accende davvero. Rispondi «No» e poi «Una cifra intera è spenta»."]],
-    vera: "Con i tasti scrivi un indirizzo pieno di 8, cioè ADDR 8888: la cifra rotta resta buia. «prova display» dal Debug le accende tutte insieme.",
-    fine: "Il dato è giusto ma la cifra è buia: il guasto sta tra il MAX7219 (U8) e quel display, cioè la linea DIG o una saldatura."},
-  tasto: {t: "Il tasto 7 della scheda non fa contatto.", passi: [
-    ["tasto 7", "La scheda lo prende.", "Questo 7 arriva dall'emulatore, senza passare dal tasto vero: il monitor sa che cosa farne."],
-    ["prova tastiera", "Premi i tasti qui sopra: il 7 non diventa verde. Poi scegli «Gli altri non rispondono».", "Gli altri tasti della stessa riga e della stessa colonna funzionano, quindi le linee sono buone."]],
-    vera: "Premi ADDR e poi il tasto sulla scheda: se la cifra non compare, prova «tasto 7» dal Debug. Se così compare, il monitor è a posto e il problema è il tasto.",
-    fine: "Funziona dall'emulatore ma non dal tasto: è il tasto, o una sua saldatura."}};
+  cella: {t: "Nella memoria RAM c'è una casella rovinata, la 9002. Tutto il resto funziona, quindi a prima vista la scheda sembra sana.", passi: [
+    ["Scrivi un numero nella casella 9002 e rileggilo subito.", "prova 9002 3C", "Hai scritto 3C, ma la casella risponde 3D. Non ha tenuto il numero che le hai dato: qualcosa non va."],
+    ["Riprova nella stessa casella con un altro numero.", "prova 9002 55", "Stavolta è giusto. Sembra strano, ma dentro la casella c'è un piccolo interruttore bloccato su «acceso». Il numero 55 lo voleva proprio acceso, quindi l'errore non si nota. Per questo conviene sempre provare più di un numero."],
+    ["Adesso prova la casella accanto.", "prova 9003 3C", "Questa funziona bene. Allora il problema non è di tutta la memoria, ma di quella casella sola."],
+    ["Scrivi il numero e lascialo lì, come farebbe un programma.", "scrivi 9002 3C", "Il comando «prova» rimetteva a posto il numero di prima. «scrivi» invece lo lascia nella casella."],
+    ["Confronta quattro caselle della scheda con quelle dell'emulatore.", "confronta 9000 4", "Tre sono uguali. Nella 9002 l'emulatore ha 3C e la scheda ha 3D: è lo stesso errore che incontrerebbe un tuo programma."]],
+    fine: "Sbaglia una casella sola, e le altre vanno bene. Quindi le linee sono a posto e il difetto è dentro il chip della RAM, U3. Si cambia quello.",
+    vera: "Puoi rifarlo anche solo con i tasti. Premi ADDR e scrivi l'indirizzo, poi premi DATA e scrivi 3C. Se il display non mostra 3C, la casella è rovinata. Fai lo stesso con 55. Se non sai quale casella provare, premi prima «Diagnosi»: ti dice lei qual è."},
+  dato: {t: "I numeri viaggiano tra lo Z80 e la RAM su otto linee, da D0 a D7. Qui la linea D3 è staccata: ogni numero letto dalla RAM può arrivare sbagliato.", passi: [
+    ["Prima di tutto fai ripartire la scheda.", "reset", "Il monitor, cioè il programma che gestisce tasti e display, non parte. Anche lui tiene i suoi appunti nella RAM: se li rilegge sbagliati, si perde."],
+    ["Scrivi zero in una casella e rileggilo.", "prova 9000 00", "Hai scritto 00 e torna 08. La linea D3 vale proprio 8: visto che è staccata, lo Z80 la legge sempre accesa."],
+    ["Fai la stessa prova in una casella lontana.", "prova B000 00", "Torna ancora 08. Lo stesso errore in due posti così lontani fa pensare a una linea, non a una casella rovinata."],
+    ["Ora scrivi FF, il numero in cui tutte le linee sono accese.", "prova 9000 FF", "Sembra tutto giusto. D3 doveva essere accesa comunque, quindi l'errore si nasconde."],
+    ["Leggi l'inizio della EEPROM, l'altra memoria della scheda.", "leggi 0000 8", "I numeri cominciano con F3 C3 BE, come devono. La EEPROM usa le stesse otto linee, quindi fin lì la D3 arriva."],
+    ["Controlla tutto il monitor scritto nella EEPROM.", "confronta eeprom", "È tutto uguale. Il programma è a posto: il problema riguarda solo la RAM."]],
+    fine: "La RAM sbaglia sempre lo stesso valore, mentre la EEPROM si legge bene. Vuol dire che la linea D3 si interrompe vicino alla RAM. Controlla il piedino 15 di U3 e la sua saldatura.",
+    vera: "Con questo guasto i tasti non rispondono, perché il monitor è fermo. Collega la scheda e manda gli stessi comandi dal Debug. Se invece di 08 torna un altro numero, la linea staccata è un'altra: 01 è D0, 02 è D1, 04 è D2, 08 è D3, 10 è D4, 20 è D5, 40 è D6 e 80 è D7."},
+  indirizzo: {t: "Lo Z80 sceglie la casella di memoria con le linee degli indirizzi. Qui manca la linea A4, e la RAM scambia certe caselle per altre: ne scrivi una e ne rovini un'altra.", passi: [
+    ["Scrivi un numero in una casella e rileggilo.", "prova 9000 55", "È giusto. Con una casella alla volta questo guasto non si vede: bisogna usarne più di una."],
+    ["Scrivi un numero diverso in 32 caselle di fila, poi rileggile tutte.", "prova 9000 fila", "Nella prima avevi scritto 00, ma ora c'è 10. Quel 10 era per la casella 9010, ed è finito sopra il primo numero. Per la RAM, 9000 e 9010 sono la stessa casella."],
+    ["Chiedi alla scheda di controllare le linee una per una.", "linee", "Dice che non funziona A4. È la linea che serve proprio a distinguere 9000 da 9010."],
+    ["Guarda se la EEPROM riceve l'indirizzo giusto.", "leggi 0010 8", "Risponde come sempre, quindi lì non si nota niente di strano."],
+    ["Per esserne sicuro, controlla tutto il monitor nella EEPROM.", "confronta eeprom", "È tutto uguale. La linea A4 arriva bene alla EEPROM, ma non alla RAM."]],
+    fine: "Due caselle diverse si comportano come se fossero una sola: manca una linea degli indirizzi, la A4. Controlla il piedino 6 di U3 e la sua saldatura.",
+    vera: "Puoi provare con i tasti: scrivi 00 nella casella 9000, poi 10 nella 9010, e torna alla 9000. Se ci trovi 10, le due caselle si confondono. Se la linea staccata è un'altra, il monitor potrebbe non partire: in quel caso usa «linee» dal Debug."},
+  ram: {t: "Il chip della RAM non risponde per niente. Succede, per esempio, se è infilato al contrario o se non gli arriva la corrente.", passi: [
+    ["Scrivi un numero in una casella e rileggilo.", "prova 9000 55", "Hai scritto 55 e torna FF. È quello che si legge quando nessun chip risponde."],
+    ["Prova con un altro numero.", "prova 9000 00", "Torna ancora FF. Qualunque cosa scrivi la risposta è sempre quella, quindi non è un numero letto male: la RAM non parla proprio."],
+    ["Leggi sedici caselle una dopo l'altra.", "leggi 8000 16", "Sono tutte FF. Una RAM che funziona, appena accesa, contiene numeri a caso, diversi tra loro."],
+    ["Controlla le linee degli indirizzi.", "linee", "Sembrano rotte tutte insieme. È molto improbabile: di solito vuol dire che è il chip a non lavorare."],
+    ["Controlla la EEPROM.", "confronta eeprom", "È tutto uguale. Lo Z80 si fa da parte quando serve e l'altra memoria si legge bene: resta solo la RAM."]],
+    fine: "La RAM risponde sempre FF, dappertutto: è come se non ci fosse. Guarda se U3 è infilato nel verso giusto, se al piedino 28 arrivano i 5 V e se il piedino 20, quello che accende il chip, è saldato bene.",
+    vera: "Con questo guasto i tasti non rispondono, perché senza RAM il monitor non può lavorare. Manda gli stessi comandi dal Debug."},
+  lenta: {t: "La casella 9100 funziona se la usi con calma. Quando lo Z80 la rilegge subito, alla sua velocità normale, sbaglia.", passi: [
+    ["Scrivi un numero nella casella 9100 e rileggilo.", "prova 9100 55", "È giusto. Questo comando però lo esegue l'ESP32, che va molto più piano dello Z80."],
+    ["Prova con un altro numero.", "prova 9100 AA", "Ancora giusto. Andando piano la casella sembra perfetta."],
+    ["Ora fai fare la prova allo Z80, alla sua velocità.", "prova z80", "Trova un errore nella casella 9100. Il comando manda allo Z80 un piccolo programma, che scrive e rilegge la memoria a 4 MHz: così il guasto viene fuori."]],
+    fine: "Con calma va bene, di corsa sbaglia: la RAM è troppo lenta o si sta guastando. Può dipendere anche dalla corrente, se vicino a U3 i 5 V non sono stabili.",
+    vera: "Con i tasti non puoi trovarlo: tra quando scrivi e quando guardi il display passa troppo tempo, e la casella fa in tempo a rispondere bene. Collega la scheda e usa «prova z80» dal Debug."},
+  byte: {t: "Nel programma della EEPROM c'è un solo numero sbagliato. La scheda parte e risponde ai tasti, ma disegna male la cifra 5.", passi: [
+    ["Fai ripartire la scheda.", "reset", "Il monitor parte. Con un errore così piccolo la scheda può sembrare sana."],
+    ["Premi il tasto 5 e guarda il display.", "tasto 5", "Compare un 6 al posto del 5. La scheda ha capito quale tasto hai premuto, ma disegna la cifra sbagliata."],
+    ["Controlla se la colpa è della RAM.", "prova 9000 55", "Il terminale dice che il numero è giusto, quindi la RAM funziona. Sul display però leggi 66, perché ogni 5 viene disegnato come un 6."],
+    ["Confronta il programma della scheda con quello dell'emulatore.", "confronta eeprom", "C'è un solo numero diverso, nella casella {B}: doveva essere 5B e invece è 5F. Il terminale dice anche dove si trova: nella tabella con i disegni delle cifre."],
+    ["Leggi proprio quella casella.", "leggi {B}", "Il terminale conferma che c'è 5F. Quella piccola differenza accende un segmento in più, e il 5 diventa un 6."]],
+    fine: "La RAM funziona e nella EEPROM c'è un numero sbagliato: il problema è il firmware. Riscrivilo con «Invia alla scheda», nel tab Firmware.",
+    vera: "Con i tasti premi ADDR e poi le cifre da 0 a F, una alla volta, guardando se sono disegnate bene. Per sapere qual è il numero sbagliato serve «confronta eeprom» dal Debug."},
+  meta: {t: "Il programma è stato scritto nella EEPROM solo in parte. Può succedere se manca la corrente durante la scrittura.", passi: [
+    ["Fai ripartire la scheda.", "reset", "Il monitor non parte. Lo Z80 comincia a leggere il programma, poi arriva dove non c'è più niente e si perde."],
+    ["Leggi l'inizio del programma.", "leggi 0000 16", "Cominciano F3 C3 BE: sono istruzioni vere. La prima parte c'è."],
+    ["Ora leggi più avanti, verso la metà.", "leggi {P} 16", "Prima trovi numeri diversi tra loro, poi solo FF. FF è quello che c'è in una EEPROM mai scritta: da lì in poi il programma manca."],
+    ["Controlla anche la RAM.", "prova 9000 55", "È giusto, quindi la RAM non c'entra."]],
+    fine: "L'inizio c'è e il resto è vuoto: la scrittura si è interrotta. Riscrivi il firmware con «Invia alla scheda», con la batteria carica.",
+    vera: "Con questo guasto i tasti non rispondono. Manda gli stessi comandi dal Debug. Il programma potrebbe fermarsi in un altro punto: per trovarlo usa «confronta eeprom»."},
+  vuota: {t: "Nella EEPROM non c'è nessun programma. È come quando compri il chip nuovo e lo monti senza scriverlo.", passi: [
+    ["Leggi l'inizio della EEPROM.", "leggi 0000 16", "Sono tutti FF, cioè vuoto. Quando si accende, lo Z80 cerca qui la prima istruzione, e non la trova."],
+    ["Guarda anche più avanti.", "leggi 0400 16", "Ancora FF. Non manca solo un pezzo: è vuoto anche qui."],
+    ["Controlla che la RAM funzioni.", "prova 9000 55", "È giusto. Quindi le linee portano bene i numeri, e quegli FF arrivano davvero dalla EEPROM."],
+    ["Prova a far ripartire la scheda.", "reset", "Il monitor non parte, perché non c'è. Lo Z80 gira a vuoto sempre negli stessi punti."]],
+    fine: "La EEPROM è vuota: scrivici il firmware con «Invia alla scheda». Se dopo la scrittura trovi ancora FF, allora è il chip U2 che non risponde.",
+    vera: "Con questo guasto i tasti non rispondono. Manda gli stessi comandi dal Debug: leggono la EEPROM anche se non c'è nessun programma."},
+  altro: {t: "Nella EEPROM c'è un programma che funziona, ma non è il monitor: è quello di collaudo. La scheda non è rotta, solo non capisce l'emulatore.", passi: [
+    ["Leggi l'inizio della EEPROM.", "leggi 0000 16", "I numeri sono diversi tra loro, quindi un programma c'è. Non sai ancora se è quello giusto."],
+    ["Confrontalo con il monitor dell'emulatore.", "confronta eeprom", "È diverso quasi tutto. Un guasto di solito cambia pochi numeri: se cambiano quasi tutti, è proprio un altro programma."],
+    ["Prova a mandare un tasto dall'emulatore.", "tasto NEXT", "Il terminale risponde che il monitor non sta lavorando. Il programma di collaudo non sa ricevere i tasti dall'emulatore."],
+    ["Controlla che la RAM funzioni.", "prova 9000 55", "È giusto: i componenti stanno bene."]],
+    fine: "Non c'è niente da riparare: nella EEPROM c'è solo il programma sbagliato. Carica il monitor con «Invia alla scheda».",
+    vera: "Qui i tasti fanno quello che vuole l'altro programma, quindi non puoi usarli per guardare la memoria. Manda gli stessi comandi dal Debug."},
+  cifra: {t: "La terza cifra del display resta sempre spenta. Lo Z80 non può saperlo: lui manda i numeri al display, ma il display non gli risponde mai.", passi: [
+    ["Premi il tasto 8.", "tasto 8", "La scheda lo prende, quindi monitor e tasti funzionano. Sul display però la terza cifra è buia."],
+    ["Guarda che cosa il monitor vuole far vedere sul display.", "leggi FF00 6", "Sono sei numeri, uno per ogni cifra. C'è anche il terzo: per lo Z80 quella cifra è accesa."],
+    ["Accendi tutto il display e rispondi alle domande.", "prova display", "Tutte le cifre dovrebbero diventare 8, ma la terza resta buia. Rispondi «No» e poi «Una cifra intera è spenta». Questa prova la possono fare solo i tuoi occhi."]],
+    fine: "Il numero parte, ma la cifra non si accende. Il guasto è tra il chip che comanda il display, U8, e quella cifra: controlla le saldature e la linea DIG che li unisce.",
+    vera: "Con i tasti premi ADDR e scrivi 8888: se una delle prime quattro cifre è rotta, resta buia. Per provarle tutte e sei insieme usa «prova display» dal Debug."},
+  tasto: {t: "Il tasto 7 della scheda è rotto: lo premi, ma non succede niente.", passi: [
+    ["Manda un 7 dall'emulatore, senza toccare il tasto della scheda.", "tasto 7", "La scheda lo prende e sul display compare il 7. Quindi il monitor sa che cosa fare quando gli arriva un 7."],
+    ["Ora prova i tasti veri, premendoli uno per uno.", "prova tastiera", "Ogni tasto che funziona diventa verde, mentre il 7 no. Quando li hai provati tutti, scegli «Gli altri non rispondono». Anche i tasti vicini funzionano, quindi le linee che li collegano sono buone."]],
+    fine: "Il 7 mandato dall'emulatore arriva, quello premuto sulla scheda no. Il problema è il tasto, oppure una sua saldatura.",
+    vera: "Premi ADDR e poi il tasto che ti sembra rotto. Se sul display non compare, mandalo dall'emulatore, per esempio con «tasto 7». Se così arriva, il monitor è a posto e il problema è proprio il tasto."}};
 const posFont = e => { const f = [0x7E, 0x30, 0x6D, 0x79, 0x33], i = e.findIndex((_, k) => f.every((v, j) => e[k + j] === v)); return i < 0 ? lega.lungo() >> 1 : i + 5; };
 const posMeta = () => (lega.lungo() >> 1) & ~63;
 function mostraCaccia(g) {
   const G = GUASTI[g], x = v => v.replace(/\{B\}/g, hx(posFont(s.eeprom), 4)).replace(/\{P\}/g, hx(posMeta() - 8, 4));
   $("dbSpiega").textContent = G.t; $("dbCaccia").hidden = !G.passi.length;
-  $("dbPassi").innerHTML = G.passi.map(([c, v, w]) => `<li><button class="cmdb" data-cmd="${x(c)}">› ${x(c)}</button><p>${x(v)}</p><p class="hint">${x(w)}</p></li>`).join("");
-  $("dbFine").innerHTML = `<b>Conclusione.</b> ${G.fine}` + (G.vera ? `<br><br><b>Sulla scheda vera.</b> ${G.vera}` : "");
+  $("dbPassi").innerHTML = G.passi.map(([f, c, v]) => `<li><p class="fai">${x(f)}</p><button class="cmdb" data-cmd="${x(c)}">› ${x(c)}</button><p>${x(v)}</p></li>`).join("");
+  $("dbFine").innerHTML = `<b>Che cosa hai scoperto.</b> ${G.fine}` + (G.vera ? `<br><br><b>Sulla scheda vera.</b> ${G.vera}` : "");
 }
 $("dbPassi").addEventListener("click", async e => {
   const b = e.target.closest("[data-cmd]"); if (!b) return; b.classList.add("fatto");
