@@ -85,21 +85,22 @@
     return v;
   }
 
-  // forme possibili di un operando, per cercare nella tabella
-  function forme(o) {
+  // forme possibili di un operando, per cercare nella tabella. La forma «e» (salto relativo) vale solo per
+  // JR e DJNZ: altrove si confonderebbe con il registro E
+  function forme(o, salto) {
     const l = o.toLowerCase().replace(/\s+/g, "");
     if (REG.has(l)) return [{k: l}];
     let m;
     if ((m = /^\((ix|iy)([+-].*)\)$/i.exec(o.replace(/\s+/g, "")))) return [{k: `(${m[1].toLowerCase()}+d)`, e: m[2][0] === "-" ? `-(${m[2].slice(1)})` : m[2].slice(1), t: "d"}];
     if (/^\(.*\)$/.test(o.trim())) { const e = o.trim().slice(1, -1); return [{k: "(nn)", e, t: "nn"}, {k: "(n)", e, t: "n"}]; }
-    return [{k: "n", e: o, t: "n"}, {k: "nn", e: o, t: "nn"}, {k: "e", e: o, t: "e"}];
+    return [{k: "n", e: o, t: "n"}, {k: "nn", e: o, t: "nn"}, ...(salto ? [{k: "e", e: o, t: "e"}] : [])];
   }
   const LETTERALE = {rst: v => v < 16 ? String(v) : v.toString(16) + "h", im: v => String(v), bit: v => String(v), set: v => String(v), res: v => String(v)};
 
   function trova(mn, ops, simboli, pc) {
     const opz = ops.map((o, j) => {
       if (j === 0 && LETTERALE[mn]) { const v = valuta(o, simboli, pc); return [{k: LETTERALE[mn](v)}]; }
-      return forme(o);
+      return forme(o, mn === "jr" || mn === "djnz");
     });
     const comb = [[]];
     for (const f of opz) { const nuove = []; for (const c of comb) for (const x of f) nuove.push([...c, x]); comb.splice(0, comb.length, ...nuove); }
@@ -149,6 +150,7 @@
             const [q, f] = dividi(args);
             const nq = valuta(q, simboli, pc), vf = f === undefined ? 0 : valuta(f, simboli, pc, passo === 1 ? [] : null);
             if (nq < 0) throw "defs con un numero negativo: il codice prima è già oltre quell'indirizzo";
+            if (nq > 65536) throw "defs più grande di tutta la memoria (65536 byte)";
             for (let k = 0; k < nq; k++) byte.push(vf & 0xFF);
           } else if (mn === "end") { /* niente */ }
           else {

@@ -57,7 +57,7 @@ MON_SP:  equ 0xFF00
 DISP:    equ 0xFF00      ; 6 byte di segmenti
 INDIR:   equ 0xFF08      ; indirizzo mostrato (2 byte)
 MODO:    equ 0xFF0A      ; 0 = memoria/indirizzo, 1 = memoria/dato, 2 = registri
-REGN:    equ 0xFF0B      ; registro mostrato (0-5)
+REGN:    equ 0xFF0B      ; registro mostrato (0-11)
 PASSO:   equ 0xFF0C      ; 1 = breakpoint piazzati
 BP1:     equ 0xFF0D      ; indirizzo breakpoint 1 (0 = nessuno)
 BP1V:    equ 0xFF0F      ; byte originale
@@ -473,10 +473,9 @@ analizza:
          cp 0xC7                 ; RST p
          ret nz
          ld a,d
-         and 0x38
-         ld e,a
-         ld d,0
-         ld c,1
+         cp 0xFF                 ; RST 38h: fine programma, un passo normale
+         ret z
+         ld b,0                  ; altri RST: lunghezza 0 = nessun breakpoint, quindi "Err"
          ret
 an_nn:   inc hl
          ld e,(hl)

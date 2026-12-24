@@ -9,6 +9,10 @@
  * Prova 3: lo stesso firmware con un guasto simulato nella SRAM
  * Prova 4: il firmware monitor sim/firmware/monitor.bin
  * Prova 5: gli esempi spiegati (sim/esempi), presi da index.html come li usa la pagina
+ * Prova 6: la luminosita' del display
+ * Prova 7: il programma di prova della diagnosi
+ * Prova 8: RST nel passo-passo (solo FF si puo' eseguire, gli altri danno "Err")
+ * Prova 9: assemblatore della pagina, casi delicati
  */
 "use strict";
 const fs = require("fs");
@@ -290,6 +294,30 @@ console.log("\nProva 7: programma di prova della diagnosi, su uno Z80 sano");
   verifica(r.pc === PROVE.veloce.fine && r.bc === 0 && r.iy === (rom.reduce((a, b) => a + b, 0) & 0xFFFF), "nessuna cella sbagliata, somma della EEPROM giusta");
   verifica(r.hl === FIRMA_Z80, `firma dei conti ${r.hl.toString(16)}`);
   verifica(prima.every((v, i) => v === s.sram[0x200 + i]), "la RAM provata resta com'era");
+}
+
+// ------------------------------------------------------------------
+console.log("\nProva 8: RST nel passo-passo");
+{
+  const rom = fs.readFileSync(path.join(QUI, "..", "firmware", "monitor.bin"));
+  for (let op = 0xC7; op <= 0xFF; op += 8) {
+    const s = new Scheda(Z80Lib); s.caricaEeprom(rom); s.accendi(); s.esegui(4.5);
+    s.sram[0] = op; s.sram[1] = 0;
+    s.premuti.add("RUN"); s.esegui(0.1); s.premuti.delete("RUN"); s.esegui(0.05);
+    const d = s.testoDisplay(), err = /Err/i.test(d);
+    verifica(op === 0xFF ? !err : err, `${hex(op)} (RST ${hex(op & 0x38)}h): "${d}"`);
+  }
+}
+
+// ------------------------------------------------------------------
+console.log("\nProva 9: assemblatore, casi delicati");
+{
+  const { assembla } = require("./assembler.js");
+  const da = t => { const a = assembla(t); return a.errori.length ? "errore" : [...a.bin].map(b => hex(b)).join(" "); };
+  // un numero o un'etichetta non devono diventare il registro E
+  for (const t of ["inc 5", "ld 5,a", "out (c),0", "in 3,(c)", "X: equ 5\n inc X", "defs 0x7FFFFFFF"]) verifica(da(t) === "errore", `«${t.replace("\n", " / ")}» rifiutato`);
+  verifica(da("inc e") === "1C" && da("ld e,a") === "5F", "inc e / ld e,a");
+  verifica(da("Q: jr Q") === "18 FE" && da("Q: djnz Q") === "10 FE" && da("Q: jr nz,Q") === "20 FE" && da("Q: jr c,Q") === "38 FE", "jr e djnz verso un'etichetta");
 }
 
 console.log(falliti ? `\n${falliti} verifiche NON riuscite` : "\nTutte le verifiche riuscite.");
