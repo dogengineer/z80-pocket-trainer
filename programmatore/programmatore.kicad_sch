@@ -11,6 +11,304 @@
 		(comment 1 "Schedina ESP32 innestata sotto la scheda principale, con batteria")
 	)
 	(lib_symbols
+		(symbol "Transistor_FET:AO3401A"
+			(pin_names
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "Q"
+				(at 5.08 1.905 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "AO3401A"
+				(at 5.08 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+				(at 5.08 -1.905 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "http://www.aosmd.com/pdfs/datasheet/AO3401A.pdf"
+				(at 5.08 -3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Description" "-4.0A Id, -30V Vds, P-Channel MOSFET, SOT-23"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "P-Channel MOSFET"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "SOT?23*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "AO3401A_0_1"
+				(polyline
+					(pts
+						(xy 0.254 1.905) (xy 0.254 -1.905)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.254 0) (xy -2.54 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 2.286) (xy 0.762 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 1.778) (xy 3.302 1.778) (xy 3.302 -1.778) (xy 0.762 -1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 0.508) (xy 0.762 -0.508)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 -1.27) (xy 0.762 -2.286)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 1.651 0)
+					(radius 2.794)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.286 0) (xy 1.27 0.381) (xy 1.27 -0.381) (xy 2.286 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 2.54) (xy 2.54 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.54 1.778)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(circle
+					(center 2.54 -1.778)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.794 -0.508) (xy 2.921 -0.381) (xy 3.683 -0.381) (xy 3.81 -0.254)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.302 -0.381) (xy 2.921 0.254) (xy 3.683 0.254) (xy 3.302 -0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "AO3401A_1_1"
+				(pin input line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "G"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "D"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(name "S"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Z80PT:XIAO_ESP32C3"
 			(pin_names
 				(offset 1.016)
@@ -7477,7 +7775,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal"
+		(property "Footprint" "Connector_JST:JST_XH_S2B-XH-A_1x02_P2.50mm_Horizontal"
 			(at 20.32 172.72 0)
 			(effects
 				(font
@@ -7495,7 +7793,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "JST S2B-PH-K-S"
+		(property "MPN" "JST S2B-XH-A"
 			(at 20.32 172.72 0)
 			(effects
 				(font
@@ -8226,21 +8524,21 @@
 		(dnp no)
 		(uuid "e7291acb-1277-5dcf-908f-b5c4cce401d1")
 		(property "Reference" "C7"
-			(at 120.015 204.47 0)
+			(at 117.475 204.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Value" "10u"
-			(at 120.015 209.55 0)
+			(at 117.475 209.55 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
@@ -8287,7 +8585,7 @@
 	)
 	(symbol
 		(lib_id "Device:Fuse")
-		(at 134.62 203.2 270)
+		(at 137.16 203.2 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -8295,7 +8593,7 @@
 		(dnp no)
 		(uuid "6cb7dfa2-ad43-527e-a84e-1476df51cfae")
 		(property "Reference" "F2"
-			(at 134.62 199.6 90)
+			(at 137.16 199.6 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8303,7 +8601,7 @@
 			)
 		)
 		(property "Value" "3A"
-			(at 134.62 201.3 90)
+			(at 137.16 201.3 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8311,7 +8609,7 @@
 			)
 		)
 		(property "Footprint" "Fuse:Fuse_1812_4532Metric"
-			(at 134.62 203.2 0)
+			(at 137.16 203.2 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8320,7 +8618,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 134.62 203.2 0)
+			(at 137.16 203.2 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8329,7 +8627,7 @@
 			)
 		)
 		(property "LCSC" "C21004"
-			(at 134.62 203.2 0)
+			(at 137.16 203.2 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8338,7 +8636,7 @@
 			)
 		)
 		(property "MPN" "Ruilon SMD1812P300TF (PTC 3 A tenuta, 5 A intervento)"
-			(at 134.62 203.2 0)
+			(at 137.16 203.2 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8347,7 +8645,7 @@
 			)
 		)
 		(property "Note" "Protegge batteria e cavetti in caso di corto"
-			(at 134.62 203.2 0)
+			(at 137.16 203.2 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8395,7 +8693,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal"
+		(property "Footprint" "Connector_JST:JST_XH_S2B-XH-A_1x02_P2.50mm_Horizontal"
 			(at 152.4 203.2 0)
 			(effects
 				(font
@@ -8413,7 +8711,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "JST S2B-PH-K-S"
+		(property "MPN" "JST S2B-XH-A"
 			(at 152.4 203.2 0)
 			(effects
 				(font
@@ -14821,7 +15119,7 @@
 	(wire
 		(pts
 			(xy 147.32 203.2)
-			(xy 138.43 203.2)
+			(xy 140.97 203.2)
 		)
 		(stroke
 			(width 0)
@@ -15150,17 +15448,6 @@
 	)
 	(wire
 		(pts
-			(xy 119.38 81.28)
-			(xy 101.6 81.28)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "92ebef42-d5bd-503c-b9fb-8ec12459b90d")
-	)
-	(wire
-		(pts
 			(xy 109.22 172.72)
 			(xy 109.22 171.45)
 		)
@@ -15414,39 +15701,6 @@
 	)
 	(wire
 		(pts
-			(xy 130.81 203.2)
-			(xy 123.19 203.2)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a9fd20d1-912c-506f-a0b1-1a65a284ce9b")
-	)
-	(wire
-		(pts
-			(xy 123.19 203.2)
-			(xy 123.19 201.93)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b3e8c198-ae48-5a1b-84de-1820a6782f84")
-	)
-	(wire
-		(pts
-			(xy 123.19 201.93)
-			(xy 119.38 201.93)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0fc836a5-189a-5085-85ce-6b66ef573a62")
-	)
-	(wire
-		(pts
 			(xy 360.68 137.16)
 			(xy 303.53 137.16)
 		)
@@ -15513,17 +15767,6 @@
 	)
 	(wire
 		(pts
-			(xy 119.38 106.68)
-			(xy 101.6 106.68)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1a7eada2-3ec5-5d82-9a42-54eefb5d40bb")
-	)
-	(wire
-		(pts
 			(xy 53.34 223.52)
 			(xy 53.34 203.2)
 		)
@@ -15576,17 +15819,6 @@
 			(type default)
 		)
 		(uuid "fe1a0c86-ba20-5600-ab39-5e17727e0d31")
-	)
-	(wire
-		(pts
-			(xy 119.38 55.88)
-			(xy 95.25 55.88)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "647bb4f1-b7ad-584a-980f-c9af6c8a52da")
 	)
 	(wire
 		(pts
@@ -15785,17 +16017,6 @@
 			(type default)
 		)
 		(uuid "7aa255b4-c306-5ef6-9189-f7e31e32fb08")
-	)
-	(wire
-		(pts
-			(xy 119.38 30.48)
-			(xy 27.94 30.48)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2c165713-5d91-5b96-a913-3ed4a3806f8f")
 	)
 	(wire
 		(pts
@@ -16546,7 +16767,7 @@
 		(uuid "ec8d55ca-4c89-5452-9ef9-0472386f7acd")
 	)
 	(label "VBAT_J2"
-		(at 139.7 203.2 0)
+		(at 141.605 203.2 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -16995,7 +17216,7 @@
 		(color 0 0 0 0)
 		(uuid "95e322a7-78d7-5d40-a0d5-a2fd98e84f86")
 	)
-	(text "XIAO ESP32C3: riceve il .bin via Wi-Fi e lo scrive nella EEPROM.\nSPI: SCK=D8, MOSI=D10, MISO=D1, CS1=D3 (U2), CS2=D4 (U3).\nD2 legge la batteria, D5 \"preme\" il tasto KEY tramite Q1."
+	(text "XIAO ESP32C3: riceve il .bin via Wi-Fi e lo scrive nella EEPROM.\nSPI: SCK=D8, MOSI=D10, MISO=D1, CS1=D3 (U2), CS2=D4 (U3).\nD2 legge la batteria, D5 \"preme\" il tasto KEY tramite Q1.\nR10-R13: a trainer spento lo XIAO non alimenta U4."
 		(exclude_from_sim no)
 		(at 15.24 137.16 0)
 		(effects
@@ -17006,9 +17227,9 @@
 		)
 		(uuid "7eacdaad-47bb-59f5-b47c-247b74705409")
 	)
-	(text "U5 IP5306: carica la 18650 dalla USB-C (cavetti su J3) e alza\nla sua tensione a 5 V. J4 va all'interruttore sul case, D2 separa\nla batteria da un alimentatore sulla scheda principale.\nF1/F2: fusibili ripristinabili 3 A (si riarmano da soli).\nR6/R7: meta' della tensione della batteria per l'ESP32."
+	(text "U5 IP5306: carica la 18650 dalla USB-C (cavetti su J3) e alza\nla sua tensione a 5 V. J4 va all'interruttore sul case, D2 separa\nla batteria da un alimentatore sulla scheda principale.\nF1/F2: fusibili ripristinabili 3 A (si riarmano da soli).\nQ2: se la cella e' al contrario non lascia passare corrente.\nR6/R7: meta' della tensione della batteria per l'ESP32."
 		(exclude_from_sim no)
-		(at 15.24 266.7 0)
+		(at 15.24 269.24 0)
 		(effects
 			(font
 				(size 1.5 1.5)
@@ -18005,6 +18226,613 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "a2365cb8-9e73-5084-b96d-9c5a731e47d6")
+	)
+	(wire
+		(pts
+			(xy 27.94 30.48) (xy 104.14 30.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4eaefb2d-1572-5f77-8743-a90b44977b1d")
+	)
+	(wire
+		(pts
+			(xy 111.76 30.48) (xy 119.38 30.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d45ccafb-972a-5e8a-89d8-7475d4ea92d3")
+	)
+	(label "SCK_U4"
+		(at 111.76 30.48 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "12b5561d-221a-508b-935c-4b5a64de24b7")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 107.95 30.48 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "cef04e4a-ab0d-5b82-9006-40f817030fa7")
+		(property "Reference" "R10"
+			(at 107.95 28.48 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1k"
+			(at 107.95 32.48 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 107.95 30.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 107.95 30.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C21190"
+			(at 107.95 30.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Note" "Con il trainer spento lo XIAO non alimenta U4 attraverso questa linea"
+			(at 107.95 30.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "89ede5bd-faa9-5980-b209-e927e265d187")
+		)
+		(pin "2"
+			(uuid "159e775f-a6c3-5824-bb5d-2c3734c9dea7")
+		)
+		(instances
+			(project "programmatore"
+				(path "/aed0a2ee-6d57-53a2-9810-e7a36617ad8e"
+					(reference "R10")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 95.25 55.88) (xy 104.14 55.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1ac05944-a152-52f1-bbc8-ee15f36310bd")
+	)
+	(wire
+		(pts
+			(xy 111.76 55.88) (xy 119.38 55.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ff74e7f5-0b27-5dff-9c52-174520a76d8d")
+	)
+	(label "MOSI_U4"
+		(at 111.76 55.88 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "d8f40a30-41ca-586d-8052-c0b3d9de5ade")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 107.95 55.88 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ee21e161-6e9a-59f9-844e-08847ddb8641")
+		(property "Reference" "R11"
+			(at 107.95 53.88 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1k"
+			(at 107.95 57.88 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 107.95 55.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 107.95 55.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C21190"
+			(at 107.95 55.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Note" "Con il trainer spento lo XIAO non alimenta U4 attraverso questa linea"
+			(at 107.95 55.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "270be1fa-e41e-5c18-ae6d-18656992bce8")
+		)
+		(pin "2"
+			(uuid "e3250714-c635-5469-8085-3e31f43e123f")
+		)
+		(instances
+			(project "programmatore"
+				(path "/aed0a2ee-6d57-53a2-9810-e7a36617ad8e"
+					(reference "R11")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 101.6 81.28) (xy 104.14 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0ef524ef-b252-5591-ab31-642c5cfeb082")
+	)
+	(wire
+		(pts
+			(xy 111.76 81.28) (xy 119.38 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "942aa85a-4c5f-5101-a7d3-c363c4085f97")
+	)
+	(label "CS1_U4"
+		(at 111.76 81.28 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "4c3e7897-2adb-5b90-b910-84e25cfde5f1")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 107.95 81.28 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "3741b83a-d0d0-547e-9747-1870f2122feb")
+		(property "Reference" "R12"
+			(at 107.95 79.28 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1k"
+			(at 107.95 83.28 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 107.95 81.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 107.95 81.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C21190"
+			(at 107.95 81.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Note" "Con il trainer spento lo XIAO non alimenta U4 attraverso questa linea"
+			(at 107.95 81.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "21513a9c-1fc2-5473-b2af-fa0f1d7e3f29")
+		)
+		(pin "2"
+			(uuid "ad7ff75d-a22e-53ff-a02a-bb8248493822")
+		)
+		(instances
+			(project "programmatore"
+				(path "/aed0a2ee-6d57-53a2-9810-e7a36617ad8e"
+					(reference "R12")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 101.6 106.68) (xy 104.14 106.68)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "de1e3b8b-979d-532f-a553-b6b930e825f9")
+	)
+	(wire
+		(pts
+			(xy 111.76 106.68) (xy 119.38 106.68)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "69bbcbe1-4786-5e8c-8a2d-1ef742cea92c")
+	)
+	(label "CS2_U4"
+		(at 111.76 106.68 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "b936edce-9d8b-5087-9419-e0f970278462")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 107.95 106.68 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "08ba6c7f-a5ab-510a-b56d-e90575b1082f")
+		(property "Reference" "R13"
+			(at 107.95 104.68 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1k"
+			(at 107.95 108.68 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 107.95 106.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 107.95 106.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C21190"
+			(at 107.95 106.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Note" "Con il trainer spento lo XIAO non alimenta U4 attraverso questa linea"
+			(at 107.95 106.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "07869a10-4e22-5be1-9324-b9f22d66ffac")
+		)
+		(pin "2"
+			(uuid "04e74a8e-ab33-56be-9cd1-99b90f544bb1")
+		)
+		(instances
+			(project "programmatore"
+				(path "/aed0a2ee-6d57-53a2-9810-e7a36617ad8e"
+					(reference "R13")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 119.38 201.93) (xy 120.65 201.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f98d30b7-49f4-516b-a7d9-ea10b975cc36")
+	)
+	(wire
+		(pts
+			(xy 120.65 201.93) (xy 120.65 203.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "66da36d6-a9f0-584c-8c34-04b4b7647a4f")
+	)
+	(wire
+		(pts
+			(xy 130.81 203.2) (xy 133.35 203.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a9a82182-e2aa-50ea-bd80-801d3df5ae99")
+	)
+	(label "VBAT_F"
+		(at 133.35 203.2 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "eb470d92-7569-5f9c-a2fa-abac07a84804")
+	)
+	(symbol
+		(lib_id "Transistor_FET:AO3401A")
+		(at 125.73 205.74 270)
+		(mirror x)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "4bd06e7d-0dbd-5167-a3d2-51e09a6c2b5e")
+		(property "Reference" "Q2"
+			(at 129.54 208.28 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "AO3401A"
+			(at 129.54 210.82 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 125.73 205.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C15127.html"
+			(at 125.73 205.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C15127"
+			(at 125.73 205.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Note" "Protegge U5 se la cella e' messa al contrario"
+			(at 125.73 205.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "7b8d8ae0-7fe4-566c-b1eb-37f49e436ea1")
+		)
+		(pin "3"
+			(uuid "eef5a5ed-4678-5ffd-9bba-ab9811853df7")
+		)
+		(pin "2"
+			(uuid "b84d88c4-a9fa-5d00-8ae8-8e1504233ba0")
+		)
+		(instances
+			(project "programmatore"
+				(path "/aed0a2ee-6d57-53a2-9810-e7a36617ad8e"
+					(reference "Q2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 125.73 210.82 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(dnp no)
+		(uuid "ce7a59a2-4ee3-5c9e-99e9-05dc2f82104e")
+		(property "Reference" "#PWR0195"
+			(at 125.73 217.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 125.73 214.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 125.73 210.82 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 125.73 210.82 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "fc912044-9922-538c-b8e1-0688f7b59e32")
+		)
+		(instances
+			(project "programmatore"
+				(path "/aed0a2ee-6d57-53a2-9810-e7a36617ad8e"
+					(reference "#PWR0195")
+					(unit 1)
+				)
+			)
+		)
 	)
 	(sheet_instances
 		(path "/"
