@@ -15,6 +15,7 @@
  * Prova 9: assemblatore della pagina, casi delicati
  * Prova 10: prefissi DD e FD che non servono, ED 70
  * Prova 11: collegamento con la scheda: passo e cambio di modo insieme
+ * Prova 15: RESET a meta' di un passo (il programma in RAM resta com'era) e passo su HALT
  */
 "use strict";
 const fs = require("fs");
@@ -392,6 +393,50 @@ for (const [a, atteso] of [[0x00, 0x02], [0x80, 0x82]]) {
   [0x3E, a, 0xED, 0x4F].forEach((b, i) => s.eeprom[i] = b); s.eeprom.fill(0, 4);      // LD A,n / LD R,A / NOP...
   for (let i = 0; i < 132; i++) s.cpu.step();
   verifica(s.cpu.regs.r === atteso, `LD R,A con ${hex(a)} e 130 NOP: R = ${hex(s.cpu.regs.r)} (atteso ${hex(atteso)})`);
+}
+
+console.log("\nProva 15: RESET a meta' di un passo, e passo su HALT");
+{
+  const rom = fs.readFileSync(path.join(QUI, "..", "firmware", "monitor.bin"));
+  const avvia = (riempi, codice, da = 0x8000) => {
+    const s = new Scheda(Z80Lib); s.caricaEeprom(rom); s.accendi(3); if (riempi !== null) s.sram.fill(riempi);
+    s.esegui(4.5); codice.forEach((b, i) => s.writeMemory(da + i, b)); return s;
+  };
+  const premi = (s, t, n = 0.1) => { s.premuti.add(t); s.esegui(n); s.premuti.delete(t); s.esegui(0.05); };
+  const vedi = (s, n, da = 0x8000) => Array.from({length: n}, (_, i) => hex(s.readMemory(da + i))).join(" ");
+  // istruzioni che non finiscono da sole: salto a se stesse, attesa di un tasto, ciclo stretto, salto indietro
+  for (const [nome, c, dentro] of [["JR NZ,$", [0x20, 0xFE, 0x3E, 0x55], [0x8000, 0x8001]], ["CALL 0046 (TASTO)", [0xCD, 0x46, 0x00, 0x3E, 0x55], null]]) {
+    const s = avvia(null, c), prima = vedi(s, c.length); premi(s, "RUN"); s.esegui(0.1);
+    const durante = vedi(s, c.length), pc = s.cpu.regs.pc; s.reset(); s.esegui(4.5);
+    verifica(durante !== prima && vedi(s, c.length) === prima && (!dentro || dentro.includes(pc)), `${nome}: durante il passo ${durante}, dopo RESET ${vedi(s, c.length)}`);
+    verifica(s.peek(0xFF0C) === 0 && /^8000/.test(s.testoDisplay()), `   e il monitor riparte pulito: "${s.testoDisplay()}"`);
+  }
+  for (const [nome, c] of [["JR $", [0x18, 0xFE, 0x3E, 0x55]], ["JP $", [0xC3, 0x00, 0x80, 0x3E, 0x55]]]) {   // non finirebbero mai: «Err», e niente trappole
+    const s = avvia(null, c), prima = vedi(s, c.length); premi(s, "RUN"); s.esegui(0.1);
+    verifica(/^Err/i.test(s.testoDisplay()) && vedi(s, c.length) === prima, `${nome}: "${s.testoDisplay()}", il programma resta ${vedi(s, c.length)}`);
+  }
+  { // due trappole insieme: JP NZ mai finito perche' il RESET arriva subito dopo averle messe
+    const c = [0xC2, 0x10, 0x80, 0x3E, 0x55], s = avvia(null, c); s.writeMemory(0x8010, 0x77); s.premuti.add("RUN"); s.esegui(0.02); s.premuti.delete("RUN");
+    for (let i = 0; i < 4e6 && s.peek(0xFF0C) !== 1; i++) s.cpu.step();
+    const due = s.peek(0x8003) === 0xFF && s.peek(0x8010) === 0xFF; s.reset(); s.esegui(4.5);
+    verifica(due && vedi(s, 5) === "C2 10 80 3E 55" && s.peek(0x8010) === 0x77, "JP NZ con due trappole: RESET le toglie tutte e due");
+  }
+  { // il programma riscrive la cella con la trappola: il suo valore non va perso
+    const c = [0x32, 0x03, 0x80, 0x00, 0x00, 0x00], s = avvia(null, c); s.writeMemory(0xFF23, 0x21); premi(s, "RUN"); s.reset(); s.esegui(4.5);
+    verifica(s.peek(0x8003) === 0x21, `cella della trappola riscritta dal programma: resta ${hex(s.peek(0x8003))}`);
+  }
+  for (const v of [0x00, 0x55, 0xFF]) {      // accensione con la RAM tutta uguale: niente firma, niente da rimettere
+    const s = avvia(v, []); let tutte = true; for (let a = 0x8000; a < 0xFD00; a++) if (s.peek(a) !== v) tutte = false;
+    premi(s, "ADDR"); verifica(tutte && /^8000/.test(s.testoDisplay()), `accensione con la RAM piena di ${hex(v)}: parte bene e non tocca i programmi`);
+  }
+  { // passo su HALT chiesto dalla schedina: il monitor lo rifiuta e lo Z80 resta acceso
+    const { SchedinaSimulata } = require("./ponte.js"), v = avvia(null, [0x76, 0x00]);
+    const t = new SchedinaSimulata(v, 25); t.suMessaggio = () => {}; t.apri(); let ora = 0;
+    const manda = (m, ms) => { t.manda(m); for (let i = 0; i < ms; i++) { v.esegui(0.001); t.tick(++ora); } };
+    manda("M2", 100); manda("T14", 600); const fermo = v.peek(0xFF56), n = v.peek(0xFF58); manda("PFF", 200);
+    verifica(fermo === 2 && !v.haltAcceso && v.peek(0xFF59) === 1 && v.peek(0xFF58) === ((n + 1) & 255) && v.peek(0xFF56) === 2, "passo su HALT dalla schedina: rifiutato, lo Z80 non si blocca");
+    manda("F", 300); verifica(v.testoDisplay().startsWith("PC."), `   e si torna al monitor senza RESET: "${v.testoDisplay()}"`);
+  }
 }
 
 console.log(falliti ? `\n${falliti} verifiche NON riuscite` : "\nTutte le verifiche riuscite.");

@@ -149,7 +149,7 @@ void mettiHex(char *&p, uint8_t v) { *p++ = CIFRE[v >> 4]; *p++ = CIFRE[v & 15];
 int valHex(char c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'A' && c <= 'F' ? c - 'A' + 10 : c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1; }
 long leggiHex(const char *t, int n) { long v = 0; for (int i = 0; i < n; i++) { int c = valHex(t[i]); if (c < 0) return -1; v = v << 4 | c; } return v; }
 
-const char *ERR_BUS = "E lo Z80 non lascia il bus: RESET e' premuto?";
+void mandaErroreBus() { char t[160]; snprintf(t, sizeof t, "E %s", motivoBus); manda(t); }
 void codaVuota() { codaN = 0; inviato = inviatoPasso = false; modoDopo = -1; }   // lo Z80 riparte da capo
 void premiResetZ80() { codaVuota(); ctlUscita(B_RESET, LOW); delay(50); ctlLibera(B_RESET); }
 
@@ -163,7 +163,7 @@ void ponteMessaggio(const char *m, int n) {
       for (int i = 0; i < codaN; i++) passo |= coda[i].cosa > 1;   // se no resterebbero nella cassetta per sempre
       if (passo) { modoDopo = v; break; }
       modoDopo = -1;
-      if (!prendiBus(5)) { manda(ERR_BUS); return; }
+      if (!prendiBus(5)) { mandaErroreBus(); return; }
       scriviRam(P_MODO, &v, 1); rilasciaBus(false); vistaOk = false; break;
     }
     case 'T': case 'P': case 'F': {          // tasto, passo, fine: aspettano il loro turno
@@ -176,14 +176,14 @@ void ponteMessaggio(const char *m, int n) {
     case 'L': {                              // Laaaa nnnn
       long a = n >= 10 ? leggiHex(m + 1, 4) : -1, q = n >= 10 ? leggiHex(m + 6, 4) : -1;
       if (a < 0 || q < 1 || q > PEZZO || a + q > 0x10000) { manda("E lettura non valida"); return; }
-      if (!prendiBus(5)) { manda(ERR_BUS); return; }
+      if (!prendiBus(5)) { mandaErroreBus(); return; }
       leggiMemoria(a, b, q); rilasciaBus(false);
       char *p = r; *p++ = 'D'; mettiHex(p, a >> 8); mettiHex(p, a & 0xFF); *p++ = ' ';
       for (int i = 0; i < q; i++) mettiHex(p, b[i]);
       *p = 0; manda(r); break;
     }
     case 'A': {                              // prova delle linee A0-A14
-      if (!prendiBus(5)) { manda(ERR_BUS); return; }
+      if (!prendiBus(5)) { mandaErroreBus(); return; }
       uint16_t g = provaIndirizzi(); rilasciaBus(false);
       snprintf(r, 8, "A%04X", g); manda(r); break;
     }
@@ -192,7 +192,7 @@ void ponteMessaggio(const char *m, int n) {
       long a = n >= 8 ? leggiHex(m + 1, 4) : -1; int q = (n - 6) / 2;
       if (a < 0x8000 || q < 1 || q > PEZZO || a + q > 0x10000) { manda("E scrittura non valida"); return; }
       for (int i = 0; i < q; i++) { long v = leggiHex(m + 6 + 2 * i, 2); if (v < 0) { manda("E scrittura non valida"); return; } b[i] = v; }
-      if (!prendiBus(5)) { manda(ERR_BUS); return; }
+      if (!prendiBus(5)) { mandaErroreBus(); return; }
       if (m[0] == 'C') {
         provaCelle(a, b, q); rilasciaBus(false);
         char *p = r; *p++ = 'C'; mettiHex(p, a >> 8); mettiHex(p, a & 0xFF); *p++ = ' ';
@@ -208,7 +208,12 @@ void ponteMessaggio(const char *m, int n) {
 // guarda la cassetta della posta; se e' cambiato qualcosa manda lo stato all'emulatore
 void ponteGuarda(uint32_t ora) {
   uint8_t c[32];
-  if (!prendiBus(5)) return;                 // RESET premuto: si riprova al prossimo giro
+  static bool detto = false;
+  if (!prendiBus(5)) {                       // RESET premuto: si riprova al prossimo giro. Trainer spento: lo dico una volta
+    if (motivoBus == SPENTO && !detto) { detto = true; mandaErroreBus(); }
+    return;
+  }
+  detto = false;
   leggiMemoria(P_CASSETTA, c, 16);
   char nessuno[4] = "";
   uint8_t cmd = c[4];

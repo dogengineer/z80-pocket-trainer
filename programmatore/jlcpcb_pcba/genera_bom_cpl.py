@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """BOM e CPL per far montare a JLCPCB le parti SMD della schedina programmatore
-(sezione batteria e resistenze R6-R13: IP5306, bobina, condensatori, fusibili, Q1, Q2, D4, D5).
+(sezione batteria e resistenze R6-R15: IP5306, bobina, condensatori, fusibili, Q1, Q2, D4, D5).
 Sono tutte sul lato B (sotto).
-Il resto (DIP, XIAO, connettori, D1/D2, elettrolitici) si salda a mano.
+Il resto (DIP, XIAO, connettori, D1, elettrolitici) si salda a mano.
 
 Uso (dalla cartella principale della repo, serve kicad-cli di KiCad 9):
     python3 programmatore/jlcpcb_pcba/genera_bom_cpl.py

@@ -30,7 +30,8 @@
 ; MEMORIA
 ;   8000-FDFF  libera per i programmi (lo stack del programma parte da FE00)
 ;   FE00-FFFF  riservata al monitor
-;   Il RESET non cancella la RAM: il programma resta dov'e'.
+;   Il RESET non cancella la RAM: il programma resta dov'e'. Se arriva a meta'
+;   di un passo, il monitor rimette a posto i byte sostituiti con FF.
 ;
 ; COLLEGAMENTO CON L'EMULATORE (facoltativo)
 ;   La schedina ESP32 ferma lo Z80 per un attimo (/BUSREQ) e legge o scrive
@@ -80,7 +81,7 @@ P_STATO: equ 0xFF56      ; 0 = al lavoro, 1 = il monitor aspetta un tasto,
                          ;   2 = programma fermo tra due passi, 3 = servizio TASTO
 P_SEQ:   equ 0xFF57      ; quanti tasti sono stati presi finora
 P_PASSI: equ 0xFF58      ; quanti passi sono stati fatti finora
-P_ESITO: equ 0xFF59      ; ultimo passo: 0 = fatto, 1 = non si puo' fare
+P_ESITO: equ 0xFF59      ; ultimo passo: 0 = fatto, 1 = non si puo' fare (o HALT)
 P_TPASSO: equ 0xFF5A     ; tasto gia' pronto per TASTO e LEGGI (FF = nessuno)
 P_ULT:   equ 0xFF5B      ; ultima risposta di LEGGI (per segnare il tasto una volta)
 P_DENTRO: equ 0xFF5C     ; 1 = sta eseguendo un passo per l'emulatore
@@ -150,25 +151,7 @@ rientro:
          ld (S_DE2),de
          ld (S_HL2),hl
          exx
-         ld a,(PASSO)            ; togli i breakpoint, rimetti i byte veri
-         or a
-         jr z,rientro_reg
-         xor a
-         ld (PASSO),a
-         ld hl,(BP2)
-         ld a,h
-         or l
-         jr z,rientro_b1
-         ld a,(BP2V)
-         ld (hl),a
-rientro_b1:
-         ld hl,(BP1)
-         ld a,h
-         or l
-         jr z,rientro_reg
-         ld a,(BP1V)
-         ld (hl),a
-rientro_reg:
+         call togli_trappole     ; togli i breakpoint, rimetti i byte veri
          ld a,RIGHE
          out (PORTA),a
          ld a,(P_DENTRO)         ; passo chiesto dall'emulatore: il display non cambia
@@ -182,10 +165,40 @@ rientro_mostra:
          jp principale
 
 ; ---------------------------------------------------------------------------
+; togli_trappole: rimette nel programma i byte che il passo ha sostituito con FF
+togli_trappole:
+         ld a,(PASSO)
+         dec a
+         ret nz                  ; nessun passo in corso
+         ld hl,(BP2)
+         ld a,(BP2V)
+         call tt_rimetti
+         ld hl,(BP1)
+         ld a,(BP1V)
+         call tt_rimetti
+         xor a
+         ld (PASSO),a
+         ret
+tt_rimetti:                      ; HL = indirizzo (0 = nessuno), A = byte vero
+         bit 7,h
+         ret z                   ; nessuna trappola qui
+         ld b,a
+         ld a,(hl)
+         inc a                   ; c'e' ancora la FF? (FF + 1 = 0)
+         ret nz                  ; no: il programma ha riscritto la cella, vale la sua
+         ld (hl),b
+         ret
+
+; ---------------------------------------------------------------------------
 avvio:
          ld sp,MON_SP
          ld a,RIGHE
          out (PORTA),a
+         ld hl,(P_FIRMA)         ; RESET a meta' di un passo? Allora nel programma c'e' ancora
+         ld de,0xC15A            ; una trappola FF: va tolta prima di azzerare le variabili.
+         or a                    ; Senza la firma e' la prima accensione: la RAM contiene
+         sbc hl,de               ; valori a caso e non c'e' niente da rimettere a posto
+         call z,togli_trappole
          ld hl,DISP              ; azzera le variabili del monitor
          ld b,0x40
 av_zero: ld (hl),0
@@ -304,6 +317,17 @@ prepara_passo:
          and 0x80
          jr z,passo_no           ; programma in EEPROM: niente passo-passo
          call analizza           ; B = lunghezza, C = 1 se c'e' un salto, DE = destinazione
+         ld hl,(S_PC)            ; JR $ e JP $ saltano a se stessi e non finiscono mai: "Err"
+         ld a,(hl)
+         cp 0x18
+         jr z,passo_se
+         cp 0xC3
+         jr nz,passo_1
+passo_se:
+         or a
+         sbc hl,de
+         jr z,passo_no
+passo_1:
          ld a,b
          ld (LUNG),a
          ld hl,0
@@ -1001,6 +1025,9 @@ pp_passo:
          xor a
          ld (P_CMD),a
          ld hl,(S_PC)
+         ld a,(hl)
+         cp 0x76                 ; HALT fermerebbe lo Z80 fino al RESET: non si esegue
+         jr z,pp_no
          call prepara_passo
          jr c,pp_no
          ld a,1

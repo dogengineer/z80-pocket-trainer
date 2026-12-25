@@ -73,6 +73,12 @@ interruttore_cx = 33.5;
 led_carica = true;
 led_carica_cx = 47;
 foro_interruttore = [13.2, 8.9];    // foro per KCD11 (13 x 8,7)
+// pulsante ACCENDI (J5 della schedina): un pulsantino 6 x 6 mm alto 6, uguale a quelli della tastiera.
+// Si infila da sopra nella sua sede, col pistoncino nel foro: sveglia il chip della batteria
+pulsante_accendi = true;
+pulsante_cx = 17;
+pulsante_corpo = [6.0, 6.0, 3.5];   // lato, lato, spessore del corpo nero (senza pistoncino)
+pulsante_foro = 3.9;                // pistoncino da 3,5 mm
 // fessure per il calore: sotto la sezione batteria della schedina e nella parete dietro
 fessure_aria = true;
 // la presa USB-C della scheda principale (J1) non e' montata: nessuna apertura
@@ -437,6 +443,7 @@ module fondo() {
             if (con_batteria) {
                 difference() { culla_batteria(); spazio_modulino(); }
                 difference() { supporto_usb_batt(); sede_batteria_pavimento(); }
+                if (pulsante_accendi) supporto_pulsante();
             }
             // colonnine della schedina programmatore
             if (con_programmatore) for (f = prog_fori) translate([f[0], f[1], quota_pavimento - eps])
@@ -536,6 +543,19 @@ module supporto_usb_batt() {
         translate([1.6 - 0.2, -eps, sotto - quota_pavimento]) cube([usb_mod[0] + 0.4, usb_mod[1] + 2, 10]);
     }
 }
+// sede del pulsante ACCENDI: il corpo scende da sopra tra la parete e un montante, che regge la spinta del dito.
+// I quattro piedini escono dietro, ai lati del montante, e li' si saldano i due fili
+module supporto_pulsante() {
+    l = pulsante_corpo[0] + 0.3; prof = pulsante_corpo[2] + 0.2; lato = 1.4;
+    y0 = int0[1]; appoggio = usb_batt_cz - l / 2; cima = usb_batt_cz + l / 2 - 1;
+    translate([pulsante_cx, 0, 0]) {
+        // base che regge il corpo, e due sponde ai lati (corte: dietro sporgono i piedini)
+        translate([-l / 2 - lato, y0 - eps, quota_pavimento - eps]) cube([l + 2 * lato, prof + eps, appoggio - quota_pavimento + eps]);
+        for (x = [-l / 2 - lato, l / 2]) translate([x, y0 - eps, quota_pavimento - eps]) cube([lato, 2.2, cima - quota_pavimento]);
+        // montante dietro, largo 4,6 mm: i piedini stanno a 3,25 mm dal centro
+        translate([-2.3, y0 + prof - eps, quota_pavimento - eps]) cube([4.6, 2.4, cima - quota_pavimento]);
+    }
+}
 // spazio del modulino USB-C, tolto alla testata della culla che gli sta accanto
 module spazio_modulino() {
     sotto = usb_batt_cz - 1.65 - usb_mod[2];
@@ -555,6 +575,11 @@ module aperture_batteria() {
     translate([interruttore_cx - foro_interruttore[0] / 2, ext0[1] - 1, izc - foro_interruttore[1] / 2])
         cube([foro_interruttore[0], parete + 2, foro_interruttore[1]]);
     translate([interruttore_cx - 9, ext0[1] + 1.5, izc - 6.5]) cube([18, parete, 13]);
+    // pulsante ACCENDI: foro del pistoncino in fondo a un incavo tondo di 1 mm, cosi' non si preme per sbaglio
+    if (pulsante_accendi) translate([pulsante_cx, ext0[1], izc]) rotate([-90, 0, 0]) {
+        translate([0, 0, -1]) cylinder(d = pulsante_foro, h = parete + 2);
+        translate([0, 0, -2]) cylinder(d = 11, h = 3);
+    }
     // la cella affonda nel pavimento
     sede_batteria_pavimento();
 }

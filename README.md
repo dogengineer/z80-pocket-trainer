@@ -13,7 +13,7 @@ Microcomputer didattico a 8 bit basato sullo Zilog Z80, ispirato ai sistemi di f
 | Display | 6 cifre LED a 7 segmenti pilotate da MAX7219 (4 indirizzo, 2 dato) |
 | Tastiera | 20 tasti (0-F, ADDR, DATA, NEXT, RUN) e RESET separato |
 | I/O | 74HCT273 in uscita (righe tastiera e MAX7219), 74HCT244 in ingresso (colonne) |
-| Alimentazione | batteria 18650 sulla schedina programmatore (IP5306, fusibili PTC 3 A su USB e batteria); USB-C J1 con fusibile 500 mA predisposta ma non montata |
+| Alimentazione | batteria 18650 sulla schedina programmatore (IP5306, fusibili PTC 3 A su USB e batteria); USB-C J1 con fusibile 500 mA predisposta ma **da non montare insieme alla schedina** |
 | PCB | 120 x 100 mm, 2 strati, tutto a foro passante, integrati su zoccolo |
 | Debug | Connettore J2 a 9 pin per oscilloscopio o analizzatore logico: GND, CLK, /MREQ, /IORQ, /RD, /WR, /HALT, /RESET, /M1 |
 | Programmatore | (rev. B) schedina sotto la scheda con ESP32 Wi-Fi che scrive la EEPROM senza toglierla: connettore PROG J3 2 x 20 |
@@ -46,7 +46,7 @@ Stato verifiche: ERC 0 errori, DRC 0 errori e 0 collegamenti mancanti.
 - Case più alto (circa 40 mm invece di 25) per far stare sotto la schedina e la batteria 18650.
 - Alimentazione dalla schedina: batteria 18650 con caricatore IP5306, presa USB-C di ricarica e interruttore sul case; fessure per il calore nel fondo e dietro.
 
-La scheda funziona anche senza schedina, ma allora va alimentata dalla sua presa USB-C: in quel caso monta J1, R12, R13 e F1 (nella rev. B sono segnati «non montare» perché la corrente arriva dalla schedina) e puoi lasciare vuoto J3.
+La scheda funziona anche senza schedina, ma allora va alimentata dalla sua presa USB-C: in quel caso monta J1, R12, R13 e F1 (nella rev. B sono segnati «non montare» perché la corrente arriva dalla schedina) e puoi lasciare vuoto J3. **Mai le due cose insieme**: con la schedina e il suo ponticello JP2 saldato, J1 e F1 non vanno montati.
 
 ## Stato
 

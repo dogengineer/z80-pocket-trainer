@@ -18,6 +18,7 @@ extern double critLast;
 #define portEXIT_CRITICAL(m) (inCrit=false)
 extern double now_us;
 inline unsigned long millis(){return (unsigned long)(now_us/1000);}
+inline unsigned long micros(){return (unsigned long)now_us;}
 inline void delay(unsigned long ms){now_us+=ms*1000.0;}
 inline void delayMicroseconds(unsigned us){now_us+=us;}
 inline void vTaskDelay(int){now_us+=1000;}

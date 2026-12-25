@@ -87,7 +87,7 @@ queste celle in meno di un millisecondo e lo restituisce. I registri li salva il
 | FF56 | P_STATO | monitor | 0 al lavoro, 1 aspetta un tasto, 2 fermo tra due passi, 3 dentro TASTO |
 | FF57 | P_SEQ | monitor | quanti tasti sono stati presi |
 | FF58 | P_PASSI | monitor | quanti passi sono stati fatti |
-| FF59 | P_ESITO | monitor | ultimo passo: 0 fatto, 1 non si può fare |
+| FF59 | P_ESITO | monitor | ultimo passo: 0 fatto, 1 non si può fare (RST, salto a se stesso, HALT) |
 | FF5A-5C | | monitor | uso interno |
 | FF60-6F | P_CODA | monitor | ultimi 16 tasti; bit 7 = premuto sulla scheda, bit 6 = preso da LEGGI |
 

@@ -10,7 +10,7 @@ JLCPCB può saldare quasi tutto: zoccoli, resistenze, condensatori, diodi, LED, 
 
 | File | Cosa contiene |
 | --- | --- |
-| `gerber_JLCPCB_z80_pocket_trainer.zip` (cartella principale della repo) | Il circuito stampato. Rifatto il 24/12/2026: non usare zip scaricati prima di quella data |
+| `gerber_JLCPCB_z80_pocket_trainer.zip` (cartella principale della repo) | Il circuito stampato. Rifatto il 25/12/2026 dopo la revisione: **non usare Gerber, BOM o CPL scaricati prima** di quella data, C1 e C8 si sono spostati |
 | `produzione/jlcpcb_pcba/BOM_JLCPCB.csv` | La distinta: 24 righe, 71 componenti, ognuno con il suo codice LCSC |
 | `produzione/jlcpcb_pcba/CPL_JLCPCB.csv` | La posizione di ogni componente, nelle stesse coordinate dei Gerber |
 
@@ -35,7 +35,7 @@ I due CSV si rigenerano con `python3 produzione/jlcpcb_pcba/genera_bom_cpl.py` s
    - Il sito segnala DS1-DS6, H1-H4, J1, J3, F1, R12 e R13 come non montati: è giusto così.
 7. Premi **Next**. Appare l'anteprima 3D della scheda con i componenti:
    - Controlla che ogni componente stia sulla sua impronta. I versi nel file sono già adattati alla libreria di JLC, ma l'anteprima resta la prova finale. Se un pezzo è girato, cliccalo e ruotalo con il pulsante di rotazione finché la tacca o il segno coincidono con la serigrafia.
-   - Controlla in particolare la tacca degli zoccoli, il lato piatto dei LED, la striscia dei diodi (D1-D5: verso il **basso**, cioè verso i tasti; D6: a **sinistra**) e il segno meno dell'elettrolitico C11.
+   - Controlla in particolare la tacca degli zoccoli, il lato piatto dei LED (L1 era girato nell'anteprima del 24/12: nel file nuovo è già corretto), la striscia dei diodi (D1-D5: verso il **basso**, cioè verso i tasti; D6: a **sinistra**) e il segno meno dell'elettrolitico C11.
 8. Premi **Next**, indica che è un prodotto per uso personale o didattico (*DIY / Education*), poi **Save to cart**.
 9. Nel carrello scegli la spedizione (DHL o FedEx per l'Italia; l'IVA viene già incassata da JLC) e paga. Prima di pagare puoi fermarti al carrello e vedere il prezzo esatto senza impegno.
 
@@ -67,7 +67,7 @@ Restano su Mouser i 6 display SC39-11EWA, il MAX7219, le EEPROM, la SRAM e i cin
 ## Note sui componenti scelti
 
 - Gli zoccoli LCSC sono a lamella (economici), non a tulipano come i Mill-Max. Vanno bene; per la EEPROM, che estrarrai spesso, puoi sempre aggiungere sopra uno zoccolo a tulipano o a leva (ZIF).
-- Se un giorno vuoi usare la scheda principale da sola, salda a mano J1 (GCT USB4085-GF-A), F1 (Bourns MF-RHT050, 500 mA) e R12/R13 (5,1 kΩ): sono nella lista acquisti come facoltativi.
+- Se un giorno vuoi usare la scheda principale da sola, togli il ponticello JP2 della schedina (o non usarla proprio) e salda a mano J1 (GCT USB4085-GF-A), F1 (Bourns MF-RHT050, 500 mA) e R12/R13 (5,1 kΩ): sono nella lista acquisti come facoltativi.
 - I pulsanti sono 6 x 6 mm alti **6 mm** (XUNPU TS-1002-06026, C455093), come li vuole il case. Se sono esauriti cerca "6x6x6" e prendine altri a 4 piedini passanti (THT, non SMD). Quelli alti 5 mm (C110153) vanno bene solo se prima di stampare i tasti scrivi `altezza_pulsante = 5` in `case/case.scad`: altrimenti sporgono appena 0,2 mm.
 - Il quarzo Y1 lo monta JLC (HC-49S 4 MHz). Quello del kit ti resta come ricambio.
 - Le scorte LCSC cambiano ogni giorno: i codici sono stati controllati il 13/12/2026, ma il sito al punto 6 mostra la situazione vera.

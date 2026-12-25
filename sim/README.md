@@ -100,7 +100,10 @@ i registri. Il RESET non cancella la RAM.
 Il passo-passo mette un `FF` temporaneo dopo l'istruzione (e sulla
 destinazione di un salto), esegue, poi rimette i byte originali. Per questo
 funziona solo in RAM; le CALL a routine in EEPROM vengono eseguite in un passo
-solo; `JR $` (salto su se stesso) non si può fare passo-passo.
+solo; `JR $` e `JP $` (salto su se stessi) non si possono fare passo-passo: il display mostra `Err`.
+
+Se premi RESET quando un passo non è finito (per esempio una `CALL 0046` che aspetta un tasto), il monitor toglie gli `FF`
+temporanei e rimette i byte originali: il programma in RAM resta com'era.
 
 ### Servizi del monitor (per i tuoi programmi)
 

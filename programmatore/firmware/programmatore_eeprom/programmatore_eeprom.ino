@@ -56,7 +56,7 @@ const int P_BAT = 4;    // D2: batteria / 2 (ingresso analogico)
 const int P_KEY = 7;    // D5: gate di Q1 (alto = tasto KEY premuto)
 
 // ---- MCP23S17 (BANK = 0) ----
-const uint8_t IODIRA = 0x00, IODIRB = 0x01, IOCON = 0x0A, GPPUA = 0x0C, GPIOA = 0x12, GPIOB = 0x13, OLATA = 0x14, OLATB = 0x15;
+const uint8_t IODIRA = 0x00, IODIRB = 0x01, IOCON = 0x0A, GPPUA = 0x0C, GPPUB = 0x0D, GPIOA = 0x12, GPIOB = 0x13, OLATA = 0x14, OLATB = 0x15;
 const uint8_t DEFVALA = 0x06;   // registro che qui non serve ad altro: ci tengo un segno per capire se i 5 V sono andati via
 // bit della porta B di U3
 const uint8_t B_MREQ = 0, B_RD = 1, B_WR = 2, B_BUSREQ = 3, B_BUSACK = 4, B_RESET = 5, B_WE = 6, B_IORQ = 7;
@@ -124,10 +124,18 @@ void tuttoIngresso() {
 // ----------------------------- BUS DELLO Z80 -------------------------
 const uint8_t CONTROLLI = (1 << B_MREQ) | (1 << B_RD) | (1 << B_WR) | (1 << B_IORQ) | (1 << B_WE);
 
+const char *SENZA_BUS = "lo Z80 non lascia il bus (/BUSACK non arriva): la schedina e' innestata bene? RESET e' premuto?";
+const char *SPENTO = "la scheda non risponde: il trainer e' acceso? (l'ESP32 puo' essere acceso solo dal suo cavo USB)";
+const char *motivoBus = SENZA_BUS;    // perche' l'ultimo prendiBus() non e' riuscito
+
+// Senza i 5 V l'MCP23S17 non risponde e ogni lettura da' 0: /BUSACK sembrerebbe basso, cioe' bus preso.
+// Per questo prendiBus() rilegge un registro appena scritto e si fida di /BUSACK solo se torna il valore giusto.
 bool prendiBus(uint32_t attesaMs = 200) {
   // Resistenze interne verso i 5 V su D0-D7 e /BUSACK: gli MCP23S17 leggono "1" con certezza solo sopra 4 V, mentre EEPROM e RAM
   // ne garantiscono 2,4. Le riscrivo ogni volta: se i 5 V sono mancati, l'MCP23S17 le ha dimenticate.
   mcpScrivi2(P_CS_CTL, GPPUA, 0xFF, 1 << B_BUSACK);
+  if (mcpLeggi(P_CS_CTL, GPPUB) != 1 << B_BUSACK) { motivoBus = SPENTO; return false; }
+  motivoBus = SENZA_BUS;
   ctlUscita(B_BUSREQ, LOW);
   uint32_t t0 = millis();
   while (!busPreso()) {                               // lo Z80 risponde entro pochi microsecondi
@@ -155,6 +163,19 @@ void rilasciaBus(bool riavvia) {
     delay(50);
     ctlLibera(B_RESET);
   }
+}
+
+// Da chiamare all'avvio, prima di toccare U3. Se l'ESP32 si e' riavviato mentre teneva il bus (guasto, watchdog), gli
+// MCP23S17 sono rimasti accesi e lo Z80 e' ancora fermo a meta' di un programma, magari con la EEPROM scritta in parte:
+// il bus si rende con un RESET. true se e' successo.
+bool busRimastoPreso() {
+  uint8_t dir = mcpLeggi(P_CS_CTL, IODIRB), val = mcpLeggi(P_CS_CTL, OLATB);
+  mcpScrivi(P_CS_CTL, GPPUB, 1 << B_BUSACK);
+  if (mcpLeggi(P_CS_CTL, GPPUB) != 1 << B_BUSACK) return false;       // senza 5 V si legge sempre 0: non vuol dire niente
+  if ((dir | val) & (1 << B_BUSREQ)) return false;                    // /BUSREQ non era un'uscita bassa
+  iodirB = dir; olatB = val;
+  rilasciaBus(true);
+  return true;
 }
 
 void indirizzo(uint16_t a) { mcpScrivi2(P_CS_IND, OLATA, a & 0xFF, a >> 8); }   // A15 = 0: EEPROM, A15 = 1: RAM
@@ -193,13 +214,17 @@ void scriviByte(uint16_t a, uint8_t v) {
 // meno di 150 us (tBLC della AT28C256), altrimenti la EEPROM chiude la pagina a meta': per questo gli
 // interrupt (anche quelli del Wi-Fi) sono spenti mentre carico la pagina (circa 2-3 ms).
 portMUX_TYPE muxPagina = portMUX_INITIALIZER_UNLOCKED;
+uint32_t usPerByte = 0;                               // tempo tra un byte e il successivo, misurato: finisce nel messaggio finale
 void caricaPagina(const uint16_t *ind, const uint8_t *val, int n) {
   datiUscita(true);
   ctl(B_MREQ, LOW);
   portENTER_CRITICAL(&muxPagina);
+  uint32_t t0 = micros();
   for (int i = 0; i < n; i++)                         // senza ind: val punta dentro buf, l'indirizzo e' la posizione
     scriviByte(ind ? ind[i] : (uint16_t)(val - buf + i), val[i]);
+  uint32_t us = (micros() - t0) / n;
   portEXIT_CRITICAL(&muxPagina);
+  if (us > usPerByte) usPerByte = us;
   ctl(B_MREQ, HIGH);
   datiUscita(false);
 }
@@ -236,16 +261,18 @@ bool scriviPagina(uint32_t p, uint32_t fine) {
 String programma() {
   if (lunghezza == 0) return "nessun file ricevuto";
   uint32_t t0 = millis();
-  if (!prendiBus()) return "lo Z80 non lascia il bus (/BUSACK non arriva): la schedina e' innestata bene? RESET e' premuto?";
+  if (!prendiBus()) return motivoBus;
+  usPerByte = 0;
   uint32_t scritte = 0, riprovate = 0;
   bool protezioneTolta = false;
   uint8_t letto[PAGINA];
+  auto interrotta = [](uint32_t p) -> String {        // qualcuno ha premuto RESET durante la scrittura
+    rilasciaBus(true);
+    return "scrittura interrotta a " + String(p, HEX) + "h: lo Z80 ha ripreso il bus (RESET premuto?). Riprova.";
+  };
   for (uint32_t p = 0; p < lunghezza; p += PAGINA) {
     uint32_t fine = min(p + PAGINA, lunghezza);
-    if (!busPreso()) {                                // qualcuno ha premuto RESET durante la scrittura
-      rilasciaBus(true);
-      return "scrittura interrotta a " + String(p, HEX) + "h: lo Z80 ha ripreso il bus (RESET premuto?). Riprova.";
-    }
+    if (!busPreso()) return interrotta(p);
     // scrivo solo le pagine che cambiano: piu' veloce e consuma meno la EEPROM
     leggiBlocco(p, fine, letto);
     if (memcmp(letto, buf + p, fine - p) == 0) continue;
@@ -256,6 +283,7 @@ String programma() {
         if (!protezioneTolta) { togliProtezione(); protezioneTolta = true; }
       }
       ok = scriviPagina(p, fine);
+      if (!ok && !busPreso()) return interrotta(p);   // RESET a meta' pagina: inutile insistere, la EEPROM non c'entra
     }
     if (!ok) {
       rilasciaBus(true);
@@ -269,6 +297,7 @@ String programma() {
   for (uint32_t p = 0; p < lunghezza; p += PAGINA) {
     uint32_t fine = min(p + PAGINA, lunghezza);
     leggiBlocco(p, fine, letto);
+    if (!busPreso()) return interrotta(p);
     for (uint32_t a = p; a < fine; a++) {
       if (letto[a - p] != buf[a]) {
         rilasciaBus(true);
@@ -279,10 +308,11 @@ String programma() {
     }
   }
   rilasciaBus(true);
-  char m[140];
-  snprintf(m, sizeof m, "ok: %u byte verificati, %u pagine riscritte%s in %.1f s, Z80 ripartito",
+  char m[200], tempo[60] = "";
+  if (scritte) snprintf(tempo, sizeof tempo, " (un byte ogni %u us, limite 150)", (unsigned)usPerByte);
+  snprintf(m, sizeof m, "ok: %u byte verificati, %u pagine riscritte%s in %.1f s%s, Z80 ripartito",
            (unsigned)lunghezza, (unsigned)scritte, riprovate ? " (con qualche nuovo tentativo)" : "",
-           (millis() - t0) / 1000.0);
+           (millis() - t0) / 1000.0, tempo);
   return m;
 }
 
@@ -390,6 +420,9 @@ uint32_t ultimoTocco = 0;
 bool wifiAcceso = true;
 
 void tocca(uint16_t ms) { digitalWrite(P_KEY, HIGH); delay(ms); digitalWrite(P_KEY, LOW); }
+// Un tocco breve se dall'ultimo sono passati almeno «dopo» ms: l'IP5306 si spegne da solo dopo 32 s di consumo basso.
+// millis() si legge qui: un'ora presa prima potrebbe essere piu' vecchia di ultimoTocco, e la differenza senza segno enorme.
+void tieniSveglio(uint32_t dopo) { if (millis() - ultimoTocco > dopo) { tocca(100); ultimoTocco = millis(); } }
 
 // Spegne il trainer. L'IP5306 toglie i 5 V con una pressione di KEY piu' lunga di 2 s; alcuni chip compatibili
 // vogliono invece due tocchi brevi. Per sapere se i 5 V sono andati via scrivo un segno in un registro di U3:
@@ -429,6 +462,7 @@ void setup() {
   SPI.beginTransaction(spiMcp);                       // resta aperta: sul bus c'e' solo la schedina
   mcpScrivi(P_CS_IND, IOCON, 0x00);
   mcpScrivi(P_CS_CTL, IOCON, 0x00);
+  if (busRimastoPreso()) ultimoEsito = "la schedina si e' riavviata mentre usava la scheda: se stavi scrivendo la EEPROM, scrivila di nuovo";
   tuttoIngresso();                                    // all'avvio non tocco il bus
 
   reteInizio();
@@ -459,11 +493,13 @@ void setup() {
   server.on("/scrivi", HTTP_POST, [] { if (rifiutata(true)) return;
     if (troppoGrande) ultimoEsito = "file troppo grande: la EEPROM contiene al massimo 32768 byte";
     else if (occupato) ultimoEsito = "c'e' gia' una scrittura in corso";
-    else { occupato = true; ultimoEsito = programma(); occupato = false; codaVuota(); }   // lo Z80 e' ripartito: i comandi vecchi non valgono piu'
+    else { occupato = true; tieniSveglio(5000);         // una scrittura completa dura 11 s senza altri tocchi (mai due tocchi vicini: sono un comando)
+      ultimoEsito = programma(); occupato = false; codaVuota(); }   // lo Z80 e' ripartito: i comandi vecchi non valgono piu'
     server.send(ultimoEsito.startsWith("ok") ? 200 : 500, "text/plain", ultimoEsito);
   }, ricevi);
   server.on("/leggi", HTTP_GET, [] { if (rifiutata(true)) return;   // ferma lo Z80 per un attimo
-    if (occupato || !prendiBus()) { server.send(500, "text/plain", "lo Z80 non lascia il bus (o c'e' una scrittura in corso)"); return; }
+    if (occupato) { server.send(500, "text/plain", "c'e' una scrittura in corso"); return; }
+    if (!prendiBus()) { server.send(500, "text/plain", motivoBus); return; }
     datiUscita(false);
     for (uint32_t p = 0; p < DIM_EEPROM; p += PAGINA) leggiBlocco(p, p + PAGINA, buf + p);
     rilasciaBus(false);                               // lettura: lo Z80 riprende da dove era, senza RESET
@@ -493,5 +529,5 @@ void loop() {
       Serial.println("Wi-Fi spento per risparmiare la batteria (spegni e riaccendi per riaverlo)");
     }
   } else delay(50);
-  if (ora - ultimoTocco > 20000) { ultimoTocco = ora; tocca(100); }   // tiene sveglio l'IP5306
+  tieniSveglio(20000);
 }

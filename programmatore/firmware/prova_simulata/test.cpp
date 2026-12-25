@@ -12,7 +12,7 @@ uint8_t mem[32768]; bool sdp=false; int pageBase=-1; uint8_t pbuf[64]; bool pval
 int sdpSeqIdx=0; uint8_t lastWritten=0; uint16_t lastWAddr=0; bool togglemode=false;
 struct Hist{uint16_t a; uint8_t v;}; std::vector<Hist> loads;
 bool prevWE=true; uint16_t latA=0;
-bool zBusAck=false; bool resetPressed=false; int busConflicts=0, glitchWE=0;
+bool zBusAck=false; bool resetPressed=false; bool acceso=true; double resetDa=-1,resetA=-1; int impulsiReset=0; bool resetPrima=true; int busConflicts=0, glitchWE=0;
 uint8_t gpioB_in(){ // valore letto su porta B di U3
   uint8_t v=0xFF; if(zBusAck) v&=~(1<<4); return v;}
 uint16_t busAddr(){ // dipende da U2 iodir/olat
@@ -26,6 +26,8 @@ void tick(){ // controlla timeout di page load
 }
 void evalBus(){
   tick();
+  if(resetDa>=0) resetPressed = now_us>=resetDa && now_us<resetA;
+  bool rst=lvl(U3m,1,5); if(!rst && resetPrima) impulsiReset++; resetPrima=rst;
   bool busreq=lvl(U3m,1,3);
   zBusAck = !busreq && !resetPressed;
   bool mreq=lvl(U3m,1,0), rd=lvl(U3m,1,1), we=wpFilo?lvl(U3m,1,6):true;
@@ -71,6 +73,7 @@ uint8_t readData(){ // valore su D0-D7 letto da U3 porta A
 }
 uint8_t spiXfer(uint8_t v){
   now_us+=2.6; // ~1 byte a 4 MHz + overhead
+  if(!acceso) return 0;                        // senza 5 V gli MCP23S17 non rispondono
   MCP* m = !csI? &U2m : !csC? &U3m : nullptr;
   if(!m) return 0;
   uint8_t ret=0;
@@ -101,6 +104,10 @@ int run(const char*name, int len, bool sdpOn, bool filo, bool preload, unsigned 
   printf("%-28s esito=\"%s\" byte_sbagliati=%d conflitti=%d WEspuri=%d maxgap=%.0fus bus_rilasciato=%d tempo=%.1fs\n",name,e.c_str(),bad,busConflicts,glitchWE,maxGapCrit,released,(now_us-t0)/1e6);
   return bad;
 }
+int falliti=0;
+void ok(bool c,const char*t){ printf("  %s %s\n",c?"OK  ":"NO  ",t); if(!c) falliti++; }
+void azzera(){ U2m.reset(); U3m.reset(); tuttoIngresso(); impulsiReset=0; resetPrima=true; wpFilo=true; sdp=false; pageBase=-1; writeEnd=-1; lastLoad=-1; sdpSeqIdx=0; prevWE=true; }
+bool libero(){ return U2m.reg[0]==0xFF && U2m.reg[1]==0xFF && U3m.reg[0]==0xFF && U3m.reg[1]==0xFF; }
 int main(){
   run("monitor 4 KB",4096,false,true,false,1);
   run("EEPROM piena 32 KB",32768,false,true,false,2);
@@ -109,4 +116,19 @@ int main(){
   run("solo alcune pagine cambiano",8192,false,true,true,5);
   run("filo WP tagliato",512,false,false,false,6);
   resetPressed=true; run("RESET tenuto premuto",512,false,true,false,7); resetPressed=false;
+  // trainer spento, con l'ESP32 acceso dal suo cavo USB
+  azzera(); lunghezza=512; acceso=false; String e=programma(); acceso=true;
+  ok(e.find("acceso")!=std::string::npos && e.find("WP")==std::string::npos, ("trainer spento: "+e).c_str());
+  // RESET premuto a meta' di una pagina (e tenuto 200 ms): si ferma subito e non da' la colpa al filo WP
+  for(double quando: {500.0, 1500.0, 40000.0}){
+    azzera(); for(int i=0;i<4096;i++){ buf[i]=i*7+3; mem[i]=0xFF; } lunghezza=4096; resetDa=now_us+quando; resetA=resetDa+200000; double t0=now_us;
+    e=programma(); double ms=(now_us-t0)/1000; resetDa=-1; resetPressed=false;
+    ok(e.startsWith("scrittura interrotta") && libero() && ms<quando/1000+120, (e+" (dopo "+String(std::to_string((int)ms))+" ms)").c_str());
+  }
+  // l'ESP32 si riavvia: con il bus in mano (RESET allo Z80, bus reso), con il bus libero e a trainer spento (niente)
+  azzera(); prendiBus(); scriviByte(0x10,0x55); olatB=iodirB=0xFF; bool r=busRimastoPreso();
+  ok(r && impulsiReset==1 && libero(), "riavvio con il bus preso: un RESET allo Z80 e il bus e' libero");
+  azzera(); r=busRimastoPreso(); ok(!r && impulsiReset==0 && libero(), "riavvio con il bus libero: lo Z80 non se ne accorge");
+  azzera(); acceso=false; r=busRimastoPreso(); acceso=true; ok(!r && impulsiReset==0, "avvio a trainer spento: niente");
+  return falliti?1:0;
 }

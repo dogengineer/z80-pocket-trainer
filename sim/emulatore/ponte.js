@@ -371,17 +371,20 @@
     // l'istruzione e' stata spiegata: ora la fa la scheda. info: {ist, op, op2, scritture, tasto, pronto}
     passo(info) {
       if (!this.passi || this.pend) return;
+      if (info.op === 0x76) { this.halt(); return; }           // HALT non e' un passo: vedi halt()
       this.controllo = null; this.pend = {...info, passi: (this.st.passi + 1) & 0xFF, dal: Date.now()};
       this.t.manda("P" + h2(info.tasto === undefined ? 0xFF : info.tasto)); this.o.cambiato();
     }
     pronto() { if (this.pend) this.pend.pronto = true; }
     fine() { if (this.passi) { this.controllo = null; this.passi = false; this.finendo = true; this.fattoSeq = null; this.daIniettare = []; this.t.manda("F"); } }
+    // HALT: la scheda torna libera e si ferma da sola, come l'emulatore. Un passo «P» su 76 non parte mai
+    // (e il monitor lo rifiuterebbe), se no resterebbe in attesa di una risposta che non arriva.
     halt() { if (this.passi) { this.passi = false; this.libera = true; this.modo = 1; this.t.manda("M1"); } }
 
     async verificaPasso() {
       const p = this.pend; p.verifica = true;
       if (this.st.esito) {
-        this.segnala({titolo: p.ist, limite: true, registri: [], celle: [], indizio: "Questa istruzione il monitor non può eseguirla un passo alla volta (salto a se stessa o RST). Premi RESET."});
+        this.segnala({titolo: p.ist, limite: true, registri: [], celle: [], indizio: "Questa istruzione il monitor non può eseguirla un passo alla volta (salto a se stessa, RST o HALT). Premi RESET."});
         return;
       }
       const celle = [], st = this.st;

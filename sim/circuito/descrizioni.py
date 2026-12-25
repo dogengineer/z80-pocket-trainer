@@ -162,8 +162,9 @@ def principale():
         "Nell'elenco dei componenti è segnata «non montare» (DNP), e con lei anche il fusibile F1 e le resistenze R12 e R13 sui piedini "
         "CC1 e CC2: le impronte ci sono, quindi se un giorno vuoi usare la scheda da sola saldi tutti e quattro i pezzi. R12 e R13 "
         "dicono al caricatore «sono un dispositivo, dammi 5 V»: senza di loro molti caricatori USB-C non darebbero corrente. "
-        "Non usare insieme la presa J1 e la batteria accesa: la batteria è separata dal diodo D2 della schedina, ma è meglio una sola "
-        "alimentazione alla volta.")
+        "Attenzione: J1 e F1 non vanno mai montati se usi la schedina programmatore con il ponticello JP2 chiuso. I 5 volt della presa e "
+        "quelli della batteria si troverebbero uniti sulla stessa pista e potrebbero rovinare il chip U5. È scritto anche sulla scheda, "
+        "accanto a J1. Se vuoi usare J1, togli prima JP2.")
     d['J2'] = voce("Connettore DEBUG (9 piedini)",
         "È una fila di piedini dove puoi attaccare uno strumento di misura per «spiare» cosa succede dentro la scheda mentre lavora.",
         "Porta fuori i segnali più interessanti: massa, clock, /MREQ, /IORQ, /RD, /WR, /HALT, /RESET e /M1. Con un oscilloscopio o un "
@@ -441,9 +442,8 @@ def programmatore():
         "È un modello Samtec CES alto solo 4,6 mm: così la schedina sta vicina alla principale e il case resta basso.")
     d['D1'] = voce("Diodo 1N5819 che alimenta lo XIAO",
         "È una valvola a senso unico per la corrente: la lascia andare dalla scheda allo XIAO, ma non al contrario.",
-        "Porta i 5 volt della scheda al piedino 5V dello XIAO, come chiede il costruttore quando lo si alimenta da fuori. Con la batteria "
-        "lavora il suo gemello D4, che prende la corrente un passo prima; D1 serve quando la scheda principale è alimentata dalla sua presa "
-        "USB-C J1, se la monti.\n\n"
+        "Porta i 5 volt della scheda al piedino 5V dello XIAO, come chiede il costruttore quando lo si alimenta da fuori. Lavora insieme al suo gemello D4, che prende la corrente un passo prima; "
+        "da solo serve quando la scheda principale è alimentata dalla sua presa USB-C J1, senza batteria e con il ponticello JP2 tolto.\n\n"
         "Se colleghi lo XIAO al computer con il suo cavo USB (per caricargli il programma), il diodo impedisce che il computer provi ad "
         "alimentare tutta la scheda principale.",
         "È uno Schottky: fa cadere poca tensione (circa 0,3 volt), quindi allo XIAO arrivano quasi 5 volt pieni.")
@@ -500,12 +500,13 @@ def programmatore():
         "3,7 volt della batteria nei 5 volt che servono alla scheda. Fa lo stesso lavoro della scheda dentro un power bank.",
         "Dal piedino VIN riceve i 5 volt della presa USB-C (J3, passando dal fusibile F1) e ricarica la pila 18650 collegata a J2 "
         "(piedino BAT, passando dal fusibile F2 e dal transistor Q2). Dal piedino VOUT "
-        "esce la tensione per la scheda, che passa per l'interruttore J4 e il diodo D2. Funziona anche mentre ricarica: puoi usare la "
+        "esce la tensione per la scheda, che passa per l'interruttore J4 e il ponticello JP2. Funziona anche mentre ricarica: puoi usare la "
         "scheda con il cavo attaccato.",
         "Ricarica fino a 2,1 A con la curva giusta per il litio (prima corrente costante, poi tensione costante a 4,2 V) e protegge "
         "la pila da scarica eccessiva, cortocircuiti e calore. Per alzare la tensione accende e spegne velocissimo (circa 500 mila "
         "volte al secondo) la corrente nella bobina L1. Il tasto KEY: una pressione breve accende l'uscita, una più lunga di 2 secondi la spegne (due "
         "brevi invece comandano la torcia, che qui non c'è); se la scheda consuma meno di 45 mA per 32 secondi l'uscita si spegne da sola, per questo lo XIAO «preme» KEY ogni 20 secondi. "
+        "Dopo aver infilato la pila l'uscita può restare spenta: la accende il pulsante ACCENDI (J5). "
         "Sotto il chip c'è una piazzola di rame con fori pieni di stagno (vias) che porta via il calore. È montato da JLCPCB.")
     d['L1'] = voce("Bobina 1 µH (il «volano» dell'alzatensione)",
         "È un filo avvolto a spirale che accumula energia per un attimo e poi la restituisce, come un volano.",
@@ -515,16 +516,19 @@ def programmatore():
         "dell'IP5306.")
     d['C6'] = voce("Condensatore 10 µF sull'ingresso USB",
         "È una piccola riserva di energia sui 5 volt che arrivano dal cavo USB-C.",
-        "Sta sul piedino VIN di U5 e tiene ferma la tensione di ricarica anche se il cavo è lungo o il caricatore è debole.")
-    d['C7'] = voce("Condensatore 10 µF sulla batteria",
+        "Sta sul piedino VIN di U5 e tiene ferma la tensione di ricarica anche se il cavo è lungo o il caricatore è debole. Il suo aiutante "
+        "C12, con la resistenza R14, spegne le oscillazioni che nascono quando infili il cavo.")
+    d['C7'] = voce("Condensatore 22 µF sulla batteria",
         "È una piccola riserva di energia vicino al piedino della batteria.",
         "Sta sul piedino BAT di U5 e assorbe i rapidi sbalzi di corrente dell'alzatensione, così i fili lunghi della batteria non "
-        "disturbano.")
+        "disturbano. La coppia R15 e C14, lì accanto, fa smettere subito le oscillazioni.")
     for i, ref in enumerate(['C8', 'C9', 'C10']):
         d[ref] = voce("Condensatore 22 µF sull'uscita 5 V (%d di 3)" % (i + 1),
-            "È una riserva di energia sull'uscita a 5 volt. Ce ne sono tre uguali, uno accanto all'altro.",
+            "È una riserva di energia sull'uscita a 5 volt. Ce ne sono tre uguali, vicino al chip U5.",
             "Insieme agli altri due livella i 5 volt che escono da U5: l'alzatensione dà la corrente «a colpetti» e questi "
-            "condensatori la rendono continua, così Z80 e display ricevono una tensione pulita.",
+            "condensatori la rendono continua, così Z80 e display ricevono una tensione pulita." + ("" if i else
+            "\n\nC8 è il più importante: sta a pochi millimetri dal piedino VOUT di U5, insieme al piccolo C13. Più la strada è corta, "
+            "più bassi sono i picchi di tensione sull'uscita."),
             "Tre da 22 µF in parallelo invece di uno grande: insieme hanno una resistenza interna più bassa. Sono ceramici 0805 "
             "montati da JLCPCB.")
     d['C11'] = voce("Condensatore 100 nF sulla misura della batteria",
@@ -555,8 +559,8 @@ def programmatore():
         "Sta sul + della pila, tra il fusibile F2 e il chip U5. Con la pila nel verso giusto il transistor si accende da solo e lascia "
         "passare la corrente in tutti e due i versi: dalla pila quando usi il trainer, verso la pila quando la ricarichi. Con la pila "
         "girata resta spento.\n\n"
-        "Metti sempre la pila con il cavo USB-C scollegato: con il caricatore attaccato U5 dà già tensione al transistor, e la "
-        "protezione contro la pila girata non è più sicura.",
+        "Metti sempre la pila con il cavo USB-C scollegato, dopo aver controllato il verso con il tester: con il caricatore attaccato U5 dà "
+        "già tensione al transistor, e con la pila girata Q2 potrebbe condurre circa 100 milliampere e scaldarsi molto.",
         "È un MOSFET canale P in SOT-23 montato da JLCPCB (LCSC C15127): gate a massa, drain verso la pila, source verso U5. Acceso ha "
         "una resistenza di circa 0,06 ohm, quindi con 1 A perde solo 0,06 volt: un diodo al suo posto ne perderebbe 0,3 e non "
         "lascerebbe ricaricare la pila.")
@@ -568,25 +572,59 @@ def programmatore():
             "passano solo pochi millesimi di ampere.",
             "Quando tutto è acceso non cambia niente: l'ingresso di U4 non assorbe corrente e il segnale arriva uguale, in ritardo di "
             "circa 10 miliardesimi di secondo.")
-    d['D2'] = voce("Diodo 1N5819 dopo l'interruttore",
-        "È una valvola a senso unico: lascia passare la corrente dalla batteria alla scheda, ma non al contrario.",
-        "Porta i 5 volt dell'alzatensione (dopo l'interruttore J4) sui 5 volt della scheda principale. Se un giorno monti la presa "
-        "USB-C J1 della principale, impedisce che quei 5 volt tornino indietro dentro U5.",
-        "È uno Schottky: fa cadere solo circa 0,3 volt. È a fori passanti, si salda a mano.")
+    d['JP2'] = voce("Ponticello 5V (un filo saldato)",
+        "È un pezzetto di filo che porta i 5 volt della batteria alla scheda principale, come un ponte tra due sponde.",
+        "Collega i 5 volt che arrivano dall'interruttore J4 alla pista +5V, quella che passa dal connettore e alimenta Z80, memorie e "
+        "display. Prima qui c'era un diodo (D2), che però si «mangiava» circa 0,3 volt: con il cavo USB inserito alla scheda ne "
+        "restavano pochi. Con il filo non si perde quasi niente.\n\n"
+        "Il filo però lascia passare la corrente nei due versi, mentre il diodo no. Per questo, con JP2 chiuso, sulla scheda "
+        "principale non vanno mai montati la presa J1 e il fusibile F1: due alimentazioni unite insieme potrebbero rovinare U5.",
+        "Si salda un filo corto e grosso, per esempio la gamba tagliata di un diodo o di una resistenza. È un filo e non un pettine "
+        "perché sotto la schedina c'è poco spazio. Per provare la schedina da sola basta non saldarlo: la scheda principale resta "
+        "scollegata.")
+    d['C13'] = voce("Condensatore 100 nF sull'uscita di U5",
+        "È il più piccolo e il più veloce dei condensatori sull'uscita a 5 volt.",
+        "Sta attaccato al piedino VOUT di U5. L'alzatensione accende e spegne la corrente in pochi miliardesimi di secondo: C13 prende "
+        "su di sé questi scatti velocissimi, C8, C9 e C10 si occupano del resto.",
+        "È un ceramico 0603 montato da JLCPCB. Funziona solo se è vicinissimo al chip: anche un centimetro di pista, a queste "
+        "velocità, si comporta come una piccola bobina e lascia passare i picchi.")
+    smorza = ("Una resistenza e un condensatore messi così, in fila, si chiamano «smorzatore» (in inglese snubber). La resistenza da 2 ohm trasforma "
+              "in un po' di calore l'energia che altrimenti farebbe su e giù. In corrente continua non passa niente, quindi non "
+              "consumano la batteria.")
+    d['R14'] = voce("Resistenza 2 Ω che smorza l'ingresso USB",
+        "È come l'ammortizzatore di un'automobile: quando arriva un colpo, evita che si continui a rimbalzare.",
+        "Lavora in coppia con C12, tra i 5 volt del caricatore e la massa. Quando infili il cavo USB-C la corrente parte di scatto e, per "
+        "colpa del cavo lungo, la tensione può rimbalzare ben sopra i 5 volt. U5 ne sopporta al massimo 5,5: R14 e C12 "
+        "frenano il rimbalzo prima che arrivi al chip.",
+        smorza)
+    d['C12'] = voce("Condensatore 10 µF dello smorzatore USB",
+        "È il compagno di R14: insieme fanno da ammortizzatore quando infili il cavo USB-C.",
+        "Sta tra R14 e la massa, vicino a C6. Quando la tensione prova a saltare in alto, la corrente in più entra in C12 passando dalla "
+        "resistenza, e il salto si spegne subito.",
+        smorza)
+    d['R15'] = voce("Resistenza 2 Ω che smorza la batteria",
+        "È un altro ammortizzatore, uguale a R14, ma dalla parte della batteria.",
+        "Lavora in coppia con C14, tra il + della pila e la massa. I fili che vanno al vano della pila sono lunghi: a ogni strappo di "
+        "corrente dell'alzatensione la tensione potrebbe oscillare. R15 e C14 la fermano.",
+        smorza)
+    d['C14'] = voce("Condensatore 10 µF dello smorzatore della batteria",
+        "È il compagno di R15: insieme fanno da ammortizzatore dalla parte della batteria.",
+        "Sta tra R15 e la massa, vicino al piedino BAT di U5, e raccoglie le oscillazioni che arrivano dai fili della pila.",
+        smorza)
     d['D4'] = voce("Diodo B5819W che alimenta lo XIAO dalla batteria",
         "È una valvola a senso unico: porta la corrente della batteria allo XIAO per la strada più corta.",
-        "Prende i 5 volt subito dopo l'interruttore J4 e li porta al piedino 5V dello XIAO. Prima la corrente doveva passare da due diodi "
-        "in fila (D2 e poi D1) e ognuno si «mangia» circa 0,3 volt: allo XIAO ne arrivavano circa 4,4. Con D4 il diodo è uno solo e ne "
-        "arrivano circa 4,7, quindi c'è più margine quando il Wi-Fi trasmette.\n\n"
+        "Prende i 5 volt subito dopo l'interruttore J4 e li porta al piedino 5V dello XIAO. Un diodo si «mangia» circa 0,3 volt, quindi "
+        "allo XIAO ne arrivano circa 4,7: abbastanza anche quando il Wi-Fi trasmette.\n\n"
         "Come D1, impedisce che il cavo USB dello XIAO alimenti il resto della scheda.",
-        "È lo stesso diodo 1N5819 in versione SMD (SOD-123), montato da JLCPCB. Con la scheda accesa D1 e D4 non si danno fastidio: "
-        "conduce quello che riceve la tensione più alta, cioè D4.")
+        "È lo stesso diodo 1N5819 in versione SMD (SOD-123), montato da JLCPCB. Con il ponticello JP2 saldato D1 e D4 ricevono "
+        "gli stessi 5 volt e si dividono la corrente: non si danno fastidio.")
     d['D5'] = voce("Diodo di protezione dai picchi della presa USB (TVS)",
         "È una valvola di sfogo: se dalla presa USB arriva un colpo di tensione troppo alto, lo scarica a massa invece di farlo arrivare "
         "al chip della batteria.",
         "Sta tra i 5 volt del caricatore, subito dopo il fusibile F1, e la massa. Con 5 volt normali è come se non ci fosse. Quando infili il "
         "cavo, o se tocchi la presa con una scossa elettrostatica, la tensione può saltare in alto per un attimo: D5 si apre da "
-        "solo e taglia il picco. U5 sopporta al massimo 5,5 volt, quindi più il picco è basso e corto, meglio sta.\n\n"
+        "solo e taglia il picco. U5 sopporta al massimo 5,5 volt, quindi più il picco è basso e corto, meglio sta. "
+        "Lo aiutano R14 e C12, che spengono le oscillazioni.\n\n"
         "Aiuta anche se i fili di J3 vengono scambiati: la corrente passa in D5, il fusibile F1 si scalda e la blocca quasi tutta.",
         "È un SMF5.0A (contenitore SOD-123FL, codice LCSC C19077497), montato da JLCPCB. Comincia a condurre verso i 6,4-7 volt e con "
         "picchi molto forti tiene la tensione sotto i 9,2: riduce i picchi, non li annulla. Non è fatto per una tensione sbagliata che dura: "
@@ -641,24 +679,33 @@ def programmatore():
         "Qui arriva, con due fili, la presa USB-C fissata al centro della parete davanti del case. È da lì che si ricarica la batteria.",
         "I 5 volt del caricatore entrano dalla presa sul case, arrivano qui con un cavetto, passano dal fusibile F1 e vanno al "
         "piedino VIN di U5. Il diodo D5 taglia i picchi di tensione.",
-        "La presa sul case è una schedina USB-C a 2 poli con le resistenze da 5,1 kΩ già montate, incollata su un supporto del fondo. "
-        "Connettore JST XH a 2 poli (passo 2,5 mm, 3 A): il filo rosso (+) va dove sulla scheda c'è scritto +.")
+        "La presa sul case è una schedina USB-C a 2 poli con le sue due resistenze da 5,1 kΩ già montate, incollata su un supporto del fondo. "
+        "Il connettore è un JST XH a 3 poli (passo 2,5 mm, 3 A) con quello in mezzo vuoto: il filo rosso (+) va sul piedino 1, dove sulla "
+        "scheda c'è scritto +, il nero sul 3. Ha 3 poli apposta: lo spinotto della batteria (J2, 2 poli) non ci entra, così non "
+        "puoi scambiarli.")
     d['J4'] = voce("Connettore dell'interruttore (ON/OFF)",
         "Qui si collega, con due fili, l'interruttore di accensione sulla parete davanti del case.",
         "L'interruttore sta tra l'uscita di U5 e il resto della scheda: spento, la scheda non riceve corrente, ma la batteria si "
         "ricarica lo stesso se colleghi il cavo.",
         "Interruttore a bilanciere piccolo (tipo KCD11, foro 13 x 8,7 mm). Connettore JST PH a 2 poli (passo 2 mm), più piccolo di J2 e J3: così "
         "non puoi scambiarli.")
-    d['J5'] = voce("Piazzola per un tasto KEY esterno (non montata)",
-        "È il posto per un pulsante in più, se un giorno vuoi accendere o spegnere a mano il chip della batteria.",
-        "È collegata in parallelo a Q1, sulla linea KEY di U5. Normalmente non si monta niente: ci pensa lo XIAO.",
-        "Due piedini a passo 2,54 mm. Un pulsante qui fa le stesse cose del tasto di un power bank.")
+    d['J5'] = voce("Pulsante di accensione (ACCENDI)",
+        "Qui si collega, con due fili, il pulsantino sulla parete davanti del case: è il tasto di accensione della batteria, come quello di "
+        "un power bank.",
+        "Una pressione breve sveglia il chip U5, che comincia a dare i 5 volt. Serve la prima volta che metti la pila, o quando U5 si "
+        "è spento da solo: in quei momenti lo XIAO è senza corrente e non può premere il tasto al posto tuo. Poi, con il "
+        "trainer acceso, ci pensa lui.\n\n"
+        "Se lo tieni premuto più di 2 secondi, U5 si spegne.",
+        "È collegato in parallelo a Q1, tra la linea KEY e la massa: chi dei due «preme» non importa. Due piazzole a passo 2,54 mm "
+        "senza verso; va bene qualsiasi pulsante normalmente aperto. Non dare due colpi rapidi: per U5 sono il comando della torcia.")
     d['H1'] = voce("Foro di fissaggio M2,5",
         "È un buco per la vite che tiene ferma la schedina.",
-        "Con una vite la schedina si fissa a una colonnina del fondo del case. Non è collegato a nessun circuito.")
+        "Con una vite la schedina si fissa a una colonnina del fondo del case. Non è collegato a nessun circuito. Intorno al foro non "
+        "c'è rame per 3 millimetri, così la testa della vite non può toccare niente.")
     d['H2'] = voce("Foro di fissaggio M2,5",
         "È il secondo buco per la vite che tiene ferma la schedina.",
-        "Anche questo va su una colonnina del fondo del case. Non è collegato a nessun circuito.")
+        "Anche questo va su una colonnina del fondo del case. Non è collegato a nessun circuito, e intorno non c'è rame per 3 "
+        "millimetri.")
     # ---------------------------------------------------------------- spiegazioni più complete
     _aggiungi(d, ['H1', 'H2'],
         "Qui passa una vite che tiene la schedina ferma sotto la scheda principale, così il connettore non deve reggere da solo "
@@ -682,8 +729,8 @@ def programmatore():
         "I piedini dell'ESP32, appena acceso, per qualche istante non sono né alti né bassi. Senza R8 il gate di Q1 potrebbe "
         "caricarsi da solo e spegnere la batteria proprio mentre si accende.")
     _aggiungi(d, ['C6', 'C7'], None,
-        "Sono condensatori ceramici piccoli (0805) montati da JLCPCB. Il costruttore dell'IP5306 chiede proprio questi valori "
-        "vicino ai suoi piedini.")
+        "Sono condensatori ceramici piccoli (0805) montati da JLCPCB. Il costruttore dell'IP5306 chiede condensatori come "
+        "questi vicino ai suoi piedini.")
     _aggiungi(d, ['C11'], None,
         "Insieme a R6 e R7 forma anche un piccolo filtro: la lettura cambia lentamente, ed è proprio quello che serve per una "
         "batteria.")
@@ -996,8 +1043,8 @@ def reti_principale():
         None)
     d['+5V'] = _rete("Alimentazione +5 V",
         "È il «tubo dell'acqua» di tutta la scheda: porta l'energia a ogni chip, ai display e ai LED.",
-        "Arriva dalla schedina programmatore (batteria, interruttore, diodo D2) attraverso il connettore PROG, oppure dalla presa "
-        "USB-C J1 se la monti. Accanto a ogni chip c'è un condensatore da 100 nF che fa da piccola riserva.",
+        "Arriva dalla schedina programmatore (batteria, interruttore, ponticello JP2) attraverso il connettore PROG. In alternativa può "
+        "arrivare dalla presa USB-C J1, ma solo se non usi la batteria: mai tutte e due insieme. Accanto a ogni chip c'è un condensatore da 100 nF che fa da piccola riserva.",
         "La maggior parte della corrente la usano i display: abbassare la luminosità dal firmware allunga la durata della "
         "batteria.")
     d['GND'] = _rete("Massa (GND)",
@@ -1096,7 +1143,7 @@ def reti_programmatore():
         None)
     d['+5V'] = _rete("Alimentazione +5 V",
         "È il «tubo dell'acqua» comune alle due schede.",
-        "Nasce dalla batteria: U5 alza la tensione a 5 volt, poi passa per l'interruttore (J4) e il diodo D2. Da qui va alla scheda "
+        "Nasce dalla batteria: U5 alza la tensione a 5 volt, poi passa per l'interruttore (J4) e il ponticello JP2. Da qui va alla scheda "
         "principale attraverso il connettore e alimenta anche gli espansori. Lo XIAO ha il suo diodo, D4, che parte subito dopo l'interruttore.",
         "Con l'interruttore spento questa pista resta a 0 volt, ma la batteria si ricarica lo stesso se colleghi il cavo USB-C.")
     d['GND'] = _rete("Massa (GND)",
@@ -1115,7 +1162,7 @@ def reti_programmatore():
         None)
     d['VBUS_IN'] = _rete("5 V del caricatore (VBUS_IN)",
         "È l'energia del caricatore, dopo il fusibile F1.",
-        "Esce dal fusibile F1, passa accanto al diodo D5, che taglia i picchi, ed entra nel piedino VIN di U5, che la usa per ricaricare la batteria (e intanto "
+        "Esce dal fusibile F1, passa accanto a D5, R14 e C12, che tagliano e smorzano i picchi, ed entra nel piedino VIN di U5, che la usa per ricaricare la batteria (e intanto "
         "alimentare la scheda, se è accesa).",
         "Mentre carica, U5 si regola da solo e si ferma quando la pila è piena (4,2 volt).")
     d['VBAT_J2'] = _rete("+ della pila, prima del fusibile (VBAT_J2)",
@@ -1128,7 +1175,7 @@ def reti_programmatore():
         "Con la pila girata qui ci sarebbe una tensione negativa: Q2 resta chiuso e la ferma.")
     d['VBAT'] = _rete("Batteria (VBAT)",
         "È il + della pila 18650, dopo il fusibile F2 e il transistor di protezione Q2.",
-        "Va da Q2 al piedino BAT di U5 e al partitore R6/R7 che misura la carica. La tensione va da circa 3,0 volt "
+        "Va da Q2 al piedino BAT di U5 e al partitore R6/R7 che misura la carica. R15 e C14 smorzano le oscillazioni. La tensione va da circa 3,0 volt "
         "(scarica) a 4,2 volt (carica).",
         "Usa una 18650 «protetta»: ha dentro un piccolo circuito che la stacca se si scarica troppo o va in corto.")
     d['SW_L'] = _rete("Interruttore interno di U5 (SW_L)",
@@ -1138,11 +1185,11 @@ def reti_programmatore():
         "È una pista «rumorosa»: sulla scheda è corta e lontana dai segnali delicati.")
     d['VOUT_BAT'] = _rete("5 V della batteria (VOUT_BAT)",
         "Sono i 5 volt appena usciti dall'alzatensione.",
-        "È l'uscita di U5, livellata dai tre condensatori C8-C10 da 22 µF. Va all'interruttore tramite il connettore J4.",
+        "È l'uscita di U5, livellata dai tre condensatori C8-C10 da 22 µF e dal piccolo C13. Va all'interruttore tramite il connettore J4.",
         None)
     d['VOUT_ON'] = _rete("5 V dopo l'interruttore (VOUT_ON)",
         "Sono i 5 volt che passano solo se l'interruttore è acceso.",
-        "Tornano dall'interruttore sul connettore J4 e prendono due strade: il diodo D2, che li fa diventare +5V per tutte e due le schede, e il "
+        "Tornano dall'interruttore sul connettore J4 e prendono due strade: il ponticello JP2, che li porta alla pista +5V di tutte e due le schede, e il "
         "diodo D4, che li porta dritti allo XIAO.",
         None)
     d['BAT_ADC'] = _rete("Misura della batteria (BAT_ADC)",
@@ -1155,7 +1202,18 @@ def reti_programmatore():
         "È il «tasto di accensione» del chip della batteria, come quello di un power bank.",
         "Portarlo a 0 per un attimo equivale a premere il tasto. Lo fa il transistor Q1, comandato dallo XIAO: una pressione ogni 20 "
         "secondi tiene accesa l'uscita anche quando la scheda consuma poco; una pressione più lunga di 2 secondi la spegne.",
-        "Sulla piazzola J5 (non montata) puoi aggiungere un vero pulsante che fa la stessa cosa.")
+        "Su J5 c'è un pulsante vero, sulla parete davanti del case, che fa la stessa cosa: serve per accendere quando lo XIAO è senza "
+        "corrente.")
+    d['VBUS_RC'] = _rete("Punto in mezzo allo smorzatore USB (VBUS_RC)",
+        "È il pezzetto di pista tra la resistenza R14 e il condensatore C12.",
+        "Collega solo questi due pezzi. Quando infili il cavo, qui passa la corrente che altrimenti farebbe rimbalzare la tensione "
+        "del caricatore; dopo un attimo resta fermo a 5 volt.",
+        None)
+    d['VBAT_RC'] = _rete("Punto in mezzo allo smorzatore della batteria (VBAT_RC)",
+        "È il pezzetto di pista tra la resistenza R15 e il condensatore C14.",
+        "Collega solo questi due pezzi e raccoglie le oscillazioni che arrivano dai fili della pila. A riposo ha la stessa tensione "
+        "della batteria.",
+        None)
     d['KEY_CTL'] = _rete("Comando di Q1 (KEY_CTL)",
         "È la linea con cui lo XIAO «preme» il tasto KEY.",
         "Esce dal piedino D5 dello XIAO e va al gate di Q1: quando è a 1, Q1 conduce e collega KEY a massa. R8 lo tiene a 0 finché "

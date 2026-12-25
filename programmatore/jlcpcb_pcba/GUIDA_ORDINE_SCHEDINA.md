@@ -1,7 +1,7 @@
 # Ordinare la schedina a JLCPCB con le parti SMD già montate
 
-La schedina programmatore ha 22 componenti piccolissimi (SMD) della sezione batteria e dei segnali: li monta JLCPCB, tutti sul
-**lato sotto** (Bottom). Il resto (XIAO, integrati DIP, connettori, D1, D2, elettrolitici) lo saldi tu, vedi [README](../README.md#montaggio).
+La schedina programmatore ha 27 componenti piccolissimi (SMD) della sezione batteria e dei segnali: li monta JLCPCB, tutti sul
+**lato sotto** (Bottom). Il resto (XIAO, integrati DIP, connettori, D1, elettrolitici) lo saldi tu, vedi [README](../README.md#montaggio).
 
 È un ordine **separato** da quello della scheda principale. Per la prima volta ordina la quantità minima: è un prototipo.
 
@@ -9,8 +9,8 @@ La schedina programmatore ha 22 componenti piccolissimi (SMD) della sezione batt
 
 | File | Cosa contiene |
 | --- | --- |
-| `programmatore/gerber_JLCPCB_programmatore.zip` | Il circuito stampato, 62,5 x 67,5 mm, 2 strati. Rifatto con la protezione dai picchi della presa USB (D5): se lo avevi già scaricato, riscaricalo |
-| `programmatore/jlcpcb_pcba/BOM_JLCPCB.csv` | La distinta: 12 righe, 22 componenti, ognuno con il suo codice LCSC |
+| `programmatore/gerber_JLCPCB_programmatore.zip` | Il circuito stampato, 62,5 x 67,5 mm, 2 strati. Rifatto il 25/12/2026 dopo la revisione: **butta gli zip scaricati prima**, e anche BOM e CPL |
+| `programmatore/jlcpcb_pcba/BOM_JLCPCB.csv` | La distinta: 13 righe, 27 componenti, ognuno con il suo codice LCSC |
 | `programmatore/jlcpcb_pcba/CPL_JLCPCB.csv` | Posizione e angolo di ogni componente |
 
 I due CSV si rigenerano con `python3 programmatore/jlcpcb_pcba/genera_bom_cpl.py`.
@@ -26,8 +26,9 @@ I due CSV si rigenerano con `python3 programmatore/jlcpcb_pcba/genera_bom_cpl.py
    - **Confirm Parts Placement: Yes**. Un tecnico controlla la posizione dei pezzi e ti chiede conferma prima di saldare.
 4. Premi **Next** e carica `BOM_JLCPCB.csv` e `CPL_JLCPCB.csv`, poi **Process BOM & CPL**.
 5. Nella tabella ogni riga deve avere il suo codice LCSC e la spunta. Se una riga è esaurita (*shortfall*) non cambiare a caso:
-   il pezzo nuovo deve avere la stessa forma e gli stessi valori. Per **U5** serve proprio l'IP5306 in contenitore ESOP-8.
-   Il sito dice che J1-J6, U1-U4, D1, D2, RN1, JP1, C1-C5, R1-R5 non sono montati: è giusto.
+   il pezzo nuovo deve avere la stessa forma e gli stessi valori. Per **U5** serve proprio l'IP5306 in contenitore ESOP-8. Per R14 e R15 va
+   bene qualsiasi resistenza da 2 Ω (o 2,2 Ω) 0805; per C7-C10 un ceramico 22 µF 0805 X5R da almeno 10 V.
+   Il sito dice che J1-J6, U1-U4, D1, RN1, JP1, JP2, C1-C5, R1-R5 non sono montati: è giusto.
 6. Premi **Next** e guarda l'anteprima **dal lato sotto**. Confrontala con questa immagine:
 
 ![Schedina vista da sotto](../render_sotto.png)
@@ -35,8 +36,8 @@ I due CSV si rigenerano con `python3 programmatore/jlcpcb_pcba/genera_bom_cpl.py
 | Pezzo | Che cosa controllare |
 | --- | --- |
 | **U5** (IP5306) | il pallino del piedino 1 è in basso a destra, dalla parte del triangolino bianco vicino a F1 |
-| **D4** | la fascetta chiara (catodo) è a destra, verso C10 |
-| **D5** | la fascetta chiara (catodo) è a destra, verso F1 |
+| **D4** | la fascetta chiara (catodo) è a destra, verso R15 |
+| **D5** | la fascetta chiara (catodo) è a destra, verso J3 |
 | **Q1** e **Q2** | il lato con due piedini è a destra, dove c'è il triangolino bianco; il piedino singolo è a sinistra |
 | Tutti gli altri | non hanno un verso: basta che stiano sulle loro piazzole |
 

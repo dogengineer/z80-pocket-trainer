@@ -67,6 +67,9 @@ coperchio torna alto con la fascia dei display ribassata.
   presa nel foro; fermalo con una goccia di colla a caldo. I suoi due fili vanno a J3 USB IN della schedina.
 - **Interruttore**: il KCD11 si infila da fuori nel foro accanto (la parete lì è assottigliata a 1,5 mm per lo
   scatto). I due fili vanno a J4 ON/OFF.
+- **Pulsante ACCENDI**: a sinistra dell'interruttore, in fondo a un incavo tondo così non si preme per sbaglio. È un pulsantino 6 x 6 mm alto 6,
+  uguale a quelli della tastiera: calalo da sopra nella sua sede con il pistoncino verso il foro. Dietro, ai lati del montante, escono i quattro
+  piedini: salda i due fili di J5 su due piedini **in diagonale** e ferma tutto con una goccia di colla a caldo. Si toglie con `pulsante_accendi = false`.
 - Con l'interruttore spento la batteria si ricarica lo stesso dalla USB-C.
 
 - **Fessure per il calore**: sette sotto la sezione batteria e undici in alto nella parete dietro. L'aria entra da sotto ed esce da dietro;
@@ -133,7 +136,7 @@ Servono i 4 distanziali M2,5 maschio-femmina da 10 mm e 4 viti M2,5 da 6 mm (son
 1. Salda le 12 strip femmina ben appoggiate sulla PCB (salda un piedino, controlla che la strip sia dritta e
    a contatto, poi salda gli altri) e infila i display fino in fondo: l'altezza del "raso" conta da lì.
 2. (Rev. B, con la batteria) Infila i contatti nelle testate del vano: la piastrina dalla parte del **+** inciso nel fondo, la molla dalla
-   parte del **−**. Fissa la presa USB-C, il LED e l'interruttore sulla parete davanti. **Non mettere ancora la cella.**
+   parte del **−**. Fissa la presa USB-C, il LED, l'interruttore e il pulsante ACCENDI sulla parete davanti. **Non mettere ancora la cella.**
 3. (Rev. B, con il programmatore) Collega i cavetti a J2, J3 e J4 della schedina, poi appoggiala sulle sue 2 colonnine del fondo,
    componenti verso il basso e connettore femmina verso l'alto, con la USB-C dello XIAO davanti alla fessura del fianco. Fissala con
    2 viti M2,5 da 6 mm (si fanno il filetto nella plastica).
@@ -147,7 +150,7 @@ Servono i 4 distanziali M2,5 maschio-femmina da 10 mm e 4 viti M2,5 da 6 mm (son
 6. Infila i 21 cappucci nei fori del coperchio, da sotto (la flangia resta all'interno). Quello più basso è il RESET, in alto a destra.
 7. Tieni il coperchio a testa in giù perché i cappucci non cadano, appoggialo sulla scheda e giralo; poi avvita
    le 4 viti M2,5 da 6 mm nei distanziali.
-8. Accendi con l'interruttore; per ricaricare collega un caricatore USB-C alla presa davanti. (Senza batteria
+8. Accendi con l'interruttore (se resta spento, premi ACCENDI per mezzo secondo); per ricaricare collega un caricatore USB-C alla presa davanti. (Senza batteria
    della rev. B: alimenta la scheda dalla sua presa USB-C con il caricatore del telefono.) Con il vano power bank attivo, invece,
    colleghi il power bank alla presa della scheda con un cavo USB-C corto con gli spinotti a 90 gradi.
 9. Sotto il fondo ci sono 4 sedi da 10 mm per piedini adesivi in gomma: con i piedini l'aria passa meglio anche sul tavolo.

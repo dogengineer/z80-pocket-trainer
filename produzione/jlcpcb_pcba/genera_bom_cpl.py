@@ -48,8 +48,9 @@ metti(['Y1'], 'Quarzo 4MHz HC-49S 20pF', 'C13761')
 # Gradi da aggiungere all'angolo di KiCad: nella libreria di JLC (EasyEDA) alcuni pezzi sono disegnati girati.
 # - Zoccoli e pettine: da JLC sono sdraiati (piedino 1 a sinistra in basso), in KiCad in piedi: -90.
 # - C2474 (D1-D5): da JLC il piedino 1 e' l'anodo, in KiCad il catodo: mezzo giro. Senza, i diodi della tastiera finirebbero al contrario.
+# - C2895476 (L1, LED verde): nell'anteprima di JLC compariva al contrario (visto il 24/12/2026): mezzo giro.
 # Gli altri pezzi hanno lo stesso verso. Se cambi un codice LCSC, ricontrolla il suo verso nell'anteprima.
-GIRO = {'C2474': 180, 'C492408': -90,
+GIRO = {'C2474': 180, 'C2895476': 180, 'C492408': -90,
         'C2332': -90, 'C72121': -90, 'C2325': -90, 'C2326': -90, 'C2328': -90, 'C5289490': -90}
 
 # DS1-DS6 (display) e H1-H4 (fori) restano esclusi: i display li salda Davide.
