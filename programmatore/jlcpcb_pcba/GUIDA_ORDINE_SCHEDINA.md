@@ -40,7 +40,7 @@ I due CSV si rigenerano con `python3 programmatore/jlcpcb_pcba/genera_bom_cpl.py
 | **D4** | la fascetta chiara (catodo) è a destra, verso R15 |
 | **D5** | la fascetta chiara (catodo) è a destra, verso J3 |
 | **Q1** e **Q2** | il lato con due piedini è a destra, dove c'è il triangolino bianco; il piedino singolo è a sinistra |
-| **J2, J3, J4** | l'apertura per la spina guarda **fuori**, verso il bordo in basso. Se è girata verso il centro ruotali di 180 gradi: il loro verso non l'ho potuto confrontare con la libreria di JLCPCB |
+| **J2, J3, J4** | l'apertura per la spina guarda **fuori**, verso il bordo in basso. Se è girata verso il centro ruotali di 180 gradi: nell'anteprima del 25/12/2026 erano al contrario, nel file nuovo sono corretti |
 | **RN1** | il puntino del piedino 1 è a **destra** |
 | **C4** e **C5** | la striscia del meno sta dalla parte opposta al **+** stampato. C4 ha le gambe a 1,5 mm su fori a 2 mm: si allargano, è normale |
 | Tutti gli altri | non hanno un verso: basta che stiano sulle loro piazzole |

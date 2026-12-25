@@ -22,6 +22,8 @@ GIRO = {
     'C15127': 180,   # Q2 AO3401A (SOT-23)
     'C19077497': 0,  # D5 SMF5.0A (catodo a sinistra come in KiCad)
     'C8598': 0,      # D4 B5819W (catodo a sinistra come in KiCad)
+    # J2, J3, J4: nell'anteprima di JLC del 25/12/2026 l'apertura era verso l'interno, mezzo giro
+    'C157931': 180, 'C157928': 180, 'C173752': 180,
 }
 # pezzi a foro passante scelti da Davide (25/12/2026): riferimento -> (commento, codice LCSC).
 # J1 non c'e': sta sul lato opposto e obbligherebbe al montaggio su due lati, molto piu' caro.

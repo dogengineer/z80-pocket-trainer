@@ -14,9 +14,9 @@ D4,115.200mm,-124.600mm,Bottom,180
 D5,102.650mm,-125.400mm,Bottom,180
 F1,103.300mm,-134.760mm,Bottom,180
 F2,149.800mm,-124.300mm,Bottom,90
-J2,143.650mm,-127.450mm,Bottom,0
-J3,94.750mm,-127.450mm,Bottom,0
-J4,122.950mm,-129.900mm,Bottom,0
+J2,143.650mm,-127.450mm,Bottom,180
+J3,94.750mm,-127.450mm,Bottom,180
+J4,122.950mm,-129.900mm,Bottom,180
 L1,114.050mm,-130.000mm,Bottom,180
 Q1,136.000mm,-133.000mm,Bottom,0
 Q2,143.300mm,-122.200mm,Bottom,0
