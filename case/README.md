@@ -40,8 +40,8 @@ I display sono alti solo 7 mm, mentre i componenti più alti della scheda (fusib
 arrivano a circa 13 mm. Per avere un coperchio piatto i display stanno su due **strip femmina 1 x 5 a passo
 2,54 mm** ciascuno (12 in tutto), alte 8,5 mm: la faccia del display arriva così a 15,5 mm dalla PCB, che è
 anche la quota del piano del coperchio. Le impronte della PCB non cambiano: le strip si saldano nei fori dei
-display e i display si infilano nelle strip. Codice: Sullins PPTC051LFBN-RC (in lista acquisti e
-le monta JLCPCB); va bene anche una strip femmina comune da tagliare, purché alta 8,5 mm.
+display e i display si infilano nelle strip. Codice: Sullins PPTC051LFBN-RC o equivalente
+(le monta JLCPCB); va bene anche una strip femmina comune da tagliare, purché alta 8,5 mm.
 
 Sotto il piano restano 13,5 mm. Sopra fusibile, elettrolitico e quarzo il piano ha una tasca da sotto di
 1,2 mm, che da fuori non si vede.
