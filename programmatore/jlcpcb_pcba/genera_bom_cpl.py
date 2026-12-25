@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""BOM e CPL per far montare a JLCPCB le parti SMD della schedina programmatore
-(sezione batteria e resistenze R6-R15: IP5306, bobina, condensatori, fusibili, Q1, Q2, D4, D5).
-Sono tutte sul lato B (sotto).
-Il resto (DIP, XIAO, connettori, D1, elettrolitici) si salda a mano.
+"""BOM e CPL per far montare a JLCPCB parte della schedina programmatore: tutti i pezzi SMD
+(sezione batteria e resistenze R6-R15) e i pezzi a foro passante elencati in FORO.
+Sono tutti sul lato B (sotto). Il resto (DIP, XIAO, J1, D1, resistenze, C1-C3) si salda a mano.
 
 Uso (dalla cartella principale della repo, serve kicad-cli di KiCad 9):
     python3 programmatore/jlcpcb_pcba/genera_bom_cpl.py
@@ -13,7 +12,7 @@ nella sua libreria alcuni pezzi hanno il piedino 1 da un'altra parte: la differe
 sta in GIRO, ricavata confrontando le impronte di KiCad con quelle della libreria
 LCSC/EasyEDA dello stesso codice. La conferma finale resta l'anteprima di JLCPCB.
 """
-import csv, os, re, subprocess, tempfile, collections
+import csv, math, os, re, subprocess, tempfile, collections
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 # gradi in piu' da sommare per i codici LCSC disegnati girati rispetto a KiCad
@@ -23,6 +22,16 @@ GIRO = {
     'C15127': 180,   # Q2 AO3401A (SOT-23)
     'C19077497': 0,  # D5 SMF5.0A (catodo a sinistra come in KiCad)
     'C8598': 0,      # D4 B5819W (catodo a sinistra come in KiCad)
+}
+# pezzi a foro passante scelti da Davide (25/12/2026): riferimento -> (commento, codice LCSC).
+# J1 non c'e': sta sul lato opposto e obbligherebbe al montaggio su due lati, molto piu' caro.
+FORO = {
+    'C4': ('10uF 25V elettrolitico basso 4x5mm (gambe allargate a 2mm)', 'C43846'),
+    'C5': ('47uF 16V elettrolitico basso 5x7mm P2.0', 'C30224'),
+    'J2': ('JST S2B-XH-A(LF)(SN) apertura verso il bordo', 'C157931'),
+    'J3': ('JST S3B-XH-A(LF)(SN) apertura verso il bordo', 'C157928'),
+    'J4': ('JST S2B-PH-K-S(LF)(SN) apertura verso il bordo', 'C173752'),
+    'RN1': ('Rete 4x10k SIP-5 comune sul piedino 1', 'C11394'),
 }
 PCB = os.path.join(QUI, '..', 'programmatore.kicad_pcb')
 
@@ -34,10 +43,20 @@ for blocco in testo.split('\n\t(footprint ')[1:]:
     m = re.search(r'\(property "LCSC" "([^"]+)"', blocco)
     if m: lcsc[ref] = m.group(1)
 
+def centro_pad(ref):
+    """Baricentro dei piedini nelle coordinate del CPL (Y verso l'alto)."""
+    blocco = next(b for b in testo.split('\n\t(footprint ')[1:] if f'"Reference" "{ref}"' in b)
+    x0, y0, rot = re.search(r'\n\t\t\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)', blocco).groups()
+    pads = [(float(x), float(y)) for x, y in
+            re.findall(r'\(pad "\d+" thru_hole \w+\s*\(at ([-\d.]+) ([-\d.]+)', blocco)]
+    mx, my = (sum(v) / len(pads) for v in zip(*pads))
+    a = math.radians(float(rot or 0))
+    return float(x0) + mx * math.cos(a) + my * math.sin(a), -(float(y0) - mx * math.sin(a) + my * math.cos(a))
+
 with tempfile.TemporaryDirectory() as tmp:
     pos = os.path.join(tmp, 'pos.csv')
     subprocess.run(['kicad-cli', 'pcb', 'export', 'pos', '--format', 'csv', '--units', 'mm',
-                    '--side', 'back', '--smd-only', '-o', pos, PCB], check=True, capture_output=True)
+                    '--side', 'back', '-o', pos, PCB], check=True, capture_output=True)
     righe = list(csv.DictReader(open(pos)))
 
 bom = collections.OrderedDict()
@@ -46,6 +65,9 @@ with open(os.path.join(QUI, 'CPL_JLCPCB.csv'), 'w', newline='') as f:
     w.writerow(['Designator', 'Mid X', 'Mid Y', 'Layer', 'Rotation'])
     for r in righe:
         ref = r['Ref']
+        if ref in FORO:
+            r['Val'], lcsc[ref] = FORO[ref]
+            r['PosX'], r['PosY'] = centro_pad(ref)
         if ref not in lcsc: continue
         angolo = (180 - float(r['Rot']) + GIRO.get(lcsc[ref], 0)) % 360
         w.writerow([ref, '%.3fmm' % float(r['PosX']), '%.3fmm' % float(r['PosY']), 'Bottom', '%g' % angolo])

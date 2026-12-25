@@ -142,18 +142,20 @@ la schedina entra anche nel case senza batteria:
 | --- | --- |
 | Resistenze, D1 | sdraiate, appoggiate alla scheda (2-3 mm) |
 | U2, U3, U4 | saldati direttamente, ben appoggiati (circa 5 mm) |
-| RN1 | dritta, appoggiata (5 mm) |
+| RN1 | dritta, appoggiata (5 mm), la monta JLCPCB |
 | C1, C2, C3 (100 nF) | se sono più alti di 5 mm, piegali e sdraiali sulla scheda |
-| C4, C5 | elettrolitici **bassi, 5 mm** (Nichicon serie UMA): quelli normali sono alti 11 mm e non ci stanno |
+| C4, C5 | elettrolitici **bassi** (C4 5 mm, C5 7 mm), li monta JLCPCB. Quelli normali sono alti 11 mm e non ci stanno. Per il case **senza** batteria C5 deve essere alto 5 mm (Nichicon UMA0J470MDD) |
 | XIAO | **a raso**, appoggiato direttamente sulla schedina (circa 4,5 mm con la presa USB-C) |
 | JP1, JP2 | ponticelli a filo, niente pettine |
 | U5, L1, C6-C14, R6-R15, Q1, Q2, D4, D5, F1, F2 | SMD, li monta JLCPCB ([guida per l'ordine](jlcpcb_pcba/GUIDA_ORDINE_SCHEDINA.md)) |
-| J2, J3 | JST **XH** orizzontali (passo 2,5 mm, 3 A, alti 6,1 mm): J2 a 2 poli, J3 a 3 poli, con l'apertura verso il bordo. Il filo rosso va sul **+** stampato |
-| J4 | JST **PH** orizzontale (passo 2 mm, circa 5 mm), con l'apertura verso il bordo |
+| J2, J3 | JST **XH** orizzontali (passo 2,5 mm, 3 A, alti 6,1 mm): J2 a 2 poli, J3 a 3 poli, con l'apertura verso il bordo. Li monta JLCPCB. Il filo rosso va sul **+** stampato |
+| J4 | JST **PH** orizzontale (passo 2 mm, circa 5 mm), con l'apertura verso il bordo. Lo monta JLCPCB |
 | J5, J6 | niente connettore: due fili saldati direttamente nei forellini, verso il pulsante ACCENDI (J5) e il LED (J6) nel case |
 
-1. Resistenze, diodo D1 (la fascetta verso il segno sulla serigrafia), RN1 (il puntino è il pin 1), condensatori
-   (C4 e C5: la gamba lunga, il +, nel foro col segno +).
+JLCPCB consegna la schedina con i pezzi SMD, C4, C5, J2, J3, J4 e RN1 già saldati. **Prima di aggiungere altro** provala da sola, come spiega
+[PRIMA_ACCENSIONE.md](../PRIMA_ACCENSIONE.md) ai passi 1 e 2. Poi:
+
+1. Resistenze R1-R5, diodo D1 (la fascetta verso il segno sulla serigrafia), condensatori C1-C3.
 2. U4 74HCT125, poi U2 e U3 MCP23S17 (tacca come in serigrafia).
 3. **Prima di saldare lo XIAO** collegalo al computer con il suo cavo e carica il programma una volta (vedi sotto): sul banco si vede subito
    se funziona, e la resistenza R10 sulla schedina può disturbare il primo caricamento. Gli aggiornamenti dopo si fanno a trainer acceso.

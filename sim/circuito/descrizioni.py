@@ -489,11 +489,11 @@ def programmatore():
         "È una piccola riserva di energia per tutta la schedina.",
         "Sta sui 5 volt che arrivano dal connettore e copre i picchi di corrente della schedina.",
         "È un modello alto solo 5 mm, perché sotto la schedina lo spazio è poco. Ha un verso: la gamba + va verso i 5 volt.")
-    d['C5'] = voce("Condensatore elettrolitico 47 µF (basso, 5 mm)",
+    d['C5'] = voce("Condensatore elettrolitico 47 µF (basso, 7 mm)",
         "È la riserva di energia dello XIAO: serve quando il Wi-Fi trasmette e chiede tanta corrente tutta in una volta.",
         "Sta dopo i diodi D1 e D4, proprio sull'alimentazione dello XIAO. Quando il Wi-Fi trasmette, l'ESP32 chiede picchi di circa 350 "
         "milliampere: C5 li fornisce subito, così la tensione non crolla e l'ESP32 non si riavvia.",
-        "Anche lui è alto solo 5 mm e ha un verso: la gamba + va verso il piedino 5V dello XIAO.")
+        "Anche lui è basso, 7 mm, e ha un verso: la gamba + va verso il piedino 5V dello XIAO.")
     # ------------------------------------------------- batteria, ricarica, accensione
     d['U5'] = voce("IP5306: caricabatterie e «alzatensione»",
         "È il chip che si occupa della batteria: la ricarica quando colleghi il cavo USB-C e, quando sei senza cavo, trasforma i "

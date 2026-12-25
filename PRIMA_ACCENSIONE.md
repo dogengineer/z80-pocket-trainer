@@ -4,6 +4,9 @@ La prima scheda è un prototipo: conviene accenderla **un pezzo alla volta**, co
 niente. Servono un tester (multimetro) e un caricatore USB-C. Aiutano molto, ma non sono obbligatori: un **alimentatore da banco** con limite di
 corrente, una resistenza da **47 ohm, 1 watt** (meglio 2) e un **oscilloscopio**. Calcola due ore con calma.
 
+Comincia con le schede **come arrivano da JLCPCB**: i passi 1 e 2 sulla schedina si fanno prima di saldare i pezzi che mancano.
+Sulla principale salda prima i tuoi (resistenze, condensatori, diodi, LED, quarzo, J2, J3).
+
 L'ordine è: schedina da sola, scheda principale senza Z80 e memorie, integrati, e **per ultima la batteria**.
 
 Regole valide per tutti i passi:
@@ -52,7 +55,8 @@ Ancora **staccata dalla principale** e con JP2 aperto. Il puntale nero va sul pi
 6. Con l'oscilloscopio guarda il piedino 1 di U5 mentre infili il cavo, più volte: non deve superare **5,5 volt**.
 7. Tocca U5 e L1: al massimo tiepidi.
 
-Adesso, a corrente staccata, salda il ponticello **JP2**.
+Adesso, a corrente staccata, salda il ponticello **JP2** e gli altri pezzi della schedina
+([ordine di montaggio](programmatore/README.md#montaggio)).
 
 ## 3. Lo XIAO
 

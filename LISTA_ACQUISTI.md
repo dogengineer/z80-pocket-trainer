@@ -4,12 +4,15 @@ Quantità esatte per una scheda, con i negozi dove comprarli (link controllati i
 Prezzi indicativi IVA inclusa: i prezzi degli integrati sono letti dal sito Farnell (su Mouser sono simili); quelli Amazon ed eBay
 cambiano spesso e vanno controllati prima di ordinare.
 
+> **Cosa monta JLCPCB** (scelta del 25/12/2026). Principale: zoccoli U1-U9, strip dei display, pulsanti SW1-SW21 e C11. Schedina: tutti gli SMD, C4, C5, J2, J3, J4 e RN1.
+> Questi pezzi **non vanno comprati**: le tabelle li riportano solo per chi salda tutto a mano. I codici LCSC sono nei file BOM.
+
 ## Come conviene ordinare (3 carrelli)
 
 | Carrello | Cosa ci metti | Totale indicativo |
 | --- | --- | --- |
-| **A. Mouser Italia** (mouser.it) | Integrati originali (compreso il 74HCT139), display, zoccoli | circa 80-95 EUR, spedizione gratuita sopra 75 EUR; dazi e IVA già compresi |
-| **B. Amazon.it** | Kit di resistenze, condensatori, zoccoli, pulsanti, LED, diodi, distanziali, strip di pin | circa 70-85 EUR (restano tanti pezzi per i prossimi progetti) |
+| **A. Mouser Italia** (mouser.it) | Integrati originali (compreso il 74HCT139), display, pezzi della schedina | circa 80-95 EUR, spedizione gratuita sopra 75 EUR; dazi e IVA già compresi |
+| **B. Amazon.it** | Kit di resistenze, condensatori, LED, diodi, distanziali, strip di pin (zoccoli e pulsanti li mette JLCPCB) | circa 50-65 EUR (restano tanti pezzi per i prossimi progetti) |
 | **C. eBay** | CPU Z80 (non si trova più dai distributori) | circa 12-25 EUR |
 | PCB JLCPCB | 5 schede 120 x 100 mm | circa 15-25 EUR con spedizione economica |
 
@@ -93,7 +96,7 @@ nella foto con la tabella dei valori che ci siano 33, 5,1k e 62k. Alternativa pi
 | C1-C9 | 9 | 100 nF (sigla "104") ceramico multistrato, 50 V, passo 5 mm | |
 | C10, C12 | 2 | 1 uF (sigla "105") ceramico multistrato, 50 V, passo 5 mm | |
 | C13, C14 | 2 | 22 pF (sigla "22" o "220") ceramico, 50 V, passo 5 mm | Condensatori del quarzo: meglio NP0/C0G |
-| C15 | 1 | 10 uF (sigla "106") ceramico multistrato, 16 V o più, passo 5 mm | Riserva del MAX7219. Se fai montare la scheda a JLCPCB lo mettono loro (LCSC C2761733) |
+| C15 | 1 | 10 uF (sigla "106") ceramico multistrato, 16 V o più, passo 5 mm | Riserva del MAX7219. Lo saldi tu e nei kit di solito non c'è: **FG28X5R1E106MRT06** è già nella lista Mouser |
 | C11 | 1 | 10 uF elettrolitico, 16 V o più, diametro 5 mm, passo 2 mm | Rispetta la polarità |
 
 **Dove comprare:**
@@ -169,7 +172,7 @@ Se non monti la schedina, della rev. B servono solo R18 (10k, già nel kit) e ni
 | R5 | 1 | 330 ohm 1/4 W | | kit resistenze | - |
 | C1-C3 | 3 | 100 nF ceramico passo 5 mm (alto al massimo 5 mm, oppure da montare sdraiato) | | kit condensatori | - |
 | C4 | 1 | 10 uF 16 V elettrolitico **basso, 5 x 5 mm**, passo 2 mm | Nichicon UMA1C100MDD | Mouser | circa 0,20 EUR |
-| C5 | 1 | 47 uF 6,3 V elettrolitico **basso, 5 x 5 mm**, passo 2 mm (riserva per il Wi-Fi) | Nichicon UMA0J470MDD | Mouser | circa 0,20 EUR |
+| C5 | 1 | 47 uF 6,3 V o più, elettrolitico **basso, 5 x 5 mm**, passo 2 mm (riserva per il Wi-Fi). JLCPCB ne monta uno 5 x 7 mm | Nichicon UMA0J470MDD | Mouser | circa 0,20 EUR |
 | D1 | 1 | 1N5819 | | li hai già | - |
 | JP1 | 1 | Ponticello a filo (un reoforo tagliato): il pettine sarebbe troppo alto | | - | - |
 | | 2 | Viti M2,5 x 6 mm per fissare la schedina al fondo | | kit viti | - |
@@ -213,30 +216,18 @@ CD74HCT139E,1
 SN74HCT273N,1
 SN74HCT244N,1
 SN74HCU04N,1
-110-43-640-41-001000,1
-110-43-628-41-001000,2
-110-43-324-41-001000,1
-110-43-320-41-001000,2
-110-43-316-41-001000,1
-110-43-314-41-001000,2
-PPTC051LFBN-RC,12
+FG28X5R1E106MRT06,1
 10129381-940002BLF,1
 113991054,1
 MCP23S17-E/SP,2
 SN74HCT125N,1
 CES-120-01-L-D,1
-4605X-101-103LF,1
-UMA1C100MDD,1
-UMA0J470MDD,1
-S2B-PH-K-S,1
-S2B-XH-A(LF)(SN),1
-S3B-XH-A(LF)(SN),1
 ```
 
-Contenuto: 6 display SC39-11EWA (dei SURKWA Mouser ne aveva solo 2 a magazzino), MAX7219, 2 EEPROM (la seconda è il ricambio e porta il totale sopra i 75 EUR della spedizione gratuita), SRAM, i cinque integrati 74HCT/HCU, zoccoli Mill-Max per gli integrati e le 12 strip femmina che fanno da zoccolo ai display.
-Le ultime undici righe sono i pezzi della schedina programmatore: il pettine J3 da saldare sulla scheda principale, lo XIAO ESP32-C3, i due MCP23S17, il 74HCT125, la presa bassa 2 x 20, la rete di resistenze, i due elettrolitici bassi e i tre connettori JST. Se non monti la schedina, toglile.
+Contenuto: 6 display SC39-11EWA (dei SURKWA Mouser ne aveva solo 2 a magazzino), MAX7219, 2 EEPROM (la seconda è il ricambio e porta il totale sopra i 75 EUR della spedizione gratuita), SRAM, i cinque integrati 74HCT/HCU e il condensatore C15. Zoccoli e strip dei display li monta JLCPCB: **paga Mouser solo dopo aver visto che JLCPCB li ha tutti**.
+Le ultime cinque righe sono i pezzi della schedina programmatore: il pettine J3 da saldare sulla scheda principale, lo XIAO ESP32-C3, i due MCP23S17, il 74HCT125, e la presa bassa 2 x 20. Se non monti la schedina, toglile.
 I contatti della pila (Keystone 209 e 5204) non sono nel file: mettili solo se non usi quelli di un portapile.
-Totale circa 100-110 EUR IVA esclusa, circa 120-135 EUR con IVA (di cui circa 25-30 EUR per la schedina). Prima di pagare controlla nel carrello che ogni riga sia "disponibile" e che i codici siano stati riconosciuti.
+Totale circa 75-85 EUR IVA esclusa, circa 90-105 EUR con IVA (di cui circa 20-25 EUR per la schedina). Prima di pagare controlla nel carrello che ogni riga sia "disponibile" e che i codici siano stati riconosciuti.
 
 ## Riepilogo carrello Farnell Italia (alternativa al carrello A)
 
