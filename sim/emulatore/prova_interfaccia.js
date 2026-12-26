@@ -553,6 +553,16 @@ prova("carica .bin: dopo aver ricaricato la pagina c'è il monitor", async () =>
   ok(await p.evaluate(() => FIRMWARE_MONITOR.every((b, i) => schedaEmulata.eeprom[i] === b) && document.querySelector("#prog").value === "mon"), "il file va scelto di nuovo, intanto c'è il monitor");
 });
 
+prova("carica firmware: avvisi che dicono la cosa giusta", async () => {
+  const p = await pagina(), DIR = path.join(__dirname, "..", ".."), esito = () => p.textContent("#fwEsito"), vai = async () => { await p.click("#tabFw"); await p.click("#fwtModifica"); };
+  const metti = async f => { await p.setInputFiles("#fwFileAsm", path.join(DIR, f)); await p.waitForTimeout(400); };
+  await vai(); await metti("firmware_di_esempi/dante.asm"); await p.reload(); await p.waitForFunction(() => window.schedaEmulata && schedaEmulata.tStateCount > 0); await vai();
+  await metti("sim/firmware/test_scheda.asm"); ok(/diverso dall'originale/.test(await esito()) && !/modificato da te/.test(await esito()), "codice arrivato da un file: non dice che l'hai modificato tu");
+  await p.click('#fwEsito [data-asm="si"]'); await metti("sim/esempi/1_somma.asm"); ok(/deve cominciare da 0000/.test(await esito()), "programma per la RAM: dice da dove deve cominciare");
+  // su iPhone un filtro con un'estensione sconosciuta rende grigi i file .asm
+  ok(await p.getAttribute("#fwFileAsm", "accept") === null, "nessun filtro sui file");
+});
+
 (async () => {
   const srv = http.createServer((q, r) => {
     const f = path.join(__dirname, q.url === "/" ? "index.html" : decodeURIComponent(q.url.split("?")[0]));

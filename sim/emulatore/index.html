@@ -999,7 +999,7 @@ header{position:relative}
           <button class="b" id="fwCaricaBin" title="Scegli un file .bin dal computer: parte subito nell'emulatore">Carica .bin</button>
           <button class="b" id="fwCaricaAsm" title="Scegli un file .asm dal computer: va nell'editor, viene tradotto e parte nell'emulatore">Carica firmware</button>
           <input type="file" id="fwFileBin" accept=".bin,.rom,application/octet-stream" aria-label="File .bin da caricare" hidden>
-          <input type="file" id="fwFileAsm" accept=".asm,.z80,.s,.txt,text/plain" aria-label="File .asm da caricare" hidden>
+          <input type="file" id="fwFileAsm" aria-label="File .asm da caricare" hidden>
         </div>
         <p class="hint" id="fwInviaRiga">Indirizzo della schedina programmatore: <input id="fwProg" value="192.168.4.1" size="16" aria-label="Indirizzo della schedina programmatore" spellcheck="false"> <span class="dim">(192.168.4.1 sulla rete Z80-Trainer, oppure z80.local)</span></p>
         <div id="fwEsito" class="fwesito" aria-live="polite"></div>
@@ -1525,6 +1525,7 @@ header{position:relative}
     <dt>I tasti del computer non fanno niente.</dt><dd>Probabilmente il cursore è dentro una casella di testo. Tocca un punto vuoto della pagina e riprova.</dd>
     <dt>Ho caricato un file e i tasti non fanno più le stesse cose.</dt><dd>È normale: adesso comanda il programma del file, non il monitor. Per tornare indietro scegli il monitor in <b>Programma in EEPROM</b> e premi <b>Carica e accendi</b>.</dd>
     <dt>«Carica .bin» rifiuta il mio file.</dt><dd>Se è uno degli esempi della scheda, va caricato da <b>Esempi spiegati</b>. Se è un testo in Assembly, usa <b>Carica firmware</b>.</dd>
+    <dt>«Carica firmware» dice che il codice va oltre 7FFF.</dt><dd>Il programma è scritto per la memoria, che comincia da 8000. Un firmware deve invece partire da 0000.</dd>
     <dt>Ho perso il mio programma.</dt><dd>La memoria si svuota quando ricarichi la pagina o premi <b>Carica e accendi</b>, come quando togli la corrente. Se ricarichi la pagina, un file preso con <b>Carica .bin</b> va scelto di nuovo. <kbd>RESET</kbd> invece non cancella niente.</dd>
     <dt>Ho cambiato il firmware e non parte più.</dt><dd>Nel tab <b>Firmware</b>, in <b>Modifica il codice</b>, tocca due volte <b>Torna all'originale</b>.</dd>
   </dl>
@@ -4771,7 +4772,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   function controlli(M) {
     const err = [], att = [], b = M.a.bin, E = M.a.etichette, w = k => b[k + 1] | b[k + 2] << 8;
     const fuori = M.parti.findIndex((p, i) => { const f = M.a.righe[i]; return f && f.byte && f.byte.length && f.ind + f.byte.length > 0x8000; });
-    if (fuori >= 0) err.push([fuori + 1, "il codice va oltre l'indirizzo 7FFF, dove finisce la EEPROM: da 8000 in poi c'è la RAM, che si cancella quando spegni"]);
+    if (fuori >= 0) err.push([fuori + 1, "il codice va oltre l'indirizzo 7FFF, dove finisce la EEPROM: da 8000 in poi c'è la RAM, che si cancella quando spegni. Un firmware deve cominciare da 0000 (org 0). I programmi per la RAM si provano nel tab Emulatore, con «Esempi spiegati» o scrivendoli con i tasti"]);
     if (!b.length) err.push([0, "non c'è nemmeno un byte da scrivere"]);
     if (nonMonitor(M.righe)) return {err, att};     // un altro firmware: i servizi del monitor non c'entrano
     if (b.length > 0x3A && !(b[0x38] === 0xC3 && E.rientro !== undefined && w(0x38) === E.rientro)) att.push("All'indirizzo 0038 non c'è più «jp rientro». Lo Z80 salta lì ogni volta che trova il byte FF: senza, i programmi non tornano più al monitor.");
@@ -4857,7 +4858,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     try { testo = new TextDecoder("utf-8", {fatal: true}).decode(f.byte); } catch { testo = new TextDecoder("windows-1252").decode(f.byte); }
     testo = testo.replace(/\r\n?/g, "\n");
     if (txt.value === ORIG || txt.value === asmCaricato || txt.value === testo) return mettiAsm(f.nome, testo);
-    esitoFile("att", `<b>Nell'editor c'è del codice modificato da te.</b> Se carico ${escF(f.nome)} va perso.<div class="row"><button class="b p" data-asm="si">Sostituisci con ${escF(f.nome)}</button><button class="b" data-asm="no">Lascia com'è</button></div>`);
+    esitoFile("att", `<b>Nell'editor c'è già del codice diverso dall'originale.</b> Se carico ${escF(f.nome)} va perso.<div class="row"><button class="b p" data-asm="si">Sostituisci con ${escF(f.nome)}</button><button class="b" data-asm="no">Lascia com'è</button></div>`);
     for (const b of $("fwEsito").querySelectorAll("[data-asm]")) b.addEventListener("click", () => { if (b.dataset.asm === "si") mettiAsm(f.nome, testo); else $("fwEsito").innerHTML = ""; });
   });
   const nomeBin = () => nonMonitor(txt.value.split("\n")) ? "firmware.bin" : "monitor_modificato.bin";
