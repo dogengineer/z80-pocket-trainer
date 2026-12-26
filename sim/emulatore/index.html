@@ -101,6 +101,7 @@ main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>sectio
 .asmlst code{display:block;font:600 17px/1.5 "Red Hat Mono",monospace;overflow-wrap:anywhere}.asmlst .et{color:var(--acc)}
 .asmlst p{margin:2px 0 0;font-size:15px;max-width:70ch}.asmlst .nel{color:var(--mut)}.asmlst .com code{font-weight:400;font-size:15px;color:var(--mut)}
 .asmlst .conto{margin:7px 0 4px;padding:6px 10px;border-left:3px solid var(--usop);background:color-mix(in srgb,var(--usop) 10%,transparent);border-radius:0 8px 8px 0;font:14px/1.55 "Red Hat Mono",monospace;overflow-wrap:anywhere}.asmlst .conto b{display:block;font:600 13px "Red Hat Text",sans-serif;color:var(--mut)}
+.asmlst .teo{margin:8px 0 4px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:8px}.asmlst .teo b{font:700 15px "Red Hat Display",sans-serif}.asmlst .teo .b{min-height:44px;margin-top:6px;font-size:14px}
 .asmlst li.ora{border-left-color:var(--acc);background:var(--card)}.asmlst li.male{border-left-color:#c62828}.asmlst li.qui{border-left-color:var(--usop);background:color-mix(in srgb,var(--usop) 22%,transparent)}
 /* schede (tab) e macchina a stati */
 .tabs{max-width:1560px;margin:0 auto;padding-inline:max(16px,3vw);display:flex;justify-content:center;gap:8px}
@@ -784,7 +785,7 @@ body.conpieno{overflow:hidden}
   <details class="card tendina" id="tAsm">
     <summary><h2>Il tuo programma in Assembly step by step</h2></summary>
     <p class="hint" id="asmVuoto" style="margin:0">Scegli un esempio e premi «Lo scrivo io»: mentre scrivi i byte sulla tastiera, qui comparirà il programma in Assembly, una riga alla volta, con la spiegazione di ogni riga.</p>
-    <p class="asmpar" id="asmParole" hidden>Due parole da sapere. Una <b>cella</b> è un posto della memoria: contiene un numero di due cifre e si trova con il suo indirizzo, per esempio 9000. Un <b>registro</b> è un posto dentro lo Z80, che tiene anche lui un numero ma ha una lettera per nome: A, B, C, D, E, H, L. Lo Z80 porta i numeri dalle celle ai registri, fa il conto e rimette il risultato in una cella. Sotto ogni riga trovi anche <b>il conto</b> che fa. I numeri nelle celle e nei registri sono in esadecimale, dove dopo il 9 vengono A, B, C, D, E, F: per esempio 25 vuol dire 2 × 16 + 5, cioè 37.</p>
+    <p class="asmpar" id="asmParole" hidden>Due parole da sapere. Una <b>cella</b> è un posto della memoria: contiene un numero di due cifre e si trova con il suo indirizzo, per esempio 9000. Un <b>registro</b> è un posto dentro lo Z80, che tiene anche lui un numero ma ha una lettera per nome: A, B, C, D, E, H, L. Lo Z80 porta i numeri dalle celle ai registri, fa il conto e rimette il risultato in una cella. Sotto le righe trovi <b>il conto</b> che fanno e, quando compare un'idea nuova, un po' di <b>teoria</b> della programmazione. I numeri nelle celle e nei registri sono in esadecimale, dove dopo il 9 vengono A, B, C, D, E, F: per esempio 25 vuol dire 2 × 16 + 5, cioè 37.</p>
     <p class="asmst" id="asmStato" aria-live="polite" hidden></p>
     <ol class="asmlst" id="asmLst" tabindex="0" aria-label="Programma in Assembly riga per riga" hidden></ol>
   </details>
@@ -3026,9 +3027,67 @@ function conti(e, r) {
   }
   return c;
 }
+// --- la teoria della programmazione Assembly, un'idea alla volta: [titolo, testo, lezione del tab Firmware che la approfondisce]
+const TEORIA = {
+  riga: ["Com'è fatta un'istruzione", "Un programma in Assembly è una fila di istruzioni, e lo Z80 le esegue una dopo l'altra dall'alto in basso. Ogni istruzione ha un nome breve, che dice che cosa fare, e poi gli operandi, cioè su che cosa farlo. Quando gli operandi sono due, il primo è la destinazione e il secondo è l'origine. Ogni riga Assembly diventa sempre gli stessi byte: tu stai facendo a mano il lavoro del programma che traduce, l'assemblatore.", 4],
+  variabili: ["I registri sono le tue variabili", "In altri linguaggi inventi una variabile quando ti serve. In Assembly hai pochi registri e devi decidere tu chi tiene che cosa, e per quanto tempo. Prima di riusare un registro chiediti sempre se il numero che contiene servirà ancora: scriverci sopra lo cancella, senza nessun avviso.", 2],
+  diretto: ["L'indirizzamento diretto", "Ci sono più modi per dire a un'istruzione dove sta il numero. Qui l'indirizzo della cella è scritto dentro l'istruzione stessa, e si chiama indirizzamento diretto. È il più semplice, e va bene quando sai già in quale cella guardare. L'indirizzo occupa due byte, per questo l'istruzione è lunga tre.", 3],
+  immediato: ["L'operando immediato", "Qui il numero non va cercato in memoria: è scritto dentro l'istruzione, subito dopo il codice. Si chiama operando immediato e si usa per i valori fissi, decisi quando scrivi il programma. La differenza si vede dalle parentesi: senza parentesi è il numero, con le parentesi è quello che c'è nella cella con quel numero.", 4],
+  tremosse: ["Carica, calcola, salva", "Quasi tutti i programmi hanno questo ritmo: si caricano i dati dalla memoria nei registri, si fa il calcolo, si salva il risultato in memoria. Un'istruzione dello Z80 fa una cosa piccola sola. Un conto che in altri linguaggi sta in una riga, come c = a + b, qui diventa quattro o cinque istruzioni.", 5],
+  accumulatore: ["L'accumulatore", "Il registro A si chiama accumulatore perché i calcoli a 8 bit passano da lui: uno dei due numeri deve essere in A, e il risultato torna in A. Dentro lo Z80 c'è un solo circuito che fa i conti, l'ALU, ed è collegato così. Programmare in Assembly vuol dire anche organizzare i dati perché arrivino in A al momento giusto.", 5],
+  flag: ["I flag: il programma si accorge di qualcosa", "Dopo un calcolo lo Z80 accende o spegne alcuni bit, i flag, che stanno tutti nel registro F. Z dice se il risultato è zero, C se c'è stato un riporto o un prestito. Il risultato ti dice «quanto», i flag ti dicono «che cosa è successo». Sono la base di ogni decisione, perché i salti guardano proprio i flag.", 6],
+  ordine: ["L'ordine delle istruzioni conta", "Un flag resta com'è finché un'altra istruzione non lo cambia. LD non tocca i flag, mentre i calcoli sì. Perciò tra il calcolo e il momento in cui usi il flag puoi mettere un LD, ma non un altro conto. Azzerare A con XOR A, per esempio, qui sarebbe un errore: metterebbe a zero anche il riporto.", 6],
+  catena: ["Numeri più grandi di un byte", "Un byte arriva solo a 255. Per andare oltre si usano più byte, come le colonne nella somma a mano: si sommano prima quelli bassi con ADD, poi quelli alti con ADC, che aggiunge il riporto della colonna prima. Ripetendo ADC si sommano numeri lunghi quanto vuoi.", 5],
+  fine: ["Un programma non finisce da solo", "Lo Z80 non sa dove finisce il tuo programma. Se non glielo dici continua a leggere le celle dopo, dove ci sono byte a caso, e li esegue come se fossero istruzioni. Per questo ogni programma deve chiudere passando il comando a qualcun altro: qui al monitor, con RST 38.", 7],
+  negativi: ["I numeri negativi", "Nei byte non esiste il segno meno: FE può voler dire 254 oppure −2, e lo decide il programma quando lo legge. Per ottenere il negativo di un numero si fa 256 meno quel numero. Si chiama complemento a due, ed è comodo perché somme e sottrazioni funzionano senza istruzioni speciali.", 5],
+  coppie: ["Lavorare con 16 bit", "BC, DE e HL sono coppie di registri da 8 bit usate insieme, per numeri fino a 65535. Il nome aiuta: in DE la D è la metà alta e la E quella bassa. HL è la più versatile, perché è l'unica delle tre a cui si può sommare un'altra coppia con ADD.", 2],
+  prepara: ["Preparare i valori di partenza", "All'accensione, o dopo un altro programma, nei registri e nella RAM ci sono numeri qualsiasi. Nessuno li azzera per te. Prima di sommare, contare o ripetere devi quindi scrivere tu il valore di partenza. Dimenticarsene è uno degli errori più comuni, e a volte il programma sembra funzionare lo stesso per caso.", 2],
+  se: ["Come si scrive un «se»", "In Assembly non c'è il comando «se… allora». Si costruisce in due mosse: un'istruzione che controlla e accende i flag, poi un salto con una condizione. Se la condizione è vera il programma salta altrove, altrimenti prosegue con la riga sotto. Tutte le decisioni, anche nei programmi più grandi, sono fatte così.", 6],
+  ciclo: ["Com'è fatto un ciclo", "Un ciclo ripete le stesse righe. Ha quattro parti: la preparazione, il lavoro da ripetere, qualcosa che cambia a ogni giro e una condizione per smettere. In Assembly si scrive con un'etichetta all'inizio e un salto che ci torna. Se la condizione per smettere non arriva mai, il ciclo gira per sempre.", 6],
+  djnz: ["Contare i giri con DJNZ", "Quando sai già quante volte ripetere, conviene contare all'indietro fino a zero. DJNZ è fatta per questo: in una sola istruzione toglie 1 da B, controlla se è zero e salta. Attenzione a due cose: dentro il ciclo B non va usato per altro, e se parti con B = 0 i giri non sono zero ma 256.", 6],
+  salto: ["Salti relativi e assoluti", "JR non contiene l'indirizzo di arrivo, ma di quante celle spostarsi: 127 in avanti al massimo, 128 indietro. JP invece contiene l'indirizzo intero e arriva ovunque, ma occupa un byte in più. Quando scrivi con un assemblatore metti solo il nome del punto, e la distanza la calcola lui.", 6],
+  etichette: ["Le etichette", "Un'etichetta dà un nome a un indirizzo. Nella memoria non ne resta traccia: lo Z80 vede solo numeri. Serve a chi scrive, perché se aggiungi una riga tutti gli indirizzi dopo cambiano, mentre i nomi restano giusti. Un buon nome dice anche a che cosa serve quel punto.", 4],
+  algoritmo: ["Costruire quello che manca", "Lo Z80 sa solo sommare, sottrarre, confrontare e spostare. Tutto il resto si costruisce con questi pezzi: moltiplicare è sommare tante volte, dividere è togliere tante volte. La ricetta che scegli si chiama algoritmo. Questa è la più facile da capire, ma non la più veloce: più giri ci sono, più tempo ci mette.", 5],
+  parola: ["Due byte in memoria", "Con una coppia di registri un solo LD scrive due celle. Lo Z80 mette prima la metà bassa e poi quella alta: è l'ordine little endian, lo stesso che usi quando scrivi un indirizzo dentro un'istruzione. Se poi rileggi le celle una alla volta, ricordati che la prima è quella bassa.", 3],
+  controlli: ["Controllare prima di partire", "Un programma va scritto pensando anche ai casi strani. Se un valore può rompere il calcolo, conviene controllarlo subito e prendere un'altra strada. Il controllo si mette prima del ciclo: dopo sarebbe tardi, perché con il divisore 0 il ciclo non finirebbe mai.", 6],
+  mentre: ["Ripetere finché serve", "Qui non si sa in anticipo quanti giri serviranno, quindi il controllo sta all'inizio del ciclo: prima si guarda se c'è ancora lavoro, poi lo si fa. È quello che in altri linguaggi si chiama «while», cioè «mentre». Se non c'è niente da fare, il lavoro non viene eseguito nemmeno una volta.", 6],
+  confronto: ["Confrontare è sottrarre", "CP fa la sottrazione A meno l'altro numero, butta via il risultato e tiene solo i flag. Se i numeri sono uguali la differenza è zero e si accende Z. Se A è più piccolo serve un prestito e si accende C. Con questi due flag riconosci tutti i casi: uguale, diverso, più piccolo, più grande o uguale.", 6],
+  rami: ["Più strade, più uscite", "Un programma può dividersi in rami, e di ogni ramo devi sapere dove va a finire. Qui la strada normale e quella dell'errore hanno ognuna la sua chiusura. Se mancasse la prima, lo Z80 continuerebbe dritto dentro le righe dell'errore, perché per lui sono solo le istruzioni che vengono dopo.", 6],
+  chiamata: ["I sottoprogrammi", "Un lavoro che serve in più punti si scrive una volta sola e si chiama con CALL. Prima di saltare, lo Z80 annota nello stack l'indirizzo della riga dopo. Quando il sottoprogramma finisce, RET riprende quell'indirizzo e torna lì. È il modo per dividere un programma grande in pezzi piccoli, da provare uno alla volta.", 7],
+  parametri: ["Passare i dati a un sottoprogramma", "Prima della CALL si mettono i dati in certi registri, e dopo si trova il risultato in altri. Quali siano è un accordo tra chi scrive il sottoprogramma e chi lo usa, e va letto prima di chiamarlo. Bisogna anche sapere quali registri cambia: quelli che ti servono ancora vanno messi al sicuro.", 7],
+  annidati: ["Un ciclo dentro un altro", "Il ciclo grande ripete tutto il lavoro, quello piccolo riempie l'attesa. Per ogni giro di quello grande, quello piccolo li fa tutti. Il conto dei giri del ciclo piccolo va quindi rimesso al valore di partenza ogni volta che si ricomincia, ed è per questo che la preparazione sta dentro il ciclo grande.", 6],
+  interroga: ["Interrogare di continuo", "Il programma chiede alla tastiera «c'è qualcosa?» a ogni giro. Questo modo di fare si chiama polling: è semplice e basta quando il ciclo gira veloce. L'alternativa sono le interruzioni, dove è il dispositivo ad avvisare lo Z80. Questa scheda usa il polling.", 8],
+  sentinella: ["Un valore che vuol dire «niente»", "I tasti hanno codici da 0 a 19, quindi FF non può essere un tasto vero. Per questo è stato scelto per dire «nessuno». Un valore così si chiama sentinella: permette di dare due informazioni, se c'è un tasto e quale, con un registro solo.", 6],
+  bcd: ["Numeri decimali in BCD", "Nel BCD ogni mezzo byte contiene una cifra da 0 a 9, così 42 si scrive proprio 42. Si spreca un po' di spazio, ma il numero si può mostrare senza convertirlo. Lo usavano calcolatrici e orologi. ADD non lo conosce, quindi dopo ogni somma va corretto con DAA.", 5],
+  xor: ["Un trucco classico", "XOR A è il modo abituale per azzerare A, e lo troverai in quasi tutti i programmi Z80. Occupa un byte invece di due ed è più veloce. C'è però una differenza: XOR cambia i flag, LD no. Se ti serve ancora un flag di prima, usa «ld a,0».", 5],
+  infinito: ["Il ciclo principale", "Molti programmi che parlano con una persona girano per sempre: aspettano qualcosa, reagiscono, e tornano ad aspettare. Si chiama ciclo principale. Anche il monitor della tua scheda è fatto così. L'uscita non sta in fondo ma nel mezzo, dove si controlla il tasto che chiude tutto.", 6],
+  puntatore: ["I puntatori", "Un registro può contenere non il dato, ma l'indirizzo della cella dove si trova. Si chiama puntatore, e le parentesi dicono «vai a guardare lì». Il vantaggio è grande: cambiando il puntatore, la stessa istruzione lavora ogni volta su una cella diversa. Così poche righe bastano per una frase di qualsiasi lunghezza.", 5],
+  stringa: ["Un testo in memoria", "Per lo Z80 una frase è una fila di numeri, uno per carattere, in celle vicine. Per sapere dove finisce si mette in fondo un byte 00, che non è nessuna lettera. Così il programma non ha bisogno di conoscere prima la lunghezza. Molti linguaggi, come il C, fanno proprio così.", 6],
+  intervallo: ["Controllare un intervallo", "Per sapere se un numero sta tra due limiti servono due confronti, uno per estremo. Con CP il secondo limite è quello subito dopo l'ultimo valore buono, perché «più piccolo di 7B» comprende 7A. Sbagliare di uno proprio qui è un errore famoso: conviene sempre provare a mano i valori sul bordo.", 6],
+  tabella: ["Le tabelle", "Invece di scrivere una lunga serie di «se è A fai questo, se è B fai quello», si mettono le risposte in fila in memoria. Poi si calcola dove guardare: inizio della tabella più posizione. È veloce, e il tempo è lo stesso per tutte le lettere. Per cambiare un disegno basta cambiare un byte, senza toccare il programma.", 5],
+  stack: ["Lo stack", "Lo stack è una zona della RAM che funziona come una pila: si riprende sempre per primo l'ultimo messo. PUSH e POP servono quando i registri non bastano. Ogni PUSH deve avere il suo POP: siccome anche CALL usa lo stack, uno di troppo farebbe tornare RET all'indirizzo sbagliato.", 7],
+  avanza: ["Scorrere una fila di dati", "Con un puntatore e INC si attraversa una fila di celle: leggi, usa, passa alla prossima. Su una coppia di registri INC lavora a 16 bit, quindi dopo 80FF viene 8100 senza problemi. Però INC su una coppia non cambia i flag: per sapere se sei alla fine serve un controllo a parte.", 5],
+  largo: ["Confrontare due numeri a 16 bit", "CP lavora solo su A e su un byte. Per confrontare due coppie si guardano le metà una alla volta: basta che una sia diversa e i numeri sono diversi, quindi si può saltare via subito. Solo se sono uguali tutte e due si arriva in fondo. È lo stesso ragionamento di «questo E quello».", 6],
+  ret: ["Tornare al posto giusto", "RET non dice dove andare: prende l'indirizzo in cima allo stack. Per questo lo stesso sottoprogramma può essere chiamato da punti diversi e torna ogni volta dal suo. Un sottoprogramma senza RET proseguirebbe nelle celle dopo: qui ci sono i disegni delle lettere, e lo Z80 li prenderebbe per istruzioni.", 7],
+  dati: ["Istruzioni e dati", "In memoria istruzioni e dati sono byte uguali, e niente li distingue. Conta solo chi li legge: se ci arriva il PC vengono eseguiti, se ci arriva un LD sono dati. Per questo i dati si mettono dove il programma non passa mai, di solito dopo l'ultima istruzione.", 9],
+  direttiva: ["Le direttive", "ORG ed EQU non sono istruzioni dello Z80, ma indicazioni per l'assemblatore, il programma che traduce l'Assembly in byte. ORG dice da quale indirizzo partire, EQU dà un nome a un numero. Usare nomi al posto dei numeri rende il programma più leggibile, e se un indirizzo cambia lo correggi in un punto solo.", 9]
+};
+// dove compare ogni idea: sulla prima riga dell'esempio in cui serve
+const TEORIA_RIGHE = {
+  "1_somma": {8000: "riga", 8003: "variabili", 8004: "diretto", 8007: "flag", 8008: "tremosse", "800B": "ordine", "800D": "catena", "800F": "accumulatore", 8012: "fine", 9000: "dati"},
+  "2_sottrazione": {8000: "riga", 8003: "variabili", 8004: "tremosse", 8007: "negativi", 8008: "diretto", "800B": "ordine", "800D": "flag", "800F": "accumulatore", 8012: "fine", 9000: "dati"},
+  "3_moltiplicazione": {8000: "algoritmo", 8003: "variabili", 8004: "coppie", "800A": "prepara", "800D": "flag", "800E": "se", 8010: "ciclo", 8011: "djnz", 8013: "parola", 8016: "fine", 9000: "dati"},
+  "4_divisione": {8000: "algoritmo", 8003: "controlli", 8004: "se", 8006: "variabili", "800A": "prepara", "800C": "confronto", "800D": "mentre", 8011: "ciclo", 8013: "etichette", 8016: "accumulatore", "801A": "rami", 8023: "fine", 9000: "dati"},
+  "5_contatore": {8000: "prepara", 8005: "parametri", 8006: "chiamata", 8009: "annidati", "800B": "immediato", 8010: "interroga", 8013: "sentinella", 8015: "se", 8017: "djnz", "801B": "accumulatore", "801D": "bcd", "801F": "infinito", 8024: "fine"},
+  "6_tasti": {8000: "prepara", 8003: "xor", 8004: "chiamata", 8007: "parametri", "800A": "confronto", "800C": "se", "800E": "coppie", 8012: "infinito", 8014: "fine"},
+  "7_scritta": {8000: "coppie", 8003: "chiamata", 8006: "immediato", 8009: "puntatore", "800A": "stringa", "800B": "se", "800D": "confronto", 8013: "intervallo", "801D": "xor", "801E": "stack", 8025: "tabella", 8029: "avanza", "802B": "ciclo", 8035: "parametri", 8038: "annidati", "803F": "interroga",
+    8042: "sentinella", 8046: "djnz", "804B": "salto", "804E": "largo", 8051: "infinito", 8056: "fine", 8057: "etichette", "805E": "ret", "805F": "dati"}
+};
+const teoria = (e, a) => TEORIA[(TEORIA_RIGHE[e.id] || {})[hx(a, 4)]] || null;
+const teoriaHtml = t => t ? `<div class="teo"><b>La teoria: ${escL(t[0])}</b><p>${escL(t[1])}</p><button class="b" data-lez="${t[2]}">Approfondisci nella lezione ${t[2]}</button></div>` : "";
 // per le prove automatiche: le istruzioni di un esempio rimaste senza testo
 window.contiAssembly = () => asm.righe.flatMap(r => r.conto || []);
-window.righeSenzaRacconto = () => { const e = guida.es; if (asm.righe.some(r => r.conto && /undefined|NaN/.test(r.testo + r.conto))) return ["conti"]; const T = RACCONTO[e.id] ? RACCONTO[e.id](1, 1) : {}; return [...e.righe.filter(r => r[0] && r[1] && !/^def/.test(r[3]) && !T[r[0]]).map(r => r[0]), ...Object.keys(T).filter(a => !e.righe.some(r => r[0] === a))]; };
+window.righeSenzaRacconto = () => { const e = guida.es; if (asm.righe.some(r => r.conto && /undefined|NaN/.test(r.testo + r.conto))) return ["conti"]; const I = Object.entries(TEORIA_RIGHE[e.id] || {}); if (I.length < 8 || I.some(([a, t]) => !TEORIA[t] || !asm.righe.some(r => r.bs && hx(r.a, 4) === a))) return ["teoria"]; const T = RACCONTO[e.id] ? RACCONTO[e.id](1, 1) : {}; return [...e.righe.filter(r => r[0] && r[1] && !/^def/.test(r[3]) && !T[r[0]]).map(r => r[0]), ...Object.keys(T).filter(a => !e.righe.some(r => r[0] === a))]; };
 // appena si scrive il primo byte: che genere di istruzione è
 function inizio(t) {
   const [m, o] = parti(t), R = x => x.toUpperCase();
@@ -3045,14 +3104,14 @@ function preparaAssembly(e, manuale) {
   org(0x8000, "Dice da dove comincia il programma: dalla cella 8000, la prima della RAM, cioè della memoria in cui puoi scrivere. È un'indicazione per chi legge, quindi non c'è nessun byte da inserire.");
   let passo = 0;
   for (const [ind, byte, et, cod, com] of e.righe) {
-    if (ind && byte) asm.righe.push({a: parseInt(ind, 16), bs: byte.split(" ").map(x => parseInt(x, 16)), et, cod, com, testo: racconta(e, [ind, byte, et, cod, com]), conto: /^def/.test(cod) ? [] : conti(e, [ind, byte, et, cod, com]), passo: passo++});
-    else if (/^equ\b/.test(cod)) asm.righe.push({cod: `${et} ${conH(cod)}`, com: `${et} è un nome che sta al posto dell'indirizzo ${conH(cod).slice(4, -1).padStart(4, "0")}, più facile da ricordare. ${PRONTI[et] ? `A quell'indirizzo c'è un pezzo di programma già pronto nel monitor, che ${PRONTI[et]}.` : "Da quella cella in poi il programma prepara i disegni da far scorrere."} Questa riga non occupa memoria.`});
+    if (ind && byte) asm.righe.push({a: parseInt(ind, 16), bs: byte.split(" ").map(x => parseInt(x, 16)), et, cod, com, testo: racconta(e, [ind, byte, et, cod, com]), conto: /^def/.test(cod) ? [] : conti(e, [ind, byte, et, cod, com]), teo: teoria(e, parseInt(ind, 16)), passo: passo++});
+    else if (/^equ\b/.test(cod)) asm.righe.push({cod: `${et} ${conH(cod)}`, teo: asm.righe.some(x => x.teo) ? null : TEORIA.direttiva, com: `${et} è un nome che sta al posto dell'indirizzo ${conH(cod).slice(4, -1).padStart(4, "0")}, più facile da ricordare. ${PRONTI[et] ? `A quell'indirizzo c'è un pezzo di programma già pronto nel monitor, che ${PRONTI[et]}.` : "Da quella cella in poi il programma prepara i disegni da far scorrere."} Questa riga non occupa memoria.`});
     else asm.righe.push({cod: "; " + com.replace(/^-+\s*/, ""), com: ""});
   }
   // i dati: un passo della guida per ogni gruppo di celle vicine, come in passiScrittura
   e.dati.forEach(([a, v], i) => {
     if (i && e.dati[i - 1][0] === a - 1) passo--; else org(a, `Il programma è finito. Ora ci si sposta alla cella ${hx(a, 4)} per scrivere i numeri su cui dovrà lavorare.`);
-    asm.righe.push({a, bs: [v], et: "", cod: `defb 0x${hx(v)}`, testo: `Non è un'istruzione, è ${i ? "il secondo" : "il primo"} numero da dare al programma: ${conDec(v)}. Lo Z80 lo leggerà dalla cella ${hx(a, 4)} quando il programma parte.`, conto: v < 16 ? [] : [spiegaHexDec(v)], passo: passo++});
+    asm.righe.push({a, bs: [v], et: "", cod: `defb 0x${hx(v)}`, testo: `Non è un'istruzione, è ${i ? "il secondo" : "il primo"} numero da dare al programma: ${conDec(v)}. Lo Z80 lo leggerà dalla cella ${hx(a, 4)} quando il programma parte.`, conto: v < 16 ? [] : [spiegaHexDec(v)], teo: teoria(e, a), passo: passo++});
   });
 }
 // l'istruzione formata dai byte scritti finora: al posto di quelli che mancano c'è «__»
@@ -3108,13 +3167,13 @@ function seguiAssembly() {
   asm.visto = chiave;
   let h = "", attesa = "";
   for (const r of asm.righe) {
-    if (!r.bs) { attesa += `<li class="com"><code>${escL(r.cod)}</code>${r.com ? `<p class="nel">${escL(r.com)}</p>` : ""}</li>`; continue; }
+    if (!r.bs) { attesa += `<li class="com"><code>${escL(r.cod)}</code>${r.com ? `<p class="nel">${escL(r.com)}</p>` : ""}${teoriaHtml(r.teo)}</li>`; continue; }
     if (!scritta(r)) { attesa = ""; continue; }
     const x = rigaAssembly(r), qui = esegue && parseInt(esegue[0], 16) === r.a;
     const by = x.b.map((v, i) => { const meta = asm.meta && asm.meta[0] === r.a + i;
       return `<span class="by${v !== undefined && v !== r.bs[i] ? " no" : r === ora && (meta || !asm.meta && i === x.manca) ? " ora" : ""}">${meta ? asm.meta[1] + "_" : v === undefined ? "__" : hx(v)}</span>`; }).join("");
     h += attesa + `<li class="${r === ora ? "ora" : ""}${x.sbaglio >= 0 ? " male" : ""}${qui ? " qui" : ""}"><div class="testa"><span>${hx(r.a, 4)}</span>${by}</div>` +
-      `<code>${r.et ? `<span class="et">${escL(r.et)}:</span> ` : ""}${escL(x.cod) || "…"}</code><p>${escL(x.spiega)}</p>${x.conto.length ? `<div class="conto"><b>Il conto</b>${x.conto.map(c => `<div>${escL(c)}</div>`).join("")}</div>` : ""}${x.nel ? `<p class="nel">${escL(x.nel)}</p>` : ""}</li>`;
+      `<code>${r.et ? `<span class="et">${escL(r.et)}:</span> ` : ""}${escL(x.cod) || "…"}</code><p>${escL(x.spiega)}</p>${x.conto.length ? `<div class="conto"><b>Il conto</b>${x.conto.map(c => `<div>${escL(c)}</div>`).join("")}</div>` : ""}${x.nel ? `<p class="nel">${escL(x.nel)}</p>` : ""}${x.sbaglio < 0 ? teoriaHtml(r.teo) : ""}</li>`;
     attesa = "";
   }
   const L = $("asmLst"); L.innerHTML = h;
@@ -3122,7 +3181,7 @@ function seguiAssembly() {
   if ($("asmStato").textContent !== stato) $("asmStato").textContent = stato;
   // la riga di adesso resta in vista: scorre solo il riquadro, non la pagina
   const li = L.querySelector(".ora,.qui");
-  if (li) { const y = li.offsetTop - L.offsetTop; if (y < L.scrollTop || y + li.offsetHeight > L.scrollTop + L.clientHeight) L.scrollTop = Math.max(0, y + li.offsetHeight - L.clientHeight + 4); }
+  if (li) { const y = li.offsetTop - L.offsetTop; if (y < L.scrollTop || y + li.offsetHeight > L.scrollTop + L.clientHeight) L.scrollTop = Math.max(0, li.offsetHeight > L.clientHeight ? y : y + li.offsetHeight - L.clientHeight + 4); }
 }
 // --- esempi con i tuoi valori: numeri in decimale e frase in testo normale
 const dh = (v, n = 2) => hx(v, n).replace(/B/g, "b").replace(/D/g, "d");      // come le mostra il display
@@ -5340,6 +5399,11 @@ $("esSegnali").addEventListener("click", () => {
 });
 $("esFirmware").addEventListener("click", () => { if (!uso.es) caricaEsempio(false); mostraVista("fw"); $("fwtStudia").click(); vaiA($("fwUso")); });
 $("esMano").addEventListener("click", () => caricaEsempio(true));
+$("asmLst").addEventListener("click", e => {          // dalla teoria alla lezione del tab Firmware; quello che hai scritto resta com'è
+  const b = e.target.closest("[data-lez]"); if (!b) return;
+  mostraVista("fw"); $("fwtLezioni").click();
+  const l = $("fwLezioni").querySelectorAll(".lez")[b.dataset.lez - 1]; l.open = true; setTimeout(() => l.scrollIntoView({block: "start"}), 50);
+});
 $("gRic").addEventListener("click", caricaEsempio);
 $("gInd").addEventListener("click", () => vaiPasso(guida.n - 1));
 $("gTasti").addEventListener("click", () => $("disp").closest(".pcb").scrollIntoView({behavior: "smooth", block: "start"}));

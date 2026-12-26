@@ -266,6 +266,14 @@ prova("«Lo scrivo io»: il programma in Assembly compare mentre lo scrivi", asy
   await p.click("#tEs summary"); await p.click("#esCarica"); ok(!await p.isVisible("#asmLst") && await p.isVisible("#asmVuoto"), "«Carica nella RAM»: il riquadro torna vuoto");
 });
 
+prova("«Lo scrivo io»: la teoria e la sua lezione", async () => {
+  const p = await pagina(); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(300); await p.evaluate(() => document.activeElement.blur());
+  ok(/Com'è fatta un'istruzione/.test(await p.textContent("#asmLst .ora .teo")), "la teoria c'è già mentre si scrive la riga");
+  await batti(p, "z8000x3a"); await p.click("#asmLst .ora .teo button"); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => document.querySelectorAll("#fwLezioni .lez")[3].open && !!document.querySelectorAll("#fwLezioni .lez")[3].offsetParent), "«Approfondisci» apre la lezione 4");
+  await p.click("nav.tabs button"); ok((await righeAsm(p))[0].by === "3A __ __", "tornando all'emulatore il programma è ancora lì");
+});
+
 prova("«Lo scrivo io»: i conti sono giusti anche ai limiti", async () => {
   const p = await pagina();
   // il risultato scritto nel riquadro deve essere quello che il programma lascia in memoria
