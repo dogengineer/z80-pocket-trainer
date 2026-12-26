@@ -519,6 +519,14 @@ prova("guida: «il tuo primo programma» funziona come c'è scritto", async () =
   ok(await cifre() === scritto("PC8002"), "dopo RUN il display mostra PC 8002"); await batti("n"); ok(await cifre() === scritto("AF4200"), "dopo NEXT mostra AF 4200");
 });
 
+prova("guida: «il tuo primo programma» funziona anche dopo un esempio", async () => {
+  const p = await pagina(); await p.click("#esCarica"); await p.waitForTimeout(200);
+  await p.click("#kReset"); await p.uncheck("#didOn"); await p.waitForTimeout(500);      // come dice la guida
+  ok(await p.evaluate(() => /RESET.*togli la spunta a Modalità didattica/.test(document.querySelector("#gd").textContent)), "la guida dice di togliere la modalità didattica");
+  for (const x of "z8000x3en42nffz8000r") { await p.keyboard.down(x); await p.waitForTimeout(130); await p.keyboard.up(x); await p.waitForTimeout(330); }
+  ok(await p.evaluate(() => schedaEmulata.max.segmenti(0) === 0x67 && schedaEmulata.max.segmenti(5) === 0x6D), "dopo RUN il display mostra PC 8002");
+});
+
 (async () => {
   const srv = http.createServer((q, r) => {
     const f = path.join(__dirname, q.url === "/" ? "index.html" : decodeURIComponent(q.url.split("?")[0]));
