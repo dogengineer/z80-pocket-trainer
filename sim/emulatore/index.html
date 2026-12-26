@@ -1425,7 +1425,7 @@ rst 38h        FF</pre>
   <p>In <b>Registri dello Z80</b> c'è una tendina, <b>Modalità didattica</b>. Di solito è chiusa. Quando carichi un esempio si apre e si accende da sola. Se invece il programma l'hai scritto tu nella memoria, da 8000 in poi, aprila e metti la spunta ad <b>Accesa</b>: solo allora compaiono gli altri comandi.</p>
   <p>Quando è accesa, lo Z80 si ferma a ogni piccolo passo e ti racconta che cosa ha fatto: vai avanti con <b>Prossima fase ▶</b>. In giallo vedi quello che è appena cambiato, in azzurro quello che è stato letto. Dalla lista delle velocità lì accanto puoi farlo andare da solo, piano o a velocità vera. Se togli la spunta a <b>Mostra le fasi dentro ogni istruzione</b>, ogni passo è un'istruzione intera.</p>
   <h4>Guardare la memoria</h4>
-  <p>Nel riquadro <b>Memoria</b> scrivi un indirizzo, per esempio 9000, e vedi le celle da lì in poi. <b>Registri dello Z80</b> mostra invece i cassetti interni.</p>
+  <p>Nel riquadro <b>Memoria</b> scrivi un indirizzo, per esempio 9000, e vedi le celle da lì in poi. La prima riga comincia sempre da un indirizzo che finisce con 0: con 9005 vedi da 9000. <b>Registri dello Z80</b> mostra invece i cassetti interni.</p>
   <h4>Fermarlo o rallentarlo</h4>
   <p>Con la tendina <b>Velocità</b> decidi quanto va veloce lo Z80: da quella vera fino a un'istruzione al secondo, per seguirlo a occhio. <b>Pausa</b> lo ferma, <b>Riprendi</b> lo fa ripartire. Per andare avanti un'istruzione alla volta usa <kbd>RUN</kbd> per i tuoi programmi, oppure il tab <b>Firmware</b> per seguire il programma che sta nella EEPROM.</p>
   <h4>Se nella EEPROM c'è un altro programma</h4>
@@ -1732,19 +1732,22 @@ function disegna() {
   $("bits").innerHTML = ["LOAD","CLK","DIN","Q4","Q3","Q2","Q1","Q0"].map((n,i) =>
     `<span class="${lat != null && (lat>>(7-i))&1 ? "h" : ""}">${n}</span>`).join("");
   $("max").textContent = vivo ? testoMax() : r.max;
-  const a = parseInt($("addr").value, 16) & 0xFFF0 || 0;
-  let t = "";
-  for (let l = 0; l < righeMemoria; l++) {
-    const b = a + l*8;
-    t += hx(b & 0xFFFF, 4) + "  " + Array.from({length:8}, (_, i) => hx(s.readMemory(b+i))).join(" ") + "\n";
+  const ind = $("addr").value.trim(), a = parseInt(ind, 16) & 0xFFF0;
+  if (!/^[0-9a-f]+$/i.test(ind)) $("mem").textContent = "Scrivi un indirizzo in esadecimale:\nsolo cifre da 0 a 9 e lettere da A a F.\nPer esempio 9000.";
+  else {
+    let t = "";
+    for (let l = 0; l < righeMemoria; l++) {
+      const b = a + l*8;
+      t += hx(b & 0xFFFF, 4) + "  " + Array.from({length:8}, (_, i) => hx(s.readMemory(b+i))).join(" ") + "\n";
+    }
+    if (did.on && did.memEvid.size) {
+      $("mem").innerHTML = t.split("\n").map(riga => {
+        if (!riga) return riga;
+        const base = parseInt(riga.slice(0, 4), 16);
+        return riga.slice(0, 6) + riga.slice(6).split(" ").map((x, i) => did.memEvid.has((base + i) & 0xFFFF) ? `<i>${x}</i>` : x).join(" ");
+      }).join("\n");
+    } else $("mem").textContent = t;
   }
-  if (did.on && did.memEvid.size) {
-    $("mem").innerHTML = t.split("\n").map(riga => {
-      if (!riga) return riga;
-      const base = parseInt(riga.slice(0, 4), 16);
-      return riga.slice(0, 6) + riga.slice(6).split(" ").map((x, i) => did.memEvid.has((base + i) & 0xFFFF) ? `<i>${x}</i>` : x).join(" ");
-    }).join("\n");
-  } else $("mem").textContent = t;
   $("portaTit").parentElement.classList.toggle("cambio", did.on && did.cambiati.has("porta"));
   if ($("faseBox").hidden && fase) vaiA($("faseBox"));   // sul telefono: porta dove si vede cosa fa lo Z80
   $("faseBox").hidden = !fase;
@@ -2675,7 +2678,7 @@ const GUASTI = {
     vera: "Con i tasti premi ADDR e scrivi 8888: se una delle prime quattro cifre è rotta, resta buia. Per provarle tutte e sei insieme usa «prova display» dal Debug."},
   tasto: {t: "Il tasto 7 della scheda è rotto: lo premi, ma non succede niente.", passi: [
     ["Manda un 7 dall'emulatore, senza toccare il tasto della scheda.", "tasto 7", "La scheda lo prende e sul display compare il 7. Quindi il monitor sa che cosa fare quando gli arriva un 7."],
-    ["Ora prova i tasti veri, premendoli uno per uno.", "prova tastiera", "Ogni tasto che funziona diventa verde, mentre il 7 no. Quando li hai provati tutti, scegli «Gli altri non rispondono». Anche i tasti vicini funzionano, quindi le linee che li collegano sono buone."]],
+    ["Ora prova i tasti veri, premendoli uno per uno.", "prova tastiera", "Ogni tasto che funziona diventa verde, mentre il 7 no. Quando li hai provati tutti, scegli «Gli altri non rispondono». Anche i tasti vicini funzionano, quindi le linee che li collegano sono buone. Per ultimo la pagina ti chiede di premere RESET: fallo, oppure scegli «Salta»."]],
     fine: "Il 7 mandato dall'emulatore arriva, quello premuto sulla scheda no. Il problema è il tasto, oppure una sua saldatura.",
     vera: "Premi ADDR e poi il tasto che ti sembra rotto. Se sul display non compare, mandalo dall'emulatore, per esempio con «tasto 7». Se così arriva, il monitor è a posto e il problema è proprio il tasto."}};
 const posFont = e => { const f = [0x7E, 0x30, 0x6D, 0x79, 0x33], i = e.findIndex((_, k) => f.every((v, j) => e[k + j] === v)); return i < 0 ? lega.lungo() >> 1 : i + 5; };
@@ -4970,10 +4973,10 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     progEeprom = "bin"; carica();
     esitoFile("ok", `<b>Fatto: ${escF(f.nome)} è partito nell'emulatore.</b> ${quantiByte(n)}. Guarda la scheda. Il codice nell'editor non è cambiato: un .bin contiene solo i byte, non l'Assembly. <div class="row"><button class="b" data-monitor>Rimetti il monitor</button></div>`);
   }
+  const quantiByte = n => n === 1 ? "È 1 byte, nella cella 0000" : `Sono ${n} byte, da 0000 a ${hx(n - 1, 4)}`;
   let asmCaricato = null;      // l'ultimo testo preso da un file: si può sostituire senza chiedere
   function mettiAsm(nome, testo) {
     txt.value = testo; asmCaricato = txt.value; txt.setSelectionRange(0, 0); txt.scrollTop = 0;
-  const quantiByte = n => n === 1 ? "È 1 byte, nella cella 0000" : `Sono ${n} byte, da 0000 a ${hx(n - 1, 4)}`;
     clearTimeout(salvaTimer); clearTimeout(segnaTimer); segna(); salvaSrc(txt.value);
     prova(txt.value, "fwEsito"); aggiornaScarica(); leggiFacile();
     $("fwEsito").insertAdjacentHTML("afterbegin", `<div class="ok"><b>${escF(nome)}</b> è nell'editor: lo puoi leggere e cambiare.</div>`);

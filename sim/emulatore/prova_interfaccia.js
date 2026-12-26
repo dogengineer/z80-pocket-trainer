@@ -93,6 +93,16 @@ async function fasi(p, byte, regs = {}, istruzioni = 1) {
   }, [byte, regs, istruzioni]);
 }
 
+prova("memoria: un indirizzo che non è esadecimale viene detto, non diventa un altro", async () => {
+  const p = await pagina({larga: 1440}), vedi = async v => { await p.fill("#addr", v); await p.waitForTimeout(150); return p.textContent("#mem"); };
+  for (const v of ["ciao", "90G0", "", "-1"]) { const t = await vedi(v); ok(/esadecimale/.test(t) && !/^\w{4}  /.test(t), `«${v}»: ${t.slice(0, 70)}`); }
+  for (const [v, a] of [["9000", "9000"], ["90", "0090"], [" 80 ", "0080"], ["fFf0", "FFF0"]]) { const t = await vedi(v); ok(t.startsWith(a + "  "), `«${v}»: ${t.slice(0, 12)}`); }
+});
+prova("guasto del tasto: la guida dice anche dell'ultima domanda sul RESET", async () => {
+  const p = await pagina({larga: 1440}); await p.click("#tabDebug"); await p.selectOption("#dbGuasto", "tasto");
+  await p.waitForFunction(() => collegamento.attivo, null, {timeout: 15000});
+  const testo = await p.textContent("#dbPassi"); ok(/prova tastiera/.test(testo) && /Per ultimo[^.]*RESET/.test(testo), "dopo i tasti c'è la domanda sul RESET");
+});
 prova("didattica: programma cambiato a mano", async () => {
   const p = await pagina();
   await p.selectOption("#esSel", "0"); await p.click("#esCarica");
@@ -520,6 +530,12 @@ prova("carica .bin o .asm dal computer con un tasto solo", async () => {
 
 // La guida (tasto con l'ingranaggio) deve restare al passo con la pagina: se questa prova fallisce dopo una modifica
 // all'emulatore, va aggiornato il testo nel <dialog id="gd"> di index.html
+prova("carica .bin o .asm: un programma di un byte solo, frase al singolare", async () => {
+  const p = await pagina({larga: 1440}); await p.click("#tabFw"); await p.click("#fwtModifica");
+  for (const [nome, dati] of [["uno.bin", Buffer.from([0x76])], ["uno.asm", Buffer.from(" org 0\n halt\n")]]) {
+    await p.setInputFiles("#fwFile", {name: nome, mimeType: "application/octet-stream", buffer: dati}); await p.waitForTimeout(700);
+    const t = await p.textContent("#fwEsito"); ok(/È 1 byte, nella cella 0000/.test(t) && !/Sono 1 byte/.test(t), nome + ": " + t.slice(0, 110)); }
+});
 prova("guida: ogni tab e ogni tasto sono spiegati, con il nome giusto", async () => {
   const p = await pagina();
   await p.click("#tabCirc"); await p.waitForSelector("#ciSchede button"); await p.click("#tabFw"); await p.click("#fwPausa"); await p.waitForTimeout(200);
@@ -530,12 +546,6 @@ prova("guida: ogni tab e ogni tasto sono spiegati, con il nome giusto", async ()
     nomi.add("Come si assembla").add("Vedi il comando nella tabella");      // compare sotto ogni riga scritta a mano: controllato nella sua prova
     const detti = new Set([...gd.querySelectorAll("section b")].map(e => pul(e.textContent)));
     // tasti che la guida non nomina apposta: copie di altri tasti, o che compaiono solo nel momento in cui servono
-prova("carica .bin o .asm: un programma di un byte solo, frase al singolare", async () => {
-  const p = await pagina({larga: 1440}); await p.click("#tabFw"); await p.click("#fwtModifica");
-  for (const [nome, dati] of [["uno.bin", Buffer.from([0x76])], ["uno.asm", Buffer.from(" org 0\n halt\n")]]) {
-    await p.setInputFiles("#fwFile", {name: nome, mimeType: "application/octet-stream", buffer: dati}); await p.waitForTimeout(700);
-    const t = await p.textContent("#fwEsito"); ok(/È 1 byte, nella cella 0000/.test(t) && !/Sono 1 byte/.test(t), nome + ": " + t.slice(0, 110)); }
-});
     const NO = new Set(["Riprendi", "Passo", "CALL", "Riprendi l'immagine", "Comando dopo ▶", "Torna alla guida", "◀ Torna al firmware", "⌨ Vai alla tastiera", "◀ Indietro", "Fai girare l'emulatore", "Vai al passo", "Apri il Debug"]);
     const pagina = [...document.querySelectorAll("button[id],button[data-v]")].filter(e => !gd.contains(e) && !e.closest("#keys,#ciSchede,.dbguida") && /[a-z]{3}/i.test(piatto(e)) && e.id !== "kReset" && e.id !== "ledScheda").map(piatto);
     return {inventati: [...detti].filter(x => !nomi.has(x)), taciuti: [...new Set(pagina)].filter(x => !detti.has(x) && !NO.has(x)),
