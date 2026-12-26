@@ -1623,15 +1623,17 @@ for (const el of document.querySelectorAll("#keys .key")) {
 const tenuti = new Map(), fisico = e => e.code || e.key;
 const daTastiera = (e, t) => { tenuti.set(fisico(e), t); premi(t, true); };
 const MAPPA = {z:"ADDR", x:"DATA", n:"NEXT", r:"RUN"};
+// dove i tasti servono a scrivere o a scegliere non arrivano alla scheda; una casella di spunta o un pulsante non li usa
+const siScrive = el => el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.tagName === "INPUT" && !["checkbox", "radio", "button", "file"].includes(el.type);
 const daTasto = e => {
-  if (["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)) return null;
+  if (siScrive(e.target)) return null;
   const k = e.key.toLowerCase();
   if (/^[0-9a-f]$/.test(k)) return k.toUpperCase();
   return MAPPA[k] || null;
 };
 addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;   // Ctrl+C, Ctrl+F, Ctrl+R... restano al browser
-  if (e.key === "Escape" && !["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)) { premiReset(); resetGiu(true); setTimeout(() => resetGiu(false), 150); return; }
+  if (e.key === "Escape" && !siScrive(e.target)) { premiReset(); resetGiu(true); setTimeout(() => resetGiu(false), 150); return; }
   const t = daTasto(e); if (t && !e.repeat) { e.preventDefault(); daTastiera(e, t); }
 });
 addEventListener("keyup", e => { const t = tenuti.get(fisico(e)); if (t) { tenuti.delete(fisico(e)); premi(t, false); } });

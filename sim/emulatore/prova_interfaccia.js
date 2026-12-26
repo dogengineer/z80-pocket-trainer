@@ -563,6 +563,12 @@ prova("carica firmware: avvisi che dicono la cosa giusta", async () => {
   ok(await p.getAttribute("#fwFileAsm", "accept") === null, "nessun filtro sui file");
 });
 
+prova("tasti del computer dopo aver toccato una casella di spunta", async () => {
+  const p = await pagina(); await p.click("#didOn"); await p.keyboard.down("5"); await p.waitForTimeout(150);
+  ok(await premuti(p) === "5", "il 5 arriva alla scheda"); await p.keyboard.up("5"); await p.waitForTimeout(400); ok(await premuti(p) === "", "e si alza");
+  await p.focus("#didVel"); await p.keyboard.down("5"); await p.waitForTimeout(150); ok(await premuti(p) === "", "dentro una lista a tendina no"); await p.keyboard.up("5");
+});
+
 (async () => {
   const srv = http.createServer((q, r) => {
     const f = path.join(__dirname, q.url === "/" ? "index.html" : decodeURIComponent(q.url.split("?")[0]));
