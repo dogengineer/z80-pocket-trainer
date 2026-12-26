@@ -100,7 +100,8 @@ def principale():
         "La seconda metà sceglie le «porte» verso il mondo esterno: se lo Z80 scrive (istruzione OUT) dà il via a U6, che comanda "
         "tastiera e display; se legge (istruzione IN) accende U7, che porta allo Z80 lo stato dei tasti.",
         "Il nome «2 su 4» vuol dire che con 2 linee di ingresso sceglie una tra 4 uscite. Alcune uscite non servono e sono lasciate libere "
-        "(la croce blu nello schema).")
+        "(la croce blu nello schema).\n\n"
+        "Il chip montato è un SN74HCT139N di Texas Instruments. Il CD74HCT139E ha gli stessi piedini e va bene lo stesso.")
     d['U6'] = voce("74HCT273: porta di uscita a 8 bit (comanda tastiera e display)",
         "È come una fila di 8 interruttori che lo Z80 può accendere e spegnere con un comando, e che restano nella posizione scelta "
         "finché non arriva il comando successivo.",
@@ -110,7 +111,8 @@ def principale():
         "le accende e spegne una alla volta per mandargli i comandi, un bit dopo l'altro.\n\n"
         "Quando premi RESET tutte le uscite tornano a 0.",
         "Il dato viene memorizzato sul fronte di salita di /IOWR, cioè nell'istante in cui il segnale passa da 0 a 1. Dentro ci sono "
-        "otto «flip-flop», le memorie elettroniche più piccole che esistano: un bit ciascuno.")
+        "otto «flip-flop», le memorie elettroniche più piccole che esistano: un bit ciascuno.\n\n"
+        "Il chip montato è un CD74HCT273E di Texas Instruments. Il SN74HCT273N ha gli stessi piedini e va bene lo stesso.")
     d['U7'] = voce("74HCT244: la «porta» che legge la tastiera",
         "È come un cancello tra la tastiera e il bus dei dati. Di solito è chiuso, così la tastiera non disturba gli altri chip. Si "
         "apre solo per un attimo, quando lo Z80 chiede di leggere i tasti.",
@@ -119,7 +121,8 @@ def principale():
         "Se nella riga scelta da U6 c'è un tasto premuto, la sua colonna è a 0: così il monitor capisce quale tasto hai premuto.",
         "Le uscite di questo chip hanno «tre stati»: 0, 1 oppure «scollegato». Il terzo stato è il trucco che permette a tanti chip di "
         "stare sulle stesse linee del bus senza fare cortocircuito. Gli ingressi che non servono sono collegati a massa, così sul bus "
-        "arrivano sempre degli zeri al posto delle colonne mancanti.")
+        "arrivano sempre degli zeri al posto delle colonne mancanti.\n\n"
+        "Il chip montato è un CD74HCT244E di Texas Instruments. Il SN74HCT244N ha gli stessi piedini e va bene lo stesso.")
     d['U8'] = voce("MAX7219: il chip che accende i display",
         "È un aiutante specializzato: lo Z80 gli dice cosa mostrare e lui si occupa di tenere accesi i sei display, così la CPU è libera "
         "di fare altro.",

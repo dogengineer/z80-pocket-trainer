@@ -1,28 +1,29 @@
-Categoria,Riferimenti,Quantita,Descrizione,Codice,Negozio,Link,Prezzo indicativo EUR IVA incl.,Note
-Integrati della scheda principale,U1,2,CPU Z80 CMOS DIP-40 (1 + 1 di ricambio),"Zilog Z84C00xxPEC (xx = 04, 06, 08, 10 o 20)",eBay,https://www.ebay.it/itm/181421810117,12-25 per 2,Fuori produzione: a 4 MHz va bene qualsiasi Z84C00
-Integrati della scheda principale,U2,2,"EEPROM 32K x 8, 150 ns, DIP-28 (1 + 1 di ricambio)",AT28C256-15PU,Mouser,,"15,70 l'una",
-Integrati della scheda principale,U3,1,"SRAM 32K x 8, 55 ns, DIP-28",AS6C62256-55PCN,Mouser,,"15,95",
-Integrati della scheda principale,U4,1,"6 inverter Schmitt trigger, DIP-14",SN74HCT14N,Mouser,,"1,00",
-Integrati della scheda principale,U5,1,"Doppio decoder 2-4, DIP-16",CD74HCT139E,Mouser,,1-4,
-Integrati della scheda principale,U6,1,"Registro 8 bit, DIP-20",SN74HCT273N,Mouser,,"1,15",
-Integrati della scheda principale,U7,1,"Buffer 8 bit tre stati, DIP-20",SN74HCT244N,Mouser,,"1,20",
-Integrati della scheda principale,U8,1,"Driver dei display, DIP-24 stretto",MAX7219CNG+,Mouser,,"24,35","Clone economico: 6-8 EUR per 2 su Amazon, B06XKVL4PH"
-Integrati della scheda principale,U9,1,"6 inverter NON bufferizzati, DIP-14",SN74HCU04N,Mouser,,"0,90",Serve la versione U: un 74HC04 normale fa oscillare male il quarzo
-Altri pezzi della scheda principale,DS1-DS6,6,"Display 7 segmenti 0,39"" rosso, catodo comune",SC39-11EWA,Mouser,,"13,70 per 6",Si infilano nelle strip montate da JLCPCB
-Altri pezzi della scheda principale,"L1, L2",2,"LED 3 mm, uno verde e uno rosso",generico,Amazon,https://www.amazon.it/dp/B074RHJW4S,8-10 il kit,Un altro verde serve per D3 della schedina
-Altri pezzi della scheda principale,D6,1,"Diodo 1N4148, DO-35",1N4148,Amazon,https://www.amazon.it/dp/B079KJ91JZ,5-6 per 100,
-Altri pezzi della scheda principale,C15,1,"10 uF ceramico 25 V, passo 5 mm (sigla 106)",FG28X5R1E106MRT06,Mouser,,"circa 0,50","Non è nei kit comuni: se ce l'hai già, togli la riga"
-Altri pezzi della scheda principale,J2,1,"Pettine maschio 1 x 9, passo 2,54 mm",generico,Amazon,https://www.amazon.it/dp/B01MQ5HJYQ,6-8,Si taglia da una strip da 40
-Altri pezzi della scheda principale,J3,1,"Pettine maschio 2 x 20, passo 2,54 mm, dritto",10129381-940002BLF,Mouser,,1-2,Si salda sul lato sotto
-Schedina programmatore,U1,1,"Seeed Studio XIAO ESP32-C3, con le sue strip di pin",113991054,Mouser,,5-8,
-Schedina programmatore,"U2, U3",2,"Espansore 16 I/O SPI, DIP-28 stretto",MCP23S17-E/SP,Mouser,,2-3 l'uno,
-Schedina programmatore,U4,1,"4 buffer tre stati, DIP-14",SN74HCT125N,Mouser,,"0,70",
-Schedina programmatore,J1,1,Femmina 2 x 20 a basso profilo,CES-120-01-L-D,Mouser,,6-9,Non sostituirla con una femmina normale: è troppo alta
-Batteria e case,cella,1,"Cella 18650 protetta, circa 3000 mAh",es. Samsung INR18650-30Q protetta,"negozi di batterie, Amazon",,8-12,"Ricarica ammessa almeno 2,1 A: non la Panasonic NCR18650B. Lunga 69-70 mm"
-Batteria e case,contatti,1,"Coppia di contatti per 18650 (molla per il -, piastrina per il +)",Keystone 209 + 5204,"Mouser, Amazon",,1-2,Vanno bene quelli di un portapile
-Batteria e case,cavetti J2 e J3,2,"Cavetti JST XH 2,5 mm crimpati, filo 22 AWG: uno a 2 poli e uno a 3 poli",spine XHP-2 e XHP-3,Amazon,,5-8 il kit,Controlla il + con il tester prima di collegarli
-Batteria e case,cavetto J4,1,"Cavetto JST PH 2,0 mm a 2 poli crimpato",spina PHR-2,Amazon,,5-8 il kit,Va all'interruttore
-Batteria e case,presa USB-C,1,"Modulino presa USB-C femmina a 2 poli con DUE resistenze da 5,1k (sigla 512)",«USB-C 2 pin modulo»,Amazon,,3-5 per 5,Va su J3
-Batteria e case,interruttore,1,"Interruttore a bilanciere piccolo, foro 13 x 8,7 mm",KCD11,Amazon,,3-5 per 5,Va su J4
-Batteria e case,J5,1,"Pulsantino 6 x 6 mm alto 6 mm, 4 piedini (ACCENDI)",generico,Amazon,https://www.amazon.it/dp/B08MTRP6QS,6-8 la busta,Nella parete davanti del case. I pulsanti della tastiera li monta JLCPCB: basta una bustina piccola
-Batteria e case,viteria,1,"Kit M2,5: 4 distanziali maschio-femmina da 10 mm e 6 viti da 6 mm",generico,Amazon,https://www.amazon.it/dp/B08DN2T748,9-12 il kit,4 viti per il case e 2 per la schedina
+Categoria,Riferimenti,Quantita per 2 trainer,Descrizione,Codice produttore,Codice DigiKey,Stato,Note
+Integrati della scheda principale,U2,3,"EEPROM 32K x 8, 150 ns, DIP-28 (2 + 1 di ricambio)",AT28C256-15PU,AT28C256-15PU-ND,ordinato da DigiKey,
+Integrati della scheda principale,U3,2,"SRAM 32K x 8, 55 ns, DIP-28",AS6C62256-55PCN,1450-1033-ND,ordinato da DigiKey,
+Integrati della scheda principale,U4,2,"6 inverter Schmitt trigger, DIP-14",SN74HCT14N,296-8394-5-ND,ordinato da DigiKey,
+Integrati della scheda principale,U5,2,"Doppio decoder 2-4, DIP-16",SN74HCT139N,296-8390-5-ND,ordinato da DigiKey,"Equivalente del CD74HCT139E, stessi piedini"
+Integrati della scheda principale,U6,2,"Registro 8 bit, DIP-20",CD74HCT273E,296-2110-5-ND,ordinato da DigiKey,"Equivalente del SN74HCT273N, stessi piedini"
+Integrati della scheda principale,U7,2,"Buffer 8 bit tre stati, DIP-20",CD74HCT244E,296-2104-5-ND,ordinato da DigiKey,"Equivalente del SN74HCT244N, stessi piedini"
+Integrati della scheda principale,U8,2,"Driver dei display, DIP-24 stretto",MAX7219CNG+,MAX7219CNG+-ND,ordinato da DigiKey,
+Integrati della scheda principale,U9,2,"6 inverter NON bufferizzati, DIP-14",SN74HCU04N,296-9820-5-ND,ordinato da DigiKey,Serve la versione U: un 74HC04 normale fa oscillare male il quarzo
+Altri pezzi della scheda principale,DS1-DS6,12,"Display 7 segmenti 0,39"" rosso, catodo comune",SC39-11EWA,754-2295-ND,ordinato da DigiKey,Si infilano nelle strip montate da JLCPCB
+Altri pezzi della scheda principale,C15,2,"10 uF ceramico 25 V, passo 5 mm (sigla 106)",FG28X5R1E106MRT06,445-181284-1-ND,ordinato da DigiKey,
+Altri pezzi della scheda principale,J3,2,"Pettine maschio 2 x 20, passo 2,54 mm, dritto",10129381-940002BLF,10129381-940002BLF-ND,ordinato da DigiKey,Si salda sul lato sotto
+Diodi (principale e schedina),"D1-D5 della principale, D1 della schedina",15,"Diodo Schottky 1 A, DO-41",1N5819-T,1N5819DICT-ND,ordinato da DigiKey,"Ne servono 12, avanzano 3"
+Diodi (principale e schedina),D6 della principale,5,"Diodo di segnale, DO-35",1N4148,1N4148FS-ND,ordinato da DigiKey,"Ne servono 2, avanzano 3"
+Schedina programmatore,U1,2,"Seeed Studio XIAO ESP32-C3, con le sue strip di pin",113991054,1597-113991054-ND,ordinato da DigiKey,
+Schedina programmatore,"U2, U3",4,"Espansore 16 I/O SPI, DIP-28 stretto",MCP23S17-E/SP,MCP23S17-E/SP-ND,ordinato da DigiKey,
+Schedina programmatore,U4,2,"4 buffer tre stati, DIP-14",SN74HCT125N,296-8386-5-ND,ordinato da DigiKey,
+Schedina programmatore,J1,2,Femmina 2 x 20 a basso profilo,CES-120-01-L-D,CES-120-01-L-D-ND,ordinato da DigiKey,Non sostituirla con una femmina normale: è troppo alta
+Batteria e case,modulino USB-C,2,"Presa USB-C femmina a 2 contatti con DUE resistenze da 5,1k (sigla 512)",,,da comprare,"Cerca «USB-C 2 pin modulo» su Amazon, circa 3-5 EUR per 5. Va su J3 della schedina e serve a ricaricare la batteria"
+Altri pezzi della scheda principale,U1 della principale,2,"CPU Z80 CMOS DIP-40, Zilog Z84C00xxPEC",,,ce l'hai,A 4 MHz va bene qualsiasi Z84C00
+Altri pezzi della scheda principale,"L1, L2 e D3",6,LED 3 mm: per ogni trainer 2 verdi (L1 e D3) e 1 rosso (L2),,,ce l'hai,"D3 è il LED di ricarica, fuori scheda"
+Altri pezzi della scheda principale,J2 della principale,2,"Pettine maschio 1 x 9, passo 2,54 mm",,,ce l'hai,Si taglia da una strip da 40
+Batteria e case,cella,2,"18650 protetta, circa 3000 mAh",,,ce l'hai,"Controlla che accetti almeno 2,1 A di ricarica: la Panasonic NCR18650B no. Lunga al massimo 70 mm"
+Batteria e case,contatti,2,"Coppia di contatti per 18650 (molla per il -, piastrina per il +)",,,ce l'hai,Per esempio Keystone 209 + 5204
+Batteria e case,cavetti J2 e J3,4,"Cavetti JST XH 2,5 mm, 22 AWG: per ogni trainer uno a 2 poli e uno a 3 poli",,,ce l'hai,Controlla il + con il tester prima di collegarli
+Batteria e case,cavetto J4,2,"Cavetto JST PH 2,0 mm a 2 poli",,,ce l'hai,Va all'interruttore
+Batteria e case,interruttore,2,"A bilanciere piccolo KCD11, foro 13 x 8,7 mm",,,ce l'hai,Va su J4
+Batteria e case,J5,2,"Pulsantino 6 x 6 mm alto 6 mm, 4 piedini (ACCENDI)",,,ce l'hai,Nella parete davanti del case
+Batteria e case,viteria,2,"Per ogni trainer: 4 distanziali M2,5 maschio-femmina da 10 mm e 6 viti M2,5 da 6 mm",,,ce l'hai,

@@ -6346,7 +6346,7 @@
 		(dnp no)
 		(uuid "a1ecf47c-a2b4-5801-bd62-d14fd5eb803f")
 		(property "Reference" "R3"
-			(at 86.36 56.52 0)
+			(at 86.36 56.42 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6354,7 +6354,7 @@
 			)
 		)
 		(property "Value" "1k"
-			(at 86.36 60.52 0)
+			(at 86.36 60.62 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7830,7 +7830,7 @@
 		(dnp no)
 		(uuid "d4b2f834-9f63-5897-9434-649447dc992e")
 		(property "Reference" "R5"
-			(at 299.72 153.04 0)
+			(at 299.72 152.94 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7838,7 +7838,7 @@
 			)
 		)
 		(property "Value" "330"
-			(at 299.72 157.04 0)
+			(at 299.72 157.14 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8242,12 +8242,12 @@
 			)
 		)
 		(property "Value" "10u"
-			(at 51.435 179.07 0)
+			(at 50.165 179.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
@@ -9514,7 +9514,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 101.6 68.45 0)
+			(at 101.6 67.62 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9581,7 +9581,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 101.6 93.85 0)
+			(at 101.6 93.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9648,7 +9648,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 36.05 73.66 270)
+			(at 35.04 73.66 270)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9715,7 +9715,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 182.88 31.62 0)
+			(at 182.88 30.79 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9782,7 +9782,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 193.04 31.62 0)
+			(at 193.04 30.79 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9849,7 +9849,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 203.2 31.62 0)
+			(at 203.2 30.79 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9916,7 +9916,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 213.36 31.62 0)
+			(at 213.36 30.79 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9983,7 +9983,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 10.06 55.88 270)
+			(at 7.57 55.88 270)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10039,7 +10039,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 119.28 193.04 270)
+			(at 117.99 193.04 270)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10106,7 +10106,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 379.83 147.32 90)
+			(at 381.12 147.32 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10173,7 +10173,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 379.83 149.86 90)
+			(at 381.12 149.86 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10240,7 +10240,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 279.4 109.09 0)
+			(at 279.4 108.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10307,7 +10307,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 214.53 73.66 270)
+			(at 213.24 73.66 270)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10374,7 +10374,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 238.76 37.97 0)
+			(at 238.76 37.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10441,7 +10441,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 214.53 165.1 270)
+			(at 213.24 165.1 270)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10508,7 +10508,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 238.76 129.41 0)
+			(at 238.76 128.58 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10575,7 +10575,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 152.4 109.09 0)
+			(at 152.4 108.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11044,7 +11044,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 30.48 72.52 0)
+			(at 30.48 72.27 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13193,7 +13193,7 @@
 	)
 	(bus_entry
 		(at 355.6 132.08)
-		(size -2.54 2.54)
+		(size -2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -13224,7 +13224,7 @@
 	)
 	(bus_entry
 		(at 355.6 129.54)
-		(size -2.54 2.54)
+		(size -2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -13255,7 +13255,7 @@
 	)
 	(bus_entry
 		(at 355.6 127)
-		(size -2.54 2.54)
+		(size -2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -13286,7 +13286,7 @@
 	)
 	(bus_entry
 		(at 355.6 124.46)
-		(size -2.54 2.54)
+		(size -2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -13317,7 +13317,7 @@
 	)
 	(bus_entry
 		(at 355.6 121.92)
-		(size -2.54 2.54)
+		(size -2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -13348,7 +13348,7 @@
 	)
 	(bus_entry
 		(at 355.6 119.38)
-		(size -2.54 2.54)
+		(size -2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -13379,7 +13379,7 @@
 	)
 	(bus_entry
 		(at 355.6 116.84)
-		(size -2.54 2.54)
+		(size -2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -13410,7 +13410,7 @@
 	)
 	(bus_entry
 		(at 355.6 114.3)
-		(size -2.54 2.54)
+		(size -2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -13441,7 +13441,7 @@
 	)
 	(bus_entry
 		(at 355.6 111.76)
-		(size -2.54 2.54)
+		(size -2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -13472,7 +13472,7 @@
 	)
 	(bus_entry
 		(at 355.6 109.22)
-		(size -2.54 2.54)
+		(size -2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -13492,8 +13492,8 @@
 	)
 	(bus
 		(pts
-			(xy 353.06 111.76)
-			(xy 353.06 114.3)
+			(xy 353.06 106.68)
+			(xy 353.06 109.22)
 		)
 		(stroke
 			(width 0)
@@ -13503,8 +13503,8 @@
 	)
 	(bus
 		(pts
-			(xy 353.06 114.3)
-			(xy 353.06 116.84)
+			(xy 353.06 109.22)
+			(xy 353.06 111.76)
 		)
 		(stroke
 			(width 0)
@@ -13514,8 +13514,8 @@
 	)
 	(bus
 		(pts
-			(xy 353.06 116.84)
-			(xy 353.06 119.38)
+			(xy 353.06 111.76)
+			(xy 353.06 114.3)
 		)
 		(stroke
 			(width 0)
@@ -13525,8 +13525,8 @@
 	)
 	(bus
 		(pts
-			(xy 353.06 119.38)
-			(xy 353.06 121.92)
+			(xy 353.06 114.3)
+			(xy 353.06 116.84)
 		)
 		(stroke
 			(width 0)
@@ -13536,8 +13536,8 @@
 	)
 	(bus
 		(pts
-			(xy 353.06 121.92)
-			(xy 353.06 124.46)
+			(xy 353.06 116.84)
+			(xy 353.06 119.38)
 		)
 		(stroke
 			(width 0)
@@ -13547,8 +13547,8 @@
 	)
 	(bus
 		(pts
-			(xy 353.06 124.46)
-			(xy 353.06 127)
+			(xy 353.06 119.38)
+			(xy 353.06 121.92)
 		)
 		(stroke
 			(width 0)
@@ -13558,8 +13558,8 @@
 	)
 	(bus
 		(pts
-			(xy 353.06 127)
-			(xy 353.06 129.54)
+			(xy 353.06 121.92)
+			(xy 353.06 124.46)
 		)
 		(stroke
 			(width 0)
@@ -13569,8 +13569,8 @@
 	)
 	(bus
 		(pts
-			(xy 353.06 129.54)
-			(xy 353.06 132.08)
+			(xy 353.06 124.46)
+			(xy 353.06 127)
 		)
 		(stroke
 			(width 0)
@@ -13580,8 +13580,8 @@
 	)
 	(bus
 		(pts
-			(xy 353.06 132.08)
-			(xy 353.06 134.62)
+			(xy 353.06 127)
+			(xy 353.06 129.54)
 		)
 		(stroke
 			(width 0)
@@ -13590,7 +13590,7 @@
 		(uuid "8dc53783-74a3-5409-a2ef-8b6cb9f7ed8b")
 	)
 	(label "A[0..15]"
-		(at 353.06 111.76 90)
+		(at 355.6 104.14 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -14262,7 +14262,7 @@
 		(uuid "4676388b-64bb-5a95-8bb7-de89eebfbc0e")
 	)
 	(label "A[0..15]"
-		(at 264.16 53.34 90)
+		(at 270.51 106.68 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -14285,7 +14285,7 @@
 	)
 	(bus_entry
 		(at 378.46 109.22)
-		(size 2.54 2.54)
+		(size 2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -14293,7 +14293,7 @@
 		(uuid "90d3ebe2-32d8-5eac-9ac2-0099eaf96ab5")
 	)
 	(label "A10"
-		(at 376.18 109.22 0)
+		(at 375.65 109.22 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -14316,7 +14316,7 @@
 	)
 	(bus_entry
 		(at 378.46 111.76)
-		(size 2.54 2.54)
+		(size 2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -14324,7 +14324,7 @@
 		(uuid "06c69299-325c-5394-b19a-f5073771e650")
 	)
 	(label "A11"
-		(at 376.18 111.76 0)
+		(at 375.65 111.76 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -14347,7 +14347,7 @@
 	)
 	(bus_entry
 		(at 378.46 114.3)
-		(size 2.54 2.54)
+		(size 2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -14355,7 +14355,7 @@
 		(uuid "b06c2264-9e61-554d-9ab5-b5a13203186a")
 	)
 	(label "A12"
-		(at 376.18 114.3 0)
+		(at 375.65 114.3 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -14378,7 +14378,7 @@
 	)
 	(bus_entry
 		(at 378.46 116.84)
-		(size 2.54 2.54)
+		(size 2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -14386,7 +14386,7 @@
 		(uuid "86ada89e-a922-50ad-b9e8-7c835871cfd8")
 	)
 	(label "A13"
-		(at 376.18 116.84 0)
+		(at 375.65 116.84 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -14409,7 +14409,7 @@
 	)
 	(bus_entry
 		(at 378.46 119.38)
-		(size 2.54 2.54)
+		(size 2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -14417,7 +14417,7 @@
 		(uuid "009a83aa-c79e-5363-bb9f-82021256d309")
 	)
 	(label "A14"
-		(at 376.18 119.38 0)
+		(at 375.65 119.38 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -14440,7 +14440,7 @@
 	)
 	(bus_entry
 		(at 378.46 121.92)
-		(size 2.54 2.54)
+		(size 2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -14448,7 +14448,7 @@
 		(uuid "e979848e-0182-523f-9da9-e8574cdc2f2c")
 	)
 	(label "A15"
-		(at 376.18 121.92 0)
+		(at 375.65 121.92 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -14460,8 +14460,8 @@
 	)
 	(bus
 		(pts
-			(xy 381 111.76)
-			(xy 381 114.3)
+			(xy 381 106.68)
+			(xy 381 109.22)
 		)
 		(stroke
 			(width 0)
@@ -14471,8 +14471,8 @@
 	)
 	(bus
 		(pts
-			(xy 381 114.3)
-			(xy 381 116.84)
+			(xy 381 109.22)
+			(xy 381 111.76)
 		)
 		(stroke
 			(width 0)
@@ -14482,8 +14482,8 @@
 	)
 	(bus
 		(pts
-			(xy 381 116.84)
-			(xy 381 119.38)
+			(xy 381 111.76)
+			(xy 381 114.3)
 		)
 		(stroke
 			(width 0)
@@ -14493,8 +14493,8 @@
 	)
 	(bus
 		(pts
-			(xy 381 119.38)
-			(xy 381 121.92)
+			(xy 381 114.3)
+			(xy 381 116.84)
 		)
 		(stroke
 			(width 0)
@@ -14504,25 +14504,14 @@
 	)
 	(bus
 		(pts
-			(xy 381 121.92)
-			(xy 381 124.46)
+			(xy 381 116.84)
+			(xy 381 119.38)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "476ae40f-f721-527f-afb4-f4ba719b8916")
-	)
-	(label "A[0..15]"
-		(at 381 111.76 90)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "09df64d5-1e7b-5695-ac32-fe3fc5d9ec92")
 	)
 	(bus
 		(pts
@@ -14549,18 +14538,7 @@
 	(bus
 		(pts
 			(xy 351.79 106.68)
-			(xy 351.79 111.76)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1a3bd203-7726-5f5e-be9f-399877e25734")
-	)
-	(bus
-		(pts
-			(xy 351.79 111.76)
-			(xy 353.06 111.76)
+			(xy 353.06 106.68)
 		)
 		(stroke
 			(width 0)
@@ -14570,8 +14548,8 @@
 	)
 	(bus
 		(pts
-			(xy 381 111.76)
-			(xy 382.27 111.76)
+			(xy 381 106.68)
+			(xy 382.27 106.68)
 		)
 		(stroke
 			(width 0)
@@ -14581,7 +14559,7 @@
 	)
 	(bus
 		(pts
-			(xy 382.27 111.76)
+			(xy 382.27 106.68)
 			(xy 382.27 104.14)
 		)
 		(stroke
@@ -14625,7 +14603,7 @@
 	)
 	(bus_entry
 		(at 378.46 124.46)
-		(size 2.54 2.54)
+		(size 2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -14656,7 +14634,7 @@
 	)
 	(bus_entry
 		(at 378.46 127)
-		(size 2.54 2.54)
+		(size 2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -14687,7 +14665,7 @@
 	)
 	(bus_entry
 		(at 378.46 129.54)
-		(size 2.54 2.54)
+		(size 2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -14718,7 +14696,7 @@
 	)
 	(bus_entry
 		(at 378.46 132.08)
-		(size 2.54 2.54)
+		(size 2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -14749,7 +14727,7 @@
 	)
 	(bus_entry
 		(at 378.46 134.62)
-		(size 2.54 2.54)
+		(size 2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -14780,7 +14758,7 @@
 	)
 	(bus_entry
 		(at 378.46 137.16)
-		(size 2.54 2.54)
+		(size 2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -14811,7 +14789,7 @@
 	)
 	(bus_entry
 		(at 378.46 139.7)
-		(size 2.54 2.54)
+		(size 2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -14842,7 +14820,7 @@
 	)
 	(bus_entry
 		(at 378.46 142.24)
-		(size 2.54 2.54)
+		(size 2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -14862,8 +14840,8 @@
 	)
 	(bus
 		(pts
-			(xy 381 127)
-			(xy 381 129.54)
+			(xy 381 121.92)
+			(xy 381 124.46)
 		)
 		(stroke
 			(width 0)
@@ -14873,8 +14851,8 @@
 	)
 	(bus
 		(pts
-			(xy 381 129.54)
-			(xy 381 132.08)
+			(xy 381 124.46)
+			(xy 381 127)
 		)
 		(stroke
 			(width 0)
@@ -14884,8 +14862,8 @@
 	)
 	(bus
 		(pts
-			(xy 381 132.08)
-			(xy 381 134.62)
+			(xy 381 127)
+			(xy 381 129.54)
 		)
 		(stroke
 			(width 0)
@@ -14895,8 +14873,8 @@
 	)
 	(bus
 		(pts
-			(xy 381 134.62)
-			(xy 381 137.16)
+			(xy 381 129.54)
+			(xy 381 132.08)
 		)
 		(stroke
 			(width 0)
@@ -14906,8 +14884,8 @@
 	)
 	(bus
 		(pts
-			(xy 381 137.16)
-			(xy 381 139.7)
+			(xy 381 132.08)
+			(xy 381 134.62)
 		)
 		(stroke
 			(width 0)
@@ -14917,8 +14895,8 @@
 	)
 	(bus
 		(pts
-			(xy 381 139.7)
-			(xy 381 142.24)
+			(xy 381 134.62)
+			(xy 381 137.16)
 		)
 		(stroke
 			(width 0)
@@ -14928,8 +14906,8 @@
 	)
 	(bus
 		(pts
-			(xy 381 142.24)
-			(xy 381 144.78)
+			(xy 381 137.16)
+			(xy 381 139.7)
 		)
 		(stroke
 			(width 0)
@@ -14938,7 +14916,7 @@
 		(uuid "e53be26a-fe2b-53e4-b7ef-c51de0d4860b")
 	)
 	(label "D[0..7]"
-		(at 381 127 90)
+		(at 340.36 167.64 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -15274,7 +15252,7 @@
 		(uuid "00a4874e-3976-5da2-8e3f-7a13fae6ee20")
 	)
 	(label "D[0..7]"
-		(at 264.16 167.64 90)
+		(at 270.51 167.64 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -15298,7 +15276,7 @@
 	(bus
 		(pts
 			(xy 384.81 167.64)
-			(xy 384.81 142.24)
+			(xy 384.81 137.16)
 		)
 		(stroke
 			(width 0)
@@ -15308,8 +15286,8 @@
 	)
 	(bus
 		(pts
-			(xy 384.81 142.24)
-			(xy 381 142.24)
+			(xy 384.81 137.16)
+			(xy 381 137.16)
 		)
 		(stroke
 			(width 0)
@@ -15551,7 +15529,7 @@
 	(wire
 		(pts
 			(xy 43.18 68.58)
-			(xy 34.29 68.58)
+			(xy 35.56 68.58)
 		)
 		(stroke
 			(width 0)
@@ -15561,8 +15539,8 @@
 	)
 	(wire
 		(pts
-			(xy 34.29 68.58)
-			(xy 34.29 57.15)
+			(xy 35.56 68.58)
+			(xy 35.56 57.15)
 		)
 		(stroke
 			(width 0)
@@ -15572,7 +15550,7 @@
 	)
 	(wire
 		(pts
-			(xy 34.29 57.15)
+			(xy 35.56 57.15)
 			(xy 30.48 57.15)
 		)
 		(stroke
@@ -16946,7 +16924,7 @@
 		(uuid "eeac9fc7-533c-57f5-8d66-5ab7282adfde")
 	)
 	(label "VBUS_IN"
-		(at 41.91 171.45 0)
+		(at 55.4 172.72 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -17260,7 +17238,7 @@
 		(uuid "4cb7fc67-5163-5317-b9c6-b5180073cfcd")
 	)
 	(junction
-		(at 381 142.24)
+		(at 381 137.16)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "5d7baa5b-8cbd-516b-86ec-75b6ab69a3cc")
@@ -17361,9 +17339,9 @@
 		(color 0 0 0 0)
 		(uuid "95e322a7-78d7-5d40-a0d5-a2fd98e84f86")
 	)
-	(text "XIAO ESP32C3: riceve il .bin via Wi-Fi e lo scrive nella EEPROM.\nSPI: SCK=D8, MOSI=D10, MISO=D1, CS1=D3 (U2), CS2=D4 (U3).\nD2 legge la batteria, D5 \"preme\" il tasto KEY tramite Q1.\nR10-R13: a trainer spento lo XIAO non alimenta U4."
+	(text "XIAO ESP32C3: riceve il .bin via Wi-Fi e lo\nscrive nella EEPROM.\nSPI: SCK=D8, MOSI=D10, MISO=D1,\nCS1=D3 (U2), CS2=D4 (U3).\nD2 legge la batteria, D5 \"preme\" il tasto\nKEY tramite Q1.\nR10-R13: a trainer spento lo XIAO non\nalimenta U4."
 		(exclude_from_sim no)
-		(at 15.24 137.16 0)
+		(at 15.24 144.5 0)
 		(effects
 			(font
 				(size 1.5 1.5)
@@ -17480,7 +17458,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 25.4 15.37 0)
+			(at 25.4 16.2 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17712,7 +17690,7 @@
 		(fields_autoplaced yes)
 		(effects
 			(font
-				(size 1.27 1.27)
+				(size 1 1)
 			)
 			(justify right bottom)
 		)
@@ -17790,7 +17768,7 @@
 		(fields_autoplaced yes)
 		(effects
 			(font
-				(size 1.27 1.27)
+				(size 1 1)
 			)
 			(justify right bottom)
 		)
@@ -18116,7 +18094,7 @@
 		(dnp no)
 		(uuid "73edd604-3c3b-4e6e-82f0-3cd8ef414713")
 		(property "Reference" "J6"
-			(at 327.66 228.6 0)
+			(at 329.26 228.6 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18124,7 +18102,7 @@
 			)
 		)
 		(property "Value" "LED"
-			(at 327.66 231.14 0)
+			(at 329.26 231.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)

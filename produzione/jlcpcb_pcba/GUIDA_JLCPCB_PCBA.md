@@ -4,7 +4,7 @@ Per spendere meno di assemblaggio JLCPCB monta solo i pezzi lunghi da saldare: *
 
 - **Saldare i pezzi piccoli**: resistenze R1-R11 e R14-R18, condensatori C1-C10 e C12-C15, diodi D1-D6 (la fascetta come in serigrafia), LED L1 e L2, quarzo Y1 e pettine J2. Sono 84 punti, si infilano da sopra e si saldano da sotto anche con gli zoccoli già montati.
 - **Inserire gli integrati negli zoccoli** (Z80, EEPROM, SRAM, MAX7219 e i cinque 74HCT/HCU). JLC monta solo gli zoccoli vuoti.
-- **Infilare i 6 display** nelle strip, con il punto decimale in basso a destra. LCSC, il magazzino di JLC, non ha il Kingbright: usa i SC39-11EWA dell'ordine Mouser.
+- **Infilare i 6 display** nelle strip, con il punto decimale in basso a destra. LCSC, il magazzino di JLC, non ha il Kingbright: usa i SC39-11EWA dell'ordine DigiKey.
 - **Saldare il pettine J3** (2 x 20 maschio, 40 saldature), che sta **sul lato sotto** della scheda e si infila nella schedina con la batteria. Farlo montare a JLC obbliga al montaggio su due lati, circa 60 $ in più. Si salda dal lato sopra: comincia dalla fila vicina ai display, tenendo il saldatore dalla parte opposta per non toccare la plastica delle strip.
 
 La presa USB-C J1, il suo fusibile F1 e le resistenze R12 e R13 non si montano: la scheda prende i 5 V dalla schedina con la batteria.
@@ -57,17 +57,15 @@ Tariffe pubblicate da JLCPCB. Il preventivo esatto lo vedi al punto 9 prima di p
 
 Con Standard l'avvio sale a 25,56 $ e lo stencil a 8,21 $. Spedizione e IVA sono a parte: conviene mettere nello stesso carrello la schedina.
 
-## Cosa non serve comprare da Mouser
+## Cosa compri tu
 
-Zoccoli e strip dei display li mette JLC, quindi non sono più in `ordini/mouser_ordine.txt`. **Paga Mouser solo dopo aver visto che il sito di JLC
-li ha tutti**: dello zoccolo di U8 (C5289490) LCSC ne aveva solo 20 il 13/12/2026. Se manca, lascia U8 non montato e aggiungi
-al carrello Mouser il 110-43-324-41-001000.
-
-Restano su Mouser i 6 display SC39-11EWA, il MAX7219, le EEPROM, la SRAM e i cinque 74HCT/HCU. La CPU resta da eBay.
+Display, integrati, diodi, C15 e J3 sono nell'ordine DigiKey ([lista acquisti](../../LISTA_ACQUISTI.md)). Zoccoli e strip dei display li mette JLC:
+il 25/12/2026 li aveva tutti. Se in un ordine futuro manca lo zoccolo di U8 (C5289490), che ha poche scorte, lascia U8 non montato e salda tu uno
+zoccolo DIP-24 stretto, per esempio il Mill-Max 110-43-324-41-001000.
 
 ## Note sui componenti scelti
 
 - Gli zoccoli LCSC sono a lamella (economici), non a tulipano come i Mill-Max. Vanno bene; per la EEPROM, che estrarrai spesso, puoi sempre aggiungere sopra uno zoccolo a tulipano o a leva (ZIF).
-- Se un giorno vuoi usare la scheda principale da sola, togli il ponticello JP2 della schedina (o non usarla proprio) e salda a mano J1 (GCT USB4085-GF-A), F1 (Bourns MF-RHT050, 500 mA) e R12/R13 (5,1 kΩ): sono nella lista acquisti come facoltativi.
+- Se un giorno vuoi usare la scheda principale da sola, togli il ponticello JP2 della schedina (o non usarla proprio) e salda a mano J1 (GCT USB4085-GF-A), F1 (Bourns MF-RHT050, 500 mA) e R12/R13 (5,1 kΩ).
 - I pulsanti sono 6 x 6 mm alti **6 mm** (XUNPU TS-1002-06026, C455093), come li vuole il case. Se sono esauriti cerca "6x6x6" e prendine altri a 4 piedini passanti (THT, non SMD). Quelli alti 5 mm (C110153) vanno bene solo se prima di stampare i tasti scrivi `altezza_pulsante = 5` in `case/case.scad`: altrimenti sporgono appena 0,2 mm.
 - Le scorte LCSC cambiano ogni giorno: i codici sono stati controllati il 13/12/2026, ma il sito al punto 6 mostra la situazione vera.
