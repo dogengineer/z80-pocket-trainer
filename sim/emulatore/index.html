@@ -785,7 +785,7 @@ body.conpieno{overflow:hidden}
   <details class="card tendina" id="tAsm">
     <summary><h2>Il tuo programma in Assembly step by step</h2></summary>
     <p class="hint" id="asmVuoto" style="margin:0">Scegli un esempio e premi «Lo scrivo io»: mentre scrivi i byte sulla tastiera, qui comparirà il programma in Assembly, una riga alla volta, con la spiegazione di ogni riga.</p>
-    <p class="asmpar" id="asmParole" hidden>Due parole da sapere. Una <b>cella</b> è un posto della memoria: contiene un numero di due cifre e si trova con il suo indirizzo, per esempio 9000. Un <b>registro</b> è un posto dentro lo Z80, che tiene anche lui un numero ma ha una lettera per nome: A, B, C, D, E, H, L. Lo Z80 porta i numeri dalle celle ai registri, fa il conto e rimette il risultato in una cella. Sotto le righe trovi <b>il conto</b> che fanno e, quando compare un'idea nuova, un po' di <b>teoria</b> della programmazione. I numeri nelle celle e nei registri sono in esadecimale, dove dopo il 9 vengono A, B, C, D, E, F: per esempio 25 vuol dire 2 × 16 + 5, cioè 37.</p>
+    <p class="asmpar" id="asmParole" hidden>Una <b>cella</b> è un cassetto della memoria, con un numero: 9000. Un <b>registro</b> è un cassetto dentro lo Z80, con una lettera: A. I numeri sono in <b>esadecimale</b>: dopo il 9 vengono A, B, C, D, E, F, e 25 vuol dire 2 × 16 + 5, cioè 37.</p>
     <p class="asmst" id="asmStato" aria-live="polite" hidden></p>
     <ol class="asmlst" id="asmLst" tabindex="0" aria-label="Programma in Assembly riga per riga" hidden></ol>
   </details>
@@ -2772,162 +2772,162 @@ const maiusc = t => t && t[0].toUpperCase() + t.slice(1), punto = t => /[.?!]$/.
 // --- che cosa fa ogni riga degli esempi, raccontato per intero: esempio -> indirizzo della riga -> testo. n1 e n2 sono i numeri scelti.
 // Parole fisse: «cella» = un posto della memoria, «registro» = un posto dentro lo Z80; ogni parola nuova è spiegata dove compare la prima volta
 const conDec = n => n < 10 ? `${n}` : `${hx(n)} (${n} in decimale)`;
-const FINE_ES = "Il programma finisce qui. Questa istruzione restituisce il comando al monitor, il programma fisso della scheda che si occupa di tastiera e display. Sul display vedrai il punto in cui il tuo programma si è fermato.";
+const FINE_ES = "Il programma finisce qui e ridà il comando al monitor, il programma fisso della scheda. Sul display vedrai dove si è fermato.";
 const RACCONTO = {
   "1_somma": (n1, n2) => ({
-    8000: `Lo Z80 non può fare conti direttamente nella memoria: prima deve portare i numeri dentro di sé, nei registri. A è il registro principale, quello dove si fanno i calcoli. Questa istruzione va alla cella 9000, legge il primo numero e lo copia in A. LD è l'abbreviazione di «load», cioè carica. Le parentesi vogliono dire «quello che c'è dentro la cella 9000», non il numero 9000. Con i tuoi numeri, in A arriva ${conDec(n1)}.`,
-    8003: `Il secondo numero dovrà passare anche lui da A, e cancellerebbe il primo. Allora il primo viene copiato in B, un altro registro dello Z80, dove resta al sicuro. In LD si scrive prima dove va il numero e poi da dove arriva: qui va in B e arriva da A. È una copia, quindi per ora ce l'hanno tutti e due.`,
-    8004: `Come la prima riga, ma con la cella 9001: legge il secondo numero e lo mette in A, al posto di quello di prima. Adesso A contiene ${conDec(n2)} e B contiene ancora ${conDec(n1)}.`,
-    8007: `Ecco la somma: lo Z80 aggiunge ad A il numero che c'è in B e lascia il risultato in A. Un registro arriva al massimo a FF, cioè 255. Se la somma è più grande, in A restano solo le ultime due cifre e lo Z80 segna «riporto di 1» nel flag C. Un flag è una spia interna che vale 0 oppure 1. Qui ${conDec(n1)} più ${conDec(n2)} fa ${n1 + n2} in decimale: in A resta ${hx((n1 + n2) & 255)} e il riporto è ${n1 + n2 > 255 ? 1 : 0}.`,
-    8008: `Il risultato è ancora dentro lo Z80, e il prossimo calcolo in A lo cancellerebbe. Questa istruzione lo copia nella cella 9002, dove potrai andare a leggerlo. È un LD come quelli di prima ma nel verso opposto: la cella è scritta per prima, quindi il numero va da A alla memoria.`,
-    "800B": `Resta da salvare il riporto. Il flag C non si può copiare direttamente in memoria, quindi bisogna farlo passare da A. Per cominciare si mette 0 in A. LD non tocca i flag, perciò il riporto della somma è ancora lì.`,
-    "800D": `ADC è una somma che aggiunge anche il riporto. Qui fa 0 + 0 + riporto: in A arriva 1 se la somma aveva superato 255, altrimenti resta 0. Con i tuoi numeri viene ${n1 + n2 > 255 ? 1 : 0}. Così il riporto è diventato un numero normale.`,
-    "800F": `Copia nella cella 9003 il riporto che adesso è in A. Alla fine trovi quindi il risultato in due celle: 9002 ha le ultime due cifre, 9003 dice se c'è un 1 di riporto davanti.`,
+    8000: `Lo Z80 non fa i conti in memoria: prima porta i numeri dentro di sé. Qui copia nel registro A il primo numero, quello della cella 9000. LD vuol dire «carica», le parentesi «quello che c'è nella cella».`,
+    8003: `Tra poco in A arriverà il secondo numero, quindi il primo viene copiato in B, al sicuro. In LD si scrive prima dove va il numero, poi da dove arriva.`,
+    8004: `Copia in A il secondo numero, quello della cella 9001. Adesso i due numeri sono pronti: uno in A, l'altro in B.`,
+    8007: `Ecco la somma: aggiunge B ad A, e il risultato resta in A. Se supera 255 non ci sta: avanza un 1 di riporto, e lo Z80 lo segna accendendo una spia chiamata C.`,
+    8008: `Copia il risultato da A alla cella 9002, dove potrai leggerlo. È sempre LD, ma nel verso opposto.`,
+    "800B": `Ora va salvato il riporto. La spia C non si può copiare direttamente in una cella: si passa da A, che per cominciare diventa 0.`,
+    "800D": `ADC è una somma che aggiunge anche il riporto. Partendo da 0, in A resta proprio lui: 1 se c'era, 0 se non c'era.`,
+    "800F": `Copia il riporto nella cella 9003. Il risultato completo è quindi in due celle: 9003 e 9002.`,
     8012: FINE_ES}),
   "2_sottrazione": (n1, n2) => ({
-    8000: `Lo Z80 fa i conti nei registri, dei piccoli posti dentro il chip che tengono un numero ciascuno. A è il registro principale. Questa istruzione legge la cella 9001 e copia in A il numero che ci trova: è quello da togliere, ${conDec(n2)}. Le parentesi vogliono dire «quello che c'è dentro la cella». Si parte dal secondo numero perché alla fine in A deve restare il primo.`,
-    8003: `Copia il numero da togliere da A a B, un altro registro. Così A si libera per il primo numero. In LD si scrive prima dove va il numero, poi da dove arriva.`,
-    8004: `Legge il primo numero dalla cella 9000 e lo mette in A. Ora è tutto pronto: A contiene ${conDec(n1)} e B contiene ${conDec(n2)}.`,
-    8007: `Fa la sottrazione: toglie da A il numero che c'è in B e lascia il risultato in A. Nel nome si scrive solo B, perché SUB lavora sempre su A. Se B è più grande di A, il risultato va sotto zero: lo Z80 prende in prestito 256 e lo segna nel flag C, una spia interna che vale 0 oppure 1. Con i tuoi numeri in A resta ${conDec((n1 - n2) & 255)} e ${n1 < n2 ? "c'è stato il prestito, quindi C vale 1" : "non è servito nessun prestito, quindi C vale 0"}.`,
-    8008: `Copia il risultato da A alla cella 9002, così resta in memoria e potrai leggerlo sul display. La cella è scritta per prima perché è lì che va il numero.`,
-    "800B": `Adesso bisogna salvare il prestito. Il flag C non si può copiare direttamente in memoria, quindi si passa da A: per cominciare ci si mette 0. LD non tocca i flag, perciò C è ancora quello della sottrazione.`,
-    "800D": `ADC è una somma che aggiunge anche il flag C. Qui fa 0 + 0 + C, quindi in A arriva 1 se c'è stato il prestito e 0 se non c'è stato.`,
-    "800F": `Copia questo 0 oppure 1 nella cella 9003. Serve a te per leggere bene il risultato: 01 vuol dire che il numero in 9002 è negativo.`,
+    8000: `Lo Z80 non fa i conti in memoria: prima porta i numeri dentro di sé. Qui copia nel registro A il numero da togliere, quello della cella 9001. Le parentesi vogliono dire «quello che c'è nella cella».`,
+    8003: `Copia il numero da togliere in B, così A si libera per l'altro. In LD si scrive prima dove va il numero, poi da dove arriva.`,
+    8004: `Copia in A il primo numero, quello della cella 9000. Ora è tutto pronto per la sottrazione.`,
+    8007: `Toglie B da A, e il risultato resta in A. Se il numero da togliere è più grande si va sotto zero, e lo Z80 lo segna accendendo una spia chiamata C.`,
+    8008: `Copia il risultato da A alla cella 9002, dove potrai leggerlo.`,
+    "800B": `Ora va salvata la spia C, che dice se sei andato sotto zero. Non si può copiare direttamente in una cella: si passa da A, che per cominciare diventa 0.`,
+    "800D": `ADC è una somma che aggiunge anche la spia C. Partendo da 0, in A resta 1 se è accesa e 0 se è spenta.`,
+    "800F": `Copia quel numero nella cella 9003. Se è 01, il risultato è sotto zero.`,
     8012: FINE_ES}),
   "3_moltiplicazione": (n1, n2) => ({
-    8000: `Lo Z80 non sa moltiplicare: il programma ci arriva sommando il primo numero tante volte quante dice il secondo. Si comincia leggendo il primo numero, ${conDec(n1)}, dalla cella 9000. Va nel registro A, il posto principale dentro lo Z80 per i numeri su cui sta lavorando. Le parentesi vogliono dire «quello che c'è dentro la cella».`,
-    8003: `Copia il numero da A a E. Il registro E forma una coppia con D: insieme si chiamano DE e tengono un numero più grande, di quattro cifre. E è la metà di destra.`,
-    8004: `Mette 0 in D, la metà di sinistra della coppia. Adesso DE contiene lo stesso numero di prima, ma scritto con quattro cifre: ${hx(n1, 4)}. Serve così perché il risultato può superare 255 e la somma va fatta con numeri a quattro cifre.`,
+    8000: `Lo Z80 non sa moltiplicare: somma il primo numero tante volte quante dice il secondo. Qui copia nel registro A il primo, quello della cella 9000. Le parentesi vogliono dire «quello che c'è nella cella».`,
+    8003: `Copia il numero da A a E. E lavora in coppia con D: insieme, DE può tenere un numero di quattro cifre.`,
+    8004: `Mette 0 in D. Adesso DE contiene lo stesso numero, scritto con quattro cifre: serve perché il risultato può diventare grande.`,
     8006: `Legge il secondo numero, ${conDec(n2)}, dalla cella 9001 e lo mette in A. È quante volte bisogna sommare.`,
-    8009: `Copia quel numero in B, che farà da contatore: a ogni somma scenderà di 1. Si sceglie B perché più avanti c'è un'istruzione, DJNZ, fatta apposta per contare con B.`,
+    8009: `Copia il numero in B, che farà il conto alla rovescia: a ogni somma scenderà di 1.`,
     "800A": `HL è un'altra coppia di registri, H e L, e conterrà il risultato. Si parte da zero, come quando azzeri la calcolatrice prima di sommare.`,
-    "800D": `Controlla se A, cioè il numero delle volte, è zero. OR A non cambia il numero: serve solo a farlo «guardare» allo Z80, che accende il flag Z se trova zero. Un flag è una spia interna, e Z sta appunto per zero.`,
-    "800E": `Usa il controllo appena fatto. JR è un salto e Z vuol dire «solo se il flag Z è acceso»: se il numero delle volte è zero, si va subito a «fine», perché il risultato è già 0. Altrimenti si continua con la riga sotto.`,
+    "800D": `Guarda se A, cioè quante volte sommare, è zero. OR A non cambia il numero: serve solo a controllarlo. Se è zero, lo Z80 accende una piccola spia chiamata Z.`,
+    "800E": `Se la spia Z è accesa, salta a «fine»: sommare zero volte fa zero, e il risultato è già pronto. Se è spenta, va avanti con la riga sotto.`,
     8010: `Aggiunge DE, cioè il primo numero, al totale che c'è in HL. È il cuore del programma: verrà ripetuta ${n2 === 1 ? "una volta" : n2 + " volte"}.`,
-    8011: `Toglie 1 da B e guarda che cosa resta. Se B non è ancora zero, torna a «ciclo» e fa un'altra somma. Quando B arriva a zero le somme sono finite e si passa alla riga dopo.`,
-    8013: `Salva il risultato in memoria. HL contiene due byte, quindi servono due celle: L, le ultime due cifre, va in 9002 e H, le prime due, va in 9003. Con i tuoi numeri HL vale ${hx(n1 * n2, 4)}, cioè ${n1 * n2} in decimale.`,
+    8011: `Toglie 1 da B. Se non è ancora zero torna a «ciclo» per un'altra somma, altrimenti va avanti.`,
+    8013: `Copia il risultato in memoria. Ha quattro cifre, quindi occupa due celle: le ultime due in 9002, le prime due in 9003.`,
     8016: FINE_ES}),
   "4_divisione": (n1, n2) => ({
-    8000: `Lo Z80 non sa dividere: il programma conta quante volte si può togliere il secondo numero dal primo. Si comincia leggendo il numero per cui dividere, ${conDec(n2)}, dalla cella 9001. Va nel registro A, il posto principale dentro lo Z80 per i numeri su cui sta lavorando. Le parentesi vogliono dire «quello che c'è dentro la cella».`,
-    8003: `Controlla se quel numero è zero. OR A non cambia A: serve solo a farlo «guardare» allo Z80, che accende il flag Z se trova zero. Un flag è una spia interna, e Z sta per zero.`,
-    8004: `Dividere per zero non ha senso, e il programma toglierebbe 0 all'infinito. Quindi, se il flag Z è acceso, si salta a «errore», in fondo al programma. Altrimenti si continua con la riga sotto.`,
+    8000: `Lo Z80 non sa dividere: conta quante volte può togliere il secondo numero dal primo. Qui copia nel registro A il secondo, quello della cella 9001. Le parentesi vogliono dire «quello che c'è nella cella».`,
+    8003: `Guarda se quel numero è zero. OR A non cambia A: serve solo a controllarlo. Se è zero, lo Z80 accende una piccola spia chiamata Z.`,
+    8004: `Dividere per zero non si può. Quindi, se la spia Z è accesa, salta a «errore», in fondo al programma. Se è spenta, va avanti con la riga sotto.`,
     8006: `Mette da parte in B, un altro registro, il numero per cui dividere. Resterà lì per tutto il calcolo.`,
     8007: `Legge il numero da dividere, ${conDec(n1)}, dalla cella 9000 e lo mette in A. Da qui verranno tolti i pezzi, uno alla volta.`,
-    "800A": `Il registro C conterà quante volte si riesce a togliere. Si parte da zero. Attenzione al nome: il registro C e il flag C sono due cose diverse.`,
-    "800C": `Prima di togliere, controlla se ci sta ancora. CP confronta A con B come se facesse la sottrazione, ma senza cambiare A. Se A è più piccolo di B si accende il flag C, un'altra spia interna.`,
-    "800D": `JR C vuol dire «salta solo se il flag C è acceso». Se in A è rimasto meno di quello che bisogna togliere, il calcolo è finito e si va a «fine». Altrimenti si continua.`,
+    "800A": `Nel registro C si conta quante volte si riesce a togliere. Si parte da zero.`,
+    "800C": `Guarda se ci sta ancora: confronta A con B senza cambiarli. Se A è più piccolo accende la spia C, che non c'entra con il registro C.`,
+    "800D": `Se la spia C è accesa, quello che resta è troppo poco per togliere ancora: il conto è finito e si salta a «fine». Se è spenta, si va avanti.`,
     "800F": `Ci sta ancora: toglie B da A una volta. In A resta quello che c'è ancora da dividere.`,
-    8010: `Ha tolto una volta in più, quindi aggiunge 1 al conto nel registro C. INC è l'abbreviazione di «incrementa».`,
+    8010: `Hai tolto una volta in più, quindi il conto nel registro C sale di 1.`,
     8011: `Torna a «ciclo» per riprovare. Qui il salto non ha condizioni: si fa sempre. È il confronto lassù a decidere quando smettere.`,
-    8013: `Quello che è rimasto in A non basta più per togliere un'altra volta: è il resto della divisione. Lo copia nella cella 9003.${n2 ? ` Con i tuoi numeri è ${conDec(n1 % n2)}.` : ""}`,
+    8013: `Quello che resta in A è troppo poco per togliere ancora: è il resto. Lo copia nella cella 9003.`,
     8016: `Il risultato della divisione è nel registro C, ma in una cella si scrive passando da A. Quindi copia C in A.`,
-    8017: `Scrive il risultato nella cella 9002.${n2 ? ` Con i tuoi numeri è ${conDec(Math.floor(n1 / n2))}.` : ""}`,
+    8017: `Copia il risultato nella cella 9002.`,
     "801A": FINE_ES,
     "801B": `Si arriva qui solo se hai chiesto di dividere per zero. Mette in A il valore EE, scelto perché sul display sembra la E di «errore».`,
     "801D": `Scrive EE nella cella 9002, al posto del risultato.`,
     8020: `Scrive EE anche nella cella 9003, al posto del resto: così capisci subito che nessuno dei due valori è buono.`,
-    8023: `Anche la strada dell'errore finisce tornando al monitor. Serve una seconda fine perché quella di prima, più in alto, è stata saltata.`}),
+    8023: `Finisce anche la strada dell'errore, e il comando torna al monitor.`}),
   "5_contatore": () => ({
-    8000: `Il programma tiene due conti insieme, uno in esadecimale e uno in decimale. Il primo sta in HL: H e L sono due registri, cioè due posti dentro lo Z80 dove tenere numeri, e usati in coppia arrivano a quattro cifre. Qui si azzera.`,
+    8000: `Il programma conta in due modi, esadecimale e decimale. Il primo conto sta in HL: due registri in coppia, per avere quattro cifre. Si parte da zero.`,
     8003: `Il secondo conto, quello decimale, sta nel registro C. Si azzera anche lui.`,
-    8005: `Copia il conto decimale da C ad A. Serve perché la prossima riga mostrerà sul display proprio quello che trova in HL e in A.`,
-    8006: `CALL vuol dire «vai a fare quel lavoro e poi torna qui». MOSTRA è un pezzo di programma già pronto nel monitor: scrive HL sulle prime quattro cifre del display e A sulle ultime due. Così non devi comandare tu i segmenti.`,
-    8009: `Adesso bisogna aspettare un po', altrimenti i numeri correrebbero troppo veloci per leggerli. B conterà quante piccole pause fare: 20 in decimale, che in esadecimale si scrive 14.`,
+    8005: `Copia il conto decimale in A, perché la prossima riga mostra sul display HL e A.`,
+    8006: `CALL vuol dire «fai quel lavoro e poi torna qui». MOSTRA, già pronto nel monitor, scrive sul display HL e A.`,
+    8009: `Senza un'attesa i numeri correrebbero troppo. B conta le piccole pause da fare: 20, cioè 14 in esadecimale.`,
     "800B": `Prepara la durata di una pausa. PAUSA guarda in A quanti centesimi di secondo deve aspettare: qui uno solo.`,
-    "800D": `Chiama PAUSA, un altro pezzo pronto del monitor. Lo Z80 resta occupato per un centesimo di secondo, poi il programma riprende dalla riga sotto.`,
-    8010: `Chiama LEGGI, che controlla la tastiera senza fermarsi. Se stai premendo un tasto mette in A il suo codice, altrimenti ci mette FF. Guardando la tastiera a ogni piccola pausa, il programma si accorge subito quando premi.`,
-    8013: `Confronta A con FF, cioè con «nessun tasto». CP non cambia A: accende il flag Z, una spia interna dello Z80, se i due numeri sono uguali.`,
-    8015: `NZ vuol dire «se il flag Z è spento», cioè se A non era FF. In quel caso hai premuto un tasto e si salta a «esci». Altrimenti si continua ad aspettare.`,
+    "800D": `Chiama PAUSA, un altro lavoro già pronto nel monitor: aspetta un centesimo di secondo e poi torna qui.`,
+    8010: `Chiama LEGGI, che guarda la tastiera senza fermarsi. In A arriva il numero del tasto premuto, oppure FF se non ce n'è nessuno.`,
+    8013: `Confronta A con FF, che vuol dire «nessun tasto». Se sono uguali, lo Z80 accende una piccola spia chiamata Z.`,
+    8015: `NZ vuol dire «se la spia Z è spenta», cioè se hai premuto un tasto. In quel caso salta a «esci». Altrimenti continua ad aspettare.`,
     8017: `Toglie 1 da B e, se non è ancora zero, torna ad «attesa» per un'altra pausa. Venti giri da un centesimo di secondo fanno circa due decimi di secondo.`,
     8019: `L'attesa è finita: il conto esadecimale in HL aumenta di 1. Dopo 0009 viene 000A.`,
     "801A": `Ora tocca al conto decimale. Per fare la somma e la correzione che seguono il numero deve stare in A, quindi lo copia da C.`,
     "801B": `Aggiunge 1. Lo Z80 però somma sempre in esadecimale: dopo 09 verrebbe 0A, che in decimale non esiste.`,
-    "801D": `DAA rimette a posto il numero, così che si legga in decimale: 0A diventa 10. Va usata subito dopo la somma, perché guarda i flag che la somma ha lasciato.`,
+    "801D": `DAA corregge il numero come lo scriveremmo noi: 0A diventa 10. Va messo subito dopo la somma, perché guarda le spie che la somma ha acceso.`,
     "801E": `Rimette il conto decimale corretto in C, dove sta di solito.`,
     "801F": `Torna a «ciclo»: mostra i nuovi numeri, aspetta e conta ancora. Da questo giro si esce solo premendo un tasto.`,
-    8021: `Si arriva qui quando premi un tasto. TASTO aspetta che tu lo lasci. Senza questa riga il monitor troverebbe il tasto ancora giù e lo prenderebbe per un tuo comando.`,
+    8021: `Hai premuto un tasto: TASTO aspetta che lo lasci. Altrimenti il monitor lo prenderebbe per un tuo comando.`,
     8024: FINE_ES}),
   "6_tasti": () => ({
-    8000: `HL conterà quanti tasti hai premuto. H e L sono due registri, cioè due posti dentro lo Z80 dove tenere numeri, e usati in coppia arrivano a quattro cifre. Si parte da zero.`,
-    8003: `Mette zero in A, il registro principale. XOR confronta due numeri e lascia solo le differenze: A confrontato con se stesso non ne ha, quindi viene 0. È come «ld a,0», ma occupa un byte invece di due.`,
-    8004: `CALL vuol dire «vai a fare quel lavoro e poi torna qui». MOSTRA è un pezzo di programma già pronto nel monitor: scrive HL sulle prime quattro cifre del display e A sulle ultime due. Per ora sono tutti zeri.`,
-    8007: `Chiama TASTO, un altro pezzo pronto del monitor. Il programma resta fermo qui finché premi un tasto e lo lasci, poi trova in A il codice di quel tasto. Per le cifre il codice è la cifra stessa.`,
-    "800A": `Controlla se era il tasto ADDR, che ha il codice 16 in decimale, cioè 10 in esadecimale. CP confronta senza cambiare A, e accende il flag Z, una spia interna dello Z80, se i due numeri sono uguali.`,
-    "800C": `Se il flag Z è acceso, il tasto era proprio ADDR e si salta a «esci»: è il modo per chiudere il programma. Con tutti gli altri tasti si continua.`,
+    8000: `HL conterà quanti tasti premi: sono due registri in coppia, per avere quattro cifre. Si parte da zero.`,
+    8003: `Mette zero in A. È un trucco molto usato: fa la stessa cosa di «ld a,0», ma occupa un byte invece di due.`,
+    8004: `CALL vuol dire «fai quel lavoro e poi torna qui». MOSTRA, già pronto nel monitor, scrive sul display HL e A. Per ora sono tutti zeri.`,
+    8007: `Chiama TASTO, che aspetta finché premi un tasto e lo lasci. In A arriva il suo numero: per le cifre è la cifra stessa.`,
+    "800A": `Guarda se era ADDR, il tasto numero 16 (10 in esadecimale). Se i due numeri sono uguali, lo Z80 accende una piccola spia chiamata Z.`,
+    "800C": `Se la spia Z è accesa era ADDR, e si salta a «esci». Con gli altri tasti si va avanti.`,
     "800E": `Hai premuto un tasto in più, quindi aumenta di 1 il conto in HL.`,
     "800F": `Aggiorna il display: a sinistra quanti tasti hai premuto finora, a destra il codice dell'ultimo, che è ancora in A.`,
     8012: `Torna a «ciclo» e aspetta il prossimo tasto. Il salto non ha condizioni: si esce solo con ADDR.`,
     8014: FINE_ES}),
   "7_scritta": () => ({
-    8000: `Il programma prepara prima una «striscia» in memoria con i disegni di tutte le lettere, poi la fa scorrere sul display. DE è una coppia di registri, cioè di posti dentro lo Z80 dove tenere numeri. Qui ci va l'indirizzo della striscia, 8400: DE farà da segnalibro e dirà sempre dove scrivere il prossimo disegno.`,
-    8003: `CALL vuol dire «vai a fare quel lavoro e poi torna qui». «spazi» è un pezzo di questo stesso programma, più in basso, che scrive 6 posti vuoti nella striscia. Il display ha 6 cifre, quindi la frase comincerà a entrare da destra su uno schermo vuoto.`,
-    8006: `Mette in HL, un'altra coppia di registri, l'indirizzo della prima lettera della tua frase. HL è il secondo segnalibro: dice quale lettera leggere.`,
-    8009: `Legge una lettera. Le parentesi vogliono dire «la cella indicata da HL»: lo Z80 va a quell'indirizzo e copia in A quello che trova. Le lettere sono scritte in codice ASCII, un numero per ogni carattere: la A è 41.`,
-    "800A": `In fondo alla frase c'è un byte 00 che fa da «punto finale». OR A non cambia A: serve solo a controllare se è zero. In quel caso si accende il flag Z, una spia interna dello Z80.`,
-    "800B": `Se il flag Z è acceso, la frase è finita e si salta a «finito». Altrimenti in A c'è una lettera vera e si continua a tradurla.`,
-    "800D": `Il display mostra maiuscole e minuscole con lo stesso disegno, quindi le minuscole vanno trasformate. In ASCII vanno da 61 (a) a 7A (z). CP confronta A con 61 senza cambiarlo, e accende il flag C se A è più piccolo.`,
-    "800F": `Se il codice è più piccolo di 61 non può essere una minuscola: si salta la trasformazione e si va a «maiusc».`,
-    8011: `Controlla l'altro limite. 7B è il codice subito dopo la z, quindi una minuscola deve essere più piccola di 7B.`,
-    8013: `NC vuol dire «se il flag C è spento», cioè se A non è più piccolo di 7B. Anche in questo caso non è una minuscola, e si va a «maiusc».`,
-    8015: `Qui si arriva solo con una minuscola. In ASCII ogni maiuscola vale 20 in meno della sua minuscola: togliendo 20, la «a» (61) diventa «A» (41).`,
-    8017: `Ora la lettera va cercata nella tabella dei disegni. Il primo disegno è quello dello spazio, che ha codice 20. Togliendo 20 si ottiene la posizione nella tabella: lo spazio è alla 0, la A alla 21.`,
-    8019: `La tabella ha 40 posti in esadecimale, cioè 64. Questo confronto controlla che la posizione non vada oltre.`,
-    "801B": `Se la posizione è più piccola di 40 va bene, e si salta a «cerca». Altrimenti il carattere non è nella tabella e si passa dalla riga sotto.`,
-    "801D": `Mette 0 in A: un carattere che non c'è nella tabella viene mostrato come uno spazio. XOR di un numero con se stesso fa sempre 0.`,
-    "801E": `Tra poco HL serve per un altro lavoro, ma contiene il segnalibro della frase. PUSH lo mette da parte nello stack, una zona di memoria usata come una pila di piatti: l'ultimo che appoggi è il primo che riprendi.`,
+    8000: `Il programma prepara in memoria una «striscia» con i disegni delle lettere, poi la fa scorrere. DE, due registri in coppia, fa da segnalibro: dice dove scrivere il prossimo disegno.`,
+    8003: `CALL vuol dire «fai quel lavoro e poi torna qui». «spazi», più in basso, scrive 6 posti vuoti: così la frase entra da destra su un display spento.`,
+    8006: `Mette in HL il punto dove comincia la tua frase. È il secondo segnalibro: dice quale lettera leggere.`,
+    8009: `Copia in A la lettera indicata da HL. Ogni lettera è un numero, preso da un elenco uguale per tutti che si chiama ASCII: la A è 41.`,
+    "800A": `In fondo alla frase uno 00 fa da punto finale. Qui si guarda se è arrivato: se A è zero, si accende una piccola spia chiamata Z.`,
+    "800B": `Se la spia Z è accesa la frase è finita, e si salta a «finito». Altrimenti in A c'è una lettera vera, e si va avanti.`,
+    "800D": `Le minuscole vanno cambiate in maiuscole, perché sul display il disegno è lo stesso. La prima, la «a», è il numero 61: se A è più piccolo, si accende la spia C.`,
+    "800F": `Se la spia C è accesa non è una minuscola, e si salta a «maiusc».`,
+    8011: `Controlla l'altro limite: 7B viene subito dopo la «z». Se A è più piccolo, si accende la spia C.`,
+    8013: `NC vuol dire «se la spia C è spenta»: il numero viene dopo la «z», quindi non è una minuscola. Si salta a «maiusc».`,
+    8015: `È una minuscola. Ogni maiuscola vale 20 in meno, quindi basta togliere 20: la «a» (61) diventa «A» (41).`,
+    8017: `I disegni sono in fila, e il primo è quello dello spazio, il numero 20. Togliendo 20 si ottiene il posto in fila.`,
+    8019: `Nella tabella ci sono 40 posti in esadecimale, cioè 64. Qui si controlla di non andare oltre l'ultimo.`,
+    "801B": `Se il posto è più piccolo di 40 va bene, e si salta a «cerca». Altrimenti quel carattere nella tabella non c'è.`,
+    "801D": `Il carattere non c'è, quindi si mette 0 in A: al suo posto si vedrà uno spazio.`,
+    "801E": `Tra poco HL serve per un'altra cosa, ma contiene il segnalibro della frase. PUSH lo mette da parte in cima a una pila, come un piatto. Lo si riprenderà tra poco.`,
     "801F": `Mette in HL l'indirizzo dove comincia la tabella dei disegni.`,
-    8022: `La posizione va aggiunta a quell'indirizzo, che ha quattro cifre. Per farlo serve una coppia di registri: qui la posizione va in C, la metà di destra di BC.`,
-    8023: `Azzera B, la metà di sinistra. Adesso BC contiene la posizione scritta con quattro cifre.`,
-    8025: `Somma l'inizio della tabella e la posizione. HL adesso indica la cella con il disegno di questa lettera.`,
-    8026: `Legge il disegno e lo mette in A. È un byte in cui ogni bit accende o spegne un segmento della cifra.`,
-    8027: `Riprende dallo stack il segnalibro messo da parte prima. HL torna a indicare la lettera della frase.`,
+    8022: `Il posto va sommato a HL, e per farlo serve una coppia di registri. Si usa BC: qui il numero va in C.`,
+    8023: `Mette 0 in B: così BC contiene il numero del posto, scritto con quattro cifre.`,
+    8025: `Somma l'inizio della tabella e il numero del posto. Adesso HL indica proprio la cella con il disegno di questa lettera.`,
+    8026: `Legge il disegno e lo mette in A. È un solo numero, che dice quali trattini della cifra accendere e quali no.`,
+    8027: `Riprende dalla pila il segnalibro messo da parte prima. HL torna a indicare la lettera della frase.`,
     8028: `Scrive il disegno nella striscia, nella cella indicata da DE.`,
     8029: `Sposta avanti di 1 il segnalibro della striscia, pronto per il prossimo disegno.`,
     "802A": `Sposta avanti di 1 anche il segnalibro della frase: indica la lettera dopo.`,
     "802B": `Torna a «traduci» per la lettera successiva. Il giro continua finché trova il byte 00.`,
-    "802D": `La frase è tutta tradotta e DE indica il punto dove finisce nella striscia. Servirà dopo, quindi lo mette da parte nello stack prima di aggiungere altri spazi.`,
+    "802D": `La frase è tradotta, e DE indica dove finisce. Servirà dopo, quindi lo si appoggia sulla pila.`,
     "802E": `Aggiunge 6 posti vuoti anche dopo la frase, così la scritta esce tutta a sinistra prima di ricominciare.`,
     8031: `Riprende in DE il punto dove finisce la frase. La preparazione è finita: ora si può far scorrere.`,
-    8032: `Immagina una finestra larga 6 cifre che si muove sopra la striscia. HL dice dove comincia la finestra, e si parte dall'inizio.`,
+    8032: `Immagina una finestra larga 6 cifre che si muove sulla striscia. HL dice dove comincia: si parte dall'inizio.`,
     8035: `Chiama SEGM, un pezzo già pronto del monitor: prende i 6 disegni a partire dalla cella indicata da HL e li accende sul display.`,
     8038: `Ogni posizione deve restare ferma il tempo di leggerla. B conterà 25 piccole pause (19 in esadecimale).`,
     "803A": `Prepara la durata di una pausa. PAUSA guarda in A quanti centesimi di secondo deve aspettare: qui uno solo.`,
     "803C": `Chiama PAUSA, che tiene occupato lo Z80 per un centesimo di secondo e poi torna qui.`,
-    "803F": `Chiama LEGGI, che controlla la tastiera senza fermarsi. Se stai premendo un tasto mette in A il suo codice, altrimenti ci mette FF.`,
-    8042: `Confronta A con FF, cioè con «nessun tasto». Se sono uguali si accende il flag Z.`,
-    8044: `NZ vuol dire «se il flag Z è spento»: hai premuto un tasto, quindi si salta a «esci» e la scritta si ferma.`,
+    "803F": `Chiama LEGGI, che guarda la tastiera senza fermarsi. In A arriva il numero del tasto premuto, oppure FF se non ce n'è nessuno.`,
+    8042: `Confronta A con FF, che vuol dire «nessun tasto». Se sono uguali, si accende la spia Z.`,
+    8044: `NZ vuol dire «se la spia Z è spenta», cioè se hai premuto un tasto. In quel caso salta a «esci» e la scritta si ferma.`,
     8046: `Toglie 1 da B e, se non è ancora zero, torna ad «attesa». Venticinque giri da un centesimo di secondo fanno un quarto di secondo.`,
     8048: `Sposta la finestra di un posto: sul display la scritta si muove di una cifra verso sinistra.`,
-    8049: `Adesso controlla se la finestra è arrivata alla fine della frase, cioè se HL è uguale a DE. Lo Z80 confronta comodamente un byte alla volta e solo con A, quindi comincia copiando in A la metà di destra, L.`,
-    "804A": `Confronta L, che ora è in A, con E, la metà di destra di DE. Se sono uguali si accende il flag Z.`,
+    8049: `Guarda se la scritta è finita, cioè se HL è uguale a DE. Si confrontano due cifre alla volta: comincia copiando in A le ultime due di HL.`,
+    "804A": `Le confronta con le ultime due cifre di DE, che sono in E. Se sono uguali, si accende la spia Z.`,
     "804B": `Se sono diverse non è ancora la fine: torna a «passo» e mostra la nuova posizione.`,
-    "804D": `La metà di destra è uguale, ma non basta. Copia in A anche la metà di sinistra, H, per controllarla.`,
-    "804E": `Confronta H, che ora è in A, con D, la metà di sinistra di DE.`,
-    "804F": `Se sono diverse non è la fine e si torna a «passo». Se sono uguali, HL e DE coincidono: la frase è uscita tutta.`,
+    "804D": `Le ultime due cifre sono uguali, ma non basta. Copia in A anche le prime due, per controllare quelle.`,
+    "804E": `Le confronta con le prime due cifre di DE, che sono in D.`,
+    "804F": `Se sono diverse, torna a «passo». Se sono uguali, la frase è uscita tutta.`,
     8051: `Torna a «mostra» e fa ripartire la scritta da capo.`,
-    8053: `Si arriva qui quando premi un tasto. TASTO aspetta che tu lo lasci. Senza questa riga il monitor lo prenderebbe per un tuo comando.`,
+    8053: `Hai premuto un tasto: TASTO aspetta che lo lasci. Altrimenti il monitor lo prenderebbe per un tuo comando.`,
     8056: FINE_ES,
     8057: `Qui comincia «spazi», il pezzo di programma chiamato due volte più in alto. B conta quanti posti vuoti restano da scrivere: 6.`,
-    8059: `Mette 0 in A. Uno 0 come disegno vuol dire nessun segmento acceso, cioè una cifra spenta.`,
+    8059: `Mette 0 in A. Come disegno, 0 vuol dire nessun trattino acceso: una cifra spenta.`,
     "805A": `Scrive questo posto vuoto nella striscia, nella cella indicata da DE.`,
     "805B": `Sposta avanti di 1 il segnalibro della striscia.`,
     "805C": `Toglie 1 da B e, se non è ancora zero, torna a «spazio» per scriverne un altro.`,
     "805E": `Lavoro finito. RET torna alla riga subito dopo la CALL che aveva chiamato «spazi».`})
 };
-const PRONTI = {MOSTRA: "scrive sul display quello che trova in HL (4 cifre) e in A (2 cifre)", PAUSA: "aspetta tanti centesimi di secondo quanti ne trova in A", TASTO: "aspetta che premi un tasto e lo lasci, poi ne mette il codice in A",
-  LEGGI: "guarda se in quel momento c'è un tasto premuto e mette in A il suo codice, oppure FF se non ce n'è nessuno", SEGM: "accende sul display 6 disegni presi dalla memoria, a partire dalla cella indicata da HL"};
+const PRONTI = {MOSTRA: "scrive sul display quello che trova in HL (4 cifre) e in A (2 cifre)", PAUSA: "aspetta tanti centesimi di secondo quanti ne trova in A", TASTO: "aspetta che premi un tasto e lo lasci, poi ne mette il numero in A",
+  LEGGI: "guarda se c'è un tasto premuto e ne mette il numero in A, oppure FF", SEGM: "accende sul display 6 disegni presi dalla memoria, a partire dalla cella indicata da HL"};
 // il testo di una riga; se manca (byte cambiati o esempi nuovi) resta la spiegazione generale dell'istruzione
 function racconta(e, r) {
   const d = e.dati, t = RACCONTO[e.id] && RACCONTO[e.id](d.length ? d[0][1] : 0, d.length > 1 ? d[1][1] : 0)[r[0]];
   if (t) return t;
-  if (/^def/.test(r[3])) return `Questi byte non sono istruzioni, ma dati che il programma andrà a leggere. ${/^i disegni di/.test(r[4]) ? "Ogni byte dice quali segmenti accendere per un carattere. In fila ci sono" + r[4].slice(1).replace("disegni di:", "disegni di questi caratteri:") : /^le lettere/.test(r[4]) ? "Sono " + r[4].replace("che segna la fine della frase", "che fa da punto finale") : maiusc(r[4])}.`;
+  if (/^def/.test(r[3])) return /^i disegni di/.test(r[4]) ? `Non sono ordini, ma i disegni di questi caratteri, uno per byte: ${r[4].replace(/^i disegni di: /, "")}` : `Non sono ordini, ma ${r[4].replace("in codice ASCII", "della tua frase, in codice ASCII").replace("che segna la fine della frase", "che fa da punto finale")}.`;
   return punto(maiusc(parlaSemplice(r[3]) || r[4])) + (parlaSemplice(r[3]) && r[4] ? " " + punto(maiusc(r[4])) : "");
 }
 // --- il conto che fa ogni riga, con i numeri scelti: una formula per ogni elemento
 const bin8 = v => v.toString(2).padStart(8, "0").replace(/(....)/, "$1 ");
 // i giri di un ciclo: i primi tre, poi l'ultimo
 const giri = (n, f) => Array.from({length: n}, (_, i) => i + 1).filter(k => k <= 3 || k === n).flatMap(k => k === n && n > 4 ? ["…", f(k)] : [f(k)]);
-const SALVA_C = ["A = 0", "il flag C non cambia"];
+const SALVA_C = ["A = 0", "la spia C non cambia"];
 const CONTO = {
   "1_somma": (n1, n2) => { const s = n1 + n2, r = s >> 8; return {
     8000: [`A = ${hx(n1)}`, spiegaHexDec(n1)],
@@ -2954,13 +2954,13 @@ const CONTO = {
     8006: [`A = ${hx(n2)}`, spiegaHexDec(n2), `${n1} × ${n2} = ${n1} sommato ${n2} volte`],
     8009: [`B = A = ${conDec(n2)}`],
     "800A": ["HL = 0"],
-    "800D": [`A = ${conDec(n2)}: ${n2 ? "non è zero, flag Z = 0" : "è zero, flag Z = 1"}`],
+    "800D": [`A = ${conDec(n2)}: ${n2 ? "non è zero, spia Z spenta" : "è zero, spia Z accesa"}`],
     8010: n2 ? ["in decimale:", ...giri(n2, k => `giro ${k}: HL = ${n1 * (k - 1)} + ${n1} = ${n1 * k}`)] : [`${n1} × 0 = 0: questa riga viene saltata`],
     8011: n2 ? ["in decimale:", ...giri(n2, k => `giro ${k}: B = ${n2 - k + 1} − 1 = ${n2 - k}${k === n2 ? ", basta così" : ""}`)] : ["questa riga viene saltata"],
     8013: [`${n1} × ${n2} = ${p}, cioè ${hx(p, 4)}`, `cella 9002 = ${hx(p & 255)}, cella 9003 = ${hx(p >> 8)}`, `${p >> 8} × 256 + ${p & 255} = ${p}`]}; },
   "4_divisione": (n1, n2) => { const q = n2 ? Math.floor(n1 / n2) : 0, r = n2 ? n1 % n2 : 0, no = ["con il divisore 0 questa riga viene saltata"], se = x => n2 ? x : no; return {
     8000: [`A = ${hx(n2)}`, spiegaHexDec(n2)],
-    8003: [`A = ${conDec(n2)}: ${n2 ? "non è zero, flag Z = 0" : "è zero, flag Z = 1"}`],
+    8003: [`A = ${conDec(n2)}: ${n2 ? "non è zero, spia Z spenta" : "è zero, spia Z accesa"}`],
     8006: se([`B = A = ${conDec(n2)}`]),
     8007: se([`A = ${hx(n1)}`, spiegaHexDec(n1), `${n1} : ${n2} = quante volte sta ${n2} in ${n1}?`]),
     "800A": se(["registro C = 0"]),
@@ -2977,7 +2977,7 @@ const CONTO = {
     8000: ["HL = 0"], 8003: ["registro C = 0"], 8005: ["A = C"],
     8009: ["14 = 1 × 16 + 4 = 20 giri"],
     "800B": ["1 × 0,01 s = 0,01 s"],
-    8013: ["A − FF = 0 solo se A = FF", "allora flag Z = 1"],
+    8013: ["A − FF = 0 solo se A = FF", "allora spia Z accesa"],
     8017: ["B = 20, 19, 18 … 1, 0", "20 giri × 0,01 s = 0,2 s", "1 s : 0,2 s = circa 5 numeri al secondo"],
     8019: ["HL = HL + 1", "0009 + 1 = 000A (9 + 1 = 10)", "000F + 1 = 0010 (15 + 1 = 16)"],
     "801A": ["A = C"],
@@ -2992,9 +2992,9 @@ const CONTO = {
   "7_scritta": () => ({
     8000: ["DE = 8400"],
     8009: ["esempio con la c minuscola: A = 63"],
-    "800A": ["63 non è 0: flag Z = 0, si continua"],
-    "800D": ["63 − 61 = 2, non va sotto zero: flag C = 0"],
-    8011: ["63 è più piccolo di 7B: flag C = 1", "61 ≤ 63 < 7B: è una minuscola"],
+    "800A": ["63 non è 0: spia Z spenta, si continua"],
+    "800D": ["63 − 61 = 2, non va sotto zero: spia C spenta"],
+    8011: ["63 è più piccolo di 7B: spia C accesa", "61 ≤ 63 < 7B: è una minuscola"],
     8015: ["63 − 20 = 43, il codice della C maiuscola"],
     8017: ["posizione = codice − 20", "43 − 20 = 23, cioè 2 × 16 + 3 = 35"],
     8019: ["40 = 4 × 16 = 64 posti", "in decimale: 35 è più piccolo di 64, ci sta"],
@@ -3008,13 +3008,13 @@ const CONTO = {
     8032: ["HL = 8400"],
     8038: ["19 = 1 × 16 + 9 = 25 giri"],
     "803A": ["1 × 0,01 s = 0,01 s"],
-    8042: ["A − FF = 0 solo se A = FF", "allora flag Z = 1"],
+    8042: ["A − FF = 0 solo se A = FF", "allora spia Z accesa"],
     8046: ["25 giri × 0,01 s = 0,25 s", "1 s : 0,25 s = 4 passi al secondo"],
     8048: ["HL = HL + 1", "8400 + 1 = 8401"],
     "804A": ["L − E = 0 solo se sono uguali"],
     "804E": ["H − D = 0 solo se sono uguali", "HL = DE quando L = E e anche H = D"],
     8057: ["B = 6, quante sono le cifre del display"],
-    8059: ["A = 00 = " + bin8(0) + ": tutti i segmenti spenti"],
+    8059: ["A = 00 = " + bin8(0) + ": tutti i trattini spenti"],
     "805B": ["DE = DE + 1", "8400 + 1 = 8401"],
     "805C": ["B = 6, 5, 4, 3, 2, 1, 0", "6 giri: DE va avanti di 6"]})
 };
@@ -3029,48 +3029,48 @@ function conti(e, r) {
 }
 // --- la teoria della programmazione Assembly, un'idea alla volta: [titolo, testo, lezione del tab Firmware che la approfondisce]
 const TEORIA = {
-  riga: ["Com'è fatta un'istruzione", "Un programma in Assembly è una fila di istruzioni, e lo Z80 le esegue una dopo l'altra dall'alto in basso. Ogni istruzione ha un nome breve, che dice che cosa fare, e poi gli operandi, cioè su che cosa farlo. Quando gli operandi sono due, il primo è la destinazione e il secondo è l'origine. Ogni riga Assembly diventa sempre gli stessi byte: tu stai facendo a mano il lavoro del programma che traduce, l'assemblatore.", 4],
-  variabili: ["I registri sono le tue variabili", "In altri linguaggi inventi una variabile quando ti serve. In Assembly hai pochi registri e devi decidere tu chi tiene che cosa, e per quanto tempo. Prima di riusare un registro chiediti sempre se il numero che contiene servirà ancora: scriverci sopra lo cancella, senza nessun avviso.", 2],
-  diretto: ["L'indirizzamento diretto", "Ci sono più modi per dire a un'istruzione dove sta il numero. Qui l'indirizzo della cella è scritto dentro l'istruzione stessa, e si chiama indirizzamento diretto. È il più semplice, e va bene quando sai già in quale cella guardare. L'indirizzo occupa due byte, per questo l'istruzione è lunga tre.", 3],
-  immediato: ["L'operando immediato", "Qui il numero non va cercato in memoria: è scritto dentro l'istruzione, subito dopo il codice. Si chiama operando immediato e si usa per i valori fissi, decisi quando scrivi il programma. La differenza si vede dalle parentesi: senza parentesi è il numero, con le parentesi è quello che c'è nella cella con quel numero.", 4],
-  tremosse: ["Carica, calcola, salva", "Quasi tutti i programmi hanno questo ritmo: si caricano i dati dalla memoria nei registri, si fa il calcolo, si salva il risultato in memoria. Un'istruzione dello Z80 fa una cosa piccola sola. Un conto che in altri linguaggi sta in una riga, come c = a + b, qui diventa quattro o cinque istruzioni.", 5],
-  accumulatore: ["L'accumulatore", "Il registro A si chiama accumulatore perché i calcoli a 8 bit passano da lui: uno dei due numeri deve essere in A, e il risultato torna in A. Dentro lo Z80 c'è un solo circuito che fa i conti, l'ALU, ed è collegato così. Programmare in Assembly vuol dire anche organizzare i dati perché arrivino in A al momento giusto.", 5],
-  flag: ["I flag: il programma si accorge di qualcosa", "Dopo un calcolo lo Z80 accende o spegne alcuni bit, i flag, che stanno tutti nel registro F. Z dice se il risultato è zero, C se c'è stato un riporto o un prestito. Il risultato ti dice «quanto», i flag ti dicono «che cosa è successo». Sono la base di ogni decisione, perché i salti guardano proprio i flag.", 6],
-  ordine: ["L'ordine delle istruzioni conta", "Un flag resta com'è finché un'altra istruzione non lo cambia. LD non tocca i flag, mentre i calcoli sì. Perciò tra il calcolo e il momento in cui usi il flag puoi mettere un LD, ma non un altro conto. Azzerare A con XOR A, per esempio, qui sarebbe un errore: metterebbe a zero anche il riporto.", 6],
-  catena: ["Numeri più grandi di un byte", "Un byte arriva solo a 255. Per andare oltre si usano più byte, come le colonne nella somma a mano: si sommano prima quelli bassi con ADD, poi quelli alti con ADC, che aggiunge il riporto della colonna prima. Ripetendo ADC si sommano numeri lunghi quanto vuoi.", 5],
-  fine: ["Un programma non finisce da solo", "Lo Z80 non sa dove finisce il tuo programma. Se non glielo dici continua a leggere le celle dopo, dove ci sono byte a caso, e li esegue come se fossero istruzioni. Per questo ogni programma deve chiudere passando il comando a qualcun altro: qui al monitor, con RST 38.", 7],
-  negativi: ["I numeri negativi", "Nei byte non esiste il segno meno: FE può voler dire 254 oppure −2, e lo decide il programma quando lo legge. Per ottenere il negativo di un numero si fa 256 meno quel numero. Si chiama complemento a due, ed è comodo perché somme e sottrazioni funzionano senza istruzioni speciali.", 5],
-  coppie: ["Lavorare con 16 bit", "BC, DE e HL sono coppie di registri da 8 bit usate insieme, per numeri fino a 65535. Il nome aiuta: in DE la D è la metà alta e la E quella bassa. HL è la più versatile, perché è l'unica delle tre a cui si può sommare un'altra coppia con ADD.", 2],
-  prepara: ["Preparare i valori di partenza", "All'accensione, o dopo un altro programma, nei registri e nella RAM ci sono numeri qualsiasi. Nessuno li azzera per te. Prima di sommare, contare o ripetere devi quindi scrivere tu il valore di partenza. Dimenticarsene è uno degli errori più comuni, e a volte il programma sembra funzionare lo stesso per caso.", 2],
-  se: ["Come si scrive un «se»", "In Assembly non c'è il comando «se… allora». Si costruisce in due mosse: un'istruzione che controlla e accende i flag, poi un salto con una condizione. Se la condizione è vera il programma salta altrove, altrimenti prosegue con la riga sotto. Tutte le decisioni, anche nei programmi più grandi, sono fatte così.", 6],
-  ciclo: ["Com'è fatto un ciclo", "Un ciclo ripete le stesse righe. Ha quattro parti: la preparazione, il lavoro da ripetere, qualcosa che cambia a ogni giro e una condizione per smettere. In Assembly si scrive con un'etichetta all'inizio e un salto che ci torna. Se la condizione per smettere non arriva mai, il ciclo gira per sempre.", 6],
-  djnz: ["Contare i giri con DJNZ", "Quando sai già quante volte ripetere, conviene contare all'indietro fino a zero. DJNZ è fatta per questo: in una sola istruzione toglie 1 da B, controlla se è zero e salta. Attenzione a due cose: dentro il ciclo B non va usato per altro, e se parti con B = 0 i giri non sono zero ma 256.", 6],
-  salto: ["Salti relativi e assoluti", "JR non contiene l'indirizzo di arrivo, ma di quante celle spostarsi: 127 in avanti al massimo, 128 indietro. JP invece contiene l'indirizzo intero e arriva ovunque, ma occupa un byte in più. Quando scrivi con un assemblatore metti solo il nome del punto, e la distanza la calcola lui.", 6],
-  etichette: ["Le etichette", "Un'etichetta dà un nome a un indirizzo. Nella memoria non ne resta traccia: lo Z80 vede solo numeri. Serve a chi scrive, perché se aggiungi una riga tutti gli indirizzi dopo cambiano, mentre i nomi restano giusti. Un buon nome dice anche a che cosa serve quel punto.", 4],
-  algoritmo: ["Costruire quello che manca", "Lo Z80 sa solo sommare, sottrarre, confrontare e spostare. Tutto il resto si costruisce con questi pezzi: moltiplicare è sommare tante volte, dividere è togliere tante volte. La ricetta che scegli si chiama algoritmo. Questa è la più facile da capire, ma non la più veloce: più giri ci sono, più tempo ci mette.", 5],
-  parola: ["Due byte in memoria", "Con una coppia di registri un solo LD scrive due celle. Lo Z80 mette prima la metà bassa e poi quella alta: è l'ordine little endian, lo stesso che usi quando scrivi un indirizzo dentro un'istruzione. Se poi rileggi le celle una alla volta, ricordati che la prima è quella bassa.", 3],
-  controlli: ["Controllare prima di partire", "Un programma va scritto pensando anche ai casi strani. Se un valore può rompere il calcolo, conviene controllarlo subito e prendere un'altra strada. Il controllo si mette prima del ciclo: dopo sarebbe tardi, perché con il divisore 0 il ciclo non finirebbe mai.", 6],
-  mentre: ["Ripetere finché serve", "Qui non si sa in anticipo quanti giri serviranno, quindi il controllo sta all'inizio del ciclo: prima si guarda se c'è ancora lavoro, poi lo si fa. È quello che in altri linguaggi si chiama «while», cioè «mentre». Se non c'è niente da fare, il lavoro non viene eseguito nemmeno una volta.", 6],
-  confronto: ["Confrontare è sottrarre", "CP fa la sottrazione A meno l'altro numero, butta via il risultato e tiene solo i flag. Se i numeri sono uguali la differenza è zero e si accende Z. Se A è più piccolo serve un prestito e si accende C. Con questi due flag riconosci tutti i casi: uguale, diverso, più piccolo, più grande o uguale.", 6],
-  rami: ["Più strade, più uscite", "Un programma può dividersi in rami, e di ogni ramo devi sapere dove va a finire. Qui la strada normale e quella dell'errore hanno ognuna la sua chiusura. Se mancasse la prima, lo Z80 continuerebbe dritto dentro le righe dell'errore, perché per lui sono solo le istruzioni che vengono dopo.", 6],
-  chiamata: ["I sottoprogrammi", "Un lavoro che serve in più punti si scrive una volta sola e si chiama con CALL. Prima di saltare, lo Z80 annota nello stack l'indirizzo della riga dopo. Quando il sottoprogramma finisce, RET riprende quell'indirizzo e torna lì. È il modo per dividere un programma grande in pezzi piccoli, da provare uno alla volta.", 7],
-  parametri: ["Passare i dati a un sottoprogramma", "Prima della CALL si mettono i dati in certi registri, e dopo si trova il risultato in altri. Quali siano è un accordo tra chi scrive il sottoprogramma e chi lo usa, e va letto prima di chiamarlo. Bisogna anche sapere quali registri cambia: quelli che ti servono ancora vanno messi al sicuro.", 7],
-  annidati: ["Un ciclo dentro un altro", "Il ciclo grande ripete tutto il lavoro, quello piccolo riempie l'attesa. Per ogni giro di quello grande, quello piccolo li fa tutti. Il conto dei giri del ciclo piccolo va quindi rimesso al valore di partenza ogni volta che si ricomincia, ed è per questo che la preparazione sta dentro il ciclo grande.", 6],
-  interroga: ["Interrogare di continuo", "Il programma chiede alla tastiera «c'è qualcosa?» a ogni giro. Questo modo di fare si chiama polling: è semplice e basta quando il ciclo gira veloce. L'alternativa sono le interruzioni, dove è il dispositivo ad avvisare lo Z80. Questa scheda usa il polling.", 8],
-  sentinella: ["Un valore che vuol dire «niente»", "I tasti hanno codici da 0 a 19, quindi FF non può essere un tasto vero. Per questo è stato scelto per dire «nessuno». Un valore così si chiama sentinella: permette di dare due informazioni, se c'è un tasto e quale, con un registro solo.", 6],
-  bcd: ["Numeri decimali in BCD", "Nel BCD ogni mezzo byte contiene una cifra da 0 a 9, così 42 si scrive proprio 42. Si spreca un po' di spazio, ma il numero si può mostrare senza convertirlo. Lo usavano calcolatrici e orologi. ADD non lo conosce, quindi dopo ogni somma va corretto con DAA.", 5],
-  xor: ["Un trucco classico", "XOR A è il modo abituale per azzerare A, e lo troverai in quasi tutti i programmi Z80. Occupa un byte invece di due ed è più veloce. C'è però una differenza: XOR cambia i flag, LD no. Se ti serve ancora un flag di prima, usa «ld a,0».", 5],
-  infinito: ["Il ciclo principale", "Molti programmi che parlano con una persona girano per sempre: aspettano qualcosa, reagiscono, e tornano ad aspettare. Si chiama ciclo principale. Anche il monitor della tua scheda è fatto così. L'uscita non sta in fondo ma nel mezzo, dove si controlla il tasto che chiude tutto.", 6],
-  puntatore: ["I puntatori", "Un registro può contenere non il dato, ma l'indirizzo della cella dove si trova. Si chiama puntatore, e le parentesi dicono «vai a guardare lì». Il vantaggio è grande: cambiando il puntatore, la stessa istruzione lavora ogni volta su una cella diversa. Così poche righe bastano per una frase di qualsiasi lunghezza.", 5],
-  stringa: ["Un testo in memoria", "Per lo Z80 una frase è una fila di numeri, uno per carattere, in celle vicine. Per sapere dove finisce si mette in fondo un byte 00, che non è nessuna lettera. Così il programma non ha bisogno di conoscere prima la lunghezza. Molti linguaggi, come il C, fanno proprio così.", 6],
-  intervallo: ["Controllare un intervallo", "Per sapere se un numero sta tra due limiti servono due confronti, uno per estremo. Con CP il secondo limite è quello subito dopo l'ultimo valore buono, perché «più piccolo di 7B» comprende 7A. Sbagliare di uno proprio qui è un errore famoso: conviene sempre provare a mano i valori sul bordo.", 6],
-  tabella: ["Le tabelle", "Invece di scrivere una lunga serie di «se è A fai questo, se è B fai quello», si mettono le risposte in fila in memoria. Poi si calcola dove guardare: inizio della tabella più posizione. È veloce, e il tempo è lo stesso per tutte le lettere. Per cambiare un disegno basta cambiare un byte, senza toccare il programma.", 5],
-  stack: ["Lo stack", "Lo stack è una zona della RAM che funziona come una pila: si riprende sempre per primo l'ultimo messo. PUSH e POP servono quando i registri non bastano. Ogni PUSH deve avere il suo POP: siccome anche CALL usa lo stack, uno di troppo farebbe tornare RET all'indirizzo sbagliato.", 7],
-  avanza: ["Scorrere una fila di dati", "Con un puntatore e INC si attraversa una fila di celle: leggi, usa, passa alla prossima. Su una coppia di registri INC lavora a 16 bit, quindi dopo 80FF viene 8100 senza problemi. Però INC su una coppia non cambia i flag: per sapere se sei alla fine serve un controllo a parte.", 5],
-  largo: ["Confrontare due numeri a 16 bit", "CP lavora solo su A e su un byte. Per confrontare due coppie si guardano le metà una alla volta: basta che una sia diversa e i numeri sono diversi, quindi si può saltare via subito. Solo se sono uguali tutte e due si arriva in fondo. È lo stesso ragionamento di «questo E quello».", 6],
-  ret: ["Tornare al posto giusto", "RET non dice dove andare: prende l'indirizzo in cima allo stack. Per questo lo stesso sottoprogramma può essere chiamato da punti diversi e torna ogni volta dal suo. Un sottoprogramma senza RET proseguirebbe nelle celle dopo: qui ci sono i disegni delle lettere, e lo Z80 li prenderebbe per istruzioni.", 7],
-  dati: ["Istruzioni e dati", "In memoria istruzioni e dati sono byte uguali, e niente li distingue. Conta solo chi li legge: se ci arriva il PC vengono eseguiti, se ci arriva un LD sono dati. Per questo i dati si mettono dove il programma non passa mai, di solito dopo l'ultima istruzione.", 9],
-  direttiva: ["Le direttive", "ORG ed EQU non sono istruzioni dello Z80, ma indicazioni per l'assemblatore, il programma che traduce l'Assembly in byte. ORG dice da quale indirizzo partire, EQU dà un nome a un numero. Usare nomi al posto dei numeri rende il programma più leggibile, e se un indirizzo cambia lo correggi in un punto solo.", 9]
+  riga: ["Un programma è una lista di ordini", "Lo Z80 legge un ordine, lo esegue e passa a quello sotto, come in una ricetta. Non legge le parole ma solo numeri: i byte che scrivi sono lo stesso ordine nella sua lingua.", 4],
+  variabili: ["I registri sono pochi", "Un registro è come un foglietto con un numero solo: se ne scrivi uno nuovo, quello vecchio sparisce. Se ti serve ancora, copialo prima da un'altra parte.", 2],
+  diretto: ["Dire allo Z80 dove guardare", "La memoria è una fila di cassetti numerati. Qui il numero del cassetto è scritto dentro l'ordine: va bene quando sai già dove si trova il dato.", 3],
+  immediato: ["Un numero scritto nell'ordine", "Guarda le parentesi. Senza, vuol dire «usa questo numero». Con le parentesi, vuol dire «usa quello che c'è nella cella con questo numero».", 4],
+  tremosse: ["Prendi, calcola, rimetti a posto", "Quasi tutti i programmi fanno così: prendono i numeri dalla memoria, fanno il conto e rimettono a posto il risultato. Ogni ordine fa un passo solo.", 5],
+  accumulatore: ["Perché si passa sempre da A", "A è come il piano di lavoro in cucina: i conti si fanno lì, e lì resta il risultato. Gli altri registri sono le mensole, dove tenere i numeri pronti.", 5],
+  flag: ["Le spie dello Z80", "Dopo un conto lo Z80 accende o spegne delle piccole spie, i flag. Z vuol dire «è venuto zero», C vuol dire «non ci stava». Servono per decidere che cosa fare dopo.", 6],
+  ordine: ["L'ordine delle righe conta", "Una spia resta com'è finché un altro conto non la cambia. Qui la C serve ancora, quindi in mezzo va bene LD, che copia e basta. Un altro conto la rovinerebbe.", 6],
+  catena: ["Se il numero è troppo grande", "In una cella ci sta al massimo 255. Oltre, si fa come nelle somme in colonna: si riporta 1 nella cella accanto. ADC serve ad aggiungere quell'1.", 5],
+  fine: ["Bisogna dirgli quando fermarsi", "Lo Z80 non capisce da solo che il programma è finito: andrebbe avanti con i numeri a caso delle celle dopo. L'ultimo ordine ridà quindi il comando al monitor.", 7],
+  negativi: ["I numeri sotto zero", "In una cella non si può scrivere il meno. Si fa come con un contachilometri all'indietro: prima dello 0 viene 255. Quindi 255 sta per −1, 254 per −2.", 5],
+  coppie: ["Due registri uniti", "Un registro da solo arriva a 255, due insieme a 65535. Le coppie sono BC, DE e HL: la prima lettera tiene le prime due cifre, la seconda le ultime due.", 2],
+  prepara: ["Si parte sempre da zero", "Nei registri ci sono numeri rimasti da prima, e nessuno li pulisce. Se devi contare, lo zero lo metti tu, come quando azzeri il contachilometri prima di un viaggio.", 2],
+  se: ["Come si prende una decisione", "Servono due ordini. Il primo controlla e accende una spia. Il secondo la guarda: se è quella giusta salta in un altro punto, altrimenti va avanti.", 6],
+  ciclo: ["Ripetere le stesse righe", "Una cosa da fare dieci volte si scrive una volta sola, poi si torna indietro. Questo giro si chiama ciclo. Serve sempre un modo per uscirne.", 6],
+  djnz: ["Contare all'indietro", "È un conto alla rovescia: metti in B quante volte ripetere, e DJNZ toglie 1 a ogni giro finché arriva a zero. Nel frattempo B non si può usare per altro.", 6],
+  salto: ["Salti vicini e lontani", "JR dice di quante celle spostarsi, come «tre case più avanti»: occupa poco ma arriva solo vicino. JP contiene l'indirizzo intero e arriva ovunque.", 6],
+  etichette: ["Dare un nome a un punto", "Un nome come «fine» si ricorda meglio di un numero. Lo Z80 non lo vede: serve solo a chi scrive e a chi legge.", 4],
+  algoritmo: ["Risolvere a piccoli passi", "Lo Z80 sa fare poche cose: sommare, togliere, confrontare, copiare. Il resto lo costruisci mettendole in fila. Una ricetta così si chiama algoritmo.", 5],
+  parola: ["Un numero lungo occupa due celle", "Quattro cifre non stanno in una cella. Lo Z80 mette nella prima le ultime due, in quella dopo le prime due. Anche gli indirizzi li vuole così, al contrario.", 3],
+  controlli: ["Controllare prima di cominciare", "Prima di un viaggio guardi se c'è benzina. Qui il programma guarda se devi dividere per zero: senza questo controllo non finirebbe mai.", 6],
+  mentre: ["Continuare finché serve", "Quando non sai quante volte ripetere, a ogni giro prima controlli e poi lavori. È come guardare se c'è ancora un biscotto prima di prenderlo.", 6],
+  confronto: ["Come si confrontano due numeri", "Lo Z80 prova a toglierli uno dall'altro, senza cambiarli. Se viene zero sono uguali, e si accende Z. Se il primo è più piccolo, si accende C.", 6],
+  rami: ["Due strade, due finali", "La strada normale e quella dell'errore hanno ognuna il suo finale. Senza questo, lo Z80 andrebbe dritto nelle righe dell'errore anche quando è andato tutto bene.", 6],
+  chiamata: ["Farsi aiutare", "CALL fa eseguire un altro pezzo di programma e poi torna alla riga dopo. Così un lavoro che serve spesso si scrive una volta sola.", 7],
+  parametri: ["Dove lasciare i numeri", "Chi ti aiuta deve sapere dove trovare i numeri. Ci si mette d'accordo prima, per esempio «te lo lascio in A», e lo stesso vale per la risposta.", 7],
+  annidati: ["Un giro dentro un altro", "È come un orologio: per un giro della lancetta delle ore, quella dei minuti ne fa dodici. Qui il giro grande cambia il display, quello piccolo fa passare il tempo.", 6],
+  interroga: ["Guardare spesso", "Il programma guarda la tastiera a ogni giro, come chi controlla la cassetta della posta. Lo fa così spesso che a te sembra immediato.", 8],
+  sentinella: ["Un numero che vuol dire «niente»", "I tasti vanno da 0 a 19, quindi FF non è di nessuno. Lo si usa per dire «nessun tasto premuto».", 6],
+  bcd: ["Contare come noi", "Dopo il 9 lo Z80 scrive A, noi scriviamo 10. DAA corregge il numero dopo ogni somma, così sul display lo leggi come al solito.", 5],
+  xor: ["Un trucco per scrivere zero", "«xor a» mette zero in A con un byte solo, «ld a,0» ne usa due. Però cambia anche le spie: se te ne serve ancora una, usa «ld a,0».", 5],
+  infinito: ["Un programma che gira sempre", "Molti programmi non finiscono da soli: aspettano, rispondono e tornano ad aspettare, come un distributore di bibite. Anche il monitor fa così. Qui si esce con un tasto.", 6],
+  puntatore: ["Un registro che fa da segnalibro", "HL non contiene la lettera, ma il numero della cella dove si trova. Per leggere quella dopo basta spostarlo. Si chiama puntatore.", 5],
+  stringa: ["Una frase in memoria", "Ogni lettera è un numero, e la frase è una fila di celle vicine. In fondo c'è uno 00 che fa da punto finale, così può essere lunga quanto vuoi.", 6],
+  intervallo: ["In mezzo tra due numeri", "Servono due domande: viene dopo l'inizio? E prima della fine? Solo con due sì la lettera è minuscola.", 6],
+  tabella: ["Cercare in una tabella", "I disegni sono in fila, come i nomi in una rubrica. Si parte dall'inizio, si va avanti del numero giusto di posti e si legge.", 5],
+  stack: ["Mettere da parte un numero", "Quando i registri non bastano, PUSH appoggia un numero su una pila, come un piatto, e POP riprende l'ultimo messo. Per ogni PUSH ci vuole un POP.", 7],
+  avanza: ["Passare alla cella dopo", "Aggiungere 1 al segnalibro porta alla cella accanto. Così si lavora su una fila: guardi, fai, vai avanti. Quando la fila finisce, lo devi controllare tu.", 5],
+  largo: ["Confrontare numeri lunghi", "Lo Z80 confronta due cifre alla volta. Se la prima metà è diversa ha già finito. Se è uguale, controlla anche l'altra.", 6],
+  ret: ["Tornare al punto giusto", "Con CALL lo Z80 si era segnato a che punto era. RET lo riporta lì. Per questo lo stesso pezzo si può chiamare da punti diversi.", 7],
+  dati: ["Ordini e dati sono tutti numeri", "In memoria non si distinguono: se lo Z80 arriva su una cella, la esegue. Per questo i dati si mettono dove il programma non passa.", 9],
+  direttiva: ["Righe solo per chi scrive", "Non è un ordine per lo Z80: dà un nome a un numero, come quando salvi un contatto in rubrica.", 9]
 };
 // dove compare ogni idea: sulla prima riga dell'esempio in cui serve
 const TEORIA_RIGHE = {
@@ -3086,6 +3086,7 @@ const TEORIA_RIGHE = {
 const teoria = (e, a) => TEORIA[(TEORIA_RIGHE[e.id] || {})[hx(a, 4)]] || null;
 const teoriaHtml = t => t ? `<div class="teo"><b>La teoria: ${escL(t[0])}</b><p>${escL(t[1])}</p><button class="b" data-lez="${t[2]}">Approfondisci nella lezione ${t[2]}</button></div>` : "";
 // per le prove automatiche: le istruzioni di un esempio rimaste senza testo
+window.testiAssembly = () => asm.righe.map(r => `${r.a ? hx(r.a, 4) : r.cod} ${r.testo || r.com || ""}`);
 window.contiAssembly = () => asm.righe.flatMap(r => r.conto || []);
 window.righeSenzaRacconto = () => { const e = guida.es; if (asm.righe.some(r => r.conto && /undefined|NaN/.test(r.testo + r.conto))) return ["conti"]; const I = Object.entries(TEORIA_RIGHE[e.id] || {}); if (I.length < 8 || I.some(([a, t]) => !TEORIA[t] || !asm.righe.some(r => r.bs && hx(r.a, 4) === a))) return ["teoria"]; const T = RACCONTO[e.id] ? RACCONTO[e.id](1, 1) : {}; return [...e.righe.filter(r => r[0] && r[1] && !/^def/.test(r[3]) && !T[r[0]]).map(r => r[0]), ...Object.keys(T).filter(a => !e.righe.some(r => r[0] === a))]; };
 // appena si scrive il primo byte: che genere di istruzione è
@@ -3101,11 +3102,11 @@ function preparaAssembly(e, manuale) {
   if (!manuale) return;
   $("tAsm").open = true;
   const org = (a, com) => asm.righe.push({cod: `org ${hx(a, 4)}h`, com});
-  org(0x8000, "Dice da dove comincia il programma: dalla cella 8000, la prima della RAM, cioè della memoria in cui puoi scrivere. È un'indicazione per chi legge, quindi non c'è nessun byte da inserire.");
+  org(0x8000, "Il programma comincia dalla cella 8000. Questa riga serve solo a chi legge: non c'è niente da scrivere.");
   let passo = 0;
   for (const [ind, byte, et, cod, com] of e.righe) {
     if (ind && byte) asm.righe.push({a: parseInt(ind, 16), bs: byte.split(" ").map(x => parseInt(x, 16)), et, cod, com, testo: racconta(e, [ind, byte, et, cod, com]), conto: /^def/.test(cod) ? [] : conti(e, [ind, byte, et, cod, com]), teo: teoria(e, parseInt(ind, 16)), passo: passo++});
-    else if (/^equ\b/.test(cod)) asm.righe.push({cod: `${et} ${conH(cod)}`, teo: asm.righe.some(x => x.teo) ? null : TEORIA.direttiva, com: `${et} è un nome che sta al posto dell'indirizzo ${conH(cod).slice(4, -1).padStart(4, "0")}, più facile da ricordare. ${PRONTI[et] ? `A quell'indirizzo c'è un pezzo di programma già pronto nel monitor, che ${PRONTI[et]}.` : "Da quella cella in poi il programma prepara i disegni da far scorrere."} Questa riga non occupa memoria.`});
+    else if (/^equ\b/.test(cod)) asm.righe.push({cod: `${et} ${conH(cod)}`, teo: asm.righe.some(x => x.teo) ? null : TEORIA.direttiva, com: `${et} sta al posto del numero ${conH(cod).slice(4, -1).padStart(4, "0")}. ${PRONTI[et] ? `È un lavoro già pronto nel monitor: ${PRONTI[et]}.` : "Da quella cella in poi si preparano i disegni da far scorrere."}`});
     else asm.righe.push({cod: "; " + com.replace(/^-+\s*/, ""), com: ""});
   }
   // i dati: un passo della guida per ogni gruppo di celle vicine, come in passiScrittura
@@ -3134,7 +3135,7 @@ function rigaAssembly(r) {
   const x = {b, manca, sbaglio, cod: "", spiega: "", nel: "", conto: []};
   if (manca < 0 && sbaglio < 0) {
     x.cod = conH(r.cod); x.spiega = r.testo; x.conto = r.conto;
-    if (r.et) x.nel = dati ? `«${r.et}» è il nome che il programma usa per ritrovare questi dati.` : `«${r.et}» è il nome di questo punto del programma: serve per arrivarci da un'altra riga.`;
+    if (r.et) x.nel = dati ? `«${r.et}» è il nome che il programma usa per ritrovare questi dati.` : `«${r.et}» è il nome di questo punto.`;
     return x;
   }
   x.cod = dati ? "defb " + b.map(v => v === undefined ? "__" : hx(v) + "h").join(",") : componi(b);

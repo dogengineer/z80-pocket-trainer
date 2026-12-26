@@ -254,7 +254,7 @@ prova("«Lo scrivo io»: il programma in Assembly compare mentre lo scrivi", asy
   await batti(p, "a"); r = await righeAsm(p); ok(r[0].cod === "ld a,(____h)" && /prima le ultime due: scrivi 0 0/.test(r[0].testo), "3A: si capisce l'istruzione e che cosa manca");
   await batti(p, "n00"); r = await righeAsm(p); ok(r[0].cod === "ld a,(__00h)", "00: metà bassa dell'indirizzo");
   await batti(p, "n91"); r = await righeAsm(p); ok(/male/.test(r[0].cl) && /cella 8002 hai scritto 91/.test(r[0].testo), "91 invece di 90: lo dice e spiega come correggere");
-  await batti(p, "90"); r = await righeAsm(p); ok(r[0].cod === "ld a,(9000h)" && /legge il primo numero e lo copia in A/.test(r[0].testo) && !/male/.test(r[0].cl), "corretto: riga intera con la spiegazione");
+  await batti(p, "90"); r = await righeAsm(p); ok(r[0].cod === "ld a,(9000h)" && /copia nel registro A il primo numero/.test(r[0].testo) && !/male/.test(r[0].cl), "corretto: riga intera con la spiegazione");
   await p.waitForTimeout(1300); await batti(p, "n47"); r = await righeAsm(p); ok(r.length === 2 && r[1].cod === "ld b,a", "47: seconda riga");
   await p.waitForTimeout(1300); await batti(p, "n3an01n90"); await p.waitForTimeout(1300); await batti(p, "n80"); await p.waitForTimeout(1300);
   await batti(p, "n32n02n90"); await p.waitForTimeout(1300); await batti(p, "n3en00"); await p.waitForTimeout(1300); await batti(p, "ncen00"); await p.waitForTimeout(1300);
@@ -268,7 +268,7 @@ prova("«Lo scrivo io»: il programma in Assembly compare mentre lo scrivi", asy
 
 prova("«Lo scrivo io»: la teoria e la sua lezione", async () => {
   const p = await pagina(); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(300); await p.evaluate(() => document.activeElement.blur());
-  ok(/Com'è fatta un'istruzione/.test(await p.textContent("#asmLst .ora .teo")), "la teoria c'è già mentre si scrive la riga");
+  ok(/Un programma è una lista di ordini/.test(await p.textContent("#asmLst .ora .teo")), "la teoria c'è già mentre si scrive la riga");
   await batti(p, "z8000x3a"); await p.click("#asmLst .ora .teo button"); await p.waitForTimeout(200);
   ok(await p.evaluate(() => document.querySelectorAll("#fwLezioni .lez")[3].open && !!document.querySelectorAll("#fwLezioni .lez")[3].offsetParent), "«Approfondisci» apre la lezione 4");
   await p.click("nav.tabs button"); ok((await righeAsm(p))[0].by === "3A __ __", "tornando all'emulatore il programma è ancora lì");
