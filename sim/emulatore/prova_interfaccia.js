@@ -315,6 +315,14 @@ prova("debug: colonne alla stessa altezza e guida chiusa di serie", async () => 
   }
 });
 
+prova("firmware: tanti errori nel codice non allungano la pagina", async () => {
+  const p = await pagina({larga: 1440}); await p.click("#tabFw"); await p.click("#fwtModifica");
+  await p.evaluate(() => { const r = fwTxt.value.split("\n"); for (let i = 300; i < 340; i++) r[i] = "  xyz a"; fwTxt.value = r.join("\n"); fwTxt.dispatchEvent(new Event("input", {bubbles: true})); });
+  await p.waitForTimeout(800); await p.click("#fwAssembla"); await p.waitForTimeout(500);
+  const e = await p.evaluate(() => [fwEsito.clientHeight, fwEsito.scrollHeight, document.documentElement.scrollHeight]);
+  ok(e[0] <= 260 && e[1] > 1000 && e[2] < 1700, `gli errori scorrono nel loro riquadro: ${e[0]} px su ${e[1]}, pagina alta ${e[2]} px`);
+});
+
 prova("macchina a stati: colonne alla stessa altezza, che non cambia da uno stato all'altro", async () => {
   for (const larga of [900, 1190, 1440, 1920]) {
     const p = await pagina({larga}); await p.click("#tabStati"); await p.waitForTimeout(200);
