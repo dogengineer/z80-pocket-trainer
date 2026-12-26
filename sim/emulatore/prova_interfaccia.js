@@ -315,6 +315,33 @@ prova("debug: colonne alla stessa altezza e guida chiusa di serie", async () => 
   }
 });
 
+prova("macchina a stati: colonne alla stessa altezza, che non cambia da uno stato all'altro", async () => {
+  for (const larga of [900, 1190, 1440, 1920]) {
+    const p = await pagina({larga}); await p.click("#tabStati"); await p.waitForTimeout(200);
+    const f = await p.evaluate(() => [...document.querySelectorAll("#statiSvg .nodo")].map(n => { n.dispatchEvent(new MouseEvent("click", {bubbles: true}));
+      const a = document.querySelector("#statoDet .asm"), d = document.querySelector("#statoDet").getBoundingClientRect(), b = document.querySelector("#statoDet .b");
+      return [...[...document.querySelectorAll("#stati>.statidx")].map(c => Math.round(c.lastElementChild.getBoundingClientRect().bottom + scrollY)), a ? a.clientHeight : 999, b ? d.bottom - b.getBoundingClientRect().bottom : 9]; }));
+    ok(f.every(x => Math.abs(x[0] - x[1]) <= 1), `${larga} px: pari in tutti i ${f.length} stati (${f[0][0]}, ${f[0][1]})`);
+    ok(f.every(x => x[2] >= 150 && x[3] > 0), `${larga} px: il pezzo di codice si vede (almeno ${Math.min(...f.map(x => x[2]))} px) e il pulsante sta nel riquadro`);
+    if (larga >= 1190) ok(new Set(f.map(x => x[0])).size === 1, `${larga} px: altezza sempre uguale`);
+  }
+});
+
+prova("circuito: le due tendine sotto finiscono alla stessa altezza", async () => {
+  for (const larga of [1010, 1190, 1440, 1920]) {
+    const p = await pagina({larga}); await p.click("#tabCirc"); await p.waitForTimeout(600);
+    const pari = async quando => { await p.waitForTimeout(200); const f = await p.evaluate(() => ["#ciInfoBox", "#ciListaBox"].flatMap(x => { const r = document.querySelector(x).getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; }));
+      ok(Math.abs(f[0] - f[2]) <= 1 && Math.abs(f[1] - f[3]) <= 1, `${larga} px, ${quando}: alte ${f[1] - f[0]} e ${f[3] - f[2]} px`); };
+    await pari("all'inizio");
+    await p.fill("#ciCerca", "J2"); await p.waitForTimeout(200); await p.fill("#ciCerca", ""); await pari("componente scelto");
+    ok(await p.evaluate(() => { const l = document.querySelector("#ciLista"), b = l.querySelector("[aria-pressed=true]"), r = b.getBoundingClientRect(), k = l.getBoundingClientRect(); return b.dataset.r === "J2" && r.top >= k.top && r.bottom <= k.bottom; }), `${larga} px: il pezzo scelto si vede nell'elenco`);
+    await p.click("#ciSegnali"); await pari("con i segnali dal vivo"); await p.click("#ciSegnali");
+    await p.click("#ciListaBox>summary"); await p.waitForTimeout(100);
+    ok(await p.evaluate(() => document.querySelector("#ciListaBox").clientHeight < 90), `${larga} px: l'elenco chiuso resta una riga sola`);
+    await p.click("#ciSchede button >> nth=1"); await p.click("#ciListaBox>summary"); await pari("programmatore ESP32");
+  }
+});
+
 prova("finestra media, due colonne: la Porta di uscita non diventa un riquadro vuoto", async () => {
   const p = await pagina({larga: 1000});
   await p.click("#esMano"); await p.waitForTimeout(300);

@@ -258,6 +258,12 @@ body.conci{overflow:hidden}
   #ciVista{display:inline-flex}}
 /* affiancate: «La scheda» e' sempre alta quanto «Schema elettrico», anche con la spiegazione aperta */
 @media(min-width:1001px){#ciVista{display:none}#ciVScheda:not(.cipieno){align-self:stretch}#ciVScheda:not(.cipieno) .cipan{flex:1 1 auto;height:auto;min-height:clamp(340px,62vh,760px)}}
+/* e le due tendine sotto finiscono pari: l'elenco dei componenti scorre nel suo riquadro */
+@media(min-width:1001px){#ciAnal{order:1}
+@supports selector(::details-content){
+.cigrid:has(#ciInfoBox[open]):has(#ciListaBox[open])>.tendina{align-self:stretch;min-height:420px;box-sizing:border-box}
+#ciInfoBox[open]~#ciListaBox[open]{display:flex;flex-direction:column}#ciInfoBox[open]~#ciListaBox[open]::details-content{flex:1 0 auto;display:flex;flex-direction:column}
+#ciInfoBox[open]~#ciListaBox[open] #ciLista{flex:1 0 300px;contain:size;overflow-y:auto}}}
 @media(max-width:860px){.tabs{justify-content:safe center;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:none}}
 @media(max-width:520px){nav.tabs{gap:4px;padding-inline:6px}nav.tabs button{font-size:12.5px;padding:8px 9px}.cicerca{max-width:none;flex-basis:100%}.seg button{padding:8px 11px;font-size:13px}}
 
@@ -288,6 +294,14 @@ body.conci{overflow:hidden}
 .asm{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:12.5px/1.45 "Red Hat Mono",monospace;overflow:auto;max-height:340px;white-space:pre;margin:8px 0 0}
 .asm .cm{color:var(--mut)}.asm .et{color:var(--acc);font-weight:600}
 .storia{margin:0;padding-left:20px;font-size:14px}.storia li{margin:3px 0}.storia li:first-child{font-weight:600}
+/* computer: colonne pari anche in «Macchina a stati». Storia e pezzo di codice scorrono nel loro riquadro, così l'altezza non cambia da uno stato all'altro */
+@media(min-width:861px){
+  #stati{align-items:stretch}#stati>.statidx{display:flex;flex-direction:column}#stati>.statidx>.card{flex:none;margin-bottom:0}
+  #stati>.statidx>.card:last-child{flex:1 0 auto;display:flex;flex-direction:column}#stati>.statidx>.card:last-child>*{flex:none}
+  #statoDet{min-height:500px;box-sizing:border-box}#statoDet>.b{align-self:flex-start}
+  #stati #statoDet>.asm{flex:1 0 180px;max-height:none;box-sizing:border-box;contain:size}
+  #stati #statiStoria{flex:1 0 180px;contain:size;overflow-y:auto}
+}
 .statinota{border:2px solid #ffe27a;border-radius:10px;padding:8px 12px;margin:8px 0 0;font-size:14px}
 .solomob{display:none}@media(max-width:860px){.solomob{display:inline-flex}}
 .gtesta{display:flex;align-items:center;gap:10px;font:600 14px "Red Hat Mono",monospace;color:var(--mut)}
@@ -5154,6 +5168,9 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const altri = lista.filter(c => !usati.has(c.r) && ok(c));
     if (altri.length) { n += altri.length; h += `<div class="cigruppo"><h3>Altri</h3><div class="cichips">${altri.map(c => `<button data-r="${c.r}" aria-pressed="${c.r === scelto}" title="${esc(c.t)}">${c.r}</button>`).join("")}</div></div>`; }
     $("ciLista").innerHTML = h || `<p class="cinulla">Nessun componente corrisponde a «${esc(q)}».</p>`;
+    // il pezzo scelto resta in vista anche quando l'elenco scorre nel suo riquadro
+    const L = $("ciLista"), b = L.querySelector("[aria-pressed=true]");
+    if (b) { const r = b.getBoundingClientRect(), l = L.getBoundingClientRect(); if (r.bottom > l.bottom) L.scrollTop += r.bottom - l.bottom + 8; else if (r.top < l.top) L.scrollTop -= l.top - r.top + 8; }
     $("ciConta").textContent = q ? `${n} di ${lista.length}` : `${lista.length}`;
     return n;
   }
