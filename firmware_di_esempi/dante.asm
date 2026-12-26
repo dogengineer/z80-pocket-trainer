@@ -4,8 +4,8 @@
 ; Fa scorrere le tre terzine sui sei display, da capo all'infinito.
 ; Non usa il monitor: prende il suo posto nella EEPROM, da 0000.
 ;
-; Nell'emulatore: tab Firmware, «Modifica il codice», «Carica firmware»
-; (oppure «Carica .bin» con dante.bin, che è lo stesso programma già tradotto).
+; Nell'emulatore: tab Firmware, «Modifica il codice», «Carica .bin o .asm»
+; (dante.bin è lo stesso programma già tradotto).
 ;
 ; Assemblare a mano:   z80asm -i dante.asm -o dante.bin
 ;

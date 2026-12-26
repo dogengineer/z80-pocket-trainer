@@ -52,8 +52,8 @@ La scheda **Firmware** della pagina mostra il sorgente del monitor riga per
 riga in italiano, con breakpoint e passo-passo, e permette di modificarlo:
 l'assemblatore dentro la pagina (`emulatore/assembler.js`) produce gli stessi
 byte di z80asm, poi il nuovo monitor si prova nell'emulatore e si scarica come
-.bin da scrivere nella EEPROM. **Carica .bin** e **Carica firmware** (un file
-`.asm`) fanno partire un programma dal computer: per provarli ci sono
+.bin da scrivere nella EEPROM. **Carica .bin o .asm** fa partire un
+programma dal computer, già tradotto o in Assembly: per provarlo ci sono
 `dante.bin` e `dante.asm` in [firmware_di_esempi](../firmware_di_esempi/).
 
 Il riquadro **Collega la scheda vera** fa andare insieme emulatore e scheda e li confronta a ogni passo

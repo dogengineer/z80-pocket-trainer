@@ -970,14 +970,14 @@ header{position:relative}
 
       <div id="fwModifica" class="fwpan" hidden>
         <p class="hint" style="margin-top:0">Qui c'è tutto il sorgente del monitor e lo puoi cambiare come vuoi. Le modifiche restano salvate in questo browser anche se chiudi la pagina.</p>
-        <details class="fwcome" id="fwCome" open><summary>Come si usa, passo per passo</summary>
+        <details class="fwcome" id="fwCome"><summary>Come si usa, passo per passo</summary>
         <ol class="fwpassi">
           <li>Cambia il codice qui sotto.</li>
           <li>Premi <b>«Assembla e prova»</b>: la pagina traduce l'Assembly in byte. Se c'è un errore te lo dice in italiano con il numero di riga.</li>
           <li>Se va tutto bene, il nuovo monitor parte nell'emulatore: prova i tasti, la scritta, il passo-passo.</li>
           <li>Solo quando sei contento, premi <b>«Scarica .bin»</b> e scrivi il file nella EEPROM con il programmatore. Con la scheda rev. B premi invece <b>«Invia alla scheda»</b>: si apre la pagina della schedina ESP32 (collegati prima alla sua rete Wi-Fi <b>Z80-Trainer</b>) e il .bin viene scritto e verificato senza togliere la EEPROM.</li>
           <li>Hai pasticciato? <b>«Torna all'originale»</b> rimette il monitor di prima.</li>
-          <li>Hai già un programma in un file? <b>«Carica .bin»</b> prende un file di byte già pronti e lo fa partire subito. <b>«Carica firmware»</b> prende un file <b>.asm</b> scritto in Assembly, lo mette nell'editor, lo traduce e lo fa partire. Tutti e due prendono il posto del monitor nella EEPROM, quindi il programma deve cominciare da 0000. Per provare ci sono <b>dante.bin</b> e <b>dante.asm</b>, nella cartella <b>firmware_di_esempi</b> della repo.</li>
+          <li>Hai già un programma in un file? Premi <b>«Carica .bin o .asm»</b> e sceglilo: la pagina capisce da sola che file è. Un <b>.bin</b> contiene byte già pronti e parte subito. Un <b>.asm</b> è scritto in Assembly: va nell'editor, viene tradotto e parte. In tutti e due i casi il programma prende il posto del monitor nella EEPROM, quindi deve cominciare da 0000. Per provare ci sono <b>dante.bin</b> e <b>dante.asm</b>, nella cartella <b>firmware_di_esempi</b> della repo.</li>
         </ol></details>
         <p class="hint fwlegmod" id="fwLegEd" hidden><i class="mk"></i> righe diverse dal monitor originale: <span id="fwLegEdN"></span></p>
         <div class="edopz">
@@ -996,10 +996,8 @@ header{position:relative}
           <button class="b" id="fwScarica" disabled>Scarica .bin</button>
           <button class="b" id="fwInvia" disabled title="Prima premi «Assembla e prova»">Invia alla scheda</button>
           <button class="b" id="fwOriginale">Torna all'originale</button>
-          <button class="b" id="fwCaricaBin" title="Scegli un file .bin dal computer: parte subito nell'emulatore">Carica .bin</button>
-          <button class="b" id="fwCaricaAsm" title="Scegli un file .asm dal computer: va nell'editor, viene tradotto e parte nell'emulatore">Carica firmware</button>
-          <input type="file" id="fwFileBin" accept=".bin,.rom,application/octet-stream" aria-label="File .bin da caricare" hidden>
-          <input type="file" id="fwFileAsm" aria-label="File .asm da caricare" hidden>
+          <button class="b" id="fwCarica" title="Scegli un file dal computer: un .bin parte subito, un .asm va nell'editor, viene tradotto e parte">Carica .bin o .asm</button>
+          <input type="file" id="fwFile" aria-label="File .bin o .asm da caricare" hidden>
         </div>
         <p class="hint" id="fwInviaRiga">Indirizzo della schedina programmatore: <input id="fwProg" value="192.168.4.1" size="16" aria-label="Indirizzo della schedina programmatore" spellcheck="false"> <span class="dim">(192.168.4.1 sulla rete Z80-Trainer, oppure z80.local)</span></p>
         <div id="fwEsito" class="fwesito" aria-live="polite"></div>
@@ -1443,7 +1441,7 @@ header{position:relative}
   <h4>Impostazioni facili</h4>
   <p>Per cambiare qualcosa senza scrivere codice apri <b>Impostazioni facili</b>: la scritta all'accensione, la sua velocità, il tempo di <kbd>RUN</kbd> e la luminosità. Poi premi <b>Applica e prova nell'emulatore</b>. Se cambi idea c'è <b>Valori originali</b>.</p>
   <h4>Modifica il codice</h4>
-  <p>In <b>Modifica il codice</b> hai tutto il programma in Assembly, come in un editor di testo.</p>
+  <p>In <b>Modifica il codice</b> hai tutto il programma in Assembly, come in un editor di testo. Se vuoi le istruzioni sotto mano, tocca <b>Come si usa, passo per passo</b> e si aprono sopra l'editor.</p>
   <ol>
     <li>Cambia quello che vuoi.</li>
     <li>Premi <b>Assembla e prova</b>. Se c'è un errore ti dice in quale riga; se va bene, il nuovo programma parte subito.</li>
@@ -1451,10 +1449,10 @@ header{position:relative}
   </ol>
   <p>Le modifiche restano salvate in questo browser. Se hai fatto un pasticcio, <b>Torna all'originale</b> rimette tutto com'era (ti chiede conferma: toccalo due volte).</p>
   <h4>Caricare un programma da un file</h4>
-  <p>Se hai già il programma sul computer non devi ricopiarlo. I tasti sono sotto l'editor:</p>
+  <p>Se hai già il programma sul computer non devi ricopiarlo. Premi <b>Carica .bin o .asm</b>, sotto l'editor, e sceglilo. La pagina capisce da sola che file è:</p>
   <ul>
-    <li><b>Carica .bin</b> prende un programma già tradotto in numeri. Parte subito, e l'editor resta com'era.</li>
-    <li><b>Carica firmware</b> prende un file .asm, cioè il testo in Assembly. Lo mette nell'editor, lo traduce e lo fa partire. Se c'è un errore ti dice la riga, e intanto continua a girare il programma di prima.</li>
+    <li>Un file .bin è un programma già tradotto in numeri. Parte subito, e l'editor resta com'era.</li>
+    <li>Un file .asm è il testo in Assembly. Finisce nell'editor, viene tradotto e parte. Se c'è un errore la pagina ti dice la riga, e intanto continua a girare il programma di prima.</li>
   </ul>
   <p>Il programma prende il posto del monitor, quindi deve cominciare dalla cella 0000. Per provare usa dante.bin e dante.asm, nella cartella firmware_di_esempi del progetto: fanno scorrere sul display i versi di Dante.</p>
   <p>Per riavere il monitor senza toccare l'editor vai nel tab <b>Emulatore</b>, apri <b>Programma in EEPROM</b>, scegli <b>Monitor (memoria, registri, passo-passo)</b> e premi <b>Carica e accendi</b>. Anche <b>Torna all'originale</b> lo rimette, ma cancella il codice che c'è nell'editor.</p>
@@ -1524,9 +1522,9 @@ header{position:relative}
     <dt>Scrivo un numero ma la cella non cambia.</dt><dd>Sotto 8000 c'è la EEPROM, che si può solo leggere. Scrivi da 8000 in poi, e lascia stare da FE00 in su: quelle celle le usa il monitor.</dd>
     <dt>I tasti del computer non fanno niente.</dt><dd>Probabilmente il cursore è dentro una casella di testo. Tocca un punto vuoto della pagina e riprova.</dd>
     <dt>Ho caricato un file e i tasti non fanno più le stesse cose.</dt><dd>È normale: adesso comanda il programma del file, non il monitor. Per tornare indietro scegli il monitor in <b>Programma in EEPROM</b> e premi <b>Carica e accendi</b>.</dd>
-    <dt>«Carica .bin» rifiuta il mio file.</dt><dd>Se è uno degli esempi della scheda, va caricato da <b>Esempi spiegati</b>. Se è un testo in Assembly, usa <b>Carica firmware</b>.</dd>
-    <dt>«Carica firmware» dice che il codice va oltre 7FFF.</dt><dd>Il programma è scritto per la memoria, che comincia da 8000. Un firmware deve invece partire da 0000.</dd>
-    <dt>Ho perso il mio programma.</dt><dd>La memoria si svuota quando ricarichi la pagina o premi <b>Carica e accendi</b>, come quando togli la corrente. Se ricarichi la pagina, un file preso con <b>Carica .bin</b> va scelto di nuovo. <kbd>RESET</kbd> invece non cancella niente.</dd>
+    <dt>«Carica .bin o .asm» rifiuta il mio file.</dt><dd>Se è uno degli esempi della scheda, va caricato da <b>Esempi spiegati</b>. Se è un testo in Assembly, il nome deve finire con .asm; se è già tradotto in numeri, con .bin.</dd>
+    <dt>Carico un .asm e mi dice che il codice va oltre 7FFF.</dt><dd>Il programma è scritto per la memoria, che comincia da 8000. Un firmware deve invece partire da 0000.</dd>
+    <dt>Ho perso il mio programma.</dt><dd>La memoria si svuota quando ricarichi la pagina o premi <b>Carica e accendi</b>, come quando togli la corrente. Se ricarichi la pagina, un file .bin preso con <b>Carica .bin o .asm</b> va scelto di nuovo. <kbd>RESET</kbd> invece non cancella niente.</dd>
     <dt>Ho cambiato il firmware e non parte più.</dt><dd>Nel tab <b>Firmware</b>, in <b>Modifica il codice</b>, tocca due volte <b>Torna all'originale</b>.</dd>
   </dl>
 </section>
@@ -4822,8 +4820,10 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   $("fwAssembla").addEventListener("click", () => prova(txt.value, "fwEsito"));
   // --- file dal computer: un .bin parte così com'è, un .asm passa dall'editor
   const esitoFile = (cls, html) => { $("fwEsito").innerHTML = `<div class="${cls}">${html}</div>`; };
-  $("fwCaricaBin").addEventListener("click", () => $("fwFileBin").click());
-  $("fwCaricaAsm").addEventListener("click", () => $("fwFileAsm").click());
+  $("fwCarica").addEventListener("click", () => $("fwFile").click());
+  // che file è lo dice il nome; con un nome diverso guardo dentro: nel testo non ci sono caratteri di controllo
+  const eBin = f => /\.(bin|rom)$/i.test(f.nome) || !/\.(asm|z80|s|txt)$/i.test(f.nome) && f.byte.some(b => b < 32 && ![9, 10, 12, 13, 26].includes(b));
+  $("fwFile").addEventListener("change", async () => { const f = await fileScelto($("fwFile")); if (f) (eBin(f) ? caricaBin : caricaAsm)(f); });
   // il file scelto; il campo si svuota, così si può riscegliere lo stesso file dopo averlo corretto
   async function fileScelto(campo) {
     const f = campo.files[0]; if (!f) return null;
@@ -4831,10 +4831,8 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     catch { esitoFile("no", `<b>Non riesco a leggere ${escF(f.name)}.</b> Prova a sceglierlo di nuovo.`); return null; }
     finally { campo.value = ""; }
   }
-  $("fwFileBin").addEventListener("change", async () => {
-    const f = await fileScelto($("fwFileBin")); if (!f) return;
+  function caricaBin(f) {
     const n = f.byte.length, no = perche => esitoFile("no", `<b>Non ho caricato ${escF(f.nome)}.</b> ${perche} Nell'emulatore resta il programma di prima.`);
-    if (/\.(asm|z80|s|txt)$/i.test(f.nome)) return no("È un file di testo: se dentro c'è del codice Assembly usa «Carica firmware».");
     if (!n) return no("Il file è vuoto.");
     if (n > 0x8000) return no(`È di ${n} byte, ma nella EEPROM ce ne stanno 32768.`);
     const es = ESEMPI.find(e => e.bin.length === n && e.bin.every((b, i) => b === f.byte[i]));
@@ -4842,7 +4840,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     binFile = f.byte;
     $("prog").value = "bin"; $("prog").dispatchEvent(new Event("change")); carica();
     esitoFile("ok", `<b>Fatto: ${escF(f.nome)} è partito nell'emulatore.</b> Sono ${n} byte, da 0000 a ${hx(n - 1, 4)}. Guarda la scheda. Il codice nell'editor non è cambiato: un .bin contiene solo i byte, non l'Assembly. Per rimettere il monitor: tab Emulatore, «Programma in EEPROM», scegli «Monitor» e premi «Carica e accendi».`);
-  });
+  }
   let asmCaricato = null;      // l'ultimo testo preso da un file: si può sostituire senza chiedere
   function mettiAsm(nome, testo) {
     txt.value = testo; asmCaricato = txt.value; txt.setSelectionRange(0, 0); txt.scrollTop = 0;
@@ -4850,11 +4848,10 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     prova(txt.value, "fwEsito"); aggiornaScarica(); leggiFacile();
     $("fwEsito").insertAdjacentHTML("afterbegin", `<div class="ok"><b>${escF(nome)}</b> è nell'editor: lo puoi leggere e cambiare.</div>`);
   }
-  $("fwFileAsm").addEventListener("change", async () => {
-    const f = await fileScelto($("fwFileAsm")); if (!f) return;
+  function caricaAsm(f) {
     const no = perche => esitoFile("no", `<b>Non ho caricato ${escF(f.nome)}.</b> ${perche} L'editor e l'emulatore restano come prima.`);
     if (!f.byte.length) return no("Il file è vuoto.");
-    if (f.byte.includes(0)) return no("Non è un file di testo: se è un programma già tradotto in byte usa «Carica .bin».");
+    if (f.byte.includes(0)) return no("Non è un file di testo: se è un programma già tradotto in byte cambia il nome in modo che finisca con .bin.");
     if (f.byte.length > 1e6) return no("È troppo grande per essere un sorgente Assembly (più di 1 MB).");
     let testo;
     try { testo = new TextDecoder("utf-8", {fatal: true}).decode(f.byte); } catch { testo = new TextDecoder("windows-1252").decode(f.byte); }
@@ -4862,7 +4859,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     if (txt.value === ORIG || txt.value === asmCaricato || txt.value === testo) return mettiAsm(f.nome, testo);
     esitoFile("att", `<b>Nell'editor c'è già del codice diverso dall'originale.</b> Se carico ${escF(f.nome)} va perso.<div class="row"><button class="b p" data-asm="si">Sostituisci con ${escF(f.nome)}</button><button class="b" data-asm="no">Lascia com'è</button></div>`);
     for (const b of $("fwEsito").querySelectorAll("[data-asm]")) b.addEventListener("click", () => { if (b.dataset.asm === "si") mettiAsm(f.nome, testo); else $("fwEsito").innerHTML = ""; });
-  });
+  }
   const nomeBin = () => nonMonitor(txt.value.split("\n")) ? "firmware.bin" : "monitor_modificato.bin";
   $("fwScarica").addEventListener("click", () => {
     if (FW.provato !== txt.value || !FW.binProvato) return;
@@ -5155,7 +5152,6 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const v = localStorage.getItem("z80pt-fw-vista"); if (SOTTO[v]) mostraSotto(v);
   } catch { if (!txt.value) txt.value = ORIG; }       // il codice salvato resta nell'editor anche se qualcosa va storto
   vistaEd(false); segna(); aggiornaScarica(); righeHTML(); riempiVai(); ricalcolaBp(); leggiFacile();
-  if (telefono()) $("fwCome").open = false;
 }
 // scheda «Circuito scheda»: i dati (posizioni e spiegazioni) sono in circuito.js, creato da sim/circuito/crea_circuito.py
 {

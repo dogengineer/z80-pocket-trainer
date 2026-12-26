@@ -290,7 +290,7 @@ prova("firmware: le due colonne finiscono alla stessa altezza in ogni sotto-sche
     await p.evaluate(() => { for (const l of document.querySelectorAll("#fwLezioni .lez")) l.open = true; }); await pari("lezioni tutte aperte");
     ok(await p.evaluate(() => { const l = document.querySelector("#fwLezioni"); l.scrollTop = 1e6; return l.lastElementChild.getBoundingClientRect().bottom <= l.getBoundingClientRect().bottom + 1; }), `${larga} px: l'ultima lezione si raggiunge scorrendo`);
     await p.click("#fwtFacile"); await p.click("#fpApplica"); await p.waitForTimeout(400); await pari("impostazioni applicate");
-    await p.click("#fwtModifica"); await p.click("#fwCome summary"); await pari("editor, «5 passi» chiuso");
+    await p.click("#fwtModifica"); ok(!await p.evaluate(() => document.querySelector("#fwCome").open), "«Come si usa, passo per passo» chiuso di serie"); await pari("editor, «Come si usa» chiuso"); await p.click("#fwCome summary"); await pari("editor, «Come si usa» aperto");
     const e = await p.evaluate(() => [fwTxt.clientHeight, document.querySelector("#fwModifica .fwedbox").clientHeight, fwTxt.scrollHeight]);
     ok(e[0] >= 300 && Math.abs(e[0] - e[1]) < 20 && e[2] > e[0], `${larga} px: l'editor riempie il suo spazio e scorre (${e[0]} px)`);
     await p.click("#edPiu"); await pari("editor, testo più grande");
@@ -426,18 +426,18 @@ prova("«Lo scrivo io»: ogni riga di ogni esempio ha codice e spiegazione", asy
   }
 });
 
-prova("carica .bin e carica firmware (.asm) dal computer", async () => {
+prova("carica .bin o .asm dal computer con un tasto solo", async () => {
   const DIR = path.join(__dirname, "..", "..", "firmware_di_esempi"), bin = path.join(DIR, "dante.bin"), asm = path.join(DIR, "dante.asm");
   const p = await pagina(); await p.click("#tabFw"); await p.click("#fwtModifica");
   const esito = () => p.textContent("#fwEsito"), stesso = f => p.evaluate(b => b.every((x, i) => schedaEmulata.eeprom[i] === x) && schedaEmulata.eeprom[b.length] === 0xFF, [...fs.readFileSync(f)]);
   const metti = async (pulsante, file) => { const [c] = await Promise.all([p.waitForEvent("filechooser"), p.click(pulsante)]); await c.setFiles(file); await p.waitForTimeout(400); };
   const display = () => p.evaluate(() => [0, 1, 2, 3, 4, 5].map(i => schedaEmulata.max.segmenti(i)).join());
   const originale = await p.inputValue("#fwTxt");
-  await metti("#fwCaricaBin", bin);
+  await metti("#fwCarica", bin);
   ok(await stesso(bin) && /dante\.bin è partito/.test(await esito()), "dante.bin: è in EEPROM e lo dice");
   ok(await p.inputValue("#fwTxt") === originale, "il codice nell'editor non cambia");
   await p.waitForFunction(() => schedaEmulata.max.segmenti(5) === 0x77); ok(true, "sul display entra la A di Amor");
-  await metti("#fwCaricaAsm", asm);
+  await metti("#fwCarica", asm);
   ok(await stesso(bin) && /tuo firmware è partito/.test(await esito()) && !/delicate/.test(await esito()), "dante.asm: tradotto e in EEPROM, senza avvisi sul monitor");
   ok(await p.inputValue("#fwTxt") === fs.readFileSync(asm, "utf8") && await p.isEnabled("#fwScarica"), "il sorgente è nell'editor e si può scaricare il .bin");
   ok(!/modificat/.test(await p.textContent("#fwBarra")), "le righe non sono segnate come modificate");
@@ -447,16 +447,19 @@ prova("carica .bin e carica firmware (.asm) dal computer", async () => {
   await p.click("#tabFw"); await p.click("#fwtModifica");
   // codice cambiato a mano: prima di sostituirlo chiede
   await p.evaluate(() => { const t = document.querySelector("#fwTxt"); t.value += "\n; mio\n"; t.dispatchEvent(new Event("input")); });
-  await metti("#fwCaricaAsm", asm); ok(/va perso/.test(await esito()) && /; mio/.test(await p.inputValue("#fwTxt")), "con codice modificato a mano chiede conferma");
+  await metti("#fwCarica", asm); ok(/va perso/.test(await esito()) && /; mio/.test(await p.inputValue("#fwTxt")), "con codice modificato a mano chiede conferma");
   await p.click('[data-asm="no"]'); ok(/; mio/.test(await p.inputValue("#fwTxt")), "«Lascia com'è» non tocca niente");
-  await metti("#fwCaricaAsm", asm); await p.click('[data-asm="si"]'); ok(!/; mio/.test(await p.inputValue("#fwTxt")), "«Sostituisci» mette il file");
+  await metti("#fwCarica", asm); await p.click('[data-asm="si"]'); ok(!/; mio/.test(await p.inputValue("#fwTxt")), "«Sostituisci» mette il file");
   // file sbagliati: il programma in EEPROM resta quello
   const finto = (name, b) => ({name, mimeType: "application/octet-stream", buffer: Buffer.from(b)});
-  for (const [n, puls, f, re] of [["un .asm in «Carica .bin»", "#fwCaricaBin", asm, /usa «Carica firmware»/], ["un .bin in «Carica firmware»", "#fwCaricaAsm", bin, /usa «Carica \.bin»/],
-    ["un .bin vuoto", "#fwCaricaBin", finto("v.bin", []), /vuoto/], ["un .bin troppo grande", "#fwCaricaBin", finto("g.bin", new Uint8Array(40000).fill(1)), /40000 byte/],
-    ["un esempio per la RAM", "#fwCaricaBin", path.join(__dirname, "..", "esempi", "1_somma.bin"), /Esempi spiegati/]]) {
+  for (const [n, puls, f, re] of [["byte in un file che si chiama .asm", "#fwCarica", finto("finto.asm", fs.readFileSync(bin)), /finisca con \.bin/],
+    ["un .bin vuoto", "#fwCarica", finto("v.bin", []), /vuoto/], ["un .bin troppo grande", "#fwCarica", finto("g.bin", new Uint8Array(40000).fill(1)), /40000 byte/],
+    ["un esempio per la RAM", "#fwCarica", path.join(__dirname, "..", "esempi", "1_somma.bin"), /Esempi spiegati/]]) {
     await metti(puls, f); ok(re.test(await esito()) && await stesso(bin), `${n}: spiegato, e non cambia niente`); }
-  await metti("#fwCaricaAsm", finto("errato.asm", " org 0\r\n ld a,300\r\n")); ok(/riga 2/.test(await esito()) && await stesso(bin), "un .asm con un errore: dice la riga, l'emulatore resta com'era");
+  // nome senza .bin o .asm: decide il contenuto
+  await metti("#fwCarica", finto("dante", fs.readFileSync(bin))); ok(/dante è partito/.test(await esito()), "byte senza estensione: caricati come .bin");
+  await metti("#fwCarica", finto("dante.lst", fs.readFileSync(asm))); ok(/dante\.lst è nell'editor/.test(await esito()) && await stesso(bin), "testo con un'altra estensione: va nell'editor");
+  await metti("#fwCarica", finto("errato.asm", " org 0\r\n ld a,300\r\n")); ok(/riga 2/.test(await esito()) && await stesso(bin), "un .asm con un errore: dice la riga, l'emulatore resta com'era");
   await p.click("#fwOriginale"); await p.click("#fwOriginale"); ok(await p.evaluate(() => FIRMWARE_MONITOR.every((b, i) => schedaEmulata.eeprom[i] === b)), "«Torna all'originale» rimette il monitor");
 });
 
@@ -548,19 +551,19 @@ prova("guida: toccare fuori la chiude, selezionare il testo no", async () => {
 
 prova("carica .bin: dopo aver ricaricato la pagina c'è il monitor", async () => {
   const p = await pagina(); await p.click("#tabFw"); await p.click("#fwtModifica");
-  await p.setInputFiles("#fwFileBin", path.join(__dirname, "..", "..", "firmware_di_esempi", "dante.bin")); await p.waitForFunction(() => /è partito/.test(document.querySelector("#fwEsito").textContent));
+  await p.setInputFiles("#fwFile", path.join(__dirname, "..", "..", "firmware_di_esempi", "dante.bin")); await p.waitForFunction(() => /è partito/.test(document.querySelector("#fwEsito").textContent));
   await p.reload(); await p.waitForFunction(() => window.schedaEmulata && schedaEmulata.tStateCount > 0);
   ok(await p.evaluate(() => FIRMWARE_MONITOR.every((b, i) => schedaEmulata.eeprom[i] === b) && document.querySelector("#prog").value === "mon"), "il file va scelto di nuovo, intanto c'è il monitor");
 });
 
 prova("carica firmware: avvisi che dicono la cosa giusta", async () => {
   const p = await pagina(), DIR = path.join(__dirname, "..", ".."), esito = () => p.textContent("#fwEsito"), vai = async () => { await p.click("#tabFw"); await p.click("#fwtModifica"); };
-  const metti = async f => { await p.setInputFiles("#fwFileAsm", path.join(DIR, f)); await p.waitForTimeout(400); };
+  const metti = async f => { await p.setInputFiles("#fwFile", path.join(DIR, f)); await p.waitForTimeout(400); };
   await vai(); await metti("firmware_di_esempi/dante.asm"); await p.reload(); await p.waitForFunction(() => window.schedaEmulata && schedaEmulata.tStateCount > 0); await vai();
   await metti("sim/firmware/test_scheda.asm"); ok(/diverso dall'originale/.test(await esito()) && !/modificato da te/.test(await esito()), "codice arrivato da un file: non dice che l'hai modificato tu");
   await p.click('#fwEsito [data-asm="si"]'); await metti("sim/esempi/1_somma.asm"); ok(/deve cominciare da 0000/.test(await esito()), "programma per la RAM: dice da dove deve cominciare");
   // su iPhone un filtro con un'estensione sconosciuta rende grigi i file .asm
-  ok(await p.getAttribute("#fwFileAsm", "accept") === null, "nessun filtro sui file");
+  ok(await p.getAttribute("#fwFile", "accept") === null, "nessun filtro sui file");
 });
 
 prova("tasti del computer dopo aver toccato una casella di spunta", async () => {
