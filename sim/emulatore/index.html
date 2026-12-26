@@ -636,6 +636,7 @@ header{position:relative}
 .gdapri svg{width:26px;height:26px;transition:transform .4s}.gdapri:hover{border-color:var(--acc);color:var(--acc)}.gdapri:hover svg{transform:rotate(60deg)}
 .gdapri:focus-visible,#gd :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #gd{width:min(1080px,94vw);height:min(820px,90dvh);max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);overflow:hidden}
+.gdqui{scroll-margin-top:12px}
 #gd::backdrop{background:#000a}
 #gd[open]{display:grid;grid-template:auto minmax(0,1fr) auto/250px minmax(0,1fr)}
 .gdtesta{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line)}.gdtesta h2{margin:0;font:700 22px "Red Hat Display",sans-serif}
@@ -5723,7 +5724,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
 // REGOLA: chi cambia l'emulatore aggiorna anche la guida. Lo controlla prova_interfaccia.js («guida»)
 {
   const gd = $("gd"), cap = [...gd.querySelectorAll(".gdtesto section")], testo = gd.querySelector(".gdtesto");
-  let n = 0;
+  let n = 0, spegni = 0;
   $("gdCap").innerHTML = cap.map((c, i) => `<button data-n="${i}">${c.dataset.nome}</button>`).join("");
   const mostra = i => {
     n = i; cap.forEach((c, k) => { c.hidden = k !== i; });
@@ -5747,7 +5748,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const [v, id, sotto] = b.dataset.va.split(" "), el = $(id);      // «Fammi vedere»: tab, riquadro, sotto-scheda del Firmware
     gd.close(); mostraVista(v); if (sotto) $(sotto).click(); if (el.tagName === "DETAILS") el.open = true;
     for (const x of document.querySelectorAll(".gdqui")) x.classList.remove("gdqui");
-    setTimeout(() => { el.scrollIntoView({block: "center"}); el.classList.add("gdqui"); setTimeout(() => el.classList.remove("gdqui"), 2500); }, 60);
+    clearTimeout(spegni); setTimeout(() => { el.scrollIntoView({block: el.offsetHeight > innerHeight - 40 ? "start" : "center"}); el.classList.add("gdqui"); spegni = setTimeout(() => el.classList.remove("gdqui"), 2500); }, 60);
   });
   // con la guida aperta i tasti del computer non devono premere quelli della scheda (Esc chiude la guida, non fa RESET)
   addEventListener("keydown", e => { if (gd.open) e.stopImmediatePropagation(); }, true);

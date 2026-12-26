@@ -527,6 +527,18 @@ prova("guida: «il tuo primo programma» funziona anche dopo un esempio", async 
   ok(await p.evaluate(() => schedaEmulata.max.segmenti(0) === 0x67 && schedaEmulata.max.segmenti(5) === 0x6D), "dopo RUN il display mostra PC 8002");
 });
 
+prova("guida: «Fammi vedere» fa vedere l'inizio del riquadro", async () => {
+  const p = await pagina({larga: 390, alta: 800}), quanti = await p.locator("#gd [data-va]").count(); let male = [];
+  for (let i = 0; i < quanti; i++) {
+    await p.evaluate(i => { document.querySelector("#gdApri").click(); document.querySelectorAll("#gd [data-va]")[i].click(); }, i); await p.waitForTimeout(350);
+    const r = await p.evaluate(i => { const e = document.querySelector(".gdqui"), q = e && e.getBoundingClientRect(); return e ? q.top >= 0 && q.top < innerHeight * .7 : false; }, i); if (!r) male.push(i + 1);
+  }
+  ok(!male.length, `telefono: ${quanti} tasti, il riquadro comincia nella finestra${male.length ? ", tranne " + male : ""}`);
+  const premi = () => p.evaluate(() => { document.querySelector("#gdApri").click(); document.querySelector("#gd [data-va]").click(); });
+  await premi(); await p.waitForTimeout(1500); await premi(); await p.waitForTimeout(1500);
+  ok(await p.locator(".gdqui").count() === 1, "premuto due volte di seguito: il bordo resta per tutto il suo tempo");
+});
+
 (async () => {
   const srv = http.createServer((q, r) => {
     const f = path.join(__dirname, q.url === "/" ? "index.html" : decodeURIComponent(q.url.split("?")[0]));
