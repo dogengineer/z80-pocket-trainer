@@ -772,7 +772,6 @@ header{position:relative}
         <option value="i1">1 istruzione al secondo</option>
       </select>
       <button class="b" id="pausa">Pausa</button>
-      <button class="b" id="passo">Un'istruzione</button>
     </div>
     <div class="altrofw" id="monRiga" hidden><p>Nella EEPROM adesso c'è un altro programma, non il monitor originale.</p><button class="b" data-monitor>Rimetti il monitor</button></div>
   </div>
@@ -1388,7 +1387,7 @@ header{position:relative}
   <h4>Guardare la memoria</h4>
   <p>Nel riquadro <b>Memoria</b> scrivi un indirizzo, per esempio 9000, e vedi le celle da lì in poi. <b>Registri dello Z80</b> mostra invece i cassetti interni.</p>
   <h4>Fermarlo o rallentarlo</h4>
-  <p>Con la tendina <b>Velocità</b> decidi quanto va veloce lo Z80: da quella vera fino a un'istruzione al secondo, per seguirlo a occhio. <b>Pausa</b> lo ferma, e <b>Un'istruzione</b> lo fa andare avanti di un passo solo.</p>
+  <p>Con la tendina <b>Velocità</b> decidi quanto va veloce lo Z80: da quella vera fino a un'istruzione al secondo, per seguirlo a occhio. <b>Pausa</b> lo ferma, <b>Riprendi</b> lo fa ripartire. Per andare avanti un'istruzione alla volta usa <kbd>RUN</kbd> per i tuoi programmi, oppure il tab <b>Firmware</b> per seguire il programma che sta nella EEPROM.</p>
   <h4>Se nella EEPROM c'è un altro programma</h4>
   <p>La EEPROM è la memoria che non si cancella. Di solito contiene il monitor, cioè il programma che legge i tasti e accende il display. Puoi metterne un altro dal tab <b>Firmware</b>. Quando succede, sotto la velocità compare <b>Rimetti il monitor</b>: lo premi e torna tutto come prima. Il codice che hai nell'editor resta lì. Attenzione: è come spegnere e riaccendere, quindi quello che avevi scritto in memoria si perde.</p>
   <h4>La scheda vera</h4>
@@ -1642,7 +1641,8 @@ function rimettiMonitor() {
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-monitor]")) rimettiMonitor(); });
 $("pausa").addEventListener("click", () => { inPausa = !inPausa; $("pausa").textContent = inPausa ? "Riprendi" : "Pausa"; });
-$("passo").addEventListener("click", () => { inPausa = true; $("pausa").textContent = "Riprendi"; s.cpu.step(); });
+// una sola istruzione, poi fermo: la usa il tab Firmware
+function unaIstruzione() { inPausa = true; $("pausa").textContent = "Riprendi"; s.cpu.step(); }
 
 // --- disegno
 // la memoria mostra tante righe quante ne stanno nella colonna (almeno 8)
@@ -4478,7 +4478,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   // ripartendo dalla pausa non ci si ferma subito sullo stesso breakpoint
   $("pausa").addEventListener("click", () => { if (!inPausa) { FW.fermoA = s.cpu.regs.pc; FW.motivo = ""; } });
   $("fwPausa").addEventListener("click", () => $("pausa").click());
-  $("fwPasso").addEventListener("click", () => { FW.motivo = ""; $("passo").click(); FW.segui = true; });
+  $("fwPasso").addEventListener("click", () => { FW.motivo = ""; unaIstruzione(); FW.segui = true; });
   $("fwSopra").addEventListener("click", () => {
     const pc = s.cpu.regs.pc, op = s.readMemory(pc);
     if (!inPausa) { ferma(""); return; }

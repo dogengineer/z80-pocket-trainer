@@ -221,7 +221,7 @@ prova("«CALL tutta insieme» interrotta da un RESET: nessuna fermata dopo", asy
   for (const bottone of ["#kReset", "[data-monitor]"]) {
     const p = await pagina();
     await p.click("#tabFw"); await p.click("#fwtStudia"); await p.selectOption("#fwVel", "0.001"); await p.click("#fwPausa");
-    await p.evaluate(() => { const passo = document.querySelector("#passo"), op = () => schedaEmulata.peek(schedaEmulata.cpu.regs.pc);
+    await p.evaluate(() => { const passo = document.querySelector("#fwPasso"), op = () => schedaEmulata.peek(schedaEmulata.cpu.regs.pc);
       schedaEmulata.reset(); while (op() !== 0xCD) passo.click();
       const dopo = schedaEmulata.cpu.regs.pc + 3; while (schedaEmulata.cpu.regs.pc !== dopo) passo.click(); while (op() !== 0xCD) passo.click(); });   // la seconda CALL dura di più
     await p.click("#fwSopra"); await p.waitForTimeout(100);
@@ -576,7 +576,7 @@ prova("tab Emulatore: velocità senza «Programma in EEPROM», e «Rimetti il mo
   for (const larga of [390, 1440]) {
     const p = await pagina({larga, salvati: {"z80pt-prog": '{"p":"hex","h":"3E 42 76"}'}});
     ok(await monitor(p) && !/Programma in EEPROM/.test(await p.innerText("#vistaEmu")), `${larga} px: riquadro tolto; chi aveva salvato «byte scritti da me» riparte dal monitor`);
-    ok(await p.isVisible("#vel") && await p.isVisible("#pausa") && !await p.isVisible("#monRiga"), "velocità e pausa visibili, «Rimetti il monitor» no");
+    ok(await p.isVisible("#vel") && await p.isVisible("#pausa") && !/Un.istruzione/.test(await p.innerText("#cVel")) && !await p.isVisible("#monRiga"), "velocità e pausa visibili, «Rimetti il monitor» no");
     for (const f of ["dante.bin", "dante.asm"]) for (const dove of ["#monRiga", "#fwEsito"]) {
       await p.click("#tabFw"); await p.click("#fwtModifica"); await p.setInputFiles("#fwFile", path.join(DIR, f)); await p.waitForFunction(() => /è partito/.test(document.querySelector("#fwEsito").textContent));
       const prima = await p.inputValue("#fwTxt"); if (dove === "#monRiga") await p.click("#tabEmu");
