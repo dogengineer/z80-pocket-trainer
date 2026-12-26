@@ -295,6 +295,15 @@ prova("«Lo scrivo io»: la guida non salta i byte che la RAM contiene già per 
   await batti(p, "n00n90"); await p.waitForTimeout(1500); ok(await p.evaluate(() => guidaEmulata.n) === 1, "scritti tutti e tre: passo dopo");
 });
 
+prova("«Lo scrivo io»: collegando una scheda con altri byte in RAM il riquadro si aggiorna", async () => {
+  const p = await pagina(); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(300); await p.evaluate(() => document.activeElement.blur());
+  await batti(p, "z8000x3an00");
+  // la scheda ha 77 nella cella 8001, l'emulatore 00: al collegamento vale la RAM della scheda
+  await p.evaluate(() => { const c = PonteZ80.Collegamento.prototype, vero = c.leggi; c.leggi = async function (da, n) { const r = await vero.call(this, da, n); if (da === 0x8000 && n > 2) { r[1] = 0x77; c.leggi = vero; } return r; }; });
+  await p.click("#cLega summary"); await p.click("#lgSimula"); await p.waitForFunction(() => schedaEmulata.sram[1] === 0x77, null, {timeout: 15000}); await p.waitForTimeout(500);
+  const r = (await righeAsm(p))[0]; ok(r.by === "3A __ __", "resta 3A, il 00 che non c'è più va riscritto: " + r.by);
+});
+
 prova("«Lo scrivo io»: la teoria e la sua lezione", async () => {
   const p = await pagina(); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(300); await p.evaluate(() => document.activeElement.blur());
   ok(/Un programma è una lista di ordini/.test(await p.textContent("#asmLst .ora .teo")), "la teoria c'è già mentre si scrive la riga");

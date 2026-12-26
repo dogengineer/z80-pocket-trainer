@@ -2258,7 +2258,7 @@ const lega = new PonteZ80.Collegamento({s,
   aPassi: () => did.on && !reale(),
   lunghezzaMonitor: () => lega.lungo(),
   tastoVisto: c => { const n = nomeTasto(c); if (!n) return; tastiPremuti.push(n); mostraTasto(n, true); setTimeout(() => mostraTasto(n, false), 180); },
-  ripartito: () => { const on = did.on; impostaDidattica(on); if (guida.es) guida.inizio = tastiPremuti.length; },
+  ripartito: () => { const on = did.on; impostaDidattica(on); if (guida.es) guida.inizio = tastiPremuti.length; riallineaAssembly(); },
   domanda: fammiDomanda, chiudiDomanda: () => chiudiDomanda(), tastiPresi: x => segnaTasti(x),
   registro: scriviDebug, dove: a => window.doveNelMonitor ? doveNelMonitor(a) : "",
   avviso: x => { scriviDebug("info", x); lgNota = x; lgNotaFino = performance.now() + 8000; disegnaCollegamento(); },
@@ -3174,6 +3174,8 @@ function cifraAssembly(a, v) {
   if (asm.n % 2 === 0 || asm.n > 1 && v === r.bs[a - r.a]) { asm.celle.set(a, v); asm.meta = null; }   // contano le ultime due cifre
   else { asm.celle.delete(a); asm.meta = [a, hx(v)[1]]; }
 }
+// la RAM è stata copiata dalla scheda vera: restano scritte solo le celle uguali
+function riallineaAssembly() { for (const [a, v] of asm.celle) if (s.peek(a) !== v) asm.celle.delete(a); asm.meta = null; asm.cella = -1; }
 function seguiAssembly() {
   if (!guida.manuale || !asm.righe.length) return;
   // cella lasciata (NEXT, ADDR, RESET): il conto delle cifre ricomincia; se ne erano state scritte più di una vale quello che c'è in memoria
