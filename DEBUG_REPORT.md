@@ -295,8 +295,9 @@ Partenza: `158c08b`. Da computer non cambia niente: posizione e misura di ogni e
 | G04 | Media | Macchina a stati, Firmware e Debug: la scheda riempiva lo schermo, e in Debug stava sotto anche se il testo diceva «qui sopra» | Scheda compatta, anche nel tab Emulatore, e sempre per prima |
 | G05 | Media | Telefono di lato: il display era enorme e i tasti non si vedevano | Display accanto ai tasti |
 | G06 | Bassa | Mappa degli stati tagliata a destra; spiegazione dei componenti fuori dallo schermo; sotto-schede del Firmware nascoste | Si portano in vista da sole; sotto-schede su più righe |
+| G07 | Alta | Seguendo un esempio, alla prima cifra di un byte la pagina scorreva giù, al racconto di che cosa fa il monitor (trovato da Davide sul suo iPhone; c'era anche prima) | La pagina si sposta solo quando lavora il programma, o a passo finito se non si preme altro |
 
-Prove: tre nuove, che cominciano con «telefono». Controllato anche con WebKitGTK 2.52, il motore di Safari per Linux. Non verificato: iPhone vero.
+Prove: quattro nuove, che cominciano con «telefono». Controllato anche con WebKitGTK 2.52, il motore di Safari per Linux. Non verificato: iPhone vero.
 
 ## Rilanciare le prove
 

@@ -1511,7 +1511,7 @@ rst 38h        FF</pre>
 <section data-nome="Tab Emulatore">
   <h3 tabindex="-1">Tab Emulatore</h3>
   <p>È il tab dove si lavora: al centro c'è la scheda, a destra scegli che cosa farle fare, a sinistra guardi dentro lo Z80. Sul telefono i riquadri sono uno sotto l'altro.</p>
-  <p>Sempre sul telefono, quando segui un esempio e vai ai tasti della scheda, il passo da fare resta scritto in basso, con quello che vedrai sul display. Toccalo per tornare alla spiegazione completa.</p>
+  <p>Sempre sul telefono, quando segui un esempio e vai ai tasti della scheda, il passo da fare resta scritto in basso, con quello che vedrai sul display. Se sbagli un numero, lì leggi come rimediare. Toccalo per tornare alla spiegazione completa. Mentre scrivi la pagina non si muove: va alla guida da sola solo quando hai finito il passo e ti fermi un momento.</p>
   <h4>Gli esempi</h4>
   <p>In <b>Esempi spiegati</b> trovi sette programmi. In alcuni scegli tu i numeri o la frase. Poi hai due strade:</p>
   <ul>
@@ -1848,7 +1848,10 @@ function disegna() {
     } else $("mem").textContent = t;
   }
   $("portaTit").parentElement.classList.toggle("cambio", did.on && did.cambiati.has("porta"));
-  if ($("faseBox").hidden && fase) vaiA($("faseBox"));   // sul telefono: porta dove si vede cosa fa lo Z80
+  // sul telefono porta dove si vede che cosa fa lo Z80, ma solo quando lavora il programma: se stai scrivendo un byte la pagina resta sui tasti
+  const alLavoro = !!fase && !fase.scrivi;
+  if (alLavoro && !did.eraAlLavoro) vaiA($("faseBox"));
+  did.eraAlLavoro = alLavoro;
   $("faseBox").hidden = !fase;
   $("busDet").hidden = !(fase && fase.ciclo);
   if (fase) {
@@ -1868,7 +1871,7 @@ function disegna() {
     const pcU = s.cpu.regs.pc;
     const mano = $("didVel").value === "0", premi = mano ? " Premi «Prossima fase ▶»." : "";
     const manoOra = mano && (did.fasi.length || utente(pcU)) && !$("gPasso").hidden;
-    if (manoOra && $("gMano").hidden && !did.fase) vaiA($("didPasso").closest(".card"));   // telefono: porta a «Prossima fase» e ai registri
+    if (manoOra && $("gMano").hidden && (!did.fase || did.fase.scrivi)) vaiA($("didPasso").closest(".card"));   // telefono: porta a «Prossima fase» e ai registri
     $("gMano").hidden = !manoOra;
     $("didNext").textContent = did.fasi.length || (fase && utente(pcU)) ? (did.fasi.length ? `Ancora ${did.fasi.length} fasi per questa istruzione.${premi}` : mano ? "Istruzione finita. Premi «Prossima fase ▶» per la prossima." : "Istruzione finita: tra poco parte la prossima.") : did.servizio ? `Il servizio del monitor chiamato da ${hx(did.servizio.pc,4)} è in esecuzione…`
       : utente(pcU) ? `Prossima istruzione: ${hx(pcU,4)}  ${descrivi(pcU).ist}.${premi}` : "Ora sta lavorando il monitor (EEPROM), a velocità piena.";
@@ -2338,7 +2341,7 @@ function registriLetti(pc) {
 function scritturaMonitor(a, v, vecchio) {
   if (did.fasi.length || did.servizio) return;
   const regs = fotografia(), cifra = regs.c & 0x0F;
-  did.fase = {num: `monitor (EEPROM) · ${hx(MON_SCRIVI_CIFRA,4)} ld (hl),a`, titolo: "Il monitor salva il tuo byte in memoria",
+  did.fase = {scrivi: true, num: `monitor (EEPROM) · ${hx(MON_SCRIVI_CIFRA,4)} ld (hl),a`, titolo: "Il monitor salva il tuo byte in memoria",
     testo: [`Hai premuto il tasto ${hx(cifra,1)}. Passo per passo, ecco che cosa ha fatto il monitor:`,
       `1. C = ${hx(regs.c)}. La tastiera dà il codice del tasto, e per le cifre il codice è la cifra stessa (tasto ${hx(cifra,1)} → ${hx(regs.c)}). Con LD C,A il monitor lo mette da parte in C, perché A gli serve per i conti.`,
       `2. H = ${hx(a >> 8)}, L = ${hx(a & 0xFF)}. Con LD HL,(FF08) carica in HL l'indirizzo che stai guardando, quello scelto con ADDR (e NEXT). Il monitor lo tiene nella sua variabile in RAM FF08-FF09. H è la metà alta e L la metà bassa: insieme HL = ${hx(a,4)}.`,
@@ -3026,7 +3029,7 @@ function controllaGuida() {
     if (!tastiOk || !schema(p.display).test(s.testoDisplay())) return;
   }
   guida.fatto = true; guida.inizio = tastiPremuti.length; $("gOk").hidden = false; $("guida").classList.add("fatto");
-  if (guida.n < guida.passi.length - 1) guida.timer = setTimeout(() => { vaiPasso(guida.n + 1, true); vaiA($("guida")); }, 1200);
+  if (guida.n < guida.passi.length - 1) guida.timer = setTimeout(() => { const fermo = tastiPremuti.length === guida.inizio; vaiPasso(guida.n + 1, true); if (fermo) vaiA($("guida")); }, 1200);   // chi ha già ripreso a scrivere non viene spostato
   else { $("gBar").style.width = "100%"; $("gNum").textContent = `Esempio finito: ${guida.passi.length} passi su ${guida.passi.length}`; vaiA($("guida")); }
 }
 // passi per scrivere a mano il programma e i dati, ricavati dal listato
@@ -6097,7 +6100,7 @@ $("gTasti").addEventListener("click", () => $("disp").closest(".pcb").scrollInto
   const vede = new Map(), aggiorna = () => { $("gMob").hidden = !(telefono() && !$("vistaEmu").hidden && !$("gPasso").hidden && vede.get($("keys")) && !vede.get($("gFai")) && !document.body.classList.contains("asmgrande")); };
   const io = new IntersectionObserver(v => { for (const x of v) vede.set(x.target, x.isIntersecting); aggiorna(); }, {rootMargin: "-52px 0px -70px"});
   io.observe($("keys")); io.observe($("gFai"));
-  const copia = () => { $("gMobNum").textContent = $("gNum").textContent; $("gMobFai").textContent = $("gOk").hidden ? $("gFai").textContent : "Fatto ✓"; $("gMobVedi").textContent = $("gVedi").textContent; aggiorna(); };
+  const copia = () => { $("gMobNum").textContent = $("gNum").textContent; const fai = !$("gOk").hidden ? "Fatto ✓" : !$("gAttento").hidden ? $("gAttento").textContent : $("gFai").textContent; if ($("gMobFai").textContent !== fai) $("gMobFai").textContent = fai; $("gMobVedi").textContent = $("gVedi").textContent; aggiorna(); };
   new MutationObserver(copia).observe($("gPasso"), {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden"]});
   new MutationObserver(aggiorna).observe(document.body, {attributes: true, attributeFilter: ["class"]});
   $("gMob").addEventListener("click", () => $("guida").scrollIntoView({behavior: "smooth", block: "start"}));

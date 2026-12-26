@@ -89,6 +89,24 @@ prova("telefono: tab sempre in vista, scheda compatta, passo della guida in bass
   }
 });
 
+prova("telefono: mentre scrivi un byte la pagina non si muove", async () => {
+  for (const modo of ["#esMano", "#esCarica"]) {
+    const p = await pagina({larga: 375, alta: 730, hasTouch: true, isMobile: true}); await p.selectOption("#esSel", "0"); await p.click(modo); await p.waitForTimeout(700); await p.evaluate(() => document.querySelector("#gTasti").click()); await p.waitForTimeout(900);
+    const y = () => p.evaluate(() => Math.round(scrollY)), y0 = await y(), mosse = [], tocca = async (t, ms = 330) => { for (const k of t.split(" ")) { await p.tap(`.key[data-k="${k}"]`); await p.waitForTimeout(ms); if (Math.abs(await y() - y0) > 2) mosse.push(k); } };
+    await tocca("ADDR 9 0 0 0 DATA 2"); await p.waitForTimeout(1500); ok(!mosse.length && Math.abs(await y() - y0) < 3, `${modo}: dopo la prima cifra resta ferma${mosse.length ? ", si muove con " + mosse : ""}`);
+    if (modo === "#esCarica") continue;
+    await tocca("6"); await p.waitForTimeout(300); ok(/^Attento: nella cella 9000 c'è 26/.test(await p.textContent("#gMobFai")), "una cifra sbagliata è detta nel riquadro in basso");
+    await tocca("2 5 NEXT 1"); await p.waitForTimeout(1500); ok(!mosse.length && Math.abs(await y() - y0) < 3, "ferma anche con la cifra corretta, NEXT e la prima cifra dopo");
+    await tocca("7 ADDR 8 0 0 0"); await p.waitForTimeout(800); ok(!mosse.length && Math.abs(await y() - y0) < 3 && /^Passo 2/.test(await p.textContent("#gMobNum")), "chi continua subito a scrivere non viene spostato, e in basso c'è già il passo 2");
+    await tocca("DATA 3 A NEXT 0 0 NEXT 9"); ok(!mosse.length, "ferma anche scrivendo il programma"); await p.tap('.key[data-k="0"]'); await p.waitForTimeout(2300);
+    ok(await p.evaluate(() => { const r = document.querySelector("#gFai").getBoundingClientRect(); return r.top > 50 && r.bottom < innerHeight; }), "finito il passo, e fermi un momento, si va alla guida");
+    await p.evaluate(() => { const e = guidaEmulata.es; e.bin.forEach((b, k) => { schedaEmulata.sram[k] = b; }); document.querySelector("#gTasti").click(); }); await p.waitForTimeout(900);
+    await batti(p, "z8000"); await p.keyboard.down("r"); await p.waitForTimeout(1600); await p.keyboard.up("r"); await p.waitForTimeout(1200);
+    ok(await p.evaluate(() => { const r = document.querySelector("#didPasso").getBoundingClientRect(); return r.top > 50 && r.bottom < innerHeight; }), "partito il programma, si va a «Prossima fase»");
+    await p.click("#didPasso"); await p.waitForTimeout(1200); ok(await p.evaluate(() => { const r = document.querySelector("#faseBox").getBoundingClientRect(); return r.top > 40 && r.top < 200; }), "e poi al racconto di che cosa fa lo Z80");
+  }
+});
+
 prova("telefono: riquadro Assembly in grande, riga di adesso intera e tasti che si nascondono", async () => {
   const p = await pagina({larga: 375, alta: 730, hasTouch: true, isMobile: true}); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(300); await p.click("#asmPieno");
   const m = () => p.evaluate(() => { const L = document.querySelector("#asmLst").getBoundingClientRect(), t = document.querySelector("#asmLst .ora .testa").getBoundingClientRect(); return {alto: Math.round(L.height), intera: t.top >= L.top - 1 && t.bottom <= L.bottom}; });
