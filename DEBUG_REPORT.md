@@ -39,12 +39,12 @@ Restano 5 osservazioni minori non corrette (sezione 2) e alcune cose non verific
 | B23 | Bassa | Editor | Dimensione del testo salvata non valida: «NaN%» | corretto |
 | B24 | Bassa | Circuito | Scheda salvata con un nome come `toString`: errore all'apertura | corretto |
 | N01 | Bassa | Accessibilità | Contrasto tra 3,6 e 4,4 (consigliato 4,5) su etichette del listato, numeri e registri ombra | confermato |
-| N02 | Bassa | Memoria | Un indirizzo non esadecimale nel riquadro Memoria mostra 0000 senza dirlo | confermato |
+| N02 | Bassa | Memoria | Un indirizzo non esadecimale nel riquadro Memoria mostra 0000 senza dirlo | corretto (sezione 9) |
 | N03 | Bassa | Macchina a stati | Con un monitor modificato il testo mostrato resta quello originale | confermato |
-| N04 | Bassa | Debug | La guida del tasto rotto non dice che dopo la tastiera arriva anche la domanda sul RESET | confermato |
+| N04 | Bassa | Debug | La guida del tasto rotto non dice che dopo la tastiera arriva anche la domanda sul RESET | corretto (sezione 9) |
 | N05 | Bassa | Collegamento | Un tasto della scheda simulata ripremuto entro 90 ms può perdersi | sospetto |
 
-Le note N non sono corrette: N01 è una scelta di stile, le altre non bloccano e non cambiano i risultati.
+N02 e N04 sono state corrette nel quinto giro. N01 è una scelta di stile; N03 e N05 non bloccano e non cambiano i risultati.
 
 ## 3. I bug corretti
 
@@ -256,6 +256,32 @@ Controllato senza trovare altri problemi:
 Lasciato com'è: caricando un file mentre segui un esempio, la guida dell'esempio resta aperta. «Ricomincia l'esempio» rimette tutto a posto.
 
 Non verificato: iPhone e telefoni veri, Safari, scheda vera, «Invia alla scheda».
+
+## 9. Quinto giro: tutto l'emulatore, funzioni nuove e spiegazioni comprese (2026-12-26)
+
+Partenza: `ea348eb`. CPU, assemblatore e scheda (`z80-emulator.js`, `assembler.js`, `scheda.js`) non sono cambiati dal primo giro, quindi per loro valgono le verifiche della sezione 4.
+
+| ID | Gravità | Che cosa succedeva | Correzione | Stato |
+|---|---|---|---|---|
+| F01 | Media | Tabella dei comandi e «Come si assembla»: per SLA «il numero raddoppia» sempre, ma 200 diventa 144. Per SLA, SRA, SRL, SLI, RLC e RRC non si diceva che il bit che esce va nella spia C | `5a75e98`, `7e3f0da` | corretto |
+| F02 | Bassa | DAA: «dopo una somma» e «un numero da 0 a 9». Vale anche dopo una sottrazione, e riguarda ogni cifra | `5a75e98` | corretto |
+| F03 | Bassa | RST 0: «poi torna qui». Su questa scheda invece il monitor riparte da capo | `5a75e98` | corretto |
+| F04 | Bassa | Riquadro Memoria: un indirizzo sbagliato («ciao», «90G0», vuoto) mostrava le celle di un altro indirizzo senza dirlo (era N02) | `0d870e9` | corretto |
+| F05 | Bassa | Guasto del tasto 7: la guida non diceva che dopo i tasti arriva la domanda sul RESET (era N04) | `0d870e9` | corretto |
+| F06 | Bassa | Caricando un programma di un byte: «Sono 1 byte, da 0000 a 0000» | `a3f68d9` | corretto |
+
+Ogni correzione ha una prova che prima falliva. Nella guida è spiegato da dove comincia la lista delle celle.
+
+Controllato senza trovare altri problemi:
+
+- i testi della tabella dei 700 comandi, letti forma per forma; le undici lezioni e la teoria, con costanti e righe confrontate col monitor; il «primo programma» e i pulsanti «Fammi vedere» della guida, eseguiti;
+- 64 percorsi degli esempi e tutti i conti scritti nei testi; «Lo scrivo io» con cifre sbagliate, NEXT saltati e RESET a metà;
+- 19 file da caricare, normali e strani; dati salvati rovinati, memoria del browser piena o bloccata;
+- 14 sequenze di 90 comandi a caso; 60 interruzioni della scheda simulata a metà di un esame; gli 11 guasti finti e la scheda sana;
+- velocità a 30, 60, 120 e 144 Hz; 12 larghezze da 320 a 1920 px; 60 fotogrammi al secondo in ogni vista, memoria stabile;
+- Firefox 153 e WebKitGTK 2.52: riquadro Assembly, tabella, caricamento, guida, scheda simulata.
+
+Non verificato: scheda vera, «Invia alla scheda», iPhone e telefoni veri, Safari.
 
 ## Rilanciare le prove
 
