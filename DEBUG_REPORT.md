@@ -232,6 +232,31 @@ Scelte fatte apposta: sotto 1181 px il tab Emulatore ha due colonne e non finisc
 
 Non verificato: la scheda vera.
 
+## 8. Quarto giro: guida all'uso, «Carica .bin» e «Carica firmware» (2026-12-26)
+
+Controllate la guida che si apre dal tasto con l'ingranaggio, i due tasti di caricamento e il firmware di prova di Dante.
+
+| ID | Gravità | Che cosa succedeva | Correzione | Stato |
+|---|---|---|---|---|
+| E01 | Media | Il «primo programma» della guida, provato dopo un esempio, sembrava bloccato: la modalità didattica restava accesa | `5c3b754` | corretto |
+| E02 | Media | Dopo aver toccato una casella di spunta, i tasti del computer non arrivavano più alla scheda (c'era già prima) | `fe504cc` | corretto |
+| E03 | Bassa | Sul telefono «Fammi vedere» mostrava la metà dei riquadri alti, non l'inizio | `07f5f4a` | corretto |
+| E04 | Bassa | Selezionando il testo della guida e lasciando il mouse fuori, la guida si chiudeva | `83f512a` | corretto |
+| E05 | Bassa | Dopo «Carica .bin», ricaricando la pagina partiva il firmware di collaudo invece del monitor | `55ee4d7` | corretto |
+| E06 | Bassa | «Carica firmware»: avvisi poco chiari, e filtro che su iPhone può rendere grigi i file .asm | `7134a5c` | corretto, iPhone non provato |
+
+Controllato senza trovare altri problemi:
+
+- le istruzioni della guida su primo programma, `Err`, HALT ed EEPROM, eseguite nell'emulatore;
+- file vuoti, troppo grandi, di testo al posto di byte e viceversa, UTF-16, codifica Windows, fine riga Windows e Mac, nomi con HTML;
+- caricamento in pausa, con un esempio in corso, con i breakpoint, con la scheda simulata collegata (si scollega e lo dice);
+- «Scarica .bin» dopo «Carica firmware»: identico a `dante.bin`; `dante.asm` tradotto con il vero z80asm 1.8: identico;
+- Firefox 153, misura computer e telefono; azioni a caso su tutta la pagina, file compresi.
+
+Lasciato com'è: caricando un file mentre segui un esempio, la guida dell'esempio resta aperta. «Ricomincia l'esempio» rimette tutto a posto.
+
+Non verificato: iPhone e telefoni veri, Safari, scheda vera, «Invia alla scheda».
+
 ## Rilanciare le prove
 
 ```
