@@ -116,6 +116,7 @@ main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>sectio
 .tendina:not([open])>summary::after{transform:rotate(-90deg)}
 .tendina[open]>summary{margin-bottom:10px}
 /* il programma in Assembly, riga per riga, mentre lo scrivi con «Lo scrivo io» */
+#asmGiro ol{margin:6px 0;padding-left:22px}#asmGiro li{margin:4px 0;color:var(--mut)}#asmGiro li.ora{color:var(--ink);font-weight:600}#asmGiro p{margin:0}
 .asmpar{margin:0 0 10px;font-size:15px;max-width:70ch}
 .asmst{margin:0 0 8px;font-weight:600;font-size:15px}
 .asmlst{list-style:none;margin:0;padding:0;max-height:min(70vh,640px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border:1px solid var(--line);border-radius:10px}
@@ -844,6 +845,7 @@ header{position:relative}
   <details class="card tendina" id="tAsm">
     <summary><h2>Il tuo programma in Assembly step by step</h2></summary>
     <p class="hint" id="asmVuoto" style="margin:0">Scegli un esempio e premi «Lo scrivo io»: mentre scrivi i byte sulla tastiera, qui comparirà il programma in Assembly, una riga alla volta, con la spiegazione di ogni riga.</p>
+    <div class="asmpar" id="asmGiro" hidden></div>
     <p class="asmpar" id="asmParole" hidden>Una <b>cella</b> è un cassetto della memoria, con un numero: 9000. Un <b>registro</b> è un cassetto dentro lo Z80, con una lettera: <b>A</b> è quello dove si fanno i conti. I numeri sono in <b>esadecimale</b>: dopo il 9 vengono A, B, C, D, E, F, e 25 vuol dire 2 × 16 + 5, cioè 37.</p>
     <p class="asmpar" id="asmMano" hidden>Lo Z80 non legge le parole, legge solo numeri. Tradurre ogni ordine in numeri si chiama <b>assemblare a mano</b>. Il primo numero è il <b>comando</b>: dice che cosa fare. Quelli dopo, se ci sono, dicono con quale cella o con quale numero. <button class="b" data-lez="11">Come si fa, dall'inizio</button></p>
     <p class="asmst" id="asmStato" aria-live="polite" hidden></p>
@@ -1418,7 +1420,7 @@ rst 38h        FF</pre>
   <p>In <b>Esempi spiegati</b> trovi sette programmi. In alcuni scegli tu i numeri o la frase. Poi hai due strade:</p>
   <ul>
     <li><b>Carica nella RAM</b>: il programma è già scritto, tu lo fai partire.</li>
-    <li><b>Lo scrivo io</b>: lo batti tu, un numero alla volta. In <b>Il tuo programma in Assembly step by step</b> compare ogni riga che scrivi, spiegata. Sotto la riga, <b>Come si assembla</b> dice da dove viene ogni numero che batti: il primo è il comando, gli altri sono la cella o il numero che gli serve. La prima volta che compare un registro, come A, trovi anche che cos'è. Con <b>Come si fa, dall'inizio</b> apri la lezione che lo spiega con calma.</li>
+    <li><b>Lo scrivo io</b>: lo batti tu, un numero alla volta. In <b>Il tuo programma in Assembly step by step</b> compare ogni riga che scrivi, spiegata. Sotto la riga, <b>Come si assembla</b> dice da dove viene ogni numero che batti: il primo è il comando, gli altri sono la cella o il numero che gli serve. La prima volta che compare un registro, come A, trovi anche che cos'è. Con <b>Come si fa, dall'inizio</b> apri la lezione che lo spiega con calma. In cima c'è <b>Come funziona, dall'inizio alla fine</b>: prima scrivi i numeri da usare, o la frase, poi il programma, poi tieni premuto <kbd>RUN</kbd>. Solo allora lo Z80 esegue gli ordini. Il punto in cui sei è scritto in grassetto. I numeri vanno nella RAM, fuori dal programma: così per fare un altro conto cambi solo quelle celle, e il programma resta uguale.</li>
   </ul>
   <p>Puoi muoverti tra i passi con <b>Indietro</b> e <b>Avanti</b>, o ripartire con <b>Ricomincia l'esempio</b>. Per saperne di più apri <b>Spiegazione completa e programma riga per riga</b>. In fondo, <b>Guarda i segnali nello schema</b> e <b>Guarda il firmware usato</b> ti portano negli altri tab.</p>
   <h4>Guardarlo al rallentatore</h4>
@@ -2971,6 +2973,19 @@ function parlaSemplice(ist) {
   if (m === "rst" && /38/.test(O[0] || "")) return "fine del programma: torna al monitor, che mostra dove sei arrivato";
   return "";
 }
+// l'ordine in cui si scrive un esempio: prima quello su cui il programma lavora (la frase, i disegni), poi le istruzioni.
+// Gli indirizzi non cambiano; i commenti restano attaccati alle righe che spiegano. I numeri nelle celle 9000 vengono da e.dati
+function ordineScrittura(e) {
+  const blocchi = []; let sciolte = [];
+  for (const r of e.righe) {
+    if (!r[0] || !r[1]) { sciolte.push(r); continue; }
+    const dato = /^def/i.test(r[3]), b = blocchi[blocchi.length - 1];
+    if (b && b.dato === dato && (!dato || !sciolte.length)) b.righe.push(...sciolte, r); else blocchi.push({dato, frase: dato && r[2] === "testo", righe: [...sciolte, r]});
+    sciolte = [];
+  }
+  const dati = blocchi.filter(b => b.dato).sort((a, b) => b.frase - a.frase);
+  return [...dati, ...blocchi.filter(b => !b.dato)];
+}
 function passiScrittura(e) {
   const P = [];
   let dopo = -1;
@@ -2995,14 +3010,22 @@ function passiScrittura(e) {
     if (resto.length === 1) return ` Il primo byte (${op}) dice allo Z80 che cosa fare, mentre il secondo (${hx(resto[0])}) è il numero da usare.`;
     return ` Il primo byte (${op}) dice allo Z80 che cosa fare, gli altri completano l'istruzione.`;
   };
-  const righe = e.righe.filter(r => r[0] && r[1]);
+  if (e.dati.length) {
+    const gruppi = [];
+    for (const [a, v] of e.dati) { const g = gruppi[gruppi.length - 1]; if (g && g[0] + g[1].length === a) g[1].push(v); else gruppi.push([a, [v]]); }
+    for (const [a, bs] of gruppi) { P.push({tasti: [], mem: [[a, bs]], display: `${hx(a + bs.length - 1, 4)}${hx(bs[bs.length - 1])}.`,
+      fai: (P.length ? "" : "Cominciamo dai numeri su cui lavorerà il programma. ") + blocco(a, bs, !P.length),
+      perche: `Il programma, quando partirà, andrà a prendere i suoi numeri ${bs.length > 1 ? "nelle celle " + bs.map((v, j) => hx(a + j, 4)).join(" e ") : "nella cella " + hx(a,4)}: qui metti ${bs.map(v => `${hx(v)} (${v} in decimale)`).join(" e ")}. Così sono già al loro posto quando servono. Programma e numeri stanno nella stessa memoria: per lo Z80 sono tutti byte, è il programma a decidere quali eseguire e quali usare come numeri.`,
+      dentro: come(a, bs, true)}); dopo = a + bs.length; }
+  }
+  const ordine = ordineScrittura(e), righe = ordine.flatMap(b => b.righe.filter(r => r[0] && r[1])), primaDi = new Map(ordine.map(b => [b.righe.find(r => r[0] && r[1]), b]));
   righe.forEach((r, k) => {
     const a = parseInt(r[0], 16), bs = r[1].split(" ").map(x => parseInt(x, 16)), dato = /^def/i.test(r[3]);
     const dove = bs.length > 2 ? `nelle celle da ${hx(a,4)} a ${hx(a + bs.length - 1, 4)}` : bs.length === 2 ? `nelle celle ${hx(a,4)} e ${hx(a + 1, 4)}` : `nella cella ${hx(a,4)}`;
     const cosa = r[4] ? (/^[a-zà-ù]/.test(r[4]) || /^[A-Z][a-zà-ù]/.test(r[4]) && !/^(HL|DE|BC|IX|IY|SP|PC)\b/.test(r[4]) ? r[4][0].toLowerCase() : r[4][0]) + r[4].slice(1).replace(/\.$/, "") + (/[?]$/.test(r[4]) ? "" : ".") : "";
     const ist = r[3].replace(/0x([0-9a-f]+)/gi, (m, h) => h.toUpperCase() + "h");
     P.push({tasti: [], mem: [[a, bs]], display: `${hx(a + bs.length - 1, 4)}${hx(bs[bs.length - 1])}.`,
-      fai: (k === 0 ? "Scriviamo il programma in memoria. " : "") + blocco(a, bs, k === 0),
+      fai: (b => !b ? "" : b.frase ? "Cominciamo dalla frase: una lettera per cella. " : b.dato ? "Ora i disegni delle lettere: il programma li userà per accendere il display. " : P.length ? "Ora scriviamo il programma. " : "Scriviamo il programma in memoria. ")(primaDi.get(r)) + blocco(a, bs, !P.length),
       perche: dato
         ? `Stai scrivendo ${bs.map(b => hx(b)).join(" ")} ${dove}. ${bs.length === 1 ? "Questo byte non è un'istruzione" : "Questi byte non sono istruzioni"}: sono dati, cioè numeri che il programma userà.${cosa ? " Sono " + cosa : ""}`
         : `Stai scrivendo ${bs.map(b => hx(b)).join(" ")} ${dove}. ${bs.length === 1 ? "Questo byte, da solo, è" : "Questi " + bs.length + " byte, insieme, formano"} un'istruzione per lo Z80: «${ist}».${pezzi(bs, r[3])}` +
@@ -3010,14 +3033,6 @@ function passiScrittura(e) {
       dentro: come(a, bs, a !== dopo)});
     dopo = a + bs.length;
   });
-  if (e.dati.length) {
-    const gruppi = [];
-    for (const [a, v] of e.dati) { const g = gruppi[gruppi.length - 1]; if (g && g[0] + g[1].length === a) g[1].push(v); else gruppi.push([a, [v]]); }
-    for (const [a, bs] of gruppi) P.push({tasti: [], mem: [[a, bs]], display: `${hx(a + bs.length - 1, 4)}${hx(bs[bs.length - 1])}.`,
-      fai: "Ora i numeri su cui lavora il programma. " + blocco(a, bs, false).replace(/^Premi NEXT/, "Premi ADDR, scrivi " + cifre(hx(a,4)) + ", poi DATA"),
-      perche: `Il programma va a prendere i suoi numeri ${bs.length > 1 ? "nelle celle " + bs.map((v, j) => hx(a + j, 4)).join(" e ") : "nella cella " + hx(a,4)}: qui metti ${bs.map(v => `${hx(v)} (${v} in decimale)`).join(" e ")}. Programma e numeri stanno nella stessa memoria: per lo Z80 sono tutti byte, è il programma a decidere quali eseguire e quali usare come numeri.`,
-      dentro: come(a, bs, true)});
-  }
   return P;
 }
 // --- riquadro «Il tuo programma in Assembly step by step»: ogni riga compare quando se ne scrivono i byte
@@ -3487,7 +3502,7 @@ function registriIn(cod) {
   const [m, o] = parti(cod); if (/^(jr|jp|call|ret)$/.test(m) && o.length > 1 || m === "ret") return [];     // lì C e Z sono le spie
   return o.map(x => x.replace(/[()]/g, "").toUpperCase()).filter(x => CHI[x]);
 }
-window.comandoZ80 = comando;
+window.comandoZ80 = comando; window.asmProva = () => asm;     // per le prove
 window.assemblaRighe = () => asm.righe.filter(r => r.ass && r.ass.length).map(r => ({bs: r.bs.map(v => hx(v)).join(" "), ass: r.ass, chi: r.chi}));
 // appena si scrive il primo byte: che genere di istruzione è
 function inizio(t) {
@@ -3496,24 +3511,56 @@ function inizio(t) {
   return {add: "aggiungi un numero ad A", adc: "aggiungi ad A un numero e anche il riporto", sub: "togli un numero da A", cp: "confronta A con un numero", call: "vai a fare un altro pezzo di programma e poi torna qui",
     djnz: "togli 1 da B e, se non è ancora zero, salta in un altro punto", jr: o.length > 1 ? "salta in un altro punto, ma solo a una certa condizione" : "salta in un altro punto", jp: "salta in un altro punto"}[m] || "";
 }
+// da dove arrivano i numeri, o la frase, che il programma legge: li scrive chi usa la scheda, prima del programma
+function daDove(e, a, cod) {
+  const m = /^ld a,\(0x([0-9a-f]+)\)$/i.exec(cod), k = m ? e.dati.findIndex(d => d[0] === parseInt(m[1], 16)) : -1;
+  if (k >= 0) return {cella: e.dati[k][0], v: e.dati[k][1], primo: "Da dove arriva questo numero?", testo: () => {
+    const [c, v] = e.dati[k];
+    return (asm.celle.get(c) === v ? `È il ${hx(v)} che hai scritto tu nella cella ${hx(c, 4)}, all'inizio. ` : `Lo scrivi tu: prima di premere RUN, nella cella ${hx(c, 4)} deve esserci ${hx(v)}. `) +
+      "Perché non metterlo dentro il programma? Perché così il programma resta sempre uguale: per fare un altro conto cambi solo le celle con i numeri."; }};
+  const f = e.id === "7_scritta" && a === 0x8006 && asm.frase;
+  return f ? {primo: "Da dove arriva la frase?", testo: () => asm.righe.filter(r => r.frase).every(r => r.bs.every((v, i) => asm.celle.get(r.a + i) === v))
+    ? `L'hai scritta tu all'inizio, dalla cella ${hx(f.a, 4)}: una lettera per cella.` : `La scrivi tu: prima di premere RUN deve essere nella memoria, dalla cella ${hx(f.a, 4)}, una lettera per cella.`} : null;
+}
+// il giro completo, in cima al riquadro: numeri, programma, RUN, e solo allora lo Z80 lavora. In evidenza c'è il punto in cui si è
+function giroAssembly(e) {
+  const dati = e.dati.map(([c, v]) => `${hx(v)} nella cella ${hx(c, 4)}`).join(" e ");
+  return [...(dati ? [["dati", `Scrivi i numeri da usare: ${dati}.`]] : asm.frase ? [["dati", `Scrivi la frase, dalla cella ${hx(asm.frase.a, 4)}: una lettera per cella. Poi i disegni delle lettere.`]] : []),
+    ["prog", "Scrivi il programma, dalla cella 8000 in poi. Sono ordini messi in fila: lo Z80 non li esegue ancora."],
+    ["run", "Torna alla cella 8000 e tieni premuto RUN finché vedi «run»."],
+    ["via", `Solo adesso lo Z80 esegue gli ordini, uno dopo l'altro${dati ? ", e trova i numeri nelle celle" : asm.frase ? ", e trova la frase nelle celle" : ""}.`]];
+}
+function segnaGiro(fatta, esegue) {
+  const e = asm.es, dato = r => /^def/.test(r.cod), righe = asm.righe.filter(r => r.bs);
+  const ora = esegue ? "via" : righe.some(r => dato(r) && !fatta(r)) ? "dati" : righe.every(fatta) ? "run" : "prog";
+  $("asmGiro").innerHTML = `<p><b>Come funziona, dall'inizio alla fine</b></p><ol>${giroAssembly(e).map(([k, t]) => `<li${k === ora ? ' class="ora" aria-current="step"' : ""}>${escL(t)}</li>`).join("")}</ol><p>È come in cucina: ${e.dati.length || asm.frase ? "prima prepari gli ingredienti, poi scrivi la ricetta" : "prima scrivi la ricetta"}, e solo alla fine cucini.</p>`;
+}
 function preparaAssembly(e, manuale) {
   asm.righe = []; asm.celle.clear(); asm.meta = null; asm.cella = -1; asm.visto = "";
-  $("asmVuoto").hidden = manuale; $("asmParole").hidden = $("asmMano").hidden = $("asmStato").hidden = $("asmLst").hidden = !manuale;
+  $("asmVuoto").hidden = manuale; $("asmGiro").hidden = $("asmParole").hidden = $("asmMano").hidden = $("asmStato").hidden = $("asmLst").hidden = !manuale;
   if (!manuale) return;
   $("tAsm").open = true;
   const org = (a, com) => asm.righe.push({cod: `org ${hx(a, 4)}h`, com});
-  org(0x8000, "Il programma comincia dalla cella 8000. Questa riga serve solo a chi legge: non c'è niente da scrivere.");
   let passo = 0; const visti = new Set(), nuovi = cod => registriIn(cod).filter(x => !visti.has(x) && visti.add(x));
-  for (const [ind, byte, et, cod, com] of e.righe) {
-    if (ind && byte) asm.righe.push({a: parseInt(ind, 16), bs: byte.split(" ").map(x => parseInt(x, 16)), et, cod, com, testo: racconta(e, [ind, byte, et, cod, com]), conto: /^def/.test(cod) ? [] : conti(e, [ind, byte, et, cod, com]), chi: /^def/.test(cod) ? [] : nuovi(cod), ass: /^def/.test(cod) ? [] : assembla(cod, parseInt(ind, 16), byte.split(" ").map(x => parseInt(x, 16))), teo: teoria(e, parseInt(ind, 16)), passo: passo++});
-    else if (/^equ\b/.test(cod)) asm.righe.push({cod: `${et} ${conH(cod)}`, teo: asm.righe.some(x => x.teo) ? null : TEORIA.direttiva, com: `${et} sta al posto del numero ${conH(cod).slice(4, -1).padStart(4, "0")}. ${PRONTI[et] ? `È un lavoro già pronto nel monitor: ${PRONTI[et]}.` : "Da quella cella in poi si preparano i disegni da far scorrere."}`});
-    else asm.righe.push({cod: "; " + com.replace(/^-+\s*/, ""), com: ""});
-  }
   // i dati: un passo della guida per ogni gruppo di celle vicine, come in passiScrittura
   e.dati.forEach(([a, v], i) => {
-    if (i && e.dati[i - 1][0] === a - 1) passo--; else org(a, `Il programma è finito. Ora ci si sposta alla cella ${hx(a, 4)} per scrivere i numeri su cui dovrà lavorare.`);
+    if (i && e.dati[i - 1][0] === a - 1) passo--; else org(a, `Si comincia dai numeri su cui lavorerà il programma. Vanno nella RAM, dalla cella ${hx(a, 4)}: il programma li leggerà da lì.`);
     asm.righe.push({a, bs: [v], et: "", cod: `defb 0x${hx(v)}`, testo: `Non è un'istruzione, è ${i ? "il secondo" : "il primo"} numero da dare al programma: ${conDec(v)}. Lo Z80 lo leggerà dalla cella ${hx(a, 4)} quando il programma parte.`, conto: v < 16 ? [] : [spiegaHexDec(v)], teo: teoria(e, a), passo: passo++});
   });
+  for (const b of ordineScrittura(e)) {
+    if (b.dato) org(parseInt(b.righe.find(r => r[0])[0], 16), b.frase ? "Si comincia dalla frase, che il programma leggerà una lettera alla volta. Ogni lettera è un numero, e occupa una cella." : "Ora i disegni delle lettere: dicono quali trattini del display accendere.");
+    else org(0x8000, `${asm.righe.length ? "Adesso il programma. Comincia" : "Il programma comincia"} dalla cella 8000. Questa riga serve solo a chi legge: non c'è niente da scrivere.`);
+    for (const [ind, byte, et, cod, com] of b.righe) {
+      if (ind && byte) asm.righe.push({a: parseInt(ind, 16), bs: byte.split(" ").map(x => parseInt(x, 16)), et, cod, com, testo: racconta(e, [ind, byte, et, cod, com]), conto: /^def/.test(cod) ? [] : conti(e, [ind, byte, et, cod, com]), chi: /^def/.test(cod) ? [] : nuovi(cod), ass: /^def/.test(cod) ? [] : assembla(cod, parseInt(ind, 16), byte.split(" ").map(x => parseInt(x, 16))), teo: teoria(e, parseInt(ind, 16)), passo: passo++, frase: b.frase});
+      else if (/^equ\b/.test(cod)) asm.righe.push({cod: `${et} ${conH(cod)}`, teo: asm.righe.some(x => x.teo === TEORIA.direttiva) ? null : TEORIA.direttiva, com: `${et} sta al posto del numero ${conH(cod).slice(4, -1).padStart(4, "0")}. ${PRONTI[et] ? `È un lavoro già pronto nel monitor: ${PRONTI[et]}.` : "Da quella cella in poi si preparano i disegni da far scorrere."}`});
+      else asm.righe.push({cod: "; " + com.replace(/^-+\s*/, ""), com: ""});
+    }
+  }
+  // la prima riga che legge i dati dice anche da dove arrivano; le altre lo ricordano nel conto
+  asm.es = e; asm.frase = asm.righe.find(r => r.et === "testo"); let detto = false;
+  for (const r of asm.righe) { const d = r.bs && daDove(e, r.a, r.cod); if (!d) continue;
+    if (!detto) r.viene = d; detto = true;
+    if (d.cella && r.conto.length) r.conto = [`nella cella ${hx(d.cella, 4)} c'è ${hx(d.v)}, quindi ${r.conto[0]}`, ...r.conto.slice(1)]; }
 }
 // l'istruzione formata dai byte scritti finora: al posto di quelli che mancano c'è «__»
 function componi(b) {
@@ -3572,7 +3619,7 @@ function seguiAssembly() {
   const esegue = ora ? null : rigaInCorso(), scritta = r => r === ora || r.bs.some((v, i) => asm.celle.has(r.a + i) || asm.meta && asm.meta[0] === r.a + i);
   const chiave = [...asm.celle].join() + "|" + asm.meta + "|" + guida.n + "|" + (esegue ? esegue[0] : "");
   if (chiave === asm.visto) return;
-  asm.visto = chiave;
+  asm.visto = chiave; segnaGiro(fatta, esegue);
   let h = "", attesa = "";
   for (const r of asm.righe) {
     if (!r.bs) { attesa += `<li class="com"><code>${escL(r.cod)}</code>${r.com ? `<p class="nel">${escL(r.com)}</p>` : ""}${teoriaHtml(r.teo)}</li>`; continue; }
@@ -3581,7 +3628,7 @@ function seguiAssembly() {
     const by = x.b.map((v, i) => { const meta = asm.meta && asm.meta[0] === r.a + i;
       return `<span class="by${v !== undefined && v !== r.bs[i] ? " no" : r === ora && (meta || !asm.meta && i === x.manca) ? " ora" : ""}">${meta ? asm.meta[1] + "_" : v === undefined ? "__" : hx(v)}</span>`; }).join("");
     h += attesa + `<li class="${r === ora ? "ora" : ""}${x.sbaglio >= 0 ? " male" : ""}${qui ? " qui" : ""}"><div class="testa"><span>${hx(r.a, 4)}</span>${by}</div>` +
-      `<code>${r.et ? `<span class="et">${escL(r.et)}:</span> ` : ""}${escL(x.cod) || "…"}</code><p>${x.ass.length ? "<b>Che cosa vogliamo fare.</b> " : ""}${escL(conRegistro(x.spiega))}</p>${x.b[0] !== undefined && x.sbaglio < 0 ? (r.chi || []).map(k => `<p class="chi"><b>Che ${k.length > 1 ? "cosa sono" : "cos'è"} ${k}?</b> ${k} ${k.length > 1 ? "sono" : "è"} ${escL(CHI[k])}.</p>`).join("") : ""}${x.ass.length ? `<div class="conto ass"><b>Come si assembla</b>${x.ass.map(([k, t, c]) => `<div><i>${k}</i>${escL(t)}${c ? ` <button class="tcvai" data-com="${escL(c)}">Vedi ${k} nella tabella</button>` : ""}</div>`).join("")}</div>` : ""}${x.conto.length ? `<div class="conto"><b>${x.ass.length ? "Che cosa succede" : "Il conto"}</b>${x.conto.map(c => `<div>${escL(c)}</div>`).join("")}</div>` : ""}${x.nel ? `<p class="nel">${escL(x.nel)}</p>` : ""}${x.sbaglio < 0 ? teoriaHtml(r.teo) : ""}</li>`;
+      `<code>${r.et ? `<span class="et">${escL(r.et)}:</span> ` : ""}${escL(x.cod) || "…"}</code><p>${x.ass.length ? "<b>Che cosa vogliamo fare.</b> " : ""}${escL(conRegistro(x.spiega))}</p>${x.b[0] !== undefined && x.sbaglio < 0 ? (r.chi || []).map(k => `<p class="chi"><b>Che ${k.length > 1 ? "cosa sono" : "cos'è"} ${k}?</b> ${k} ${k.length > 1 ? "sono" : "è"} ${escL(CHI[k])}.</p>`).join("") : ""}${x.ass.length && r.viene ? `<p class="chi viene"><b>${r.viene.primo}</b> ${escL(r.viene.testo())}</p>` : ""}${x.ass.length ? `<div class="conto ass"><b>Come si assembla</b>${x.ass.map(([k, t, c]) => `<div><i>${k}</i>${escL(t)}${c ? ` <button class="tcvai" data-com="${escL(c)}">Vedi ${k} nella tabella</button>` : ""}</div>`).join("")}</div>` : ""}${x.conto.length ? `<div class="conto"><b>${x.ass.length ? "Che cosa succede quando premi RUN" : "Il conto"}</b>${x.conto.map(c => `<div>${escL(c)}</div>`).join("")}</div>` : ""}${x.nel ? `<p class="nel">${escL(x.nel)}</p>` : ""}${x.sbaglio < 0 ? teoriaHtml(r.teo) : ""}</li>`;
     attesa = "";
   }
   const L = $("asmLst"); L.innerHTML = h;
@@ -3801,10 +3848,11 @@ function caricaEsempio(manuale) {
     for (const [a, v] of e.dati) s.writeMemory(a, v);
   }
   if (lega.attivo) lega.carica(manuale ? [] : [[0x8000, Uint8Array.from(e.bin)], ...e.dati.map(([a, v]) => [a, Uint8Array.of(v)])]);
-  $("addr").value = e.dati.length && !manuale ? hx(e.dati[0][0], 4) : "8000";
+  const scrivo = manuale ? passiScrittura(e) : [];
+  $("addr").value = manuale ? hx(scrivo[0].mem[0][0], 4) : e.dati.length ? hx(e.dati[0][0], 4) : "8000";
   $("esStato").textContent = manuale ? ""
     : `Caricato: ${e.bin.length} byte da 8000` + (e.dati.length ? ", dati " + e.dati.map(([a, v]) => `${hx(a,4)}=${hx(v)}`).join(" ") : "") + ". Segui la guida qui sotto.";
-  guida.passi = manuale ? [...passiScrittura(e), ...e.passi] : e.passi;
+  guida.passi = manuale ? [...scrivo, ...e.passi] : e.passi;
   guida.es = e; mostraEsempio(e); usoEsempio(e);
   impostaDidattica(true);
   $("gTitolo").textContent = `Guida: ${e.titolo}`;
