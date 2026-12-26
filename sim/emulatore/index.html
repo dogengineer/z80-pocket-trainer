@@ -25,14 +25,14 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr) minmax(0,1
 @media(min-width:861px){
 main{grid-template-rows:auto 1fr;align-items:stretch}
 main>section{display:flex!important;flex-direction:column}
-#cPorta{flex:1 0 auto}main>.side:not(:has(#tAsm[open]))>#guida{flex:1 0 auto}
+main>.side:not(:has(#tAsm[open]))>#guida{flex:1 0 auto}
 @supports selector(::details-content){
 #tAsm[open]{flex:1 0 auto;display:flex;flex-direction:column}
 #tAsm[open]::details-content{flex:1 0 auto;display:flex;flex-direction:column}
 #tAsm .asmlst{flex:1 0 360px;height:0;min-height:360px;max-height:none}}}
 @media(min-width:1181px){
 main{grid-template-rows:auto}
-#cMem{flex:1 0 auto;display:flex;flex-direction:column}#mem{flex:1 0 179px;height:0;min-height:179px;overflow-y:hidden;box-sizing:border-box}}
+#cPorta{flex:1 0 auto}#cMem{flex:1 0 auto;display:flex;flex-direction:column}#mem{flex:1 0 179px;height:0;min-height:179px;overflow-y:hidden;box-sizing:border-box}}
 @media(max-width:860px){
 main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>section.info,main>section.centro,main>section.side{display:contents}
 /* telefono, in colonna: scheda, esempi, guida, registri e fasi, porta, memoria, programma in EEPROM */

@@ -280,6 +280,13 @@ prova("computer: le tre colonne finiscono alla stessa altezza", async () => {
   }
 });
 
+prova("finestra media, due colonne: la Porta di uscita non diventa un riquadro vuoto", async () => {
+  const p = await pagina({larga: 1000});
+  await p.click("#esMano"); await p.waitForTimeout(300);
+  const alto = await p.evaluate(() => cPorta.getBoundingClientRect().height);
+  ok(alto < 250, "il riquadro resta alto quanto quello che contiene: " + Math.round(alto) + " px");
+});
+
 prova("«Lo scrivo io»: byte lasciato a metà e poi riscritto", async () => {
   const p = await pagina(), inizia = async () => { if (!await p.evaluate(() => document.querySelector("#tEs").open)) await p.click("#tEs summary"); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(300); await p.evaluate(() => document.activeElement.blur()); };
   const primo = async () => { const r = (await righeAsm(p))[0]; return r.by.slice(0, 2) + (/male/.test(r.cl) ? " sbagliato" : ""); };
