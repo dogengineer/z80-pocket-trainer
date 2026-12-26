@@ -54,8 +54,16 @@ con_batteria = true;
 // diametro e lunghezza della cella (protetta: circa 69-70 mm, senza protezione 65 mm)
 batt_diam = 18.6;
 batt_lung = 70;
-// spazio per i due contatti (molla compressa + piastrina)
-spazio_contatti = 8;
+// spazio occupato dai due contatti con la cella inserita, misurato tra i dorsi delle due lamelle.
+// Il catalogo Keystone da' 6,3-7,6 mm per la coppia 5201 (molla) + 5223 (piastrina): con 6,5 una cella
+// da 69 mm schiaccia la molla di 4,4 mm e una da 70 di 5,4 mm (molla libera 10,5 mm)
+spazio_contatti = 6.5;
+// contatto: larghezza della sede (lamella 11,2 mm, entrano anche quelle generiche da 12), altezza del centro sopra il bordo in basso con la
+// linguetta in alto (5 mm), altezza della lamella senza linguetta (12 mm), larghezza della tacca per la linguetta (3 mm)
+contatto_sede = 12.4;
+contatto_centro = 5;
+contatto_alt = 12;
+contatto_tacca = 5;
 // centro del vano (X) e inizio (Y): sotto la zona dei tasti 0/4/8/C, accanto alla schedina.
 // 77 = spostata a destra quanto basta per lasciare la presa USB-C al centro della parete davanti
 // (oltre tocca le colonnine sotto la tastiera, X 88,25)
@@ -508,25 +516,34 @@ module fessure_calore() {
 }
 
 // ----------------------------- BATTERIA ------------------------------
-vano_lung = batt_lung + spazio_contatti;          // distanza tra le facce interne delle testate
 batt_z = quota_pavimento - batt_affondo + batt_diam / 2;   // asse della cella
+sede_piu = 0.7;                                   // profondita' della sede della piastrina (lamella 0,5 mm)
+sede_meno = 0.9; labbro_meno = 1.2;               // fessura della molla e labbro che la trattiene
+dorso_piu = batt_y0 - sede_piu;                   // piano su cui appoggia la piastrina del +
+dorso_meno = dorso_piu + batt_lung + spazio_contatti;   // piano su cui appoggia la molla del -
+vano_lung = dorso_meno - sede_meno - labbro_meno - batt_y0;   // distanza tra le facce interne delle testate
 module culla_batteria() {
     r = batt_diam / 2 + 0.3; w = 2 * r + 3.2;
     y0 = batt_y0; y1 = batt_y0 + vano_lung;
+    base = batt_z - contatto_centro;              // appoggio del bordo in basso delle lamelle
     difference() {
         union() {
             // sponde basse (fino a meta' cella) per tutta la lunghezza
             translate([batt_cx - w / 2, y0, quota_pavimento - eps]) cube([w, vano_lung, batt_z - quota_pavimento]);
             // testate: tengono i contatti
-            for (y = [y0 - 2.4, y1]) translate([batt_cx - w / 2, y, quota_pavimento - eps])
-                cube([w, 2.4, batt_diam - 2.5]);
+            translate([batt_cx - w / 2, y0 - 2.4, quota_pavimento - eps]) cube([w, 2.4, batt_diam - 2.5]);
+            translate([batt_cx - w / 2, y1, quota_pavimento - eps]) cube([w, dorso_meno + 1.8 - y1, batt_diam - 2.5]);
         }
         // sede della cella
         translate([batt_cx, y0 - eps, batt_z]) rotate([-90, 0, 0]) cylinder(r = r, h = vano_lung + 2 * eps, $fn = 72);
-        // fessure per le lamelle dei contatti (Keystone 209 / 5204: lamella 0,5 x 11 mm)
-        for (y = [y0 - 1.2, y1 + 0.5]) translate([batt_cx - 6, y, quota_pavimento + 1]) cube([12, 0.9, 30]);
-        // passaggio dei fili sotto le testate
-        for (y = [y0 - 3, y1 - 1]) translate([batt_cx - 1.5, y, quota_pavimento + 0.4]) cube([3, 4.5, 2.2]);
+        // sede della piastrina del + : aperta verso la cella, cosi' il bottone sporge e tocca il polo
+        translate([batt_cx - contatto_sede / 2, dorso_piu, base]) cube([contatto_sede, sede_piu + eps, 30]);
+        // fessura della lamella del - e finestra nel labbro da cui esce la molla
+        translate([batt_cx - contatto_sede / 2, dorso_meno - sede_meno, base]) cube([contatto_sede, sede_meno, 30]);
+        hull() for (z = [batt_z, batt_z + 30]) translate([batt_cx, y1 - eps, z]) rotate([-90, 0, 0])
+            cylinder(d = 9, h = labbro_meno + 2 * eps, $fn = 48);
+        // tacche in cima: la linguetta da saldare sta in alto e si piega all'indietro, fuori dal vano
+        for (y = [y0 - 3, dorso_meno - eps]) translate([batt_cx - contatto_tacca / 2, y, base + contatto_alt]) cube([contatto_tacca, 3, 30]);
     }
 }
 // la cella affonda un po' nel pavimento
@@ -583,8 +600,19 @@ module aperture_batteria() {
     // la cella affonda nel pavimento
     sede_batteria_pavimento();
 }
+// contatto Keystone 5201 / 5223: lamella 11,2 x 12 x 0,5 mm col dorso in y = 0, sporgenza verso +y
+module contatto_finto(sporgenza, diametro, verso) {
+    translate([-5.6, 0, -contatto_centro]) cube([11.2, 0.51, 12]);
+    rotate([-90, 0, 0]) cylinder(d = diametro, h = sporgenza, $fn = 32);
+    translate([-1.5, verso < 0 ? -5.8 : 0, 12 - contatto_centro]) cube([3, 6.3, 0.51]);
+}
 module batteria_finta() {
-    color([0.15, 0.45, 0.75]) translate([batt_cx, batt_y0 + spazio_contatti / 2, batt_z]) rotate([-90, 0, 0]) cylinder(d = batt_diam, h = batt_lung, $fn = 48);
+    // piastrina del + (bottone alto 1,4 mm, dorso compreso) e molla del -, con le linguette gia' piegate
+    color("silver") {
+        translate([batt_cx, dorso_piu, batt_z]) contatto_finto(1.4, 6, -1);
+        translate([batt_cx, dorso_meno, batt_z]) mirror([0, 1, 0]) contatto_finto(spazio_contatti - 1.4, 7.6, -1);
+    }
+    color([0.15, 0.45, 0.75]) translate([batt_cx, dorso_piu + 1.4, batt_z]) rotate([-90, 0, 0]) cylinder(d = batt_diam, h = batt_lung, $fn = 48);
 }
 
 // punti di appoggio a meta' tra quattro pulsanti (lontani dai piedini)

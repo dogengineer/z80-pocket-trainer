@@ -20,10 +20,11 @@ Batteria e case,modulino USB-C,2,"Presa USB-C femmina a 2 contatti con DUE resis
 Altri pezzi della scheda principale,U1 della principale,2,"CPU Z80 CMOS DIP-40, Zilog Z84C00xxPEC",,,ce l'hai,A 4 MHz va bene qualsiasi Z84C00
 Altri pezzi della scheda principale,"L1, L2 e D3",6,LED 3 mm: per ogni trainer 2 verdi (L1 e D3) e 1 rosso (L2),,,ce l'hai,"D3 è il LED di ricarica, fuori scheda"
 Altri pezzi della scheda principale,J2 della principale,2,"Pettine maschio 1 x 9, passo 2,54 mm",,,ce l'hai,Si taglia da una strip da 40
-Batteria e case,cella,2,"18650 protetta, circa 3000 mAh",,,ce l'hai,"Controlla che accetti almeno 2,1 A di ricarica: la Panasonic NCR18650B no. Lunga al massimo 70 mm"
-Batteria e case,contatti,2,"Coppia di contatti per 18650 (molla per il -, piastrina per il +)",,,ce l'hai,Per esempio Keystone 209 + 5204
-Batteria e case,cavetti J2 e J3,4,"Cavetti JST XH 2,5 mm, 22 AWG: per ogni trainer uno a 2 poli e uno a 3 poli",,,ce l'hai,Controlla il + con il tester prima di collegarli
-Batteria e case,cavetto J4,2,"Cavetto JST PH 2,0 mm a 2 poli",,,ce l'hai,Va all'interruttore
+Batteria e case,cella,2,"18650 protetta, circa 3000 mAh, per esempio KeepPower P1830R",,,da comprare,"Deve accettare almeno 2,1 A di ricarica: la Panasonic NCR18650B no. Lunga 69-70 mm"
+Batteria e case,contatto -,2,Molla per 18650,Keystone 5201,36-5201-ND,da comprare,"Lamella 11,2 x 12 x 0,5 mm"
+Batteria e case,contatto +,2,Piastrina col bottone per 18650,Keystone 5223,36-5223-ND,da comprare,"Lamella 11,2 x 12 x 0,5 mm"
+Batteria e case,cavetti J2 e J3,4,"Cavetti JST XH 2,5 mm: per ogni trainer uno a 2 poli e uno a 3 poli",,,ce l'hai,Si fanno col kit Parkside PCZF 2012 B1. Serve filo 22 AWG. Controlla il + con il tester prima di collegarli
+Batteria e case,cavetto J4,2,"Cavetto JST PH 2,0 mm a 2 poli, femmina, con i fili",,,da comprare,"Il kit XH non va bene (passo 2,5 mm). Va all'interruttore"
 Batteria e case,interruttore,2,"A bilanciere piccolo KCD11, foro 13 x 8,7 mm",,,ce l'hai,Va su J4
 Batteria e case,J5,2,"Pulsantino 6 x 6 mm alto 6 mm, 4 piedini (ACCENDI)",,,ce l'hai,Nella parete davanti del case
 Batteria e case,viteria,2,"Per ogni trainer: 4 distanziali M2,5 maschio-femmina da 10 mm e 6 viti M2,5 da 6 mm",,,ce l'hai,

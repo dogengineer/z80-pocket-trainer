@@ -14,7 +14,7 @@ posizioni reali dei componenti nel file `z80_pocket_trainer.kicad_pcb`.
 | Forma | pensato **da tenere in mano**: il fondo ha i bordi in basso molto arrotondati (**24 mm sul fianco destro**, il massimo possibile, dove la mano lo regge e il pollice arriva ai tasti anche con una mano piccola; 12 mm a sinistra, 14 mm dietro e 14 mm davanti, così visto di fianco è simmetrico), fianchi inclinati di 2° (il case si allarga salendo, con la stessa linea su coperchio e fondo), angoli e bordo superiore del coperchio arrotondati (5 mm a destra, 3 mm altrove), finestre con gli angoli arrotondati e il bordo smussato, fori dei tasti e dei LED smussati, tocco anni '80 (tre righe incise tutto intorno al fianco del coperchio e strisce di spessore crescente accanto alla finestra della EEPROM), solco sottile dove si incontrano coperchio e fondo, cornice incisa attorno ai display |
 | Tasti | cappucci più grandi (8,2 mm) con la cima smussata e la scritta incisa; le cifre 0-F e i comandi (ADDR, DATA, NEXT, RUN, RESET) sono in due file separati, così li stampi in **due colori**; il RESET sporge meno per non premerlo per sbaglio. Sotto il coperchio una **griglia di guide** allunga i fori dei 20 tasti di 4,5 mm (guida totale 6,5 mm): il tasto scorre dritto e non balla |
 | Altro | fori per i LED PWR e HALT, fessura per l'header DEBUG (9 piedini). La presa USB-C della scheda principale non è più montata: niente apertura (si rimette con `usb_principale = true`) |
-| Batteria (rev. B) | **vano per una 18650 stampato nel fondo**, sotto i tasti 0/4/8/C: culla con le sponde, due testate con le fessure per i contatti a molla, la cella affonda 1,2 mm nel pavimento. Sulla parete davanti: presa **USB-C di ricarica** al centro della parete, come sui telefoni, alla stessa altezza dell'interruttore (modulino a 2 poli su un piedistallo) e foro per l'**interruttore** KCD11 |
+| Batteria (rev. B) | **vano per una 18650 stampato nel fondo**, sotto i tasti 0/4/8/C: culla con le sponde, due testate con le sedi per i contatti (molla e piastrina), la cella affonda 1,2 mm nel pavimento. Sulla parete davanti: presa **USB-C di ricarica** al centro della parete, come sui telefoni, alla stessa altezza dell'interruttore (modulino a 2 poli su un piedistallo) e foro per l'**interruttore** KCD11 |
 | Programmatore (rev. B) | sotto la PCB ci sono 20,8 mm (15,1 senza la batteria) per la schedina con lo XIAO ESP32-C3: due colonnine per avvitarla, uno **sportellino a scatto** nel fondo proprio sotto lo XIAO e una fessura nel fianco sinistro per il cavo USB-C. Si spegne tutto con `con_programmatore = false` |
 | Sotto | senza programmatore restano 6 mm liberi sotto la PCB. Il vano per un power bank piatto c'è già nel disegno ma è spento: si accende con `con_powerbank = true` |
 
@@ -54,10 +54,12 @@ coperchio torna alto con la fascia dei display ribassata.
 ## Batteria, presa USB-C e interruttore
 
 - **Cella**: una 18650 **protetta** (lunga circa 69-70 mm; se la tua è diversa cambia `batt_lung`). Il vano è
-  lungo `batt_lung + spazio_contatti` (8 mm per molla e piastrina).
-- **Contatti**: nelle fessure delle due testate si infilano dall'alto le lamelle dei contatti (molla per il
-  polo -, piastrina per il +, per esempio Keystone 209 e 5204, o quelli di un portapile). I fili passano sotto
-  le testate e arrivano al connettore J2 BATT della schedina (cavetto JST XH, passo 2,5 mm: rosso al +).
+  fatto per celle da 69 a 70 mm, larghe fino a 19 mm.
+- **Contatti**: Keystone **5201** (molla, per il −) e **5223** (piastrina col bottone, per il +). Prima di montarli salda il filo
+  sulla linguetta e piegala a 90 gradi all'indietro, dalla parte opposta alla molla o al bottone. Poi cala i contatti dall'alto, con la
+  linguetta in alto: la molla nella fessura dietro, la piastrina nella sede davanti, con una goccia di colla a caldo sulla linguetta
+  perché non cada finché non c'è la cella. Copri le due linguette con guaina termorestringente. I fili vanno al connettore J2 BATT
+  della schedina (cavetto JST XH, passo 2,5 mm: rosso al +).
 - **Verso della cella**: accanto al vano sono incisi **+** (davanti, dalla parte dell'interruttore) e **−** (dietro). La piastrina va dalla
   parte del +, la molla dalla parte del −.
 - **LED di ricarica**: forellino da 3,1 mm a sinistra della presa USB-C, alla stessa altezza, con un piccolo
@@ -135,7 +137,7 @@ Servono i 4 distanziali M2,5 maschio-femmina da 10 mm e 4 viti M2,5 da 6 mm (son
 
 1. Salda le 12 strip femmina ben appoggiate sulla PCB (salda un piedino, controlla che la strip sia dritta e
    a contatto, poi salda gli altri) e infila i display fino in fondo: l'altezza del "raso" conta da lì.
-2. (Rev. B, con la batteria) Infila i contatti nelle testate del vano: la piastrina dalla parte del **+** inciso nel fondo, la molla dalla
+2. (Rev. B, con la batteria) Infila i contatti, già saldati ai fili e con la linguetta piegata, nelle testate del vano: la piastrina dalla parte del **+** inciso nel fondo, la molla dalla
    parte del **−**. Fissa la presa USB-C, il LED, l'interruttore e il pulsante ACCENDI sulla parete davanti. **Non mettere ancora la cella.**
 3. (Rev. B, con il programmatore) Collega i cavetti a J2, J3 e J4 della schedina, poi appoggiala sulle sue 2 colonnine del fondo,
    componenti verso il basso e connettore femmina verso l'alto, con la USB-C dello XIAO davanti alla fessura del fianco. Fissala con

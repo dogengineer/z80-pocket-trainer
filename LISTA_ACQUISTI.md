@@ -2,7 +2,8 @@
 
 Quantità per **2 trainer completi** (principale, schedina e batteria). Aggiornata il 26/12/2026.
 
-**Da comprare restano solo 2 modulini USB-C.** I pezzi DigiKey sono ordinati, gli altri ci sono già.
+**Da comprare restano: 2 modulini USB-C, 2 celle 18650 protette, 2 coppie di contatti per la cella e 2 cavetti JST PH per J4.** I pezzi
+dell'ordine DigiKey qui sotto sono ordinati, gli altri ci sono già.
 
 Zoccoli, strip dei display, pulsanti della tastiera, C11, tutti gli SMD, C4, C5, J2, J3, J4 e RN1 della schedina li monta JLCPCB:
 vedi le guide della [principale](produzione/jlcpcb_pcba/GUIDA_JLCPCB_PCBA.md) e della [schedina](programmatore/jlcpcb_pcba/GUIDA_ORDINE_SCHEDINA.md).
@@ -61,10 +62,11 @@ gli stessi piedini: cambia solo il nome della serie. Schema, PCB e zoccoli resta
 | U1 della principale | 2 | CPU Z80 CMOS DIP-40, Zilog Z84C00xxPEC | ce l'hai | A 4 MHz va bene qualsiasi Z84C00 |
 | L1, L2 e D3 | 6 | LED 3 mm: per ogni trainer 2 verdi (L1 e D3) e 1 rosso (L2) | ce l'hai | D3 è il LED di ricarica, fuori scheda |
 | J2 della principale | 2 | Pettine maschio 1 x 9, passo 2,54 mm | ce l'hai | Si taglia da una strip da 40 |
-| cella | 2 | 18650 protetta, circa 3000 mAh | ce l'hai | Controlla che accetti almeno 2,1 A di ricarica: la Panasonic NCR18650B no. Lunga al massimo 70 mm |
-| contatti | 2 | Coppia di contatti per 18650 (molla per il -, piastrina per il +) | ce l'hai | Per esempio Keystone 209 + 5204 |
-| cavetti J2 e J3 | 4 | Cavetti JST XH 2,5 mm, 22 AWG: per ogni trainer uno a 2 poli e uno a 3 poli | ce l'hai | Controlla il + con il tester prima di collegarli |
-| cavetto J4 | 2 | Cavetto JST PH 2,0 mm a 2 poli | ce l'hai | Va all'interruttore |
+| cella | 2 | 18650 protetta, circa 3000 mAh, per esempio KeepPower P1830R | **DA COMPRARE** | Deve accettare almeno 2,1 A di ricarica: la Panasonic NCR18650B no. Lunga 69-70 mm |
+| contatto - | 2 | Molla per 18650 Keystone 5201 | **DA COMPRARE** | DigiKey 36-5201-ND. Lamella 11,2 x 12 x 0,5 mm |
+| contatto + | 2 | Piastrina col bottone per 18650 Keystone 5223 | **DA COMPRARE** | DigiKey 36-5223-ND. Lamella 11,2 x 12 x 0,5 mm |
+| cavetti J2 e J3 | 4 | Cavetti JST XH 2,5 mm: per ogni trainer uno a 2 poli e uno a 3 poli | ce l'hai | Si fanno col kit Parkside PCZF 2012 B1 (gusci XH-2Y e XH-3Y). Serve filo 22 AWG (0,33 mm²). Controlla il + con il tester prima di collegarli |
+| cavetto J4 | 2 | Cavetto JST **PH 2,0 mm** a 2 poli, femmina, con i fili | **DA COMPRARE** | Il kit XH non va bene: ha il passo da 2,5 mm. Va all'interruttore, quindi il verso non conta |
 | interruttore | 2 | A bilanciere piccolo KCD11, foro 13 x 8,7 mm | ce l'hai | Va su J4 |
 | J5 | 2 | Pulsantino 6 x 6 mm alto 6 mm, 4 piedini (ACCENDI) | ce l'hai | Nella parete davanti del case |
 | viteria | 2 | Per ogni trainer: 4 distanziali M2,5 maschio-femmina da 10 mm e 6 viti M2,5 da 6 mm | ce l'hai |  |
