@@ -411,6 +411,56 @@ prova("«Lo scrivo io»: i conti sono giusti anche ai limiti", async () => {
   }
 });
 
+prova("«Lo scrivo io»: come si assembla ogni riga, e che cosa sono i registri", async () => {
+  const p = await pagina();
+  for (let i = 0; i < 7; i++) {
+    await p.evaluate(() => { document.querySelector("#tEs").open = true; }); await p.selectOption("#esSel", String(i)); await p.click("#esMano");
+    const r = await p.evaluate(() => assemblaRighe()), tutto = r.flatMap(x => x.ass.map(a => a[1])).join(" "), chi = r.flatMap(x => x.chi);
+    ok(r.length > 8 && r.every(x => x.ass.map(a => a[0]).join(" ") === x.bs), `esempio ${i + 1}: ${r.length} righe, ogni byte ha la sua spiegazione`);
+    // i calcoli scritti: celle al contrario, salti all'indietro, numeri decimali
+    const storti = r.filter(x => x.ass.some(([b, t]) => { const v = b.split(" "); let m;
+      if (v.length === 2 && (m = /(?:cella|cioè) ([0-9A-F]{4})/.exec(t))) return m[1] !== v[1] + v[0] || !t.includes(`prima il secondo: ${v[0]}, poi ${v[1]}`);
+      if (m = /256 − (\d+) = (\d+), cioè (..)/.exec(t)) return 256 - m[1] !== Number(m[2]) || Number(m[2]) !== parseInt(b, 16) || m[3] !== b;
+      if (m = /numero (\d+), scritto in|è (\d+) cell[ae] più avanti/.exec(t)) return Number(m[1] || m[2]) !== parseInt(b, 16);
+      return false; }));
+    ok(!storti.length && !/undefined|NaN|\bnn?\b/.test(tutto), `esempio ${i + 1}: i calcoli tornano${storti.length ? ", tranne " + JSON.stringify(storti[0]) : ""}`);
+    ok(chi.includes("A") && new Set(chi).size === chi.length, `esempio ${i + 1}: registri presentati una volta sola: ${chi.join(" ")}`);
+  }
+  await p.evaluate(() => { document.querySelector("#tEs").open = true; }); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(300); await p.evaluate(() => document.activeElement.blur());
+  await batti(p, "z8000x3a"); let t = await p.textContent("#asmLst"); ok(/Che cos'è A\?/.test(t) && !/Come si assembla/.test(t), "scritto 3A: dice già che cos'è A");
+  await batti(p, "n00n90"); t = await p.textContent("#asmLst"); ok(/Come si assembla/.test(t) && /3Aè il comando\. Per lo Z80 vuol dire: «copia nel registro A il numero che c'è nella cella che ti dico adesso»/.test(t) && /00 90è la cella 9000, in due pezzi/.test(t), "riga finita: 3A è il comando, 00 90 è la cella");
+  // la lezione: l'esercizio dà gli stessi byte dell'assemblatore della pagina
+  await p.click("#asmMano button"); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => { const l = document.querySelectorAll("#fwLezioni .lez")[10]; return l.open && /Assemblare a mano/.test(l.textContent); }), "il pulsante apre la lezione 11");
+  const v = await p.evaluate(() => [...document.querySelector("#tcProva").textContent.matchAll(/^((?:ld|rst) \S+) +([0-9A-F ]+)$/gm)].map(([, o, b]) => { const r = Z80Asm.assembla(" org 0\n " + o + "\n"); return [o, b.trim(), [...r.bin].map(n => n.toString(16).toUpperCase().padStart(2, "0")).join(" ")]; }));
+  ok(v.length === 3 && v.every(x => x[1] === x[2]), "l'esercizio della lezione è giusto: " + v.map(x => x[2]).join(", "));
+});
+
+prova("tabella dei comandi: completa, giusta, e ogni comando porta alla sua riga", async () => {
+  const p = await pagina({larga: 1440}); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(300); await p.evaluate(() => document.activeElement.blur());
+  await batti(p, "z8000x3an00n90");
+  await p.click("#asmLst .tcvai"); await p.waitForTimeout(300);
+  const scelta = () => p.evaluate(() => { const r = document.querySelectorAll("#tcTab tr.scelta"), q = r[0].getBoundingClientRect(), l = document.querySelector("#fwLezioni").getBoundingClientRect(); return {n: r.length, testo: [...r[0].cells].map(c => c.textContent).join(" | "), vista: q.height > 0 && q.top >= l.top && q.bottom <= l.bottom}; });
+  let r = await scelta(); ok(r.n === 1 && r.vista && r.testo === "3A __ __ | ld a,(cella) | Copia nel registro A il numero che c'è nella cella scritta subito dopo.", "dal riquadro: riga 3A aperta e in vista");
+  const t = await p.evaluate(() => { const righe = [...document.querySelectorAll("#tcTab tbody tr")], T = Z80Asm.TAB, hx = n => n.toString(16).toUpperCase().padStart(2, "0");
+    return {n: righe.length, tutti: Object.keys(T).length, storti: righe.filter(x => { const c = T[x.dataset.com]; return !c || x.cells[0].textContent !== c.map(k => typeof k === "number" ? hx(k) : k === "nn" ? "__ __" : "__").join(" ") || x.cells[2].textContent.length < 8 || /undefined|NaN|ti dico/.test(x.textContent) || (c.some(k => typeof k !== "number") !== /subito dopo/.test(x.cells[2].textContent)); }).map(x => x.textContent)}; });
+  ok(t.n === t.tutti && t.n === 700 && !t.storti.length, `${t.n} comandi, tutti con il numero giusto${t.storti.length ? ", tranne " + t.storti.slice(0, 3) : ""}`);
+  const cerca = async q => { await p.fill("#tcCerca", q); return p.evaluate(() => [...document.querySelectorAll("#tcTab tbody tr")].filter(r => r.offsetParent).map(r => r.cells[0].textContent + " " + r.cells[1].textContent)); };
+  ok((await cerca("3a")).join() === "3A __ __ ld a,(cella)", "cerca 3A: una riga"); ok((await cerca("ld a")).length > 9, "cerca «ld a»"); ok((await cerca("salta")).length === 6, "cerca «salta»");
+  ok(!(await cerca("zzz")).length && /Nessun comando/.test(await p.textContent("#tcNota")), "cerca qualcosa che non c'è: lo dice"); await p.fill("#tcCerca", "");
+  await p.click("#tcTorna"); await p.waitForTimeout(200); ok(await p.isVisible("#asmLst") && (await righeAsm(p))[0].by === "3A 00 90", "«Torna al mio programma»: è tutto lì");
+  const soli = await p.evaluate(() => Object.keys(Z80Asm.TAB).filter(t => t !== "exx").map(t => [t, comandoZ80(t)]).filter(x => /(^|[^\wàèéìòù] |\b(?!registro|registri|spia|e|DE|BC,)[\wàèéìòù]+ )(AF|BC|DE|HL|SP|IX|IY|[ABCDEHLIR])(?![\w'\/])/.test(x[1])).map(x => x.join(": ")));
+  ok(!soli.length, "ogni registro è chiamato «registro»" + (soli.length ? ", tranne " + soli.slice(0, 6).join(" ; ") : ""));
+  // dal listato del monitor
+  await p.click("#tabFw"); await p.click("#fwtStudia"); await p.click("#fwPausa");
+  const m = await p.evaluate(async () => { const l = document.querySelector("#fwLst"); let n = 0, male = [];
+    for (const r of [...l.querySelectorAll(".fr")].slice(0, 400)) { if (!r.querySelector(".mn")) continue; r.click(); const b = r.querySelector("[data-az=tab]"); if (b) { n++; const k = Z80Asm.TAB[b.dataset.com]; if (!k || !comandoZ80(b.dataset.com)) male.push(b.dataset.com); } r.click(); }
+    return {n, male}; });
+  ok(m.n > 20 && !m.male.length, `dal listato: ${m.n} righe con il loro comando`);
+  await p.evaluate(() => { const r = [...document.querySelectorAll("#fwLst .fr")].find(r => { if (!r.querySelector(".mn")) return false; r.click(); return r.querySelector("[data-az=tab]"); }); r.querySelector("[data-az=tab]").click(); }); await p.waitForTimeout(300);
+  r = await scelta(); ok(r.n === 1 && r.vista && await p.isHidden("#tcTorna"), "«Vedi il comando nella tabella»: " + r.testo);
+});
+
 prova("«Lo scrivo io»: ogni riga di ogni esempio ha codice e spiegazione", async () => {
   const p = await pagina();
   for (let i = 0; i < 7; i++) {
@@ -471,6 +521,7 @@ prova("guida: ogni tab e ogni tasto sono spiegati, con il nome giusto", async ()
     const pul = t => t.replace(/\s+/g, " ").trim(), gd = document.querySelector("#gd"), piatto = e => { const c = e.cloneNode(true); c.querySelectorAll("small,.pillola,.lnum,[aria-hidden]").forEach(x => x.remove()); return pul(c.textContent); };
     const nomi = new Set([...document.querySelectorAll("button,summary,label,option,h2,h3")].filter(e => !gd.contains(e)).map(e => piatto(e).replace(/^\d+\. /, "")));
     nomi.add("Studia questo pezzo nella scheda Firmware");      // compare toccando un riquadro della mappa: controllato sotto
+    nomi.add("Come si assembla").add("Vedi il comando nella tabella");      // compare sotto ogni riga scritta a mano: controllato nella sua prova
     const detti = new Set([...gd.querySelectorAll("section b")].map(e => pul(e.textContent)));
     // tasti che la guida non nomina apposta: copie di altri tasti, o che compaiono solo nel momento in cui servono
     const NO = new Set(["Riprendi", "Passo", "CALL", "Riprendi l'immagine", "Comando dopo ▶", "Torna alla guida", "◀ Torna al firmware", "⌨ Vai alla tastiera", "◀ Indietro", "Fai girare l'emulatore", "Vai al passo", "Apri il Debug"]);

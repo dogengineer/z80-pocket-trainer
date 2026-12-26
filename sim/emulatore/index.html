@@ -125,6 +125,14 @@ main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>sectio
 .asmlst code{display:block;font:600 17px/1.5 "Red Hat Mono",monospace;overflow-wrap:anywhere}.asmlst .et{color:var(--acc)}
 .asmlst p{margin:2px 0 0;font-size:15px;max-width:70ch}.asmlst .nel{color:var(--mut)}.asmlst .com code{font-weight:400;font-size:15px;color:var(--mut)}
 .asmlst .conto{margin:7px 0 4px;padding:6px 10px;border-left:3px solid var(--usop);background:color-mix(in srgb,var(--usop) 10%,transparent);border-radius:0 8px 8px 0;font:14px/1.55 "Red Hat Mono",monospace;overflow-wrap:anywhere}.asmlst .conto b{display:block;font:600 13px "Red Hat Text",sans-serif;color:var(--mut)}
+.asmlst .tcvai{display:block;appearance:none;border:0;background:none;color:var(--uso);font:600 14px "Red Hat Text",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 2px;min-height:36px}
+.tcriga{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:1;background:var(--card);padding:6px 0;margin:0}.tcriga #tcNota{flex:1 0 100%;margin:0}.tcriga #tcNota:empty{display:none}.tcriga input{flex:1 1 200px;min-width:0}
+.tcfam{border-top:1px solid var(--line)}.tcfam>summary{cursor:pointer;font-weight:600;padding:11px 2px}.tcfam small{color:var(--mut);font-weight:400}
+.tcfam table{width:100%;border-collapse:collapse;font-size:15px}.tcfam th{text-align:left;font:600 13px "Red Hat Text",sans-serif;color:var(--mut);padding:4px 10px 4px 6px}
+.tcfam td{padding:7px 10px 7px 6px;border-top:1px solid var(--line);vertical-align:top}.tcfam td:nth-child(-n+2){font:14px "Red Hat Mono",monospace;white-space:nowrap}.tcfam td:first-child{font-weight:700}
+.tcfam tr.scelta td{background:color-mix(in srgb,var(--uso) 24%,transparent)}.tcfam tr.scelta td:first-child{box-shadow:inset 4px 0 0 var(--uso)}
+@media(max-width:860px){.tcfam table,.tcfam tbody{display:block}.tcfam thead{display:none}.tcfam tr:not([hidden]){display:grid;grid-template-columns:auto 1fr;border-top:1px solid var(--line)}.tcfam td{border:0;padding:6px}.tcfam td:nth-child(2){white-space:normal;overflow-wrap:anywhere}.tcfam td:last-child{grid-column:1/-1;padding-top:0}}
+.asmlst .chi{margin-top:6px}.asmlst .conto.ass{border-left-color:var(--uso);background:color-mix(in srgb,var(--uso) 10%,transparent);font:15px/1.5 "Red Hat Text",sans-serif}.asmlst .ass i{font:700 14px "Red Hat Mono",monospace;margin-right:8px}#asmMano .b{min-height:44px;margin-top:6px;font-size:14px;display:block}
 .asmlst .teo{margin:8px 0 4px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:8px}.asmlst .teo b{font:700 15px "Red Hat Display",sans-serif}.asmlst .teo .b{min-height:44px;margin-top:6px;font-size:14px}
 .asmlst li.ora{border-left-color:var(--acc);background:var(--card)}.asmlst li.male{border-left-color:#c62828}.asmlst li.qui{border-left-color:var(--usop);background:color-mix(in srgb,var(--usop) 22%,transparent)}
 /* schede (tab) e macchina a stati */
@@ -836,7 +844,8 @@ header{position:relative}
   <details class="card tendina" id="tAsm">
     <summary><h2>Il tuo programma in Assembly step by step</h2></summary>
     <p class="hint" id="asmVuoto" style="margin:0">Scegli un esempio e premi «Lo scrivo io»: mentre scrivi i byte sulla tastiera, qui comparirà il programma in Assembly, una riga alla volta, con la spiegazione di ogni riga.</p>
-    <p class="asmpar" id="asmParole" hidden>Una <b>cella</b> è un cassetto della memoria, con un numero: 9000. Un <b>registro</b> è un cassetto dentro lo Z80, con una lettera: A. I numeri sono in <b>esadecimale</b>: dopo il 9 vengono A, B, C, D, E, F, e 25 vuol dire 2 × 16 + 5, cioè 37.</p>
+    <p class="asmpar" id="asmParole" hidden>Una <b>cella</b> è un cassetto della memoria, con un numero: 9000. Un <b>registro</b> è un cassetto dentro lo Z80, con una lettera: <b>A</b> è quello dove si fanno i conti. I numeri sono in <b>esadecimale</b>: dopo il 9 vengono A, B, C, D, E, F, e 25 vuol dire 2 × 16 + 5, cioè 37.</p>
+    <p class="asmpar" id="asmMano" hidden>Lo Z80 non legge le parole, legge solo numeri. Tradurre ogni ordine in numeri si chiama <b>assemblare a mano</b>. Il primo numero è il <b>comando</b>: dice che cosa fare. Quelli dopo, se ci sono, dicono con quale cella o con quale numero. <button class="b" data-lez="11">Come si fa, dall'inizio</button></p>
     <p class="asmst" id="asmStato" aria-live="polite" hidden></p>
     <ol class="asmlst" id="asmLst" tabindex="0" aria-label="Programma in Assembly riga per riga" hidden></ol>
   </details>
@@ -1000,7 +1009,7 @@ header{position:relative}
       </div>
 
       <div id="fwLezioni" class="fwpan fwlez" hidden>
-        <p class="hint" style="margin-top:0">Dieci lezioni brevi, da leggere in ordine. Ogni lezione usa righe vere del monitor: tocca «vedi nel monitor» per trovarle nel listato.</p>
+        <p class="hint" style="margin-top:0">Undici lezioni brevi, da leggere in ordine, e in fondo la tabella dei comandi. Ogni lezione usa righe vere del monitor: tocca «vedi nel monitor» per trovarle nel listato.</p>
         <details class="lez" open><summary><span class="lnum">1</span>Lo Z80 legge solo numeri</summary>
 <ol>
 <li>Dentro la EEPROM non ci sono parole: ci sono solo <b>byte</b>, cioè numeri da 0 a 255. Si scrivono quasi sempre in esadecimale, da <code>00</code> a <code>FF</code>.</li>
@@ -1145,6 +1154,29 @@ header{position:relative}
          or a                    <span class="cm">; no: spengo il flag C, cioè «niente»</span>
          ret</pre>
 <p><button class="b vedi" data-l="ponte_tasto">vedi «ponte_tasto»</button> <button class="b vedi" data-l="ponte_evento">vedi «ponte_evento»</button> <button class="b vedi" data-l="ponte_passi">vedi «ponte_passi»</button></p>
+</details>
+<details class="lez"><summary><span class="lnum">11</span>Assemblare a mano</summary>
+<ol>
+<li>Tu pensi un ordine, come <code>ld a,5</code>: «metti 5 nel registro A». Un <b>registro</b> è un cassetto dentro lo Z80, e in A si fanno i conti. Lo Z80 però capisce solo numeri. Tradurre l'ordine in numeri si chiama <b>assemblare</b>.</li>
+<li>Il primo numero è il <b>comando</b>: dice che cosa fare. Ogni comando ha il suo, deciso da chi ha progettato lo Z80, e si cerca in una tabella. «Metti un numero nel registro A» è <code>3E</code>.</li>
+<li>Se al comando serve un <b>numero</b>, lo scrivi subito dopo. Quindi <code>ld a,5</code> diventa <code>3E 05</code>. I numeri normali vanno prima cambiati in esadecimale: 20 diventa <code>14</code>.</li>
+<li>Se gli serve una <b>cella</b>, come 9000, la dividi in due pezzi, perché ogni byte contiene solo due cifre. Lo Z80 vuole prima il secondo pezzo: <code>00</code>, poi <code>90</code>.</li>
+<li>Per saltare con <code>jr</code> scrivi <b>di quante celle spostarti</b>, contando dalla riga dopo. Tre avanti è <code>03</code>. Per tornare indietro togli da 256: tre indietro è 253, cioè <code>FD</code>.</li>
+<li>Una volta si faceva davvero così, con carta e matita. Oggi lo fa un programma, l'<b>assemblatore</b>: è quello che lavora quando premi «Assembla e prova».</li>
+</ol>
+<pre class="asm" id="tcProva"><span class="cm">; prova tu: mettere 5 nella cella 9000</span>
+ld a,5         3E 05
+ld (9000h),a   32 00 90
+rst 38h        FF</pre>
+<p><button class="b" id="tcApri">Apri la tabella dei comandi</button></p>
+</details>
+<details class="lez" id="tcLez"><summary><span class="lnum">T</span>La tabella dei comandi dello Z80</summary>
+<p>Ogni riga è un ordine che lo Z80 capisce. A sinistra c'è quello che scrivi con i tasti, in mezzo lo stesso ordine in Assembly, a destra che cosa succede.</p>
+<p>Le lineette <code>__</code> sono da riempire: lì scrivi tu il numero o la cella. In <code>3A __ __</code> metti la cella: per la 9000 scrivi <code>3A 00 90</code>, con il secondo pezzo per primo.</p>
+<p><b>Che cos'è un registro?</b> È un cassetto dentro lo Z80 che tiene un numero. Ogni registro ha una lettera: A, B, C, D, E, H, L. Il più usato è il <b>registro A</b>: lì si fanno quasi tutti i conti. «Copia nel registro A» vuol dire: metti il numero in quel cassetto.</p>
+<p>I registri BC, DE e HL sono due cassetti usati insieme, per tenere un numero più grande. Le <b>spie</b> sono lucine dentro lo Z80 che ricordano com'è andato l'ultimo conto.</p>
+<p class="tcriga"><input id="tcCerca" type="search" autocomplete="off" spellcheck="false" placeholder="Cerca: 3A, ld a, salta" aria-label="Cerca un comando"><button class="b" id="tcTorna" hidden>◀ Torna al mio programma</button><span class="hint" id="tcNota" aria-live="polite"></span></p>
+<div id="tcTab"></div>
 </details>
 
       </div>
@@ -1386,7 +1418,7 @@ header{position:relative}
   <p>In <b>Esempi spiegati</b> trovi sette programmi. In alcuni scegli tu i numeri o la frase. Poi hai due strade:</p>
   <ul>
     <li><b>Carica nella RAM</b>: il programma è già scritto, tu lo fai partire.</li>
-    <li><b>Lo scrivo io</b>: lo batti tu, un numero alla volta. In <b>Il tuo programma in Assembly step by step</b> compare ogni riga che scrivi, spiegata.</li>
+    <li><b>Lo scrivo io</b>: lo batti tu, un numero alla volta. In <b>Il tuo programma in Assembly step by step</b> compare ogni riga che scrivi, spiegata. Sotto la riga, <b>Come si assembla</b> dice da dove viene ogni numero che batti: il primo è il comando, gli altri sono la cella o il numero che gli serve. La prima volta che compare un registro, come A, trovi anche che cos'è. Con <b>Come si fa, dall'inizio</b> apri la lezione che lo spiega con calma.</li>
   </ul>
   <p>Puoi muoverti tra i passi con <b>Indietro</b> e <b>Avanti</b>, o ripartire con <b>Ricomincia l'esempio</b>. Per saperne di più apri <b>Spiegazione completa e programma riga per riga</b>. In fondo, <b>Guarda i segnali nello schema</b> e <b>Guarda il firmware usato</b> ti portano negli altri tab.</p>
   <h4>Guardarlo al rallentatore</h4>
@@ -1440,7 +1472,9 @@ header{position:relative}
   <h4>Il .bin in esadecimale</h4>
   <p><b>Il .bin in esadecimale</b> mostra lo stesso programma come lo vede lo Z80: solo numeri. Tocca una cella per sapere che cosa significa. Quelle colorate sono diverse dall'originale.</p>
   <h4>Come funziona l'Assembly</h4>
-  <p>Se parti da zero, comincia da <b>Come funziona l'Assembly</b>: sono dieci lezioni brevi.</p>
+  <p>Se parti da zero, comincia da <b>Come funziona l'Assembly</b>: sono undici lezioni brevi. L'ultima spiega come si trasforma un ordine nei numeri da scrivere con i tasti.</p>
+  <p>In fondo c'è <b>La tabella dei comandi dello Z80</b>. Per ogni comando dice il numero, come si scrive in Assembly e che cosa fa. Sopra c'è scritto anche che cos'è un registro. Sono divisi per lavoro: tocca un gruppo per aprirlo. Oppure scrivi nella casella quello che cerchi: un numero come 3A, l'inizio di un ordine come ld a, o una parola come salta. Anche <b>Apri la tabella dei comandi</b>, nella lezione 11, porta qui.</p>
+  <p>Nel tab <b>Emulatore</b>, sotto ogni riga che scrivi a mano, un pulsante apre la tabella già sul comando giusto, colorato. Per tornare a scrivere premi <b>◀ Torna al mio programma</b>: trovi tutto come l'avevi lasciato. Anche in <b>Studia</b>, toccando una riga, c'è <b>Vedi il comando nella tabella</b>.</p>
   <p>Il tasto ⛶ allarga il riquadro a tutta la finestra. Con ✕, o con Esc, torna normale.</p>
   <p><button class="b" data-va="fw fwLezioni fwtLezioni">Fammi vedere le lezioni</button></p>
 </section>
@@ -3306,6 +3340,152 @@ const teoriaHtml = t => t ? `<div class="teo"><b>La teoria: ${escL(t[0])}</b><p>
 window.testiAssembly = () => asm.righe.map(r => `${r.a ? hx(r.a, 4) : r.cod} ${r.testo || r.com || ""}`);
 window.contiAssembly = () => asm.righe.flatMap(r => r.conto || []);
 window.righeSenzaRacconto = () => { const e = guida.es; if (asm.righe.some(r => r.conto && /undefined|NaN/.test(r.testo + r.conto))) return ["conti"]; const I = Object.entries(TEORIA_RIGHE[e.id] || {}); if (I.length < 8 || I.some(([a, t]) => !TEORIA[t] || !asm.righe.some(r => r.bs && hx(r.a, 4) === a))) return ["teoria"]; const T = RACCONTO[e.id] ? RACCONTO[e.id](1, 1) : {}; return [...e.righe.filter(r => r[0] && r[1] && !/^def/.test(r[3]) && !T[r[0]]).map(r => r[0]), ...Object.keys(T).filter(a => !e.righe.some(r => r[0] === a))]; };
+// --- assemblare a mano: da dove viene ogni byte della riga, detto semplice. Ogni voce: [byte, spiegazione]
+function assembla(cod, a, b) {
+  const [t, c] = ISTRUZIONI[b[0]], due = b.slice(1).map(v => hx(v)), op = parti(cod)[1].pop() || "", solo = c.length === 1;
+  // l'operando com'è scritto nella riga: il numero, o il nome che sta al suo posto
+  const dentro = (/\(nn\)/.test(t) ? cod.match(/\(([^)]+)\)/)[1] : op).trim(), nome = /^[a-z]\w*$/i.test(dentro) ? (cod.match(new RegExp("\\b" + dentro + "\\b", "i")) || [dentro])[0] : "";
+  const x = [[hx(b[0]), `è il comando. Per lo Z80 vuol dire: «${comando(t)}».${solo ? " Non gli serve altro." : ""}`, t]];
+  if (c[1] === "nn") {
+    const n = due[1] + due[0], cella = nome || /\(nn\)|^(call|jp)/.test(t);
+    x.push([due.join(" "), due[0] === due[1] ? `è il numero ${dentro}, che con quattro cifre è ${n}.`
+      : `è ${nome ? `la cella di «${nome}», cioè ${n}` : cella ? `la cella ${n}` : `il numero ${n}`}, in due pezzi. Lo Z80 vuole prima il secondo: ${due[0]}, poi ${due[1]}.`]);
+  } else if (c[1] === "e") {
+    const n = b[1] < 128 ? b[1] : 256 - b[1], avanti = b[1] < 128;
+    x.push([due[0], `dice di quanto saltare: «${op}» è ${n} ${n === 1 ? "cella" : "celle"} più ${avanti ? "avanti" : "indietro"}, contando dalla riga dopo. ${avanti ? n > 9 ? `In esadecimale ${n} è ${due[0]}.` : `Quindi ${due[0]}.` : `Per tornare indietro si toglie da 256: 256 − ${n} = ${256 - n}, cioè ${due[0]}.`}`]);
+  } else if (c[1] === "n") x.push([due[0], /^\d{2,}$/.test(op) ? `è il numero ${op}, scritto in esadecimale.` : /^\d$/.test(op) ? `è il numero ${op}, scritto con due cifre.` : "è il numero, scritto così com'è."]);
+  return x;
+}
+// che cosa vuol dire un comando dello Z80, per tutti i 700 dell'assemblatore; «ti dico adesso» sono i numeri che lo seguono
+const SPIE = {z: "se l'ultimo risultato era zero (spia Z accesa)", nz: "se l'ultimo risultato non era zero (spia Z spenta)", c: "se c'è stato un riporto (spia C accesa)", nc: "se non c'è stato un riporto (spia C spenta)", pe: "se la spia P/V è accesa", po: "se la spia P/V è spenta", m: "se l'ultimo risultato era negativo (spia S accesa)", p: "se l'ultimo risultato non era negativo (spia S spenta)"};
+// un registro si chiama sempre per intero: «nel registro A», mai solo «in A»
+const PREP = {in: ["nel", "nei"], di: ["del", "dei"], a: ["al", "ai"], ad: ["al", "ai"], da: ["dal", "dai"], con: ["con il", "con i"]};
+function conRegistro(t) {
+  const regs = "(AF|BC|DE|HL|SP|IX|IY|[ABCDEHLIR])(?![\\w'])", nome = (r, m) => /^(BC|DE|HL)$/.test(r) ? `i registri ${r}` : `il registro ${r}`;
+  return t.replace(new RegExp(`\\b(in|di|ad?|da|con) ${regs}`, "gi"), (x, p, r) => r !== r.toUpperCase() ? x : ((q, due) => (p[0] === p[0].toUpperCase() ? maiusc(q) : q) + (due ? " registri " : " registro ") + r)(PREP[p.toLowerCase()][/^(BC|DE|HL)$/.test(r) ? 1 : 0], /^(BC|DE|HL)$/.test(r)))
+    .replace(new RegExp(`\\b(copia|confronta|correggi|scambia|parte|toglie|aggiunge|aggiungi|togli|riprendi|controlla se|guarda se) ${regs}(?!,)`, "gi"), (x, v, r) => r !== r.toUpperCase() ? x : `${v} ${nome(r)}`);
+}
+function comando(t) { return conRegistro(significa(t)); }
+function significa(t) {
+  const [m, o] = parti(t), R = x => x.toUpperCase(), ORA = "che ti dico adesso", [d = "", s2 = ""] = o;
+  const cella = x => x === "(nn)" ? `la cella ${ORA}` : /[+]d/.test(x) ? `la cella indicata da ${R(x.slice(1, 3))} (più la distanza che ti dico adesso)` : `la cella indicata da ${R(x.slice(1, -1))}`;
+  const num = x => x === "n" || x === "nn" ? `il numero ${ORA}` : x[0] === "(" ? `il numero che c'è nel${cella(x)}` : `il numero che c'è in ${R(x)}`;
+  const di = x => x[0] === "(" ? `del numero che c'è nel${cella(x)}` : `di ${R(x)}`, a = x => x[0] === "(" ? `al numero che c'è nel${cella(x)}` : `a ${R(x)}`, da = x => x[0] === "(" ? `dal numero che c'è nel${cella(x)}` : `da ${R(x)}`;
+  const lungo = x => /^(bc|de|hl|sp|ix|iy|af)$/.test(x), u = o[o.length - 1] || "";
+  if (m === "ld") {
+    if (d === "(nn)") return s2 === "a" ? `copia nel${cella(d)} ${num(s2)}` : `copia ${R(s2)} nel${cella(d)} e in quella dopo`;
+    if (d[0] === "(") return s2 === "n" ? `metti nel${cella(d)} il numero ${/[+]d/.test(d) ? "che viene dopo" : ORA}` : `copia nel${cella(d)} ${num(s2)}`;
+    if (s2 === "n" || s2 === "nn") return `metti in ${R(d)} ${num(s2)}`;
+    if (d === s2) return `copia ${R(d)} in sé stesso: non cambia niente`;
+    return s2 === "(nn)" && lungo(d) ? `copia in ${R(d)} quello che c'è nel${cella(s2)} e in quella dopo` : `copia in ${R(d)} ${num(s2)}`;
+  }
+  const spia = SPIE[o.length > 1 || m === "ret" ? d : ""], se = spia ? spia + ", " : "";
+  const verso = {rlc: ["sinistra", "quello che esce rientra a destra"], rrc: ["destra", "quello che esce rientra a sinistra"], rl: ["sinistra", "quello che esce va nella spia C, e quello che c'era nella spia entra a destra"], rr: ["destra", "quello che esce va nella spia C, e quello che c'era nella spia entra a sinistra"],
+    sla: ["sinistra", "a destra entra uno 0, quindi il numero raddoppia"], sra: ["destra", "il primo bit resta uguale, quindi il numero si dimezza e tiene il segno"], sli: ["sinistra", "a destra entra un 1. Non è un comando ufficiale"], srl: ["destra", "a sinistra entra uno 0, quindi il numero si dimezza"]};
+  const g = verso[/^(rlca|rrca|rla|rra)$/.test(m) ? m.slice(0, -1) : m]; if (g) return `sposta di un posto verso ${g[0]} i bit ${di(d || "a")}: ${g[1]}`;
+  const blocco = {ld: "copia nella cella indicata da DE il numero di quella indicata da HL", cp: "confronta A con il numero nella cella indicata da HL", in: "leggi un numero dalla porta indicata da C e mettilo nella cella indicata da HL", ot: "manda alla porta indicata da C il numero nella cella indicata da HL"};
+  const k = /^(ld|cp|in|out|ot)(i|d)(r?)$/.exec(m);
+  if (k) { const q = k[1] === "out" ? "ot" : k[1], conta = q === "ld" || q === "cp" ? "BC" : "B"; return `${blocco[q]}, poi passa ${q === "ld" ? "alle celle" : "alla cella"} ${k[2] === "i" ? "dopo" : "prima"} e togli 1 da ${conta}${k[3] ? `; ripeti finché ${q === "cp" ? "lo trovi, oppure finché " : ""}${conta === "B" ? "il registro B arriva" : "i registri BC arrivano"} a zero` : ""}`; }
+  switch (m) {
+    case "nop": return "non fare niente e passa alla riga dopo";
+    case "halt": return "fermati e aspetta: riparti solo con un'interruzione o con il RESET";
+    case "add": return `aggiungi a${d === "a" ? "d A" : " " + R(d)} ${num(s2)}`;
+    case "adc": return `aggiungi a${d === "a" ? "d A" : " " + R(d)} ${num(s2)}, e anche il riporto`;
+    case "sub": return u === "a" ? "togli A da sé stesso: diventa 0" : `togli da A ${num(u)}`;
+    case "sbc": return `togli da ${R(d)} ${num(s2)}, e anche il riporto`;
+    case "and": return u === "a" ? "controlla se A è zero" : `lascia accesi in A solo i bit che sono accesi anche nel numero ${u === "n" ? ORA : u[0] === "(" ? "del" + cella(u).slice(0) : "di " + R(u)}`;
+    case "or": return u === "a" ? "controlla se A è zero" : `accendi in A anche i bit che sono accesi nel numero ${u === "n" ? ORA : u[0] === "(" ? "del" + cella(u) : "di " + R(u)}`;
+    case "xor": return u === "a" ? "metti 0 in A" : `rovescia in A i bit che sono accesi nel numero ${u === "n" ? ORA : u[0] === "(" ? "del" + cella(u) : "di " + R(u)}`;
+    case "cp": return u === "a" ? "confronta A con sé stesso: la spia Z si accende sempre" : `confronta A con ${num(u)}`;
+    case "inc": return `aggiungi 1 ${a(d).replace(/^a A$/, "ad A").replace(/^a E$/, "ad E")}`;
+    case "dec": return `togli 1 ${da(d)}`;
+    case "daa": return "dopo una somma, correggi A in modo che si legga come un numero normale, da 0 a 9";
+    case "cpl": return "rovescia tutti i bit di A: gli 0 diventano 1 e gli 1 diventano 0";
+    case "neg": return "cambia il segno di A: 5 diventa −5";
+    case "scf": return "accendi la spia C";
+    case "ccf": return "cambia la spia C: se è accesa la spegni, se è spenta la accendi";
+    case "jr": return `${se}salta di quante celle ti dico adesso`;
+    case "djnz": return "togli 1 da B e, se non è ancora zero, salta di quante celle ti dico adesso";
+    case "jp": return u[0] === "(" ? `vai al${cella(u)}` : `${se}vai alla cella ${ORA}`;
+    case "call": return `${se}vai alla cella ${ORA}, fai quel lavoro e poi torna qui`;
+    case "ret": return `${se}torna alla riga dopo la CALL`;
+    case "reti": return "torna a quello che stavi facendo prima dell'interruzione";
+    case "retn": return "torna a quello che stavi facendo prima dell'interruzione urgente (NMI)";
+    case "rst": { const v = /h$/.test(d) ? parseInt(d, 16) : Number(d); return v === 0x38 ? "vai alla cella 0038, dove il monitor riprende il comando" : `vai alla cella ${hx(v, 4)}, fai quel lavoro e poi torna qui`; }
+    case "push": return `metti da parte ${R(d)} in cima alla pila`;
+    case "pop": return `riprendi il numero in cima alla pila e mettilo in ${R(d)}`;
+    case "exx": return "scambia i registri BC, DE e HL con le loro copie di riserva";
+    case "ex": return d === "af" ? "scambia AF con la sua copia di riserva" : d === "(sp)" ? `scambia ${R(s2)} con il numero in cima alla pila` : `scambia ${R(d)} con ${R(s2)}`;
+    case "bit": return `guarda il bit ${d} ${di(s2)}: se è 0 si accende la spia Z`;
+    case "set": return `accendi il bit ${d} ${di(s2)}`;
+    case "res": return `spegni il bit ${d} ${di(s2)}`;
+    case "rld": return "fai girare verso sinistra tre cifre: l'ultima di A e le due del numero nella cella indicata da HL";
+    case "rrd": return "fai girare verso destra tre cifre: l'ultima di A e le due del numero nella cella indicata da HL";
+    case "in": return `leggi un numero dalla porta ${s2 === "(n)" ? ORA : "indicata da C"}${d === "f" ? ": cambiano solo le spie" : ` e mettilo in ${R(d)}`}`;
+    case "out": return `manda alla porta ${d === "(n)" ? ORA : "indicata da C"} ${s2 === "0" ? "il numero 0" : num(s2)}`;
+    case "di": return "da ora non accettare interruzioni"; case "ei": return "da ora accetta le interruzioni";
+    case "im": return `scegli il modo ${d} per rispondere alle interruzioni`;
+  }
+  return "";
+}
+// --- la tabella dei comandi, in fondo alle lezioni del tab Firmware: si prepara la prima volta che serve
+const FAMIGLIE = [
+  ["Copiare un numero", /^ld$/, "LD vuol dire «carica». Copia un numero da un posto a un altro, e nel posto di partenza il numero resta. Le parentesi vogliono dire «quello che c'è nella cella»: (hl) è la cella che ha il numero scritto nei registri HL.", "3A 00 90", "copia in A il numero che c'è nella cella 9000"],
+  ["Fare i conti", /^(add|adc|sub|sbc|inc|dec|daa|neg|cpl)$/, "Quasi tutti i conti si fanno nel registro A, e lì resta il risultato. Il riporto è l'1 che avanza quando il risultato non ci sta, come il «porto 1» delle somme a scuola.", "C6 05", "aggiungi 5 ad A"],
+  ["Confrontare, e lavorare sui bit", /^(cp|and|or|xor|scf|ccf)$/, "CP confronta due numeri senza cambiarli: se sono uguali si accende la spia Z. Gli altri accendono e spengono i bit, cioè gli otto 0 e 1 che formano un numero. Acceso vuol dire 1, spento vuol dire 0.", "FE 0A", "confronta A con il numero 10"],
+  ["Saltare e ripetere", /^(jr|jp|djnz)$/, "Di solito lo Z80 legge una riga dopo l'altra. Questi comandi lo mandano in un altro punto: così si ripete un pezzo, oppure lo si salta. Alcuni saltano solo se è successa una certa cosa, e per saperlo guardano una spia.", "C3 00 80", "vai alla cella 8000"],
+  ["Chiamare un pezzo di programma e tornare", /^(call|ret|reti|retn|rst)$/, "CALL manda lo Z80 a fare un lavoro scritto da un'altra parte. RET lo riporta alla riga dopo la CALL. È come mettere il segnalibro, leggere un'altra pagina e tornare al segno.", "CD 00 81", "fai il lavoro scritto dalla cella 8100, poi torna qui"],
+  ["Mettere da parte e scambiare", /^(push|pop|ex|exx)$/, "La pila è come una pila di piatti: PUSH appoggia un numero in cima, POP riprende l'ultimo appoggiato. Serve a mettere da parte un registro quando ti serve libero.", "C5", "metti da parte BC in cima alla pila"],
+  ["Spostare i bit", /^(rlca|rrca|rla|rra|rlc|rrc|rl|rr|sla|sra|sli|srl|rld|rrd)$/, "Gli otto bit di un numero si spostano tutti di un posto. È un modo veloce per raddoppiare o dimezzare: 0011, cioè 3, spostato a sinistra diventa 0110, cioè 6.", "CB 27", "raddoppia il numero che c'è in A"],
+  ["Un bit alla volta", /^(bit|set|res)$/, "I bit si contano da destra e si parte da 0: il bit 0 è l'ultimo a destra, il bit 7 il primo a sinistra. BIT guarda un bit, SET lo mette a 1, RES lo mette a 0.", "CB C7", "metti a 1 il bit 0 di A"],
+  ["Tante celle in un colpo", /^(ldi|ldd|ldir|lddr|cpi|cpd|cpir|cpdr|ini|ind|inir|indr|outi|outd|otir|otdr)$/, "Fanno da soli il lavoro di più righe: copiano o cercano, e poi passano alla cella accanto. Quelli che finiscono con R ripetono finché hanno finito.", "ED B0", "copia un intero gruppo di celle da un posto a un altro"],
+  ["Parlare con tasti e display", /^(in|out)$/, "Una porta è il collegamento con quello che sta fuori dallo Z80, come i tasti e il display. IN legge da una porta, OUT manda un numero a una porta.", "DB 00", "leggi un numero dalla porta 0 e mettilo in A"],
+  ["Fermarsi e interruzioni", /^(nop|halt|di|ei|im)$/, "Un'interruzione è come il campanello di casa: lo Z80 lascia quello che sta facendo, risponde e poi riprende. Qui trovi anche il comando per fermarsi e quello per non fare niente.", "76", "fermati e aspetta"]];
+const IXY = ["Comandi con IX e IY", "", "IX e IY sono altri due registri. Contengono il numero di una cella di partenza, e la distanza dice di quante celle spostarsi da lì.", "DD 7E 03", "copia in A il numero che c'è 3 celle dopo quella indicata da IX"];
+// nella tabella «che ti dico adesso» diventa «scritto subito dopo»: si capisce anche senza immaginare che parli qualcuno
+const inTabella = t => maiusc(comando(t)).replace(/salta di quante celle ti dico adesso/i, x => x[0] + "alta avanti o indietro: il numero scritto subito dopo dice di quante celle").replace(/(cella|porta|distanza) che ti dico adesso/g, "$1 scritta subito dopo").replace(/numero che ti dico adesso/g, "numero scritto subito dopo");
+const nomeComando = t => { const [m, o] = parti(t), nn = /^(jp|call)$/.test(m) ? "cella" : "numero"; return t.replace("(nn)", "(cella)").replace(/\bnn\b/, nn).replace("(n)", "(porta)").replace(/([, ])n$/, "$1numero").replace(/([, ])e$/, /^(jr|djnz)$/.test(m) ? "$1posto" : "$1e").replace("+d)", "+distanza)"); };
+function tabellaComandi() {
+  if ($("tcTab").children.length) return;
+  const g = FAMIGLIE.map(() => []), ix = [];
+  for (const [t, c] of Object.entries(Z80Asm.TAB)) (/\bi[xy]\b/.test(t) ? ix : g[FAMIGLIE.findIndex(f => f[1].test(parti(t)[0]))]).push([t, c]);
+  const num = c => c.map(x => typeof x === "number" ? hx(x) : x === "nn" ? "__ __" : "__").join(" ");
+  $("tcTab").innerHTML = [...FAMIGLIE, IXY].map((f, i) => [f, g[i] || ix]).map(([[n, , spiega, es, vuol], v]) => `<details class="tcfam"><summary>${n} <small>${v.length}${v.length === 1 ? " comando" : " comandi"}</small></summary><p>${escL(spiega)}</p><p>Per esempio <code>${es}</code> vuol dire: ${escL(conRegistro(vuol))}.</p><table><thead><tr><th>Che cosa scrivi</th><th>In Assembly</th><th>Che cosa fa lo Z80</th></tr></thead><tbody>${v.map(([t, c]) => `<tr data-com="${escL(t)}"><td>${num(c)}</td><td>${escL(nomeComando(t))}</td><td>${escL(inTabella(t))}.</td></tr>`).join("")}</tbody></table></details>`).join("");
+}
+function cercaComando() {
+  tabellaComandi();
+  const q = $("tcCerca").value.trim().toLowerCase().replace(/\s+/g, " "); let n = 0;
+  for (const f of $("tcTab").children) { let k = 0;
+    for (const r of f.querySelectorAll("tbody tr")) { const [a, b, c] = [...r.cells].map(x => x.textContent.toLowerCase()), si = !q || (/^[0-9a-f]{2}( |$)/.test(q) ? a.startsWith(q) : false) || b.startsWith(q) || r.dataset.com.startsWith(q) || q.length > 3 && c.includes(q); r.hidden = !si; if (si) k++; }
+    f.hidden = !k; f.open = !!q && k > 0; n += k; }
+  $("tcNota").textContent = !q ? "" : n ? `${n} ${n === 1 ? "comando trovato" : "comandi trovati"}.` : "Nessun comando così. Prova con il numero, come 3A, o con l'inizio dell'ordine, come ld a.";
+}
+// dal riquadro step by step, o dal listato: apre la tabella proprio su quella riga
+function vaiComando(t, dove) {
+  tabellaComandi(); $("tcCerca").value = ""; cercaComando();
+  mostraVista("fw"); $("fwtLezioni").click(); $("tcLez").open = true;
+  for (const r of $("tcTab").querySelectorAll("tr.scelta")) r.classList.remove("scelta");
+  const r = [...$("tcTab").querySelectorAll("tbody tr")].find(x => x.dataset.com === t); if (!r) return;
+  r.classList.add("scelta"); r.closest("details").open = true; $("tcTorna").hidden = dove !== "asm";
+  $("tcNota").textContent = registriIn(t).map(x => `Che cos'è ${x}? ${x} è ${CHI[x]}.`).join(" ");
+  setTimeout(() => r.scrollIntoView({block: "center"}), 50);
+}
+// chi sono i registri: ognuno si presenta sulla prima riga del programma in cui compare
+const CHI = {A: "un registro, cioè un cassetto dentro lo Z80 che tiene un numero. È il più importante: i conti si fanno quasi tutti lì, e lì resta il risultato",
+  B: "un registro, un cassetto dentro lo Z80. Serve a tenere da parte un numero, e spesso a contare quante volte ripetere una cosa",
+  C: "un registro, un cassetto dentro lo Z80 per tenere da parte un numero. Attenzione: c'è anche una spia che si chiama C, ma è un'altra cosa",
+  D: "un registro, un cassetto dentro lo Z80. Lavora spesso in coppia con E: D tiene le prime due cifre, E le ultime due",
+  E: "un registro, un cassetto dentro lo Z80. Lavora spesso in coppia con D: D tiene le prime due cifre, E le ultime due",
+  H: "la prima metà di HL: tiene le prime due cifre", L: "la seconda metà di HL: tiene le ultime due cifre",
+  BC: "due registri uniti, B e C. Da soli tengono due cifre, insieme quattro",
+  DE: "due registri uniti, D ed E. Da soli tengono due cifre, insieme quattro: per esempio il numero di una cella",
+  HL: "due registri uniti, H e L: due cassetti dentro lo Z80. Da soli tengono due cifre, insieme quattro: per esempio il numero di una cella"};
+function registriIn(cod) {
+  const [m, o] = parti(cod); if (/^(jr|jp|call|ret)$/.test(m) && o.length > 1 || m === "ret") return [];     // lì C e Z sono le spie
+  return o.map(x => x.replace(/[()]/g, "").toUpperCase()).filter(x => CHI[x]);
+}
+window.comandoZ80 = comando;
+window.assemblaRighe = () => asm.righe.filter(r => r.ass && r.ass.length).map(r => ({bs: r.bs.map(v => hx(v)).join(" "), ass: r.ass, chi: r.chi}));
 // appena si scrive il primo byte: che genere di istruzione è
 function inizio(t) {
   const [m, o] = parti(t), R = x => x.toUpperCase();
@@ -3315,14 +3495,14 @@ function inizio(t) {
 }
 function preparaAssembly(e, manuale) {
   asm.righe = []; asm.celle.clear(); asm.meta = null; asm.cella = -1; asm.visto = "";
-  $("asmVuoto").hidden = manuale; $("asmParole").hidden = $("asmStato").hidden = $("asmLst").hidden = !manuale;
+  $("asmVuoto").hidden = manuale; $("asmParole").hidden = $("asmMano").hidden = $("asmStato").hidden = $("asmLst").hidden = !manuale;
   if (!manuale) return;
   $("tAsm").open = true;
   const org = (a, com) => asm.righe.push({cod: `org ${hx(a, 4)}h`, com});
   org(0x8000, "Il programma comincia dalla cella 8000. Questa riga serve solo a chi legge: non c'è niente da scrivere.");
-  let passo = 0;
+  let passo = 0; const visti = new Set(), nuovi = cod => registriIn(cod).filter(x => !visti.has(x) && visti.add(x));
   for (const [ind, byte, et, cod, com] of e.righe) {
-    if (ind && byte) asm.righe.push({a: parseInt(ind, 16), bs: byte.split(" ").map(x => parseInt(x, 16)), et, cod, com, testo: racconta(e, [ind, byte, et, cod, com]), conto: /^def/.test(cod) ? [] : conti(e, [ind, byte, et, cod, com]), teo: teoria(e, parseInt(ind, 16)), passo: passo++});
+    if (ind && byte) asm.righe.push({a: parseInt(ind, 16), bs: byte.split(" ").map(x => parseInt(x, 16)), et, cod, com, testo: racconta(e, [ind, byte, et, cod, com]), conto: /^def/.test(cod) ? [] : conti(e, [ind, byte, et, cod, com]), chi: /^def/.test(cod) ? [] : nuovi(cod), ass: /^def/.test(cod) ? [] : assembla(cod, parseInt(ind, 16), byte.split(" ").map(x => parseInt(x, 16))), teo: teoria(e, parseInt(ind, 16)), passo: passo++});
     else if (/^equ\b/.test(cod)) asm.righe.push({cod: `${et} ${conH(cod)}`, teo: asm.righe.some(x => x.teo) ? null : TEORIA.direttiva, com: `${et} sta al posto del numero ${conH(cod).slice(4, -1).padStart(4, "0")}. ${PRONTI[et] ? `È un lavoro già pronto nel monitor: ${PRONTI[et]}.` : "Da quella cella in poi si preparano i disegni da far scorrere."}`});
     else asm.righe.push({cod: "; " + com.replace(/^-+\s*/, ""), com: ""});
   }
@@ -3349,9 +3529,9 @@ function componi(b) {
 // una riga: codice, spiegazione e byte, secondo quello che è stato scritto finora
 function rigaAssembly(r) {
   const b = r.bs.map((v, i) => asm.celle.get(r.a + i)), dati = /^def/.test(r.cod), manca = b.indexOf(undefined), sbaglio = b.findIndex((v, i) => v !== undefined && v !== r.bs[i]);
-  const x = {b, manca, sbaglio, cod: "", spiega: "", nel: "", conto: []};
+  const x = {b, manca, sbaglio, cod: "", spiega: "", nel: "", conto: [], ass: []};
   if (manca < 0 && sbaglio < 0) {
-    x.cod = conH(r.cod); x.spiega = r.testo; x.conto = r.conto;
+    x.cod = conH(r.cod); x.spiega = r.testo; x.conto = r.conto; x.ass = r.ass || [];
     if (r.et) x.nel = dati ? `«${r.et}» è il nome che il programma usa per ritrovare questi dati.` : `«${r.et}» è il nome di questo punto.`;
     return x;
   }
@@ -3398,7 +3578,7 @@ function seguiAssembly() {
     const by = x.b.map((v, i) => { const meta = asm.meta && asm.meta[0] === r.a + i;
       return `<span class="by${v !== undefined && v !== r.bs[i] ? " no" : r === ora && (meta || !asm.meta && i === x.manca) ? " ora" : ""}">${meta ? asm.meta[1] + "_" : v === undefined ? "__" : hx(v)}</span>`; }).join("");
     h += attesa + `<li class="${r === ora ? "ora" : ""}${x.sbaglio >= 0 ? " male" : ""}${qui ? " qui" : ""}"><div class="testa"><span>${hx(r.a, 4)}</span>${by}</div>` +
-      `<code>${r.et ? `<span class="et">${escL(r.et)}:</span> ` : ""}${escL(x.cod) || "…"}</code><p>${escL(x.spiega)}</p>${x.conto.length ? `<div class="conto"><b>Il conto</b>${x.conto.map(c => `<div>${escL(c)}</div>`).join("")}</div>` : ""}${x.nel ? `<p class="nel">${escL(x.nel)}</p>` : ""}${x.sbaglio < 0 ? teoriaHtml(r.teo) : ""}</li>`;
+      `<code>${r.et ? `<span class="et">${escL(r.et)}:</span> ` : ""}${escL(x.cod) || "…"}</code><p>${x.ass.length ? "<b>Che cosa vogliamo fare.</b> " : ""}${escL(conRegistro(x.spiega))}</p>${x.b[0] !== undefined && x.sbaglio < 0 ? (r.chi || []).map(k => `<p class="chi"><b>Che ${k.length > 1 ? "cosa sono" : "cos'è"} ${k}?</b> ${k} ${k.length > 1 ? "sono" : "è"} ${escL(CHI[k])}.</p>`).join("") : ""}${x.ass.length ? `<div class="conto ass"><b>Come si assembla</b>${x.ass.map(([k, t, c]) => `<div><i>${k}</i>${escL(t)}${c ? ` <button class="tcvai" data-com="${escL(c)}">Vedi ${k} nella tabella</button>` : ""}</div>`).join("")}</div>` : ""}${x.conto.length ? `<div class="conto"><b>${x.ass.length ? "Che cosa succede" : "Il conto"}</b>${x.conto.map(c => `<div>${escL(c)}</div>`).join("")}</div>` : ""}${x.nel ? `<p class="nel">${escL(x.nel)}</p>` : ""}${x.sbaglio < 0 ? teoriaHtml(r.teo) : ""}</li>`;
     attesa = "";
   }
   const L = $("asmLst"); L.innerHTML = h;
@@ -4432,7 +4612,8 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     h += racconto(i).map(x => `<p class="racc">${x.html ?? escF(x).replace(/«([^»]+)»/g, (m, n) => n in M.et ? `«<span class="lab" data-l="${escF(n)}">${escF(n)}</span>»` : m)}</p>`).join("");
     if (d) h += `<details class="scheda"><summary>Scheda dell'istruzione ${p.mn.toUpperCase()}: flag ed esempio</summary><p><b>${escF(d[0])}.</b> ${escF(d[1])}</p><p><b>Flag:</b> ${escF(d[2])}</p><p><b>Esempio:</b></p><pre>${escF(d[3])}</pre></details>`;
     if (istr && byte.length >= 2 && !/^(jr|djnz)$/.test(p.mn) && byte.length <= 4) h += `<p class="hint">${[0xCB,0xDD,0xED,0xFD].includes(byte[0]) ? `I primi due byte (${hx(byte[0])} ${hx(byte[1])}) dicono` : `Il primo byte (${hx(byte[0])}) dice`} allo Z80 che cosa fare; ${byte.length === 2 && [0xCB,0xDD,0xED,0xFD].includes(byte[0]) ? "questa istruzione non ha altri numeri" : byte.length > 2 && /\(i[xy]\s*[+-]/i.test(p.args) ? `il terzo (${hx(byte[2])}) è lo spostamento, cioè quanto aggiungere a ${/iy/i.test(p.args) ? "IY" : "IX"}${byte.length < 4 ? "" : byte[1] === 0xCB ? "; il quarto completa l'istruzione" : "; il quarto è il numero da usare"}` : byte.length - ([0xCB,0xDD,0xED,0xFD].includes(byte[0]) ? 2 : 1) === 2 ? "gli ultimi due sono un numero da 16 bit scritto al contrario: prima la metà bassa, poi quella alta" : "il resto è il numero da usare"}.</p>`;
-    h += `<div class="row">` + (istr && byte.length ? `<button class="b" data-az="bp">${FW.bpRighe.has(i) ? "Togli il breakpoint" : "● Breakpoint qui"}</button>` : "") +
+    const com = istr && byte.length ? (ISTRUZIONI[[0xDD, 0xFD].includes(byte[0]) && byte[1] === 0xCB ? [byte[0], byte[1], byte[3]].join() : [0xCB, 0xDD, 0xED, 0xFD].includes(byte[0]) ? byte.slice(0, 2).join() : byte[0]] || [])[0] : "";
+    h += `<div class="row">` + (com ? `<button class="b" data-az="tab" data-com="${escF(com)}">Vedi il comando nella tabella</button>` : "") + (istr && byte.length ? `<button class="b" data-az="bp">${FW.bpRighe.has(i) ? "Togli il breakpoint" : "● Breakpoint qui"}</button>` : "") +
       `<button class="b" data-az="mod">✎ Modifica questa riga</button><button class="b" data-az="chiudi">Chiudi</button></div></div>`;
     return h;
   }
@@ -4447,7 +4628,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const r = e.target.closest(".fr"); if (!r) return; const i = Number(r.dataset.i);
     const az = e.target.closest("[data-az]");
     if (!az && e.target.closest(".fwdet") && !e.target.closest(".lab")) return;
-    if (az) { e.stopPropagation(); if (az.dataset.az === "bp") { cambiaBp(i); apriDettaglio(i); apriDettaglio(i); } else if (az.dataset.az === "mod") modificaRiga(i); else apriDettaglio(i); return; }
+    if (az) { e.stopPropagation(); if (az.dataset.az === "bp") { cambiaBp(i); apriDettaglio(i); apriDettaglio(i); } else if (az.dataset.az === "mod") modificaRiga(i); else if (az.dataset.az === "tab") vaiComando(az.dataset.com, "studia"); else apriDettaglio(i); return; }
     const ld = e.target.closest(".fwdet .lab"); if (ld) { e.stopPropagation(); vaiEtichetta(ld.dataset.l); return; }
     if (e.target.closest(".fwdet")) return;
     if (e.target.classList.contains("bp")) { cambiaBp(i); return; }
@@ -5710,7 +5891,12 @@ $("esSegnali").addEventListener("click", () => {
 });
 $("esFirmware").addEventListener("click", () => { if (!uso.es) caricaEsempio(false); mostraVista("fw"); $("fwtStudia").click(); vaiA($("fwUso")); });
 $("esMano").addEventListener("click", () => caricaEsempio(true));
-$("asmLst").addEventListener("click", e => {          // dalla teoria alla lezione del tab Firmware; quello che hai scritto resta com'è
+$("tcLez").addEventListener("toggle", () => { if ($("tcLez").open) tabellaComandi(); });
+$("tcCerca").addEventListener("input", cercaComando);
+$("tcApri").addEventListener("click", () => { $("tcLez").open = true; $("tcTorna").hidden = true; setTimeout(() => $("tcLez").scrollIntoView({block: "start"}), 50); });
+$("tcTorna").addEventListener("click", () => { mostraVista("emu"); setTimeout(() => $("tAsm").scrollIntoView({block: "start"}), 50); });
+$("asmLst").addEventListener("click", e => { const b = e.target.closest("[data-com]"); if (b) vaiComando(b.dataset.com, "asm"); });
+for (const x of ["asmLst", "asmMano"]) $(x).addEventListener("click", e => {          // dalla teoria alla lezione del tab Firmware; quello che hai scritto resta com'è
   const b = e.target.closest("[data-lez]"); if (!b) return;
   mostraVista("fw"); $("fwtLezioni").click();
   const l = $("fwLezioni").querySelectorAll(".lez")[b.dataset.lez - 1]; l.open = true; setTimeout(() => l.scrollIntoView({block: "start"}), 50);
