@@ -280,6 +280,23 @@ prova("computer: le tre colonne finiscono alla stessa altezza", async () => {
   }
 });
 
+prova("firmware: le due colonne finiscono alla stessa altezza in ogni sotto-scheda", async () => {
+  for (const larga of [900, 1190, 1440, 1920]) {
+    const p = await pagina({larga}); await p.click("#tabFw");
+    const pari = async quando => { await p.waitForTimeout(150);
+      const f = await p.evaluate(() => [...document.querySelectorAll("#firmware>.statidx")].map(c => Math.round([...c.children].filter(e => e.offsetParent).pop().getBoundingClientRect().bottom + scrollY)));
+      ok(Math.abs(f[0] - f[1]) <= 1, `${larga} px, ${quando}: ${f.join(", ")}`); };
+    for (const t of ["Studia", "Facile", "Modifica", "Hex", "Lezioni"]) { await p.click("#fwt" + t); await pari(t); }
+    await p.evaluate(() => { for (const l of document.querySelectorAll("#fwLezioni .lez")) l.open = true; }); await pari("lezioni tutte aperte");
+    ok(await p.evaluate(() => { const l = document.querySelector("#fwLezioni"); l.scrollTop = 1e6; return l.lastElementChild.getBoundingClientRect().bottom <= l.getBoundingClientRect().bottom + 1; }), `${larga} px: l'ultima lezione si raggiunge scorrendo`);
+    await p.click("#fwtFacile"); await p.click("#fpApplica"); await p.waitForTimeout(400); await pari("impostazioni applicate");
+    await p.click("#fwtModifica"); await p.click("#fwCome summary"); await pari("editor, «5 passi» chiuso");
+    const e = await p.evaluate(() => [fwTxt.clientHeight, document.querySelector("#fwModifica .fwedbox").clientHeight, fwTxt.scrollHeight]);
+    ok(e[0] >= 300 && Math.abs(e[0] - e[1]) < 20 && e[2] > e[0], `${larga} px: l'editor riempie il suo spazio e scorre (${e[0]} px)`);
+    await p.click("#edPiu"); await pari("editor, testo più grande");
+  }
+});
+
 prova("finestra media, due colonne: la Porta di uscita non diventa un riquadro vuoto", async () => {
   const p = await pagina({larga: 1000});
   await p.click("#esMano"); await p.waitForTimeout(300);
