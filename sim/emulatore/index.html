@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f5f2" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0f1412" media="(prefers-color-scheme:dark)">
 <meta name="darkreader-lock">
 <title>Emulatore Z80 Pocket Trainer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -116,7 +118,7 @@ main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>sectio
 .tendina:not([open])>summary::after{transform:rotate(-90deg)}
 .tendina[open]>summary{margin-bottom:10px}
 /* il riquadro Assembly in grande: restano solo la scheda con i tasti, il passo della guida e il programma */
-#tAsm>summary{gap:10px}#tAsm>summary h2{flex:1}#asmPieno[hidden]{display:none}
+#tAsm>summary{gap:10px}#tAsm>summary h2{flex:1}#asmPieno[hidden]{display:none}#asmTasti{display:none;align-items:center;min-height:44px;padding:0 10px;font-size:14px;white-space:nowrap}
 body:not(.asmgrande) #gFase,#gMano[hidden]+#gFase{display:none}
 body.asmgrande{overflow:hidden}
 body.asmgrande main{position:fixed;inset:0;z-index:900;max-width:none;margin:0;background:var(--bg);box-sizing:border-box;padding:12px 16px;gap:12px;display:grid;align-items:stretch;grid-template:"pcb asm" auto "guida asm" minmax(0,1fr)/minmax(290px,380px) minmax(0,1fr)}
@@ -135,16 +137,22 @@ body.asmgrande #asmStato{grid-area:1/1}body.asmgrande #tAsm .asmlst{grid-area:2/
 body.asmgrande #asmGiro{grid-area:1/2/3/3}body.asmgrande #asmParole{grid-area:3/2}body.asmgrande #asmMano{grid-area:4/2}}}
 /* meno spazio: del giro completo resta solo il punto in cui sei */
 @media(max-width:1249px){body.asmgrande #asmParole,body.asmgrande #asmMano,body.asmgrande #asmGiro p,body.asmgrande #asmGiro li:not(.ora){display:none}body.asmgrande #asmGiro ol{list-style:none;padding:0;margin:0}}
-@media(max-width:860px){
+@media(max-width:860px),(max-height:500px) and (max-width:1000px){
 body.asmgrande main{padding:max(6px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));gap:6px;height:100dvh;bottom:auto;grid-template:"asm" minmax(0,1fr) "guida" auto "pcb" auto/minmax(0,1fr)}
-body.asmgrande main #tAsm,body.asmgrande main #guida{padding:8px 10px}
+body.asmgrande main #tAsm,body.asmgrande main #guida{padding:6px 10px}
 body.asmgrande #guida :is(h2,h3,.gperche,.row,.gtesta){display:none}body.asmgrande #gFai{font-size:16px;margin:0}body.asmgrande .gvedi{margin:2px 0 0}
-body.asmgrande main .pcb{padding:8px;display:grid;gap:8px;grid-template:"top rst" auto "keys keys" auto/minmax(0,1fr) auto;align-content:start;align-items:center}
-body.asmgrande main .pcb>.top{grid-area:top}body.asmgrande main .pcb>.keys{grid-area:keys;gap:7px;margin:0}body.asmgrande main .pcb>.rst{grid-area:rst;margin:0}body.asmgrande main .pcb>.dalcmd{grid-column:1/-1}
-body.asmgrande main .pcb .disp{padding:6px}body.asmgrande main .pcb :is(.leds,.silk:not(#buio)){display:none!important}body.asmgrande main .key{min-height:40px}body.asmgrande main .key.r{min-width:76px}
-body.asmgrande #asmGiro{display:none}body.asmgrande #tAsm>summary{margin-bottom:4px}body.asmgrande #tAsm>summary::after{display:none}body.asmgrande #tAsm>summary h2{font-size:17px}body.asmgrande #asmStato{margin:0 0 4px}
-body.asmgrande #tAsm .asmlst p{font-size:16px}}
-@media(max-width:860px) and (orientation:landscape){body.asmgrande main{grid-template:"pcb guida" auto "pcb asm" minmax(0,1fr)/270px minmax(0,1fr)}body.asmgrande main .pcb{overflow:auto}}
+body.asmgrande #asmGiro,body.asmgrande #gMano{display:none}body.asmgrande main #guida{max-height:38dvh}body.asmgrande .b.pfase{margin-top:6px}
+/* titolo corto, conto delle righe e tasti ⌨ e ✕ stanno su una riga sola: il resto è per la spiegazione */
+body.asmgrande #tAsm>summary{margin-bottom:4px;min-height:44px;gap:8px}body.asmgrande #tAsm>summary::after,body.asmgrande #tAsm .lungo{display:none}
+body.asmgrande #tAsm>summary h2{font-size:17px;line-height:22px;align-self:flex-start}
+body.asmgrande #asmStato{margin:-26px 0 4px;padding-right:178px;font-size:14px;line-height:20px;min-height:22px;color:var(--mut);pointer-events:none}
+body.asmgrande #asmTasti{display:inline-flex}
+body.asmgrande.senzatasti main .pcb :is(.keys,.rst){display:none}
+body.asmgrande #tAsm .asmlst p{font-size:16px}
+/* i numeri da scrivere restano sempre in cima, anche quando la spiegazione è lunga e la scorri */
+body.asmgrande .asmlst li.ora .testa{position:sticky;top:0;z-index:1;background:var(--card);margin:-9px -12px 0;padding:7px 12px 5px}}
+@media(max-width:860px) and (orientation:landscape),(max-height:500px) and (max-width:1000px){body.asmgrande main{grid-template:"pcb guida" auto "pcb asm" minmax(0,1fr)/minmax(270px,40%) minmax(0,1fr)}body.asmgrande main .pcb{overflow:auto}
+body.asmgrande.senzatasti main{grid-template:"pcb guida" auto "asm asm" minmax(0,1fr)/minmax(200px,30%) minmax(0,1fr)}}
 /* il programma in Assembly, riga per riga, mentre lo scrivi con «Lo scrivo io» */
 #asmGiro ol{margin:6px 0;padding-left:22px}#asmGiro li{margin:4px 0;color:var(--mut)}#asmGiro li.ora{color:var(--ink);font-weight:600}#asmGiro p{margin:0}
 .asmpar{margin:0 0 10px;font-size:15px;max-width:70ch}
@@ -699,6 +707,59 @@ header{position:relative}
 #gd{width:100vw;height:100dvh;border:0;border-radius:0}#gd[open]{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr)}
 .gdcap{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px 12px}.gdcap button{white-space:nowrap;border:1px solid var(--line)}
 .gdtesto{padding:16px 16px 28px}.gdpie{padding-bottom:max(10px,env(safe-area-inset-bottom))}}
+/* ===== telefono: tutto quello che cambia sotto 860 px e non sta già accanto alla sua regola ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,summary,select,label{touch-action:manipulation}.key{touch-action:none}
+.gmob{display:none}
+@media(max-width:860px){
+html{scroll-padding-top:58px}
+header{padding-block:9px 7px}header h1{font-size:23px;margin:0}header p{font-size:13px;line-height:1.3}.gdapri{top:6px}
+/* i cinque tab sempre tutti in vista, e fermi in alto mentre scorri */
+nav.tabs{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:5px 6px;background:var(--bg);border-bottom:1px solid var(--line);overflow:visible}
+nav.tabs button{font-size:12px;line-height:1.15;padding:2px;min-height:44px;border-radius:10px;white-space:normal}
+main,.statiwrap{padding-inline:12px;padding-top:10px}
+#gd h3:focus,#gd h3:focus-visible{outline:0}
+.solomob{align-items:center}.chk input{flex:none}.b.pfase{min-height:44px}
+input:not([type=checkbox],[type=radio],[type=range],[type=file]),select{min-height:44px}
+#cVel .row{flex-wrap:nowrap;margin-top:0}#cVel select{flex:1}
+.fwregs{font-size:14px}.fwregs b{font-size:12px}.fr .fa,.fr .fb{font-size:12px}
+/* il pallino del breakpoint resta piccolo, ma si prende anche toccando lì intorno */
+.fr .bp{position:relative}.fr .bp::after{content:"";position:absolute;inset:-9px -6px -9px -8px}
+/* Macchina a stati, Firmware e Debug: scheda compatta, così sotto si vede subito quello di cui parla il tab */
+#stati>.statidx{display:contents}#stati .pcb{order:1}#stati .card{order:2}#statiScheda>.card{order:3}
+#dbScheda>.pcb{order:-1}#dbScheda{order:-1}
+/* sotto-schede del Firmware: tutte in vista, su più righe */
+#firmware .card:has(>.fwsub){display:flex;flex-direction:column}#firmware .card>h2{order:-2}.fwsub{order:-1;flex-wrap:wrap;overflow:visible}.fwsub button{flex:1 1 auto;min-height:40px}
+.fwpan:not(.pieno) .fwbarra select{flex:1 1 0;min-width:0;min-height:44px;order:-2}.fwpan:not(.pieno) .fwbarra .espandi{order:-1;margin:0;min-height:44px}
+.fwpan:not(.pieno) .hxopz>.espandi{order:-1}.fwpan:not(.pieno) .hxopz>.chk{order:-2;flex:1}.hxsel{flex:1 0 100%}.hxsel select{flex:1;min-width:0}
+/* Circuito */
+.cizoom button{height:44px;min-width:44px}.cichips button{min-height:40px}#ciLato{display:none}.seg button{min-height:40px}
+/* il passo della guida, in basso mentre usi i tasti */
+.gmob:not([hidden]){position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:10px;text-align:left;font:600 15px/1.3 "Red Hat Text",sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--acc);border-radius:14px;padding:8px 12px;box-shadow:0 6px 24px #0004;cursor:pointer}
+.gmobt{flex:1}.gmobt b{display:block;font:600 12px "Red Hat Mono",monospace;color:var(--mut)}.gmobv{flex:none;font-size:12px;color:var(--mut);text-align:center}.gmobv code{display:block;font:600 16px "Red Hat Mono",monospace;background:#1a1a1a;color:#ff4a3d;padding:2px 7px;border-radius:6px;white-space:pre}
+}
+@media(max-width:350px){nav.tabs button{font-size:11px}}
+/* scheda compatta: display e RESET sulla stessa riga, comandi in colonna accanto alle cifre come i tasti di una calcolatrice */
+@media(max-width:860px),(max-height:500px) and (max-width:1000px){
+:is(#stati,#firmware,#debug,body.asmgrande main) .pcb{box-sizing:border-box;padding:8px;display:grid;gap:8px;grid-template:"top rst" auto "keys keys" auto/minmax(0,1fr) auto;align-content:start;align-items:center}
+:is(#stati,#firmware,#debug,body.asmgrande main) .pcb>.top{grid-area:top}:is(#stati,#firmware,#debug,body.asmgrande main) .pcb>.rst{grid-area:rst;margin:0}:is(#stati,#firmware,#debug,body.asmgrande main) .pcb>.dalcmd{grid-column:1/-1;margin:0}
+:is(#stati,#firmware,#debug,body.asmgrande main) .pcb>.keys{grid-area:keys;margin:0;gap:8px 6px;grid-template-columns:repeat(5,minmax(0,1fr))}
+:is(#stati,#firmware,#debug,body.asmgrande main) .pcb .disp{padding:6px;max-width:250px}
+:is(#stati,#firmware,#debug,body.asmgrande main) .pcb .top>.silk:not(#buio){display:none!important}
+:is(#stati,#firmware,#debug,body.asmgrande main) .pcb .leds{margin:6px 2px 0;gap:4px 12px}
+:is(#stati,#firmware,#debug,body.asmgrande main) .key{min-height:42px}:is(#stati,#firmware,#debug,body.asmgrande main) .key.f{font-size:13px}:is(#stati,#firmware,#debug,body.asmgrande main) .key.r{min-width:76px}
+:is(#stati,#firmware,#debug,body.asmgrande main) .key[data-k=ADDR]{grid-area:1/5}:is(#stati,#firmware,#debug,body.asmgrande main) .key[data-k=DATA]{grid-area:2/5}:is(#stati,#firmware,#debug,body.asmgrande main) .key[data-k=NEXT]{grid-area:3/5}:is(#stati,#firmware,#debug,body.asmgrande main) .key[data-k=RUN]{grid-area:4/5}
+body.asmgrande main .pcb .leds{display:none!important}
+#debug .pcb:has(#dcDopo:not([hidden])){grid-template:"top" auto "keys" auto "rst" auto/minmax(0,1fr)}}
+/* telefono girato di lato: c'è poca altezza, la scheda sta tutta sullo schermo */
+@media(max-width:860px) and (max-height:500px){
+nav.tabs{position:static}nav.tabs button{font-size:13px;min-height:36px}html{scroll-padding-top:6px}header p{display:none}
+.gdapri{top:1px;width:40px;height:40px}
+body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb{box-sizing:border-box;width:min(100%,620px);margin-inline:auto;padding:10px;display:grid;gap:8px 14px;grid-template:"top keys" auto "rst keys" 1fr/200px minmax(0,1fr)}
+body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.top{grid-area:top}body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.rst{grid-area:rst;margin:0;align-items:end}body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb .disp{padding:8px;gap:5px}
+body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area:keys;gap:8px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.key[data-k=ADDR]{grid-area:1/5}.key[data-k=DATA]{grid-area:2/5}.key[data-k=NEXT]{grid-area:3/5}.key[data-k=RUN]{grid-area:4/5}
+}
 @media(prefers-reduced-motion:reduce){.gdapri svg{transition:none}}
 </style>
 </head>
@@ -874,7 +935,7 @@ header{position:relative}
       </details>
   </div>
   <details class="card tendina" id="tAsm">
-    <summary><h2>Il tuo programma in Assembly step by step</h2><button class="b espandi" id="asmPieno" hidden>⛶</button></summary>
+    <summary><h2>Il tuo programma<span class="lungo"> in Assembly step by step</span></h2><button class="b" id="asmTasti" aria-pressed="false">Nascondi tasti</button><button class="b espandi" id="asmPieno" hidden>⛶</button></summary>
     <p class="hint" id="asmVuoto" style="margin:0">Scegli un esempio e premi «Lo scrivo io»: mentre scrivi i byte sulla tastiera, qui comparirà il programma in Assembly, una riga alla volta, con la spiegazione di ogni riga.</p>
     <div class="asmpar" id="asmGiro" hidden></div>
     <p class="asmpar" id="asmParole" hidden>Una <b>cella</b> è un cassetto della memoria, con un numero: 9000. Un <b>registro</b> è un cassetto dentro lo Z80, con una lettera: <b>A</b> è quello dove si fanno i conti. I numeri sono in <b>esadecimale</b>: dopo il 9 vengono A, B, C, D, E, F, e 25 vuol dire 2 × 16 + 5, cioè 37.</p>
@@ -884,6 +945,7 @@ header{position:relative}
   </details>
 </section>
 </main>
+<button class="gmob" id="gMob" hidden aria-label="Torna al passo della guida"><span class="gmobt"><b id="gMobNum"></b><span id="gMobFai"></span></span><span class="gmobv">vedrai<code id="gMobVedi"></code></span></button>
 <section class="statiwrap" id="stati" hidden>
   <div class="statidx" id="statiScheda">
     <div class="card"><h2>Ultime transizioni</h2><ol class="storia" id="statiStoria"></ol></div>
@@ -1025,7 +1087,7 @@ header{position:relative}
       </div>
 
       <div id="fwHex" class="fwpan" hidden>
-        <p class="hint" style="margin-top:0">Questi sono i byte del monitor che c'è adesso nell'emulatore, cioè esattamente quello che finisce nella EEPROM: 16 celle per riga (8 sul telefono), a sinistra l'indirizzo della prima. Le celle colorate sono quelle diverse dal monitor originale. Tocca una cella (o spostati con le frecce): a destra l'<b>ispettore dati</b> la legge in tutti i modi e ti dice da quale riga del sorgente viene.</p>
+        <p class="hint" style="margin-top:0">Questi sono i byte del monitor che c'è adesso nell'emulatore, cioè esattamente quello che finisce nella EEPROM: 16 celle per riga (8 sul telefono), a sinistra l'indirizzo della prima. Le celle colorate sono quelle diverse dal monitor originale. Tocca una cella (o spostati con le frecce): l'<b>ispettore dati</b>, qui accanto o sotto, la legge in tutti i modi e ti dice da quale riga del sorgente viene.</p>
         <div class="hxleg"><span><i class="hb mod"></i>modificata da te</span><span><i class="hb rif"></i>cambiata di conseguenza</span><span><i class="hb"></i>uguale all'originale</span><span><i class="hb pcq"></i>cella che lo Z80 sta leggendo (PC)</span></div>
         <div id="hxRias" class="fwesito"></div>
         <div class="hxopz">
@@ -1415,6 +1477,8 @@ rst 38h        FF</pre>
     <li><b>Circuito scheda</b>: tocchi i componenti e scopri a che cosa servono.</li>
   </ul>
   <p>Questa guida si apre sul capitolo del tab in cui ti trovi.</p>
+  <h4>Se usi il telefono</h4>
+  <p>I cinque tab restano fermi in alto anche quando scorri la pagina. Negli altri tab la scheda è più piccola, per lasciare posto al resto: <kbd>ADDR</kbd>, <kbd>DATA</kbd>, <kbd>NEXT</kbd> e <kbd>RUN</kbd> stanno in una colonna a destra dei numeri. Fanno le stesse cose di sempre. Se giri il telefono di lato, vedi il display accanto ai tasti.</p>
 </section>
 <section data-nome="Display e tasti" data-tab="tabEmu">
   <h3 tabindex="-1">Display e tasti</h3>
@@ -1447,11 +1511,12 @@ rst 38h        FF</pre>
 <section data-nome="Tab Emulatore">
   <h3 tabindex="-1">Tab Emulatore</h3>
   <p>È il tab dove si lavora: al centro c'è la scheda, a destra scegli che cosa farle fare, a sinistra guardi dentro lo Z80. Sul telefono i riquadri sono uno sotto l'altro.</p>
+  <p>Sempre sul telefono, quando segui un esempio e vai ai tasti della scheda, il passo da fare resta scritto in basso, con quello che vedrai sul display. Toccalo per tornare alla spiegazione completa.</p>
   <h4>Gli esempi</h4>
   <p>In <b>Esempi spiegati</b> trovi sette programmi. In alcuni scegli tu i numeri o la frase. Poi hai due strade:</p>
   <ul>
     <li><b>Carica nella RAM</b>: il programma è già scritto, tu lo fai partire.</li>
-    <li><b>Lo scrivo io</b>: lo batti tu, un numero alla volta. In <b>Il tuo programma in Assembly step by step</b> compare ogni riga che scrivi, spiegata. Sotto la riga, <b>Come si assembla</b> dice da dove viene ogni numero che batti: il primo è il comando, gli altri sono la cella o il numero che gli serve. La prima volta che compare un registro, come A, trovi anche che cos'è. Con <b>Come si fa, dall'inizio</b> apri la lezione che lo spiega con calma. In cima c'è <b>Come funziona, dall'inizio alla fine</b>: prima scrivi i numeri da usare, o la frase, poi il programma, poi tieni premuto <kbd>RUN</kbd>. Solo allora lo Z80 esegue gli ordini. Il punto in cui sei è scritto in grassetto. I numeri vanno nella RAM, fuori dal programma: così per fare un altro conto cambi solo quelle celle, e il programma resta uguale. Per leggere meglio premi ⛶ accanto al titolo: il riquadro occupa tutta la finestra, con i tasti della scheda e il passo da fare lì accanto, così continui a scrivere. Con ✕, o con <kbd>Esc</kbd>, torna piccolo.</li>
+    <li><b>Lo scrivo io</b>: lo batti tu, un numero alla volta. In <b>Il tuo programma in Assembly step by step</b> compare ogni riga che scrivi, spiegata. Sotto la riga, <b>Come si assembla</b> dice da dove viene ogni numero che batti: il primo è il comando, gli altri sono la cella o il numero che gli serve. La prima volta che compare un registro, come A, trovi anche che cos'è. Con <b>Come si fa, dall'inizio</b> apri la lezione che lo spiega con calma. In cima c'è <b>Come funziona, dall'inizio alla fine</b>: prima scrivi i numeri da usare, o la frase, poi il programma, poi tieni premuto <kbd>RUN</kbd>. Solo allora lo Z80 esegue gli ordini. Il punto in cui sei è scritto in grassetto. I numeri vanno nella RAM, fuori dal programma: così per fare un altro conto cambi solo quelle celle, e il programma resta uguale. Per leggere meglio premi ⛶ accanto al titolo: il riquadro occupa tutta la finestra, con i tasti della scheda e il passo da fare lì accanto, così continui a scrivere. Sul telefono c'è anche <b>Nascondi tasti</b>: i tasti spariscono e la spiegazione ha più posto. Quando vuoi scrivere ancora premi <b>Mostra tasti</b>. Con ✕, o con <kbd>Esc</kbd>, torna piccolo.</li>
   </ul>
   <p>Puoi muoverti tra i passi con <b>Indietro</b> e <b>Avanti</b>, o ripartire con <b>Ricomincia l'esempio</b>. Per saperne di più apri <b>Spiegazione completa e programma riga per riga</b>. In fondo, <b>Guarda i segnali nello schema</b> e <b>Guarda il firmware usato</b> ti portano negli altri tab.</p>
   <h4>Guardarlo al rallentatore</h4>
@@ -1472,7 +1537,7 @@ rst 38h        FF</pre>
   <p>È una mappa di quello che la scheda può fare. Ogni riquadro è una situazione, per esempio «aspetto un tasto». Ogni freccia è ciò che la fa passare a un'altra.</p>
   <ol>
     <li>Premi un tasto della scheda.</li>
-    <li>Guarda la mappa: il riquadro giallo è dove si trova adesso, la freccia rossa è l'ultimo passaggio.</li>
+    <li>Guarda la mappa: il riquadro giallo è dove si trova adesso, la freccia rossa è l'ultimo passaggio. Sul telefono la mappa è più larga dello schermo: si sposta da sola sul riquadro giallo, e puoi trascinarla con un dito.</li>
     <li>Tocca un riquadro per leggere che cosa succede lì e quale pezzo di codice lo fa.</li>
   </ol>
   <p>In <b>Ultime transizioni</b> c'è la storia dei passaggi. Con <b>Studia questo pezzo nella scheda Firmware</b> vai dritto al codice.</p>
@@ -1540,6 +1605,7 @@ rst 38h        FF</pre>
     <li>Vedi sia la scheda com'è dal vero sia lo schema, cioè il disegno dei collegamenti. Sul telefono passi dall'una all'altro con <b>Scheda</b> e <b>Schema</b>.</li>
     <li>Se cerchi un componente scrivi il nome nella casella di ricerca, per esempio «quarzo».</li>
     <li>Trascina per spostarti. Per ingrandire usa la rotellina, due dita o il tasto +.</li>
+    <li>Quando tocchi un pezzo, la spiegazione compare accanto al disegno. Sul telefono compare sotto, e la pagina scorre da sola per fartela vedere.</li>
   </ul>
   <h4>Vedere i segnali che si muovono</h4>
   <p>Nello schema premi <b>Segnali dal vivo</b>: le linee si colorano con quello che lo Z80 sta facendo. Rosso vuol dire 1, blu vuol dire 0, giallo vuol dire che cambia di continuo. Sotto compare l'analizzatore logico, che disegna gli ultimi segnali nel tempo. <b>Ferma l'immagine</b> lo blocca, così lo guardi con calma.</p>
@@ -3608,10 +3674,14 @@ function componi(b) {
   }
   return t;
 }
+// sul telefono, per leggere con più spazio, i tasti della scheda si possono nascondere: il display e il passo restano
+function tastiNascosti(si) {
+  document.body.classList.toggle("senzatasti", si); $("asmTasti").textContent = si ? "Mostra tasti" : "Nascondi tasti"; $("asmTasti").setAttribute("aria-pressed", si);
+}
 // il riquadro a tutta finestra: si continua a scrivere, con la tastiera del computer o con i tasti della scheda accanto
 function asmGrande(on) {
   if (on) $("tAsm").open = true;
-  document.body.classList.toggle("asmgrande", on);
+  document.body.classList.toggle("asmgrande", on); tastiNascosti(false);
   const b = $("asmPieno"); b.textContent = on ? "✕" : "⛶"; b.title = on ? "Torna alla dimensione normale (Esc)" : "Allarga a tutta la finestra (Esc per tornare)";
   b.setAttribute("aria-label", on ? "Torna alla dimensione normale" : "Espandi a tutta la finestra"); b.setAttribute("aria-pressed", on);
   asm.visto = "";       // si ridisegna, così la riga di adesso torna in vista
@@ -3674,9 +3744,12 @@ function seguiAssembly() {
   const L = $("asmLst"); L.innerHTML = h;
   const nf = conByte.filter(fatta).length, stato = nf === conByte.length ? "Programma completo ✓ Segui la guida per farlo partire." : `Righe scritte: ${nf} di ${conByte.length}`;
   if ($("asmStato").textContent !== stato) $("asmStato").textContent = stato;
-  // la riga di adesso resta in vista: scorre solo il riquadro, non la pagina
-  const li = L.querySelector(".ora,.qui");
-  if (li) { const y = li.offsetTop - L.offsetTop; if (y < L.scrollTop || y + li.offsetHeight > L.scrollTop + L.clientHeight) L.scrollTop = Math.max(0, li.offsetHeight > L.clientHeight ? y : y + li.offsetHeight - L.clientHeight + 4); }
+  rigaInVista();
+}
+// la riga di adesso resta in vista: scorre solo il riquadro, non la pagina
+function rigaInVista() {
+  const L = $("asmLst"), li = L.querySelector(".ora,.qui");
+  if (li && L.clientHeight) { const y = li.offsetTop - L.offsetTop; if (y < L.scrollTop || y + li.offsetHeight > L.scrollTop + L.clientHeight) L.scrollTop = Math.max(0, li.offsetHeight > L.clientHeight ? y : y + li.offsetHeight - L.clientHeight + 4); }
 }
 // --- esempi con i tuoi valori: numeri in decimale e frase in testo normale
 const dh = (v, n = 2) => hx(v, n).replace(/B/g, "b").replace(/D/g, "d");      // come le mostra il display
@@ -4145,6 +4218,13 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     el.addEventListener("click", () => scegli(el.dataset.s));
     el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); scegli(el.dataset.s); } });
   }
+  // sul telefono la mappa è più larga dello schermo: scorre da sola sul riquadro giallo
+  function statoInVista() {
+    const w = sv.parentElement, n = sv.querySelector(".nodo.attivo"); if (!n || w.scrollWidth <= w.clientWidth) return;
+    const a = n.getBoundingClientRect(), b = w.getBoundingClientRect(), x = Math.max(0, w.scrollLeft + a.left + a.width / 2 - b.left - b.width / 2);
+    w.scrollTo({left: x, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  }
+  window.statoInVista = statoInVista;
   function disegnaStati() {
     if (s.cpu.regs.halted && M.stato !== "fermo") vai("fermo", "76 HALT");
     else if (!s.cpu.regs.halted && M.stato === "fermo" && s.cpu.regs.pc !== 0 && M.cambiato === false) {}
@@ -4156,6 +4236,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     if (ora && ora !== M.mostrato) { M.mostrato = ora; M.cambiato = true; }
     if (!M.cambiato) return; M.cambiato = false;
     for (const el of sv.querySelectorAll(".nodo")) el.classList.toggle("attivo", ok && el.dataset.s === ora);
+    statoInVista();
     AR.forEach((_, i) => { const g = $("arco" + i); g.classList.toggle("ultimo", ok && i === M.ultimo); g.querySelector("path").setAttribute("marker-end", ok && i === M.ultimo ? "url(#frecA)" : "url(#frec)"); });
     $("statiStoria").innerHTML = M.storia.map(t => `<li>${esc(t)}</li>`).join("");
     if (M.sel === null || M.segui) { M.segui = true; scegli(ora); }
@@ -5575,7 +5656,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   }
   function scegliFilo(n, o = {}) {
     const f = rete(n); if (!f) return;
-    filo = n; scelto = null;
+    filo = n; scelto = null; if (n) versoInfo();
     for (const b of $("ciLista").querySelectorAll("button[data-r]")) b.setAttribute("aria-pressed", "false");
     info(); evidenzia(true);
   }
@@ -5664,11 +5745,17 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   }
   const corto = c => { const t = c.t.split(" (")[0].split(":")[0].replace(/^(Tasto|Pulsante) /, ""); return t.length > 22 ? t.slice(0, 21) + "…" : t; };
 
+  // telefono: la spiegazione sta sotto il disegno. Se è fuori dallo schermo la pagina sale quanto basta per leggerne l'inizio
+  function versoInfo() {
+    if (!telefono() || document.body.classList.contains("conci") || $("circuito").hidden) return;
+    requestAnimationFrame(() => { const giu = $("ciInfoBox").getBoundingClientRect().top - (innerHeight - 260); if (giu > 0) scrollBy({top: giu, behavior: "smooth"}); });
+  }
   function scegli(r, o = {}) {
     scelto = r && comp(r) ? r : null; filo = null;
     for (const b of $("ciLista").querySelectorAll("button[data-r]")) b.setAttribute("aria-pressed", b.dataset.r === scelto);
     info(); evidenzia(true);
     try { localStorage.setItem("z80pt-circ", JSON.stringify({s: scheda, r: scelto})); } catch {}
+    if (scelto && !o.scorri) versoInfo();
     if (scelto && o.da === undefined && o.scorri) $("ciGrid").scrollIntoView({behavior: "smooth", block: "start"});
   }
   function vista(v) {
@@ -5936,6 +6023,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     if (v === "stati") $("statiScheda").prepend(pcb); else if (v === "fw") $("fwScheda").prepend(pcb); else if (v === "debug") $("dbScheda").prepend(pcb); else posto.after(pcb);
     try { localStorage.setItem("z80pt-vista", v); } catch {}
     if (v === "fw") fwMostrata();
+    if (v === "stati") statoInVista();
     if (v === "circ") circuitoMostrato();
   };
   for (const k in V) $(V[k][0]).addEventListener("click", () => mostraVista(k));
@@ -5988,6 +6076,9 @@ $("tcLez").addEventListener("toggle", () => { if ($("tcLez").open) tabellaComand
 $("tcCerca").addEventListener("input", cercaComando);
 $("tcApri").addEventListener("click", () => { $("tcLez").open = true; $("tcTorna").hidden = true; setTimeout(() => $("tcLez").scrollIntoView({block: "start"}), 50); });
 $("asmPieno").addEventListener("click", e => { e.preventDefault(); asmGrande(!document.body.classList.contains("asmgrande")); });
+$("asmTasti").addEventListener("click", e => { e.preventDefault(); tastiNascosti(!document.body.classList.contains("senzatasti")); });
+// il riquadro cambia altezza anche da solo, per esempio quando Safari mostra o nasconde la sua barra: la riga di adesso non deve restare tagliata
+new ResizeObserver(() => { if (document.body.classList.contains("asmgrande")) rigaInVista(); }).observe($("asmLst"));
 $("tAsm").addEventListener("toggle", () => { if (!$("tAsm").open && document.body.classList.contains("asmgrande")) asmGrande(false); });
 $("gFase").addEventListener("click", () => $("didPasso").click());
 addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("asmgrande") && !$("gd").open) { e.preventDefault(); e.stopImmediatePropagation(); asmGrande(false); } }, true);
@@ -6001,6 +6092,16 @@ for (const x of ["asmLst", "asmMano"]) $(x).addEventListener("click", e => {    
 $("gRic").addEventListener("click", caricaEsempio);
 $("gInd").addEventListener("click", () => vaiPasso(guida.n - 1));
 $("gTasti").addEventListener("click", () => $("disp").closest(".pcb").scrollIntoView({behavior: "smooth", block: "start"}));
+// telefono: mentre usi i tasti la guida è fuori dallo schermo, quindi il passo da fare resta scritto in basso. Toccandolo si torna alla guida
+{
+  const vede = new Map(), aggiorna = () => { $("gMob").hidden = !(telefono() && !$("vistaEmu").hidden && !$("gPasso").hidden && vede.get($("keys")) && !vede.get($("gFai")) && !document.body.classList.contains("asmgrande")); };
+  const io = new IntersectionObserver(v => { for (const x of v) vede.set(x.target, x.isIntersecting); aggiorna(); }, {rootMargin: "-52px 0px -70px"});
+  io.observe($("keys")); io.observe($("gFai"));
+  const copia = () => { $("gMobNum").textContent = $("gNum").textContent; $("gMobFai").textContent = $("gOk").hidden ? $("gFai").textContent : "Fatto ✓"; $("gMobVedi").textContent = $("gVedi").textContent; aggiorna(); };
+  new MutationObserver(copia).observe($("gPasso"), {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden"]});
+  new MutationObserver(aggiorna).observe(document.body, {attributes: true, attributeFilter: ["class"]});
+  $("gMob").addEventListener("click", () => $("guida").scrollIntoView({behavior: "smooth", block: "start"}));
+}
 $("gAv").addEventListener("click", () => {
   if (guida.n < guida.passi.length - 1) vaiPasso(guida.n + 1);
   else { guida.fatto = true; $("gBar").style.width = "100%"; $("gNum").textContent = "Esempio finito"; }

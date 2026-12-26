@@ -68,6 +68,47 @@ prova("telefono e finestre strette: riquadri larghi come la scheda, niente scorr
   }
 });
 
+prova("telefono: tab sempre in vista, scheda compatta, passo della guida in basso", async () => {
+  for (const [larga, alta] of [[320, 568], [375, 730], [390, 664], [812, 330]]) {
+    const p = await pagina({larga, alta, hasTouch: true, isMobile: true}), nome = `${larga} × ${alta}`;
+    for (const t of ["tabEmu", "tabStati", "tabFw", "tabDebug", "tabCirc"]) {
+      await p.click("#" + t); await p.waitForTimeout(250);
+      const v = await p.evaluate(() => { const fuori = [...document.querySelectorAll(".tabs button")].filter(b => { const r = b.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || b.scrollWidth > b.clientWidth; }).length;
+        const k = [...document.querySelectorAll("#keys .key, #kReset")].map(b => b.getBoundingClientRect()).filter(r => r.width), c = k.some((a, i) => k.some((b, j) => i < j && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
+        return {fuori, copre: c, basso: Math.min(99, ...k.map(r => r.height)), n: k.length, sborda: document.documentElement.scrollWidth - innerWidth, pcb: document.querySelector(".pcb").getBoundingClientRect().height}; });
+      ok(!v.fuori && v.sborda <= 0, `${nome} ${t}: i cinque tab ci stanno tutti e la pagina non sborda`);
+      if (t !== "tabCirc") ok(v.n === 21 && !v.copre && v.basso >= 40, `${nome} ${t}: 21 tasti, nessuno sopra l'altro, alti almeno ${Math.round(v.basso)} px`);
+      if (alta > 500 && /Stati|Fw|Debug/.test(t)) ok(v.pcb < 320, `${nome} ${t}: scheda compatta (${Math.round(v.pcb)} px)`);
+    }
+    if (alta < 500) continue;
+    await p.evaluate(() => scrollTo(0, 900)); await p.waitForTimeout(100); ok(await p.evaluate(() => Math.abs(document.querySelector("nav.tabs").getBoundingClientRect().top) < 1), `${nome}: scorrendo, i tab restano in alto`);
+    await p.click("#tabEmu"); ok(!await p.isVisible("#gMob"), `${nome}: senza esempio niente passo in basso`);
+    await p.click("#esCarica"); await p.waitForTimeout(900); await p.click("#gTasti"); await p.waitForTimeout(900);
+    ok(await p.isVisible("#gMob") && await p.evaluate(() => document.querySelector("#gMobFai").textContent === document.querySelector("#gFai").textContent), `${nome}: ai tasti, il passo resta scritto in basso`);
+    await p.click("#gMob"); await p.waitForTimeout(900); ok(!await p.isVisible("#gMob") && await p.evaluate(() => { const r = document.querySelector("#gFai").getBoundingClientRect(); return r.top > 50 && r.bottom < innerHeight; }), `${nome}: toccandolo si torna alla guida`);
+  }
+});
+
+prova("telefono: riquadro Assembly in grande, riga di adesso intera e tasti che si nascondono", async () => {
+  const p = await pagina({larga: 375, alta: 730, hasTouch: true, isMobile: true}); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(300); await p.click("#asmPieno");
+  const m = () => p.evaluate(() => { const L = document.querySelector("#asmLst").getBoundingClientRect(), t = document.querySelector("#asmLst .ora .testa").getBoundingClientRect(); return {alto: Math.round(L.height), intera: t.top >= L.top - 1 && t.bottom <= L.bottom}; });
+  await batti(p, "z9000x25n17"); await p.waitForTimeout(1300); const a = await m(); ok(a.alto >= 250 && a.intera, `spiegazione alta ${a.alto} px, i numeri da scrivere si vedono interi`);
+  await p.setViewportSize({width: 375, height: 640}); await p.waitForTimeout(200); ok((await m()).intera, "anche se la finestra si accorcia"); await p.setViewportSize({width: 375, height: 730});
+  await p.evaluate(() => { document.querySelector("#asmLst").scrollTop += 90; }); ok((await m()).intera, "e anche scorrendo la spiegazione");
+  await p.click("#asmTasti"); await p.waitForTimeout(200); const b = await m(); ok(!await p.isVisible("#keys") && await p.isVisible("#disp") && b.alto > a.alto + 150, `«Nascondi tasti»: la spiegazione passa a ${b.alto} px`);
+  await p.click("#asmTasti"); ok(await p.isVisible("#keys"), "«Mostra tasti» li rimette"); await p.click("#asmTasti"); await p.click("#asmPieno"); ok(await p.isVisible("#keys"), "tornando piccolo i tasti ci sono");
+  const c = await pagina({larga: 1440}); await c.selectOption("#esSel", "0"); await c.click("#esMano"); await c.waitForTimeout(300); await c.click("#asmPieno"); ok(!await c.isVisible("#asmTasti"), "sul computer il tasto non serve e non c'è");
+});
+
+prova("telefono: la mappa degli stati e la spiegazione dei componenti si portano in vista", async () => {
+  const p = await pagina({larga: 390, alta: 664, hasTouch: true, isMobile: true}); await p.waitForFunction(() => macchinaStati.stato === "ind", null, {timeout: 15000}); await p.click("#tabStati");
+  await batti(p, "z8000x3e"); await p.waitForTimeout(900);
+  ok(await p.evaluate(() => { const r = document.querySelector(".statisvg .nodo.attivo").getBoundingClientRect(), w = document.querySelector(".diawrap").getBoundingClientRect(); return r.left >= w.left && r.right <= w.right; }), "il riquadro giallo è tutto dentro la mappa");
+  await p.click("#tabCirc"); await p.waitForSelector("#ciSchede button"); await p.waitForTimeout(500); const r = await p.locator("#ciScheda").boundingBox();
+  await p.touchscreen.tap(r.x + r.width * .27, r.y + r.height * .36); await p.waitForTimeout(900);
+  ok(await p.evaluate(() => document.querySelector("#ciInfoTit").textContent === "Il componente scelto" && document.querySelector("#ciInfoBox").getBoundingClientRect().top < innerHeight - 200), "toccato un chip, la spiegazione si vede");
+});
+
 prova("editor: avviso su un dw troppo grande", async () => {
   const p = await pagina(); await p.click("#tabFw"); await p.click("#fwtModifica");
   await p.evaluate(() => { const t = document.querySelector("#fwTxt"); t.value += "\n  dw 70000\n"; t.dispatchEvent(new Event("input")); }); await p.waitForTimeout(900);
@@ -596,12 +637,12 @@ prova("guida: ogni tab e ogni tasto sono spiegati, con il nome giusto", async ()
   const r = await p.evaluate(() => {
     const pul = t => t.replace(/\s+/g, " ").trim(), gd = document.querySelector("#gd"), piatto = e => { const c = e.cloneNode(true); c.querySelectorAll("small,.pillola,.lnum,[aria-hidden]").forEach(x => x.remove()); return pul(c.textContent); };
     const nomi = new Set([...document.querySelectorAll("button,summary,label,option,h2,h3")].filter(e => !gd.contains(e)).map(e => piatto(e).replace(/^\d+\. /, "")));
-    nomi.add("Studia questo pezzo nella scheda Firmware");      // compare toccando un riquadro della mappa: controllato sotto
+    nomi.add("Studia questo pezzo nella scheda Firmware"); nomi.add("Mostra tasti");      // compare toccando un riquadro della mappa: controllato sotto
     nomi.add("Come si assembla").add("Vedi il comando nella tabella").add("Come funziona, dall'inizio alla fine");      // compare sotto ogni riga scritta a mano: controllato nella sua prova
     const detti = new Set([...gd.querySelectorAll("section b")].map(e => pul(e.textContent)));
     // tasti che la guida non nomina apposta: copie di altri tasti, o che compaiono solo nel momento in cui servono
     const NO = new Set(["Riprendi", "Passo", "CALL", "Riprendi l'immagine", "Comando dopo ▶", "Torna alla guida", "◀ Torna al firmware", "⌨ Vai alla tastiera", "◀ Indietro", "Fai girare l'emulatore", "Vai al passo", "Apri il Debug"]);
-    const pagina = [...document.querySelectorAll("button[id],button[data-v]")].filter(e => !gd.contains(e) && !e.closest("#keys,#ciSchede,.dbguida") && /[a-z]{3}/i.test(piatto(e)) && e.id !== "kReset" && e.id !== "ledScheda").map(piatto);
+    const pagina = [...document.querySelectorAll("button[id],button[data-v]")].filter(e => !gd.contains(e) && !e.closest("#keys,#ciSchede,.dbguida") && /[a-z]{3}/i.test(piatto(e)) && e.id !== "kReset" && !["ledScheda", "gMob"].includes(e.id)).map(piatto);
     return {inventati: [...detti].filter(x => !nomi.has(x)), taciuti: [...new Set(pagina)].filter(x => !detti.has(x) && !NO.has(x)),
       tab: [...document.querySelectorAll(".tabs button")].filter(b => !gd.querySelector(`section[data-tab="${b.id}"]`)).map(b => b.textContent),
       porte: [...gd.querySelectorAll("[data-va]")].filter(b => b.dataset.va.split(" ").slice(1).some(i => !document.getElementById(i))).map(b => b.dataset.va)};
