@@ -251,18 +251,33 @@ prova("«Lo scrivo io»: il programma in Assembly compare mentre lo scrivi", asy
   const p = await pagina(); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(400); await p.evaluate(() => document.activeElement.blur());
   let r = await righeAsm(p); ok(r.length === 1 && r[0].by === "__ __ __" && r[0].cod === "…", "all'inizio c'è solo la prima riga, ancora vuota");
   await batti(p, "z8000x3"); r = await righeAsm(p); ok(r[0].by === "3_ __ __", "una cifra sola: il byte è a metà");
-  await batti(p, "a"); r = await righeAsm(p); ok(r[0].cod === "ld a,(____h)" && /metà bassa dell'indirizzo/.test(r[0].testo), "3A: si capisce l'istruzione e che cosa manca");
+  await batti(p, "a"); r = await righeAsm(p); ok(r[0].cod === "ld a,(____h)" && /prima le ultime due: scrivi 0 0/.test(r[0].testo), "3A: si capisce l'istruzione e che cosa manca");
   await batti(p, "n00"); r = await righeAsm(p); ok(r[0].cod === "ld a,(__00h)", "00: metà bassa dell'indirizzo");
   await batti(p, "n91"); r = await righeAsm(p); ok(/male/.test(r[0].cl) && /cella 8002 hai scritto 91/.test(r[0].testo), "91 invece di 90: lo dice e spiega come correggere");
-  await batti(p, "90"); r = await righeAsm(p); ok(r[0].cod === "ld a,(9000h)" && /numero che sta nella cella 9000/.test(r[0].testo) && r[0].testo.split("Nel programma").length === 2 && !/male/.test(r[0].cl), "corretto: riga intera con la spiegazione, detta una volta sola");
+  await batti(p, "90"); r = await righeAsm(p); ok(r[0].cod === "ld a,(9000h)" && /legge il primo numero e lo copia in A/.test(r[0].testo) && !/male/.test(r[0].cl), "corretto: riga intera con la spiegazione");
   await p.waitForTimeout(1300); await batti(p, "n47"); r = await righeAsm(p); ok(r.length === 2 && r[1].cod === "ld b,a", "47: seconda riga");
   await p.waitForTimeout(1300); await batti(p, "n3an01n90"); await p.waitForTimeout(1300); await batti(p, "n80"); await p.waitForTimeout(1300);
   await batti(p, "n32n02n90"); await p.waitForTimeout(1300); await batti(p, "n3en00"); await p.waitForTimeout(1300); await batti(p, "ncen00"); await p.waitForTimeout(1300);
   await batti(p, "n32n03n90"); await p.waitForTimeout(1300); await batti(p, "nff"); await p.waitForTimeout(1300);
   r = await righeAsm(p); ok(r.length === 10 && r[8].cod === "rst 38h" && r[9].by === "__", "finito il programma tocca ai numeri");
   await batti(p, "z9000x25n17"); r = await righeAsm(p);
-  ok(r.length === 11 && r[10].cod === "defb 17h" && /23 in decimale/.test(r[10].testo) && /completo/.test(await p.textContent("#asmStato")), "numeri scritti: programma completo");
+  ok(r.length === 11 && r[10].cod === "defb 17h" && /17 \(23 in decimale\)/.test(r[10].testo) && /completo/.test(await p.textContent("#asmStato")), "numeri scritti: programma completo");
+  ok(/A \+ B = 17 \+ 25 = 3C/.test(await p.textContent("#asmLst")), "sotto la somma c'è il conto con i numeri scelti");
   await p.click("#tEs summary"); await p.click("#esCarica"); ok(!await p.isVisible("#asmLst") && await p.isVisible("#asmVuoto"), "«Carica nella RAM»: il riquadro torna vuoto");
+});
+
+prova("«Lo scrivo io»: i conti sono giusti anche ai limiti", async () => {
+  const p = await pagina();
+  // il risultato scritto nel riquadro deve essere quello che il programma lascia in memoria
+  for (const [i, n1, n2] of [[0, 37, 23], [0, 200, 100], [0, 255, 255], [0, 0, 0], [1, 5, 7], [1, 7, 5], [1, 0, 255], [2, 12, 10], [2, 255, 255], [2, 9, 0], [2, 0, 3], [3, 100, 7], [3, 5, 9], [3, 7, 0], [3, 255, 1]]) {
+    if (!await p.evaluate(() => document.querySelector("#tEs").open)) await p.click("#tEs summary");
+    await p.selectOption("#esSel", String(i)); await p.fill("#esN1", String(n1)); await p.fill("#esN2", String(n2)); await p.click("#esMano");
+    const r = await p.evaluate(() => { const e = guidaEmulata.es, s = schedaEmulata, conti = contiAssembly().join("\n");
+      e.bin.forEach((b, k) => { s.sram[k] = b; }); for (const [a, v] of e.dati) s.poke(a, v);
+      s.cpu.regs.pc = 0x8000; s.cpu.regs.sp = 0xFE00; for (let k = 0; k < 9999 && s.peek(s.cpu.regs.pc) !== 0xFF; k++) s.cpu.step();
+      return {conti, mem: [0x9002, 0x9003].map(a => s.peek(a).toString(16).toUpperCase().padStart(2, "0")), vuoti: righeSenzaRacconto()}; });
+    ok(!r.vuoti.length && r.mem.every((v, k) => r.conti.includes(`cella 900${2 + k} = ${v}`)), `esempio ${i + 1} con ${n1} e ${n2}: in memoria ${r.mem.join(" ")}, come nei conti`);
+  }
 });
 
 prova("«Lo scrivo io»: ogni riga di ogni esempio ha codice e spiegazione", async () => {
@@ -274,6 +289,7 @@ prova("«Lo scrivo io»: ogni riga di ogni esempio ha codice e spiegazione", asy
     const e = await p.evaluate(async () => { const x = [], attendi = () => new Promise(si => requestAnimationFrame(() => requestAnimationFrame(si)));
       for (let n = guidaEmulata.passi.filter(q => q.mem).length; n--;) { await attendi(); const li = document.querySelector("#asmLst li.ora"); if (!li || !li.querySelector("p").textContent || /undefined|NaN/.test(li.textContent)) x.push(n); document.querySelector("#gAv").click(); }
       return x; });
+    const senza = await p.evaluate(() => righeSenzaRacconto()); ok(!senza.length, `esempio ${i + 1}: ogni istruzione ha il suo racconto${senza.length ? ", tranne " + senza : ""}`);
     ok(!e.length, `esempio ${i + 1}: riga presente a ogni passo di scrittura${e.length ? ", tranne " + e : ""}`);
   }
 });

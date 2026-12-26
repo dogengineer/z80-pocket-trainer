@@ -92,6 +92,7 @@ main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>sectio
 .tendina:not([open])>summary::after{transform:rotate(-90deg)}
 .tendina[open]>summary{margin-bottom:10px}
 /* il programma in Assembly, riga per riga, mentre lo scrivi con «Lo scrivo io» */
+.asmpar{margin:0 0 10px;font-size:15px;max-width:70ch}
 .asmst{margin:0 0 8px;font-weight:600;font-size:15px}
 .asmlst{list-style:none;margin:0;padding:0;max-height:min(70vh,640px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border:1px solid var(--line);border-radius:10px}
 .asmlst li{padding:9px 12px;border-top:1px solid var(--line);border-left:4px solid transparent}.asmlst li:first-child{border-top:0}
@@ -99,6 +100,7 @@ main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>sectio
 .asmlst .by{padding:0 4px;border-radius:4px;border:1px solid var(--line)}.asmlst .by.ora{background:#ffe27a;border-color:#ffe27a;color:#17201c;font-weight:700}.asmlst .by.no{background:#c62828;border-color:#c62828;color:#fff}
 .asmlst code{display:block;font:600 17px/1.5 "Red Hat Mono",monospace;overflow-wrap:anywhere}.asmlst .et{color:var(--acc)}
 .asmlst p{margin:2px 0 0;font-size:15px;max-width:70ch}.asmlst .nel{color:var(--mut)}.asmlst .com code{font-weight:400;font-size:15px;color:var(--mut)}
+.asmlst .conto{margin:7px 0 4px;padding:6px 10px;border-left:3px solid var(--usop);background:color-mix(in srgb,var(--usop) 10%,transparent);border-radius:0 8px 8px 0;font:14px/1.55 "Red Hat Mono",monospace;overflow-wrap:anywhere}.asmlst .conto b{display:block;font:600 13px "Red Hat Text",sans-serif;color:var(--mut)}
 .asmlst li.ora{border-left-color:var(--acc);background:var(--card)}.asmlst li.male{border-left-color:#c62828}.asmlst li.qui{border-left-color:var(--usop);background:color-mix(in srgb,var(--usop) 22%,transparent)}
 /* schede (tab) e macchina a stati */
 .tabs{max-width:1560px;margin:0 auto;padding-inline:max(16px,3vw);display:flex;justify-content:center;gap:8px}
@@ -782,6 +784,7 @@ body.conpieno{overflow:hidden}
   <details class="card tendina" id="tAsm">
     <summary><h2>Il tuo programma in Assembly</h2></summary>
     <p class="hint" id="asmVuoto" style="margin:0">Scegli un esempio e premi «Lo scrivo io»: mentre scrivi i byte sulla tastiera, qui comparirà il programma in Assembly, una riga alla volta, con la spiegazione di ogni riga.</p>
+    <p class="asmpar" id="asmParole" hidden>Due parole da sapere. Una <b>cella</b> è un posto della memoria: contiene un numero di due cifre e si trova con il suo indirizzo, per esempio 9000. Un <b>registro</b> è un posto dentro lo Z80, che tiene anche lui un numero ma ha una lettera per nome: A, B, C, D, E, H, L. Lo Z80 porta i numeri dalle celle ai registri, fa il conto e rimette il risultato in una cella. Sotto ogni riga trovi anche <b>il conto</b> che fa. I numeri nelle celle e nei registri sono in esadecimale, dove dopo il 9 vengono A, B, C, D, E, F: per esempio 25 vuol dire 2 × 16 + 5, cioè 37.</p>
     <p class="asmst" id="asmStato" aria-live="polite" hidden></p>
     <ol class="asmlst" id="asmLst" tabindex="0" aria-label="Programma in Assembly riga per riga" hidden></ol>
   </details>
@@ -2685,22 +2688,22 @@ function parlaSemplice(ist) {
   if (m === "ld") {
     const [d, s] = O;
     const punta = x => /^\((hl|de|bc)\)$/i.test(x) ? R(x.slice(1, 3)) : null;
-    if (reg(d) && punta(s)) return `prendi il numero che sta nella cella indicata da ${punta(s)} e mettilo nella casella ${R(d)}`;
-    if (punta(d) && reg(s)) return `copia il numero della casella ${R(s)} nella cella indicata da ${punta(d)}`;
-    if (reg(d) && cella(s)) return `prendi il numero che sta nella cella ${cella(s)} e mettilo nella casella ${R(d)}`;
-    if (cella(d) && reg(s)) return `copia il numero della casella ${R(s)} nella cella ${cella(d)}`;
+    if (reg(d) && punta(s)) return `prendi il numero che sta nella cella indicata da ${punta(s)} e mettilo nel registro ${R(d)}`;
+    if (punta(d) && reg(s)) return `copia il numero del registro ${R(s)} nella cella indicata da ${punta(d)}`;
+    if (reg(d) && cella(s)) return `prendi il numero che sta nella cella ${cella(s)} e mettilo nel registro ${R(d)}`;
+    if (cella(d) && reg(s)) return `copia il numero del registro ${R(s)} nella cella ${cella(d)}`;
     if (cella(d) && coppia(s)) return `copia ${R(s)} in memoria: ${R(s)[1]} nella cella ${cella(d)} e ${R(s)[0]} in quella dopo`;
-    if (reg(d) && reg(s)) return `copia nella casella ${R(d)} quello che c'è nella casella ${R(s)}`;
-    if (reg(d)) return `metti il numero ${num(s)} nella casella ${R(d)}`;
-    if (coppia(d)) return /^(0x[0-9a-f]+|\d+)$/i.test(s) ? `metti il numero ${num(s)} nella coppia di caselle ${R(d)}` : `metti in ${R(d)} l'indirizzo dove inizia ${num(s)}`;
+    if (reg(d) && reg(s)) return `copia nel registro ${R(d)} quello che c'è nel registro ${R(s)}`;
+    if (reg(d)) return `metti il numero ${num(s)} nel registro ${R(d)}`;
+    if (coppia(d)) return /^(0x[0-9a-f]+|\d+)$/i.test(s) ? `metti il numero ${num(s)} nella coppia di registri ${R(d)}` : `metti in ${R(d)} l'indirizzo dove inizia ${num(s)}`;
   }
   if (m === "add" && O[0] === "hl") return `somma ${R(O[1])} a HL (numeri a 16 bit): il risultato resta in HL`;
-  if (m === "add") return `somma ${reg(O[1]) ? "la casella " + R(O[1]) : "il numero " + num(O[1])} ad A: il risultato resta in A`;
+  if (m === "add") return `somma ${reg(O[1]) ? "il registro " + R(O[1]) : "il numero " + num(O[1])} ad A: il risultato resta in A`;
   if (m === "adc") return `somma ${reg(O[1]) ? R(O[1]) : num(O[1])} ad A, più il riporto della somma di prima (flag C): il risultato resta in A`;
-  if (m === "sub") return `togli ${reg(O[0]) ? "la casella " + R(O[0]) : "il numero " + num(O[0])} da A: il risultato resta in A`;
+  if (m === "sub") return `togli ${reg(O[0]) ? "il registro " + R(O[0]) : "il numero " + num(O[0])} da A: il risultato resta in A`;
   if (m === "or" && O[0] === "a") return "controlla se A è zero: A non cambia, ma il flag Z si accende se A vale 0";
   if (m === "xor" && O[0] === "a") return "azzera A (un numero XOR se stesso fa sempre 0)";
-  if (m === "cp") return `confronta A con ${reg(O[0]) ? "la casella " + R(O[0]) : "il numero " + num(O[0])}: fa A meno quel numero ma non salva il risultato, accende solo i flag (Z se sono uguali, C se A è più piccolo)`;
+  if (m === "cp") return `confronta A con ${reg(O[0]) ? "il registro " + R(O[0]) : "il numero " + num(O[0])}: fa A meno quel numero ma non salva il risultato, accende solo i flag (Z se sono uguali, C se A è più piccolo)`;
   if (m === "inc") return `aggiungi 1 a ${R(O[0])}`;
   if (m === "dec") return `togli 1 da ${R(O[0])}`;
   if (m === "daa") return "sistema A in modo che si legga come numero decimale (09 + 1 diventa 10, non 0A)";
@@ -2741,14 +2744,14 @@ function passiScrittura(e) {
   righe.forEach((r, k) => {
     const a = parseInt(r[0], 16), bs = r[1].split(" ").map(x => parseInt(x, 16)), dato = /^def/i.test(r[3]);
     const dove = bs.length > 2 ? `nelle celle da ${hx(a,4)} a ${hx(a + bs.length - 1, 4)}` : bs.length === 2 ? `nelle celle ${hx(a,4)} e ${hx(a + 1, 4)}` : `nella cella ${hx(a,4)}`;
-    const cosa = r[4] ? (/^[a-zà-ù]/.test(r[4]) || /^[A-Z][a-zà-ù]/.test(r[4]) && !/^(HL|DE|BC|IX|IY|SP|PC)\b/.test(r[4]) ? r[4][0].toLowerCase() : r[4][0]) + r[4].slice(1).replace(/\.$/, "") + (/[?]$/.test(r[4]) ? "" : ".") : "", semplice = parlaSemplice(r[3]);
+    const cosa = r[4] ? (/^[a-zà-ù]/.test(r[4]) || /^[A-Z][a-zà-ù]/.test(r[4]) && !/^(HL|DE|BC|IX|IY|SP|PC)\b/.test(r[4]) ? r[4][0].toLowerCase() : r[4][0]) + r[4].slice(1).replace(/\.$/, "") + (/[?]$/.test(r[4]) ? "" : ".") : "";
     const ist = r[3].replace(/0x([0-9a-f]+)/gi, (m, h) => h.toUpperCase() + "h");
     P.push({tasti: [], mem: [[a, bs]], display: `${hx(a + bs.length - 1, 4)}${hx(bs[bs.length - 1])}.`,
       fai: (k === 0 ? "Scriviamo il programma in memoria. " : "") + blocco(a, bs, k === 0),
       perche: dato
         ? `Stai scrivendo ${bs.map(b => hx(b)).join(" ")} ${dove}. ${bs.length === 1 ? "Questo byte non è un'istruzione" : "Questi byte non sono istruzioni"}: sono dati, cioè numeri che il programma userà.${cosa ? " Sono " + cosa : ""}`
         : `Stai scrivendo ${bs.map(b => hx(b)).join(" ")} ${dove}. ${bs.length === 1 ? "Questo byte, da solo, è" : "Questi " + bs.length + " byte, insieme, formano"} un'istruzione per lo Z80: «${ist}».${pezzi(bs, r[3])}` +
-          (semplice ? ` In parole semplici vuol dire: ${semplice}.` : "") + (cosa ? ` Nel programma serve a questo: ${cosa}` : "") + (r[2] ? ` Questo punto del programma si chiama «${r[2]}»: è un nome per ritrovarlo, ad esempio per tornarci con un salto.` : ""),
+          ` ${racconta(e, r)}` + (r[2] ? ` «${r[2]}» è il nome di questo punto del programma: serve per arrivarci con un salto.` : ""),
       dentro: come(a, bs, a !== dopo)});
     dopo = a + bs.length;
   });
@@ -2765,23 +2768,291 @@ function passiScrittura(e) {
 // --- riquadro «Il tuo programma in Assembly»: ogni riga compare quando se ne scrivono i byte
 const conH = t => t.replace(/0x([0-9a-f]+)/gi, (m, h) => h.toUpperCase() + "h");
 const maiusc = t => t && t[0].toUpperCase() + t.slice(1), punto = t => /[.?!]$/.test(t) ? t : t + ".";
+// --- che cosa fa ogni riga degli esempi, raccontato per intero: esempio -> indirizzo della riga -> testo. n1 e n2 sono i numeri scelti.
+// Parole fisse: «cella» = un posto della memoria, «registro» = un posto dentro lo Z80; ogni parola nuova è spiegata dove compare la prima volta
+const conDec = n => n < 10 ? `${n}` : `${hx(n)} (${n} in decimale)`;
+const FINE_ES = "Il programma finisce qui. Questa istruzione restituisce il comando al monitor, il programma fisso della scheda che si occupa di tastiera e display. Sul display vedrai il punto in cui il tuo programma si è fermato.";
+const RACCONTO = {
+  "1_somma": (n1, n2) => ({
+    8000: `Lo Z80 non può fare conti direttamente nella memoria: prima deve portare i numeri dentro di sé, nei registri. A è il registro principale, quello dove si fanno i calcoli. Questa istruzione va alla cella 9000, legge il primo numero e lo copia in A. LD è l'abbreviazione di «load», cioè carica. Le parentesi vogliono dire «quello che c'è dentro la cella 9000», non il numero 9000. Con i tuoi numeri, in A arriva ${conDec(n1)}.`,
+    8003: `Il secondo numero dovrà passare anche lui da A, e cancellerebbe il primo. Allora il primo viene copiato in B, un altro registro dello Z80, dove resta al sicuro. In LD si scrive prima dove va il numero e poi da dove arriva: qui va in B e arriva da A. È una copia, quindi per ora ce l'hanno tutti e due.`,
+    8004: `Come la prima riga, ma con la cella 9001: legge il secondo numero e lo mette in A, al posto di quello di prima. Adesso A contiene ${conDec(n2)} e B contiene ancora ${conDec(n1)}.`,
+    8007: `Ecco la somma: lo Z80 aggiunge ad A il numero che c'è in B e lascia il risultato in A. Un registro arriva al massimo a FF, cioè 255. Se la somma è più grande, in A restano solo le ultime due cifre e lo Z80 segna «riporto di 1» nel flag C. Un flag è una spia interna che vale 0 oppure 1. Qui ${conDec(n1)} più ${conDec(n2)} fa ${n1 + n2} in decimale: in A resta ${hx((n1 + n2) & 255)} e il riporto è ${n1 + n2 > 255 ? 1 : 0}.`,
+    8008: `Il risultato è ancora dentro lo Z80, e il prossimo calcolo in A lo cancellerebbe. Questa istruzione lo copia nella cella 9002, dove potrai andare a leggerlo. È un LD come quelli di prima ma nel verso opposto: la cella è scritta per prima, quindi il numero va da A alla memoria.`,
+    "800B": `Resta da salvare il riporto. Il flag C non si può copiare direttamente in memoria, quindi bisogna farlo passare da A. Per cominciare si mette 0 in A. LD non tocca i flag, perciò il riporto della somma è ancora lì.`,
+    "800D": `ADC è una somma che aggiunge anche il riporto. Qui fa 0 + 0 + riporto: in A arriva 1 se la somma aveva superato 255, altrimenti resta 0. Con i tuoi numeri viene ${n1 + n2 > 255 ? 1 : 0}. Così il riporto è diventato un numero normale.`,
+    "800F": `Copia nella cella 9003 il riporto che adesso è in A. Alla fine trovi quindi il risultato in due celle: 9002 ha le ultime due cifre, 9003 dice se c'è un 1 di riporto davanti.`,
+    8012: FINE_ES}),
+  "2_sottrazione": (n1, n2) => ({
+    8000: `Lo Z80 fa i conti nei registri, dei piccoli posti dentro il chip che tengono un numero ciascuno. A è il registro principale. Questa istruzione legge la cella 9001 e copia in A il numero che ci trova: è quello da togliere, ${conDec(n2)}. Le parentesi vogliono dire «quello che c'è dentro la cella». Si parte dal secondo numero perché alla fine in A deve restare il primo.`,
+    8003: `Copia il numero da togliere da A a B, un altro registro. Così A si libera per il primo numero. In LD si scrive prima dove va il numero, poi da dove arriva.`,
+    8004: `Legge il primo numero dalla cella 9000 e lo mette in A. Ora è tutto pronto: A contiene ${conDec(n1)} e B contiene ${conDec(n2)}.`,
+    8007: `Fa la sottrazione: toglie da A il numero che c'è in B e lascia il risultato in A. Nel nome si scrive solo B, perché SUB lavora sempre su A. Se B è più grande di A, il risultato va sotto zero: lo Z80 prende in prestito 256 e lo segna nel flag C, una spia interna che vale 0 oppure 1. Con i tuoi numeri in A resta ${conDec((n1 - n2) & 255)} e ${n1 < n2 ? "c'è stato il prestito, quindi C vale 1" : "non è servito nessun prestito, quindi C vale 0"}.`,
+    8008: `Copia il risultato da A alla cella 9002, così resta in memoria e potrai leggerlo sul display. La cella è scritta per prima perché è lì che va il numero.`,
+    "800B": `Adesso bisogna salvare il prestito. Il flag C non si può copiare direttamente in memoria, quindi si passa da A: per cominciare ci si mette 0. LD non tocca i flag, perciò C è ancora quello della sottrazione.`,
+    "800D": `ADC è una somma che aggiunge anche il flag C. Qui fa 0 + 0 + C, quindi in A arriva 1 se c'è stato il prestito e 0 se non c'è stato.`,
+    "800F": `Copia questo 0 oppure 1 nella cella 9003. Serve a te per leggere bene il risultato: 01 vuol dire che il numero in 9002 è negativo.`,
+    8012: FINE_ES}),
+  "3_moltiplicazione": (n1, n2) => ({
+    8000: `Lo Z80 non sa moltiplicare: il programma ci arriva sommando il primo numero tante volte quante dice il secondo. Si comincia leggendo il primo numero, ${conDec(n1)}, dalla cella 9000. Va nel registro A, il posto principale dentro lo Z80 per i numeri su cui sta lavorando. Le parentesi vogliono dire «quello che c'è dentro la cella».`,
+    8003: `Copia il numero da A a E. Il registro E forma una coppia con D: insieme si chiamano DE e tengono un numero più grande, di quattro cifre. E è la metà di destra.`,
+    8004: `Mette 0 in D, la metà di sinistra della coppia. Adesso DE contiene lo stesso numero di prima, ma scritto con quattro cifre: ${hx(n1, 4)}. Serve così perché il risultato può superare 255 e la somma va fatta con numeri a quattro cifre.`,
+    8006: `Legge il secondo numero, ${conDec(n2)}, dalla cella 9001 e lo mette in A. È quante volte bisogna sommare.`,
+    8009: `Copia quel numero in B, che farà da contatore: a ogni somma scenderà di 1. Si sceglie B perché più avanti c'è un'istruzione, DJNZ, fatta apposta per contare con B.`,
+    "800A": `HL è un'altra coppia di registri, H e L, e conterrà il risultato. Si parte da zero, come quando azzeri la calcolatrice prima di sommare.`,
+    "800D": `Controlla se A, cioè il numero delle volte, è zero. OR A non cambia il numero: serve solo a farlo «guardare» allo Z80, che accende il flag Z se trova zero. Un flag è una spia interna, e Z sta appunto per zero.`,
+    "800E": `Usa il controllo appena fatto. JR è un salto e Z vuol dire «solo se il flag Z è acceso»: se il numero delle volte è zero, si va subito a «fine», perché il risultato è già 0. Altrimenti si continua con la riga sotto.`,
+    8010: `Aggiunge DE, cioè il primo numero, al totale che c'è in HL. È il cuore del programma: verrà ripetuta ${n2 === 1 ? "una volta" : n2 + " volte"}.`,
+    8011: `Toglie 1 da B e guarda che cosa resta. Se B non è ancora zero, torna a «ciclo» e fa un'altra somma. Quando B arriva a zero le somme sono finite e si passa alla riga dopo.`,
+    8013: `Salva il risultato in memoria. HL contiene due byte, quindi servono due celle: L, le ultime due cifre, va in 9002 e H, le prime due, va in 9003. Con i tuoi numeri HL vale ${hx(n1 * n2, 4)}, cioè ${n1 * n2} in decimale.`,
+    8016: FINE_ES}),
+  "4_divisione": (n1, n2) => ({
+    8000: `Lo Z80 non sa dividere: il programma conta quante volte si può togliere il secondo numero dal primo. Si comincia leggendo il numero per cui dividere, ${conDec(n2)}, dalla cella 9001. Va nel registro A, il posto principale dentro lo Z80 per i numeri su cui sta lavorando. Le parentesi vogliono dire «quello che c'è dentro la cella».`,
+    8003: `Controlla se quel numero è zero. OR A non cambia A: serve solo a farlo «guardare» allo Z80, che accende il flag Z se trova zero. Un flag è una spia interna, e Z sta per zero.`,
+    8004: `Dividere per zero non ha senso, e il programma toglierebbe 0 all'infinito. Quindi, se il flag Z è acceso, si salta a «errore», in fondo al programma. Altrimenti si continua con la riga sotto.`,
+    8006: `Mette da parte in B, un altro registro, il numero per cui dividere. Resterà lì per tutto il calcolo.`,
+    8007: `Legge il numero da dividere, ${conDec(n1)}, dalla cella 9000 e lo mette in A. Da qui verranno tolti i pezzi, uno alla volta.`,
+    "800A": `Il registro C conterà quante volte si riesce a togliere. Si parte da zero. Attenzione al nome: il registro C e il flag C sono due cose diverse.`,
+    "800C": `Prima di togliere, controlla se ci sta ancora. CP confronta A con B come se facesse la sottrazione, ma senza cambiare A. Se A è più piccolo di B si accende il flag C, un'altra spia interna.`,
+    "800D": `JR C vuol dire «salta solo se il flag C è acceso». Se in A è rimasto meno di quello che bisogna togliere, il calcolo è finito e si va a «fine». Altrimenti si continua.`,
+    "800F": `Ci sta ancora: toglie B da A una volta. In A resta quello che c'è ancora da dividere.`,
+    8010: `Ha tolto una volta in più, quindi aggiunge 1 al conto nel registro C. INC è l'abbreviazione di «incrementa».`,
+    8011: `Torna a «ciclo» per riprovare. Qui il salto non ha condizioni: si fa sempre. È il confronto lassù a decidere quando smettere.`,
+    8013: `Quello che è rimasto in A non basta più per togliere un'altra volta: è il resto della divisione. Lo copia nella cella 9003.${n2 ? ` Con i tuoi numeri è ${conDec(n1 % n2)}.` : ""}`,
+    8016: `Il risultato della divisione è nel registro C, ma in una cella si scrive passando da A. Quindi copia C in A.`,
+    8017: `Scrive il risultato nella cella 9002.${n2 ? ` Con i tuoi numeri è ${conDec(Math.floor(n1 / n2))}.` : ""}`,
+    "801A": FINE_ES,
+    "801B": `Si arriva qui solo se hai chiesto di dividere per zero. Mette in A il valore EE, scelto perché sul display sembra la E di «errore».`,
+    "801D": `Scrive EE nella cella 9002, al posto del risultato.`,
+    8020: `Scrive EE anche nella cella 9003, al posto del resto: così capisci subito che nessuno dei due valori è buono.`,
+    8023: `Anche la strada dell'errore finisce tornando al monitor. Serve una seconda fine perché quella di prima, più in alto, è stata saltata.`}),
+  "5_contatore": () => ({
+    8000: `Il programma tiene due conti insieme, uno in esadecimale e uno in decimale. Il primo sta in HL: H e L sono due registri, cioè due posti dentro lo Z80 dove tenere numeri, e usati in coppia arrivano a quattro cifre. Qui si azzera.`,
+    8003: `Il secondo conto, quello decimale, sta nel registro C. Si azzera anche lui.`,
+    8005: `Copia il conto decimale da C ad A. Serve perché la prossima riga mostrerà sul display proprio quello che trova in HL e in A.`,
+    8006: `CALL vuol dire «vai a fare quel lavoro e poi torna qui». MOSTRA è un pezzo di programma già pronto nel monitor: scrive HL sulle prime quattro cifre del display e A sulle ultime due. Così non devi comandare tu i segmenti.`,
+    8009: `Adesso bisogna aspettare un po', altrimenti i numeri correrebbero troppo veloci per leggerli. B conterà quante piccole pause fare: 20 in decimale, che in esadecimale si scrive 14.`,
+    "800B": `Prepara la durata di una pausa. PAUSA guarda in A quanti centesimi di secondo deve aspettare: qui uno solo.`,
+    "800D": `Chiama PAUSA, un altro pezzo pronto del monitor. Lo Z80 resta occupato per un centesimo di secondo, poi il programma riprende dalla riga sotto.`,
+    8010: `Chiama LEGGI, che controlla la tastiera senza fermarsi. Se stai premendo un tasto mette in A il suo codice, altrimenti ci mette FF. Guardando la tastiera a ogni piccola pausa, il programma si accorge subito quando premi.`,
+    8013: `Confronta A con FF, cioè con «nessun tasto». CP non cambia A: accende il flag Z, una spia interna dello Z80, se i due numeri sono uguali.`,
+    8015: `NZ vuol dire «se il flag Z è spento», cioè se A non era FF. In quel caso hai premuto un tasto e si salta a «esci». Altrimenti si continua ad aspettare.`,
+    8017: `Toglie 1 da B e, se non è ancora zero, torna ad «attesa» per un'altra pausa. Venti giri da un centesimo di secondo fanno circa due decimi di secondo.`,
+    8019: `L'attesa è finita: il conto esadecimale in HL aumenta di 1. Dopo 0009 viene 000A.`,
+    "801A": `Ora tocca al conto decimale. Per fare la somma e la correzione che seguono il numero deve stare in A, quindi lo copia da C.`,
+    "801B": `Aggiunge 1. Lo Z80 però somma sempre in esadecimale: dopo 09 verrebbe 0A, che in decimale non esiste.`,
+    "801D": `DAA rimette a posto il numero, così che si legga in decimale: 0A diventa 10. Va usata subito dopo la somma, perché guarda i flag che la somma ha lasciato.`,
+    "801E": `Rimette il conto decimale corretto in C, dove sta di solito.`,
+    "801F": `Torna a «ciclo»: mostra i nuovi numeri, aspetta e conta ancora. Da questo giro si esce solo premendo un tasto.`,
+    8021: `Si arriva qui quando premi un tasto. TASTO aspetta che tu lo lasci. Senza questa riga il monitor troverebbe il tasto ancora giù e lo prenderebbe per un tuo comando.`,
+    8024: FINE_ES}),
+  "6_tasti": () => ({
+    8000: `HL conterà quanti tasti hai premuto. H e L sono due registri, cioè due posti dentro lo Z80 dove tenere numeri, e usati in coppia arrivano a quattro cifre. Si parte da zero.`,
+    8003: `Mette zero in A, il registro principale. XOR confronta due numeri e lascia solo le differenze: A confrontato con se stesso non ne ha, quindi viene 0. È come «ld a,0», ma occupa un byte invece di due.`,
+    8004: `CALL vuol dire «vai a fare quel lavoro e poi torna qui». MOSTRA è un pezzo di programma già pronto nel monitor: scrive HL sulle prime quattro cifre del display e A sulle ultime due. Per ora sono tutti zeri.`,
+    8007: `Chiama TASTO, un altro pezzo pronto del monitor. Il programma resta fermo qui finché premi un tasto e lo lasci, poi trova in A il codice di quel tasto. Per le cifre il codice è la cifra stessa.`,
+    "800A": `Controlla se era il tasto ADDR, che ha il codice 16 in decimale, cioè 10 in esadecimale. CP confronta senza cambiare A, e accende il flag Z, una spia interna dello Z80, se i due numeri sono uguali.`,
+    "800C": `Se il flag Z è acceso, il tasto era proprio ADDR e si salta a «esci»: è il modo per chiudere il programma. Con tutti gli altri tasti si continua.`,
+    "800E": `Hai premuto un tasto in più, quindi aumenta di 1 il conto in HL.`,
+    "800F": `Aggiorna il display: a sinistra quanti tasti hai premuto finora, a destra il codice dell'ultimo, che è ancora in A.`,
+    8012: `Torna a «ciclo» e aspetta il prossimo tasto. Il salto non ha condizioni: si esce solo con ADDR.`,
+    8014: FINE_ES}),
+  "7_scritta": () => ({
+    8000: `Il programma prepara prima una «striscia» in memoria con i disegni di tutte le lettere, poi la fa scorrere sul display. DE è una coppia di registri, cioè di posti dentro lo Z80 dove tenere numeri. Qui ci va l'indirizzo della striscia, 8400: DE farà da segnalibro e dirà sempre dove scrivere il prossimo disegno.`,
+    8003: `CALL vuol dire «vai a fare quel lavoro e poi torna qui». «spazi» è un pezzo di questo stesso programma, più in basso, che scrive 6 posti vuoti nella striscia. Il display ha 6 cifre, quindi la frase comincerà a entrare da destra su uno schermo vuoto.`,
+    8006: `Mette in HL, un'altra coppia di registri, l'indirizzo della prima lettera della tua frase. HL è il secondo segnalibro: dice quale lettera leggere.`,
+    8009: `Legge una lettera. Le parentesi vogliono dire «la cella indicata da HL»: lo Z80 va a quell'indirizzo e copia in A quello che trova. Le lettere sono scritte in codice ASCII, un numero per ogni carattere: la A è 41.`,
+    "800A": `In fondo alla frase c'è un byte 00 che fa da «punto finale». OR A non cambia A: serve solo a controllare se è zero. In quel caso si accende il flag Z, una spia interna dello Z80.`,
+    "800B": `Se il flag Z è acceso, la frase è finita e si salta a «finito». Altrimenti in A c'è una lettera vera e si continua a tradurla.`,
+    "800D": `Il display mostra maiuscole e minuscole con lo stesso disegno, quindi le minuscole vanno trasformate. In ASCII vanno da 61 (a) a 7A (z). CP confronta A con 61 senza cambiarlo, e accende il flag C se A è più piccolo.`,
+    "800F": `Se il codice è più piccolo di 61 non può essere una minuscola: si salta la trasformazione e si va a «maiusc».`,
+    8011: `Controlla l'altro limite. 7B è il codice subito dopo la z, quindi una minuscola deve essere più piccola di 7B.`,
+    8013: `NC vuol dire «se il flag C è spento», cioè se A non è più piccolo di 7B. Anche in questo caso non è una minuscola, e si va a «maiusc».`,
+    8015: `Qui si arriva solo con una minuscola. In ASCII ogni maiuscola vale 20 in meno della sua minuscola: togliendo 20, la «a» (61) diventa «A» (41).`,
+    8017: `Ora la lettera va cercata nella tabella dei disegni. Il primo disegno è quello dello spazio, che ha codice 20. Togliendo 20 si ottiene la posizione nella tabella: lo spazio è alla 0, la A alla 21.`,
+    8019: `La tabella ha 40 posti in esadecimale, cioè 64. Questo confronto controlla che la posizione non vada oltre.`,
+    "801B": `Se la posizione è più piccola di 40 va bene, e si salta a «cerca». Altrimenti il carattere non è nella tabella e si passa dalla riga sotto.`,
+    "801D": `Mette 0 in A: un carattere che non c'è nella tabella viene mostrato come uno spazio. XOR di un numero con se stesso fa sempre 0.`,
+    "801E": `Tra poco HL serve per un altro lavoro, ma contiene il segnalibro della frase. PUSH lo mette da parte nello stack, una zona di memoria usata come una pila di piatti: l'ultimo che appoggi è il primo che riprendi.`,
+    "801F": `Mette in HL l'indirizzo dove comincia la tabella dei disegni.`,
+    8022: `La posizione va aggiunta a quell'indirizzo, che ha quattro cifre. Per farlo serve una coppia di registri: qui la posizione va in C, la metà di destra di BC.`,
+    8023: `Azzera B, la metà di sinistra. Adesso BC contiene la posizione scritta con quattro cifre.`,
+    8025: `Somma l'inizio della tabella e la posizione. HL adesso indica la cella con il disegno di questa lettera.`,
+    8026: `Legge il disegno e lo mette in A. È un byte in cui ogni bit accende o spegne un segmento della cifra.`,
+    8027: `Riprende dallo stack il segnalibro messo da parte prima. HL torna a indicare la lettera della frase.`,
+    8028: `Scrive il disegno nella striscia, nella cella indicata da DE.`,
+    8029: `Sposta avanti di 1 il segnalibro della striscia, pronto per il prossimo disegno.`,
+    "802A": `Sposta avanti di 1 anche il segnalibro della frase: indica la lettera dopo.`,
+    "802B": `Torna a «traduci» per la lettera successiva. Il giro continua finché trova il byte 00.`,
+    "802D": `La frase è tutta tradotta e DE indica il punto dove finisce nella striscia. Servirà dopo, quindi lo mette da parte nello stack prima di aggiungere altri spazi.`,
+    "802E": `Aggiunge 6 posti vuoti anche dopo la frase, così la scritta esce tutta a sinistra prima di ricominciare.`,
+    8031: `Riprende in DE il punto dove finisce la frase. La preparazione è finita: ora si può far scorrere.`,
+    8032: `Immagina una finestra larga 6 cifre che si muove sopra la striscia. HL dice dove comincia la finestra, e si parte dall'inizio.`,
+    8035: `Chiama SEGM, un pezzo già pronto del monitor: prende i 6 disegni a partire dalla cella indicata da HL e li accende sul display.`,
+    8038: `Ogni posizione deve restare ferma il tempo di leggerla. B conterà 25 piccole pause (19 in esadecimale).`,
+    "803A": `Prepara la durata di una pausa. PAUSA guarda in A quanti centesimi di secondo deve aspettare: qui uno solo.`,
+    "803C": `Chiama PAUSA, che tiene occupato lo Z80 per un centesimo di secondo e poi torna qui.`,
+    "803F": `Chiama LEGGI, che controlla la tastiera senza fermarsi. Se stai premendo un tasto mette in A il suo codice, altrimenti ci mette FF.`,
+    8042: `Confronta A con FF, cioè con «nessun tasto». Se sono uguali si accende il flag Z.`,
+    8044: `NZ vuol dire «se il flag Z è spento»: hai premuto un tasto, quindi si salta a «esci» e la scritta si ferma.`,
+    8046: `Toglie 1 da B e, se non è ancora zero, torna ad «attesa». Venticinque giri da un centesimo di secondo fanno un quarto di secondo.`,
+    8048: `Sposta la finestra di un posto: sul display la scritta si muove di una cifra verso sinistra.`,
+    8049: `Adesso controlla se la finestra è arrivata alla fine della frase, cioè se HL è uguale a DE. Lo Z80 confronta comodamente un byte alla volta e solo con A, quindi comincia copiando in A la metà di destra, L.`,
+    "804A": `Confronta L, che ora è in A, con E, la metà di destra di DE. Se sono uguali si accende il flag Z.`,
+    "804B": `Se sono diverse non è ancora la fine: torna a «passo» e mostra la nuova posizione.`,
+    "804D": `La metà di destra è uguale, ma non basta. Copia in A anche la metà di sinistra, H, per controllarla.`,
+    "804E": `Confronta H, che ora è in A, con D, la metà di sinistra di DE.`,
+    "804F": `Se sono diverse non è la fine e si torna a «passo». Se sono uguali, HL e DE coincidono: la frase è uscita tutta.`,
+    8051: `Torna a «mostra» e fa ripartire la scritta da capo.`,
+    8053: `Si arriva qui quando premi un tasto. TASTO aspetta che tu lo lasci. Senza questa riga il monitor lo prenderebbe per un tuo comando.`,
+    8056: FINE_ES,
+    8057: `Qui comincia «spazi», il pezzo di programma chiamato due volte più in alto. B conta quanti posti vuoti restano da scrivere: 6.`,
+    8059: `Mette 0 in A. Uno 0 come disegno vuol dire nessun segmento acceso, cioè una cifra spenta.`,
+    "805A": `Scrive questo posto vuoto nella striscia, nella cella indicata da DE.`,
+    "805B": `Sposta avanti di 1 il segnalibro della striscia.`,
+    "805C": `Toglie 1 da B e, se non è ancora zero, torna a «spazio» per scriverne un altro.`,
+    "805E": `Lavoro finito. RET torna alla riga subito dopo la CALL che aveva chiamato «spazi».`})
+};
+const PRONTI = {MOSTRA: "scrive sul display quello che trova in HL (4 cifre) e in A (2 cifre)", PAUSA: "aspetta tanti centesimi di secondo quanti ne trova in A", TASTO: "aspetta che premi un tasto e lo lasci, poi ne mette il codice in A",
+  LEGGI: "guarda se in quel momento c'è un tasto premuto e mette in A il suo codice, oppure FF se non ce n'è nessuno", SEGM: "accende sul display 6 disegni presi dalla memoria, a partire dalla cella indicata da HL"};
+// il testo di una riga; se manca (byte cambiati o esempi nuovi) resta la spiegazione generale dell'istruzione
+function racconta(e, r) {
+  const d = e.dati, t = RACCONTO[e.id] && RACCONTO[e.id](d.length ? d[0][1] : 0, d.length > 1 ? d[1][1] : 0)[r[0]];
+  if (t) return t;
+  if (/^def/.test(r[3])) return `Questi byte non sono istruzioni, ma dati che il programma andrà a leggere. ${/^i disegni di/.test(r[4]) ? "Ogni byte dice quali segmenti accendere per un carattere. In fila ci sono" + r[4].slice(1).replace("disegni di:", "disegni di questi caratteri:") : /^le lettere/.test(r[4]) ? "Sono " + r[4].replace("che segna la fine della frase", "che fa da punto finale") : maiusc(r[4])}.`;
+  return punto(maiusc(parlaSemplice(r[3]) || r[4])) + (parlaSemplice(r[3]) && r[4] ? " " + punto(maiusc(r[4])) : "");
+}
+// --- il conto che fa ogni riga, con i numeri scelti: una formula per ogni elemento
+const bin8 = v => v.toString(2).padStart(8, "0").replace(/(....)/, "$1 ");
+// i giri di un ciclo: i primi tre, poi l'ultimo
+const giri = (n, f) => Array.from({length: n}, (_, i) => i + 1).filter(k => k <= 3 || k === n).flatMap(k => k === n && n > 4 ? ["…", f(k)] : [f(k)]);
+const SALVA_C = ["A = 0", "il flag C non cambia"];
+const CONTO = {
+  "1_somma": (n1, n2) => { const s = n1 + n2, r = s >> 8; return {
+    8000: [`A = ${hx(n1)}`, spiegaHexDec(n1)],
+    8003: [`B = A = ${hx(n1)}`],
+    8004: [`A = ${hx(n2)}`, spiegaHexDec(n2)],
+    8007: [`A + B = ${hx(n2)} + ${hx(n1)} = ${hx(s)}`, `in decimale: ${n2} + ${n1} = ${s}`, ...(r ? [`${s} − 256 = ${s - 256}: in A resta ${hx(s & 255)}, riporto C = 1`] : [`${s} non supera 255: riporto C = 0`])],
+    8008: [`cella 9002 = ${hx(s & 255)}`],
+    "800B": SALVA_C,
+    "800D": [`A = 0 + 0 + C = 0 + 0 + ${r} = ${r}`],
+    "800F": [`cella 9003 = ${hx(r)}`, `risultato completo = cella 9003 × 256 + cella 9002`, `${r} × 256 + ${s & 255} = ${s}`]}; },
+  "2_sottrazione": (n1, n2) => { const d = n1 - n2, m = d & 255, c = d < 0 ? 1 : 0; return {
+    8000: [`A = ${hx(n2)}`, spiegaHexDec(n2)],
+    8003: [`B = A = ${hx(n2)}`],
+    8004: [`A = ${hx(n1)}`, spiegaHexDec(n1)],
+    8007: [`A − B = ${hx(n1)} − ${hx(n2)}`, `in decimale: ${n1} − ${n2} = ${c ? "−" + -d : d}`, ...(c ? [`sotto zero si aggiunge 256: ${n1} + 256 − ${n2} = ${m}`, `A = ${hx(m)}, prestito C = 1`] : [`A = ${hx(m)}, prestito C = 0`])],
+    8008: [`cella 9002 = ${hx(m)}`],
+    "800B": SALVA_C,
+    "800D": [`A = 0 + 0 + C = 0 + 0 + ${c} = ${c}`],
+    "800F": [`cella 9003 = ${hx(c)}`, `risultato vero = cella 9002 − cella 9003 × 256`, `${m} − ${c} × 256 = ${c ? "−" + -d : d}`]}; },
+  "3_moltiplicazione": (n1, n2) => { const p = n1 * n2; return {
+    8000: [`A = ${hx(n1)}`, spiegaHexDec(n1)],
+    8003: [`E = A = ${hx(n1)}`],
+    8004: [`DE = D × 256 + E`, `0 × 256 + ${n1} = ${n1}, cioè ${hx(n1, 4)}`],
+    8006: [`A = ${hx(n2)}`, spiegaHexDec(n2), `${n1} × ${n2} = ${n1} sommato ${n2} volte`],
+    8009: [`B = A = ${conDec(n2)}`],
+    "800A": ["HL = 0"],
+    "800D": [`A = ${conDec(n2)}: ${n2 ? "non è zero, flag Z = 0" : "è zero, flag Z = 1"}`],
+    8010: n2 ? ["in decimale:", ...giri(n2, k => `giro ${k}: HL = ${n1 * (k - 1)} + ${n1} = ${n1 * k}`)] : [`${n1} × 0 = 0: questa riga viene saltata`],
+    8011: n2 ? ["in decimale:", ...giri(n2, k => `giro ${k}: B = ${n2 - k + 1} − 1 = ${n2 - k}${k === n2 ? ", basta così" : ""}`)] : ["questa riga viene saltata"],
+    8013: [`${n1} × ${n2} = ${p}, cioè ${hx(p, 4)}`, `cella 9002 = ${hx(p & 255)}, cella 9003 = ${hx(p >> 8)}`, `${p >> 8} × 256 + ${p & 255} = ${p}`]}; },
+  "4_divisione": (n1, n2) => { const q = n2 ? Math.floor(n1 / n2) : 0, r = n2 ? n1 % n2 : 0, no = ["con il divisore 0 questa riga viene saltata"], se = x => n2 ? x : no; return {
+    8000: [`A = ${hx(n2)}`, spiegaHexDec(n2)],
+    8003: [`A = ${conDec(n2)}: ${n2 ? "non è zero, flag Z = 0" : "è zero, flag Z = 1"}`],
+    8006: se([`B = A = ${conDec(n2)}`]),
+    8007: se([`A = ${hx(n1)}`, spiegaHexDec(n1), `${n1} : ${n2} = quante volte sta ${n2} in ${n1}?`]),
+    "800A": se(["registro C = 0"]),
+    "800C": se(["in decimale:", ...giri(q, k => `giro ${k}: ${n1 - n2 * (k - 1)} non è più piccolo di ${n2}, ci sta`), `alla fine: ${r} è più piccolo di ${n2}, non ci sta più`]),
+    "800F": n2 && !q ? [`${n1} è più piccolo di ${n2}: questa riga viene saltata`] : se(["in decimale:", ...giri(q, k => `giro ${k}: A = ${n1 - n2 * (k - 1)} − ${n2} = ${n1 - n2 * k}`)]),
+    8010: n2 && !q ? ["anche questa riga viene saltata: C resta 0"] : se(["in decimale:", ...giri(q, k => `giro ${k}: C = ${k - 1} + 1 = ${k}`)]),
+    8013: se([`resto = ${r}`, `cella 9003 = ${hx(r)}`]),
+    8016: se([`A = C = ${conDec(q)}`]),
+    8017: se([`cella 9002 = ${hx(q)}`, `prova: ${n2} × ${q} + ${r} = ${n1}`]),
+    "801B": [`A = EE = 14 × 16 + 14 = 238`, n2 ? `qui il divisore è ${n2}: queste righe non vengono eseguite` : "il divisore è 0: si passa di qui"],
+    "801D": n2 ? null : ["cella 9002 = EE"],
+    8020: n2 ? null : ["cella 9003 = EE"]}; },
+  "5_contatore": () => ({
+    8000: ["HL = 0"], 8003: ["registro C = 0"], 8005: ["A = C"],
+    8009: ["14 = 1 × 16 + 4 = 20 giri"],
+    "800B": ["1 × 0,01 s = 0,01 s"],
+    8013: ["A − FF = 0 solo se A = FF", "allora flag Z = 1"],
+    8017: ["B = 20, 19, 18 … 1, 0", "20 giri × 0,01 s = 0,2 s", "1 s : 0,2 s = circa 5 numeri al secondo"],
+    8019: ["HL = HL + 1", "0009 + 1 = 000A (9 + 1 = 10)", "000F + 1 = 0010 (15 + 1 = 16)"],
+    "801A": ["A = C"],
+    "801B": ["A = A + 1", "09 + 1 = 0A"],
+    "801D": ["se l'ultima cifra supera 9 si aggiunge 6", "0A + 6 = 10, perché 10 + 6 = 16 e 16 si scrive 10", "19 + 1 = 1A, poi 1A + 6 = 20"],
+    "801E": ["C = A"]}),
+  "6_tasti": () => ({
+    8000: ["HL = 0"],
+    8003: ["bit uguali danno 0, bit diversi danno 1", "0 XOR 0 = 0 e 1 XOR 1 = 0, quindi A = 0"],
+    "800A": ["10 = 1 × 16 + 0 = 16, il codice di ADDR", "A − 16 = 0 solo se il tasto è ADDR"],
+    "800E": ["HL = HL + 1", "primo tasto: 0 + 1 = 1", "secondo tasto: 1 + 1 = 2"]}),
+  "7_scritta": () => ({
+    8000: ["DE = 8400"],
+    8009: ["esempio con la c minuscola: A = 63"],
+    "800A": ["63 non è 0: flag Z = 0, si continua"],
+    "800D": ["63 − 61 = 2, non va sotto zero: flag C = 0"],
+    8011: ["63 è più piccolo di 7B: flag C = 1", "61 ≤ 63 < 7B: è una minuscola"],
+    8015: ["63 − 20 = 43, il codice della C maiuscola"],
+    8017: ["posizione = codice − 20", "43 − 20 = 23, cioè 2 × 16 + 3 = 35"],
+    8019: ["40 = 4 × 16 = 64 posti", "in decimale: 35 è più piccolo di 64, ci sta"],
+    "801F": ["HL = 805F"],
+    8022: ["C = 23"],
+    8023: ["BC = B × 256 + C", "in decimale: 0 × 256 + 35 = 35, cioè 0023"],
+    8025: ["HL = 805F + 0023 = 8082"],
+    8026: ["A = 4E = " + bin8(0x4E), "da sinistra, dopo il primo bit: A B C D E F G", "sono accesi A, D, E, F: la forma di una C"],
+    8029: ["DE = DE + 1", "8406 + 1 = 8407"],
+    "802A": ["HL = HL + 1"],
+    8032: ["HL = 8400"],
+    8038: ["19 = 1 × 16 + 9 = 25 giri"],
+    "803A": ["1 × 0,01 s = 0,01 s"],
+    8042: ["A − FF = 0 solo se A = FF", "allora flag Z = 1"],
+    8046: ["25 giri × 0,01 s = 0,25 s", "1 s : 0,25 s = 4 passi al secondo"],
+    8048: ["HL = HL + 1", "8400 + 1 = 8401"],
+    "804A": ["L − E = 0 solo se sono uguali"],
+    "804E": ["H − D = 0 solo se sono uguali", "HL = DE quando L = E e anche H = D"],
+    8057: ["B = 6, quante sono le cifre del display"],
+    8059: ["A = 00 = " + bin8(0) + ": tutti i segmenti spenti"],
+    "805B": ["DE = DE + 1", "8400 + 1 = 8401"],
+    "805C": ["B = 6, 5, 4, 3, 2, 1, 0", "6 giri: DE va avanti di 6"]})
+};
+// i conti di una riga; nei salti c'è anche come lo Z80 trova dove andare
+function conti(e, r) {
+  const d = e.dati, c = [...(CONTO[e.id] && CONTO[e.id](d.length ? d[0][1] : 0, d.length > 1 ? d[1][1] : 0)[r[0]] || [])];
+  if (/^(jr|djnz)\b/.test(r[3])) {
+    const a = parseInt(r[0], 16) + 2, v = parseInt(r[1].split(" ")[1], 16), n = v < 128 ? v : v - 256;
+    c.push(...(n < 0 ? [`salto: ${hx(v)} = ${v}, e ${v} − 256 = −${-n}`] : []), `${hx(a, 4)} ${n < 0 ? "−" : "+"} ${conDec(Math.abs(n))} = ${hx(a + n, 4)}, dove c'è «${parti(r[3])[1].pop()}»`);
+  }
+  return c;
+}
+// per le prove automatiche: le istruzioni di un esempio rimaste senza testo
+window.contiAssembly = () => asm.righe.flatMap(r => r.conto || []);
+window.righeSenzaRacconto = () => { const e = guida.es; if (asm.righe.some(r => r.conto && /undefined|NaN/.test(r.testo + r.conto))) return ["conti"]; const T = RACCONTO[e.id] ? RACCONTO[e.id](1, 1) : {}; return [...e.righe.filter(r => r[0] && r[1] && !/^def/.test(r[3]) && !T[r[0]]).map(r => r[0]), ...Object.keys(T).filter(a => !e.righe.some(r => r[0] === a))]; };
+// appena si scrive il primo byte: che genere di istruzione è
+function inizio(t) {
+  const [m, o] = parti(t), R = x => x.toUpperCase();
+  if (m === "ld") return o[1] === "(nn)" ? `prendi quello che c'è in una cella della memoria e mettilo in ${R(o[0])}` : o[0] === "(nn)" ? `copia in memoria quello che c'è in ${R(o[1])}` : `metti un numero in ${R(o[0])}`;
+  return {add: "aggiungi un numero ad A", adc: "aggiungi ad A un numero e anche il riporto", sub: "togli un numero da A", cp: "confronta A con un numero", call: "vai a fare un altro pezzo di programma e poi torna qui",
+    djnz: "togli 1 da B e, se non è ancora zero, salta in un altro punto", jr: o.length > 1 ? "salta in un altro punto, ma solo a una certa condizione" : "salta in un altro punto", jp: "salta in un altro punto"}[m] || "";
+}
 function preparaAssembly(e, manuale) {
   asm.righe = []; asm.celle.clear(); asm.meta = null; asm.cella = -1; asm.visto = "";
-  $("asmVuoto").hidden = manuale; $("asmStato").hidden = $("asmLst").hidden = !manuale;
+  $("asmVuoto").hidden = manuale; $("asmParole").hidden = $("asmStato").hidden = $("asmLst").hidden = !manuale;
   if (!manuale) return;
   $("tAsm").open = true;
   const org = (a, com) => asm.righe.push({cod: `org ${hx(a, 4)}h`, com});
-  org(0x8000, "Non è un'istruzione per lo Z80: dice che il programma comincia dalla cella 8000, la prima della RAM.");
+  org(0x8000, "Dice da dove comincia il programma: dalla cella 8000, la prima della RAM, cioè della memoria in cui puoi scrivere. È un'indicazione per chi legge, quindi non c'è nessun byte da inserire.");
   let passo = 0;
   for (const [ind, byte, et, cod, com] of e.righe) {
-    if (ind && byte) asm.righe.push({a: parseInt(ind, 16), bs: byte.split(" ").map(x => parseInt(x, 16)), et, cod, com, passo: passo++});
-    else if (/^equ\b/.test(cod)) asm.righe.push({cod: `${et} ${conH(cod)}`, com: `Dà il nome ${et} al numero ${conH(cod).slice(4)}, senza occupare memoria. È il ${com.replace(/^servizio( del monitor)?:/, "servizio del monitor che fa questo:").replace(/^qui /, "posto dove ")}.`});
+    if (ind && byte) asm.righe.push({a: parseInt(ind, 16), bs: byte.split(" ").map(x => parseInt(x, 16)), et, cod, com, testo: racconta(e, [ind, byte, et, cod, com]), conto: /^def/.test(cod) ? [] : conti(e, [ind, byte, et, cod, com]), passo: passo++});
+    else if (/^equ\b/.test(cod)) asm.righe.push({cod: `${et} ${conH(cod)}`, com: `${et} è un nome che sta al posto dell'indirizzo ${conH(cod).slice(4, -1).padStart(4, "0")}, più facile da ricordare. ${PRONTI[et] ? `A quell'indirizzo c'è un pezzo di programma già pronto nel monitor, che ${PRONTI[et]}.` : "Da quella cella in poi il programma prepara i disegni da far scorrere."} Questa riga non occupa memoria.`});
     else asm.righe.push({cod: "; " + com.replace(/^-+\s*/, ""), com: ""});
   }
   // i dati: un passo della guida per ogni gruppo di celle vicine, come in passiScrittura
   e.dati.forEach(([a, v], i) => {
-    if (i && e.dati[i - 1][0] === a - 1) passo--; else org(a, `Da qui si scrive nella cella ${hx(a, 4)}: qui stanno i numeri su cui lavora il programma.`);
-    asm.righe.push({a, bs: [v], et: "", cod: `defb 0x${hx(v)}`, com: `il numero ${v} in decimale, nella cella ${hx(a, 4)}`, passo: passo++});
+    if (i && e.dati[i - 1][0] === a - 1) passo--; else org(a, `Il programma è finito. Ora ci si sposta alla cella ${hx(a, 4)} per scrivere i numeri su cui dovrà lavorare.`);
+    asm.righe.push({a, bs: [v], et: "", cod: `defb 0x${hx(v)}`, testo: `Non è un'istruzione, è ${i ? "il secondo" : "il primo"} numero da dare al programma: ${conDec(v)}. Lo Z80 lo leggerà dalla cella ${hx(a, 4)} quando il programma parte.`, conto: v < 16 ? [] : [spiegaHexDec(v)], passo: passo++});
   });
 }
 // l'istruzione formata dai byte scritti finora: al posto di quelli che mancano c'è «__»
@@ -2801,25 +3072,22 @@ function componi(b) {
 // una riga: codice, spiegazione e byte, secondo quello che è stato scritto finora
 function rigaAssembly(r) {
   const b = r.bs.map((v, i) => asm.celle.get(r.a + i)), dati = /^def/.test(r.cod), manca = b.indexOf(undefined), sbaglio = b.findIndex((v, i) => v !== undefined && v !== r.bs[i]);
-  const x = {b, manca, sbaglio, cod: "", spiega: "", nel: ""};
+  const x = {b, manca, sbaglio, cod: "", spiega: "", nel: "", conto: []};
   if (manca < 0 && sbaglio < 0) {
-    const semplice = parlaSemplice(r.cod); x.cod = conH(r.cod);
-    x.spiega = dati ? `${b.length === 1 ? "Un dato, non un'istruzione" : "Dati, non istruzioni"}: ${r.com}` : maiusc(semplice || r.com);
-    if (semplice && r.com) x.nel = `Nel programma: ${r.com}`;
-    if (r.et) x.nel = `${x.nel ? punto(x.nel) + " " : ""}«${r.et}» è il nome di questo punto`;
-    x.spiega = punto(x.spiega); if (x.nel) x.nel = punto(x.nel);
+    x.cod = conH(r.cod); x.spiega = r.testo; x.conto = r.conto;
+    if (r.et) x.nel = dati ? `«${r.et}» è il nome che il programma usa per ritrovare questi dati.` : `«${r.et}» è il nome di questo punto del programma: serve per arrivarci da un'altra riga.`;
     return x;
   }
   x.cod = dati ? "defb " + b.map(v => v === undefined ? "__" : hx(v) + "h").join(",") : componi(b);
   if (sbaglio >= 0) {
     const a = hx(r.a + sbaglio, 4), senso = manca < 0 && !dati ? `Per lo Z80 adesso c'è scritto «${x.cod}», non «${conH(r.cod)}». ` : "";
     x.spiega = `Nella cella ${a} hai scritto ${hx(b[sbaglio])}, ma nell'esempio c'è ${hx(r.bs[sbaglio])}. ${senso}Per correggere premi ADDR, scrivi ${cifre(a)}, poi DATA e ${cifre(hx(r.bs[sbaglio]))}.`;
-  } else if (dati) x.spiega = manca ? `Sono dati, non istruzioni: ${manca === b.length - 1 ? "manca 1 byte" : `mancano ${b.length - manca} byte`}.` : "Qui vanno dei dati, cioè numeri che il programma userà.";
-  else if (!manca) x.spiega = `Qui comincia un'istruzione${b.length > 1 ? ` di ${b.length} byte: il primo dice` : " di un solo byte, che dice"} allo Z80 che cosa fare.`;
+  } else if (dati) x.spiega = !manca && b.length === 1 ? `Qui va un numero per il programma: scrivi ${cifre(hx(r.bs[0]))}.` : `Qui vanno dei dati che il programma leggerà, non istruzioni. ${manca === b.length - 1 ? "Manca un byte" : `Mancano ${b.length - manca} byte`}: il prossimo è ${cifre(hx(r.bs[manca]))}.`;
+  else if (!manca) x.spiega = b.length > 1 ? `Comincia una nuova istruzione, lunga ${b.length} byte. Il primo dice allo Z80 che cosa fare: scrivi ${cifre(hx(r.bs[0]))}.` : `Comincia una nuova istruzione, fatta di un solo byte. Scrivi ${cifre(hx(r.bs[0]))} e qui leggerai che cosa fa.`;
   else {
-    const [t, c] = ISTRUZIONI[b[0]], tipo = c[1], ind = /\(nn\)|^(call|jp)/.test(t) ? "dell'indirizzo" : "del numero";
-    x.spiega = `${hx(b[0])} è il codice di «${t.replace(/\bnn?\b|\be$/, "…")}». ` + (tipo === "nn" ? (manca === 1 ? `Ora serve la metà bassa ${ind}, cioè le ultime due cifre: lo Z80 la vuole per prima.` : `Ora manca solo la metà alta ${ind}, cioè le prime due cifre.`)
-      : tipo === "e" ? "Ora serve di quante celle saltare: da 00 a 7F in avanti, da 80 a FF all'indietro." : "Ora serve il numero da usare.");
+    const [t, c] = ISTRUZIONI[b[0]], v = r.bs[manca], due = cifre(hx(v)), ind = /\(nn\)|^(call|jp)/.test(t);
+    x.spiega = `${hx(b[0])} dice allo Z80: «${inizio(t)}». ` + (c[1] === "nn" ? (manca === 1 ? `Ora serve ${ind ? "l'indirizzo" : "il numero"}, che ha quattro cifre. Lo Z80 vuole prima le ultime due: scrivi ${due}.` : `Mancano le prime due cifre ${ind ? "dell'indirizzo" : "del numero"}: scrivi ${due}.`)
+      : c[1] === "e" ? `Ora serve di quante celle spostarsi. ${hx(v)} vuol dire ${v < 128 ? `${v} in avanti` : `${256 - v} all'indietro`}, contando dall'istruzione dopo: scrivi ${due}.` : `Ora serve quale numero: scrivi ${due}.`);
   }
   return x;
 }
@@ -2846,7 +3114,7 @@ function seguiAssembly() {
     const by = x.b.map((v, i) => { const meta = asm.meta && asm.meta[0] === r.a + i;
       return `<span class="by${v !== undefined && v !== r.bs[i] ? " no" : r === ora && (meta || !asm.meta && i === x.manca) ? " ora" : ""}">${meta ? asm.meta[1] + "_" : v === undefined ? "__" : hx(v)}</span>`; }).join("");
     h += attesa + `<li class="${r === ora ? "ora" : ""}${x.sbaglio >= 0 ? " male" : ""}${qui ? " qui" : ""}"><div class="testa"><span>${hx(r.a, 4)}</span>${by}</div>` +
-      `<code>${r.et ? `<span class="et">${escL(r.et)}:</span> ` : ""}${escL(x.cod) || "…"}</code><p>${escL(x.spiega)}</p>${x.nel ? `<p class="nel">${escL(x.nel)}</p>` : ""}</li>`;
+      `<code>${r.et ? `<span class="et">${escL(r.et)}:</span> ` : ""}${escL(x.cod) || "…"}</code><p>${escL(x.spiega)}</p>${x.conto.length ? `<div class="conto"><b>Il conto</b>${x.conto.map(c => `<div>${escL(c)}</div>`).join("")}</div>` : ""}${x.nel ? `<p class="nel">${escL(x.nel)}</p>` : ""}</li>`;
     attesa = "";
   }
   const L = $("asmLst"); L.innerHTML = h;
