@@ -448,6 +448,12 @@ prova("tabella dei comandi: completa, giusta, e ogni comando porta alla sua riga
   const cerca = async q => { await p.fill("#tcCerca", q); return p.evaluate(() => [...document.querySelectorAll("#tcTab tbody tr")].filter(r => r.offsetParent).map(r => r.cells[0].textContent + " " + r.cells[1].textContent)); };
   ok((await cerca("3a")).join() === "3A __ __ ld a,(cella)", "cerca 3A: una riga"); ok((await cerca("ld a")).length > 9, "cerca «ld a»"); ok((await cerca("salta")).length === 6, "cerca «salta»");
   ok(!(await cerca("zzz")).length && /Nessun comando/.test(await p.textContent("#tcNota")), "cerca qualcosa che non c'è: lo dice"); await p.fill("#tcCerca", "");
+  // le frasi devono valere per ogni numero, non solo per quelli comodi: 200 spostato a sinistra non diventa 400
+  const frasi = await p.evaluate(() => Object.fromEntries(["sla b", "sra b", "srl b", "sli b", "daa", "rst 0", "rst 8"].map(t => [t, comandoZ80(t)])));
+  const senzaSpia = ["sla b", "sra b", "srl b", "sli b"].filter(t => !/quello che esce va nella spia C/.test(frasi[t]));
+  ok(!senzaSpia.length, "spostare i bit: il bit che esce finisce nella spia C" + (senzaSpia.length ? ", manca in " + senzaSpia.join(", ") : ""));
+  ok(/fino a 127/.test(frasi["sla b"]), "SLA raddoppia solo i numeri fino a 127"); ok(/sottrazione/.test(frasi.daa) && /ogni cifra/.test(frasi.daa), "DAA: anche dopo una sottrazione, cifra per cifra");
+  ok(/riparte da capo/.test(frasi["rst 0"]) && /torna qui/.test(frasi["rst 8"]), "RST 0 fa ripartire il monitor, non torna indietro");
   await p.click("#tcTorna"); await p.waitForTimeout(200); ok(await p.isVisible("#asmLst") && (await righeAsm(p))[0].by === "3A 00 90", "«Torna al mio programma»: è tutto lì");
   const soli = await p.evaluate(() => Object.keys(Z80Asm.TAB).filter(t => t !== "exx").map(t => [t, comandoZ80(t)]).filter(x => /(^|[^\wàèéìòù] |\b(?!registro|registri|spia|e|DE|BC,)[\wàèéìòù]+ )(AF|BC|DE|HL|SP|IX|IY|[ABCDEHLIR])(?![\w'\/])/.test(x[1])).map(x => x.join(": ")));
   ok(!soli.length, "ogni registro è chiamato «registro»" + (soli.length ? ", tranne " + soli.slice(0, 6).join(" ; ") : ""));

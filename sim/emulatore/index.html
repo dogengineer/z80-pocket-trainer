@@ -3381,7 +3381,7 @@ function significa(t) {
   }
   const spia = SPIE[o.length > 1 || m === "ret" ? d : ""], se = spia ? spia + ", " : "";
   const verso = {rlc: ["sinistra", "quello che esce rientra a destra"], rrc: ["destra", "quello che esce rientra a sinistra"], rl: ["sinistra", "quello che esce va nella spia C, e quello che c'era nella spia entra a destra"], rr: ["destra", "quello che esce va nella spia C, e quello che c'era nella spia entra a sinistra"],
-    sla: ["sinistra", "a destra entra uno 0, quindi il numero raddoppia"], sra: ["destra", "il primo bit resta uguale, quindi il numero si dimezza e tiene il segno"], sli: ["sinistra", "a destra entra un 1. Non è un comando ufficiale"], srl: ["destra", "a sinistra entra uno 0, quindi il numero si dimezza"]};
+    sla: ["sinistra", "a destra entra uno 0 e quello che esce va nella spia C. Un numero fino a 127 raddoppia"], sra: ["destra", "il primo bit resta uguale e quello che esce va nella spia C. Il numero si dimezza e tiene il segno"], sli: ["sinistra", "a destra entra un 1 e quello che esce va nella spia C. Non è un comando ufficiale"], srl: ["destra", "a sinistra entra uno 0 e quello che esce va nella spia C. Il numero si dimezza"]};
   const g = verso[/^(rlca|rrca|rla|rra)$/.test(m) ? m.slice(0, -1) : m]; if (g) return `sposta di un posto verso ${g[0]} i bit ${di(d || "a")}: ${g[1]}`;
   const blocco = {ld: "copia nella cella indicata da DE il numero di quella indicata da HL", cp: "confronta A con il numero nella cella indicata da HL", in: "leggi un numero dalla porta indicata da C e mettilo nella cella indicata da HL", ot: "manda alla porta indicata da C il numero nella cella indicata da HL"};
   const k = /^(ld|cp|in|out|ot)(i|d)(r?)$/.exec(m);
@@ -3399,7 +3399,7 @@ function significa(t) {
     case "cp": return u === "a" ? "confronta A con sé stesso: la spia Z si accende sempre" : `confronta A con ${num(u)}`;
     case "inc": return `aggiungi 1 ${a(d).replace(/^a A$/, "ad A").replace(/^a E$/, "ad E")}`;
     case "dec": return `togli 1 ${da(d)}`;
-    case "daa": return "dopo una somma, correggi A in modo che si legga come un numero normale, da 0 a 9";
+    case "daa": return "dopo una somma o una sottrazione, correggi A in modo che ogni cifra vada da 0 a 9: 09 + 1 diventa 10, non 0A";
     case "cpl": return "rovescia tutti i bit di A: gli 0 diventano 1 e gli 1 diventano 0";
     case "neg": return "cambia il segno di A: 5 diventa −5";
     case "scf": return "accendi la spia C";
@@ -3411,7 +3411,7 @@ function significa(t) {
     case "ret": return `${se}torna alla riga dopo la CALL`;
     case "reti": return "torna a quello che stavi facendo prima dell'interruzione";
     case "retn": return "torna a quello che stavi facendo prima dell'interruzione urgente (NMI)";
-    case "rst": { const v = /h$/.test(d) ? parseInt(d, 16) : Number(d); return v === 0x38 ? "vai alla cella 0038, dove il monitor riprende il comando" : `vai alla cella ${hx(v, 4)}, fai quel lavoro e poi torna qui`; }
+    case "rst": { const v = /h$/.test(d) ? parseInt(d, 16) : Number(d); return v === 0x38 ? "vai alla cella 0038, dove il monitor riprende il comando" : v === 0 ? "vai alla cella 0000, da dove il monitor riparte da capo" : `vai alla cella ${hx(v, 4)}, fai quel lavoro e poi torna qui`; }
     case "push": return `metti da parte ${R(d)} in cima alla pila`;
     case "pop": return `riprendi il numero in cima alla pila e mettilo in ${R(d)}`;
     case "exx": return "scambia i registri BC, DE e HL con le loro copie di riserva";
