@@ -24,7 +24,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr) minmax(0,1
 @media(max-width:860px){
 main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>section.info,main>section.centro,main>section.side{display:contents}
 /* telefono, in colonna: scheda, esempi, guida, registri e fasi, porta, memoria, programma in EEPROM */
-.pcb{order:1}#cLega{order:1}#tEs{order:2}#guida{order:3}#cRegs{order:4}#faseBox{order:5}#busDet{order:6}#didBox{order:7}#cPorta{order:8}#cMem{order:9}#tProg{order:10}#tPin{order:11}}
+.pcb{order:1}#cLega{order:1}#tEs{order:2}#guida{order:3}#cRegs{order:4}#faseBox{order:5}#busDet{order:6}#didBox{order:7}#cPorta{order:8}#cMem{order:9}#tProg{order:10}#tAsm{order:3}}
 .guida{border:2px solid var(--acc)}
 .progerr{margin:10px 0 0;padding:8px 12px;border-radius:8px;border:1px solid #e5484d;color:light-dark(#b3261e,#ff9a93)}
 /* collegamento con la scheda vera */
@@ -91,19 +91,15 @@ main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>sectio
 .tendina>summary::after{content:"▾";font-size:20px;color:var(--mut);transition:transform .2s}
 .tendina:not([open])>summary::after{transform:rotate(-90deg)}
 .tendina[open]>summary{margin-bottom:10px}
-/* PINout Z80 */
-.pinwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-.pinsvg{width:100%;max-width:340px;justify-self:center;display:block}
-.pinsvg .pin{cursor:pointer;outline:none}.pinsvg .pin:focus-visible rect{stroke:var(--acc);stroke-width:3}.pinsvg .pin rect{stroke:var(--line);stroke-width:1}
-.pinsvg .pin:hover rect,.pinsvg .pin.sel rect{stroke:var(--ink);stroke-width:2}
-.pinsvg text{font:600 11px "Red Hat Mono",monospace;fill:var(--ink)}.pinsvg .num{fill:var(--mut);font-size:10px}
-.pinsvg .ol{text-decoration:overline}
-.g-ind{fill:#3d9be9}.g-dati{fill:#2fae6b}.g-mem{fill:#e0115f}.g-cpu{fill:#f08c2a}.g-bus{fill:#9b6bd6}.g-alim{fill:#8a8f8c}.g-clk{fill:#e3b72a}
-.pinleg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mut)}.pinleg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.pindet{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.pindet h3{margin:0 0 4px;font:700 17px "Red Hat Mono",monospace}.pindet .ol{text-decoration:overline}
-.pindet .verso{font-size:13px;color:var(--mut);margin:0 0 6px}.pindet p{margin:4px 0}.pindet b{font-weight:600}
-.pintab .ol{text-decoration:overline}.pintab tr{cursor:pointer}.pintab tr.sel td{background:var(--bg)}
+/* il programma in Assembly, riga per riga, mentre lo scrivi con «Lo scrivo io» */
+.asmst{margin:0 0 8px;font-weight:600;font-size:15px}
+.asmlst{list-style:none;margin:0;padding:0;max-height:min(70vh,640px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.asmlst li{padding:9px 12px;border-top:1px solid var(--line);border-left:4px solid transparent}.asmlst li:first-child{border-top:0}
+.asmlst .testa{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font:13px "Red Hat Mono",monospace;color:var(--mut)}
+.asmlst .by{padding:0 4px;border-radius:4px;border:1px solid var(--line)}.asmlst .by.ora{background:#ffe27a;border-color:#ffe27a;color:#17201c;font-weight:700}.asmlst .by.no{background:#c62828;border-color:#c62828;color:#fff}
+.asmlst code{display:block;font:600 17px/1.5 "Red Hat Mono",monospace;overflow-wrap:anywhere}.asmlst .et{color:var(--acc)}
+.asmlst p{margin:2px 0 0;font-size:15px;max-width:70ch}.asmlst .nel{color:var(--mut)}.asmlst .com code{font-weight:400;font-size:15px;color:var(--mut)}
+.asmlst li.ora{border-left-color:var(--acc);background:var(--card)}.asmlst li.male{border-left-color:#c62828}.asmlst li.qui{border-left-color:var(--usop);background:color-mix(in srgb,var(--usop) 22%,transparent)}
 /* schede (tab) e macchina a stati */
 .tabs{max-width:1560px;margin:0 auto;padding-inline:max(16px,3vw);display:flex;justify-content:center;gap:8px}
 .tabs button{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px "Red Hat Text",sans-serif;padding:9px 18px;border-radius:999px;cursor:pointer}
@@ -783,17 +779,11 @@ body.conpieno{overflow:hidden}
     </div>
       </details>
   </div>
-  <details class="card tendina" id="tPin">
-    <summary><h2>PINout Z80</h2></summary>
-    <p class="hint" style="margin-top:0">Lo Z80 in contenitore DIP a 40 piedini, visto da sopra: la tacca è in alto, il piedino 1 è in alto a sinistra. Tocca un piedino per sapere cosa fa e come è collegato su questa scheda. Una riga sopra il nome (per esempio <span style="text-decoration:overline">RD</span>) vuol dire «attivo basso»: il segnale fa il suo lavoro quando vale 0.</p>
-    <div class="pinwrap">
-      <svg class="pinsvg" id="pinSvg" role="img" aria-label="Piedinatura dello Z80"></svg>
-      <div class="pinleg" id="pinLeg"></div>
-      <div class="pindet" id="pinDet" aria-live="polite"></div>
-    </div>
-    <details class="intdet"><summary>Tutti i 40 piedini in tabella</summary>
-      <div style="overflow-x:auto"><table class="lst pintab"><thead><tr><td>pin</td><td>nome</td><td>verso</td><td>cosa fa</td></tr></thead><tbody id="pinTab"></tbody></table></div>
-    </details>
+  <details class="card tendina" id="tAsm">
+    <summary><h2>Il tuo programma in Assembly</h2></summary>
+    <p class="hint" id="asmVuoto" style="margin:0">Scegli un esempio e premi «Lo scrivo io»: mentre scrivi i byte sulla tastiera, qui comparirà il programma in Assembly, una riga alla volta, con la spiegazione di ogni riga.</p>
+    <p class="asmst" id="asmStato" aria-live="polite" hidden></p>
+    <ol class="asmlst" id="asmLst" tabindex="0" aria-label="Programma in Assembly riga per riga" hidden></ol>
   </details>
 </section>
 </main>
@@ -1438,6 +1428,7 @@ function carica(esempio) {
   if (lega.fase !== "no" && Array.from(p).some((b, i) => s.eeprom[i] !== b)) lega.stacca("Hai caricato un altro programma in EEPROM: l'emulatore non è più uguale alla scheda.");
   const ram = lega.attivo ? s.sram.slice() : null;     // collegati: la RAM resta quella della scheda
   scordaTasti(); s.caricaEeprom(p); s.accendi(Date.now() & 0xFFFF);
+  if (!ram) { asm.celle.clear(); asm.meta = null; asm.cella = -1; }
   if (ram) { s.sram.set(ram); if (esempio !== true) lega.t.manda("R"); }
   usoPulisci();
   impostaDidattica(false); $("diario").textContent = "";
@@ -1539,7 +1530,7 @@ const utente = pc => pc >= 0x8000 && pc < 0xFE00;
 {
   const rm = s.readMemory.bind(s), wm = s.writeMemory.bind(s), wp = s.writePort.bind(s);
   s.readMemory = a => { const v = rm(a); if (did.servizio && s.dentro && !(a & 0x8000)) usoVisto(did.servizio.pc, a & 0xFFFF); if (did.bus) did.bus.push({t: "R", a: a & 0xFFFF, v}); return v; };
-  s.writeMemory = (a, v) => { if (did.on && !did.bus && s.cpu.regs.pc === MON_SCRIVI_CIFRA + 1 && utente(a & 0xFFFF)) scritturaMonitor(a & 0xFFFF, v & 0xFF, rm(a)); if (did.scritture) did.scritture.push([a & 0xFFFF, v & 0xFF]); if (did.bus) did.bus.push({t: "W", a: a & 0xFFFF, v: v & 0xFF}); wm(a, v); };
+  s.writeMemory = (a, v) => { if (s.cpu.regs.pc === MON_SCRIVI_CIFRA + 1 && utente(a & 0xFFFF)) { cifraAssembly(a & 0xFFFF, v & 0xFF); if (did.on && !did.bus) scritturaMonitor(a & 0xFFFF, v & 0xFF, rm(a)); } if (did.scritture) did.scritture.push([a & 0xFFFF, v & 0xFF]); if (did.bus) did.bus.push({t: "W", a: a & 0xFFFF, v: v & 0xFF}); wm(a, v); };
   s.writePort = (a, v) => { if (did.porte) did.porte.push(v & 0xFF); wp(a, v); };
 }
 const FLAG = [["S",0x80,"segno: 1 = negativo"],["Z",0x40,"zero: 1 = il risultato è 0"],["H",0x10,"mezzo riporto, tra il bit 3 e il bit 4"],
@@ -1800,9 +1791,13 @@ function mostraFase(f) { did.fase = f; const k = f.ciclo ? did.cicli.indexOf(f.c
 const puoAvanzare = () => did.on && !reale() && (did.fasi.length > 0 || !did.servizio && utente(s.cpu.regs.pc) && !s.cpu.regs.halted);   // tocca al programma, anche se non ha ancora eseguito niente
 const fermoAlPasso = () => did.on && !reale() && did.cicli.length > 0 && (did.fasi.length > 0 || !did.servizio && utente(s.cpu.regs.pc));
 // nel programma riga per riga dell'esempio: colora l'istruzione del passo in cui si è fermi
-function segnaRiga() {
+function rigaInCorso() {
   const e = guida.es, a = !e ? -1 : fermoAlPasso() || did.on && !reale() && did.servizio ? did.pcIstr : puoAvanzare() ? s.cpu.regs.pc : -1;
-  const r = a >= 0 ? rigaListato(a) : null, ok = r && (a !== did.pcIstr || !did.istr || did.istr.endsWith(r[3])), n = ok ? e.righe.indexOf(r) : -1;
+  const r = a >= 0 ? rigaListato(a) : null, ok = r && (a !== did.pcIstr || !did.istr || did.istr.endsWith(r[3]));
+  return ok ? r : null;
+}
+function segnaRiga() {
+  const r = rigaInCorso(), n = r ? guida.es.righe.indexOf(r) : -1;
   [...$("esLst").rows].forEach((x, i) => { if (x.classList.contains("qui") !== (i === n)) x.classList.toggle("qui", i === n); });
 }
 setInterval(() => { if ($("esDet").open) segnaRiga(); }, 150);
@@ -2216,7 +2211,7 @@ function giro(ora) {
     }
   } else if (!inPausa && did.on && !reale()) { avanzaFasi(ora); eseguiDidattico(dt * Number(v)); }
   else if (!inPausa) s.esegui(dt * Number(v));
-  disegna(); controllaGuida();
+  disegna(); controllaGuida(); seguiAssembly();
   requestAnimationFrame(giro);
 }
 // --- collegamento con la scheda vera (ponte.js): tasti nei due sensi, passi insieme, confronto a ogni passo
@@ -2634,6 +2629,8 @@ function mostraEsempio(e) {
   }
 }
 
+// il programma in Assembly mentre lo si scrive: celle = byte scritti con i tasti, meta = cella con una cifra sola
+const asm = {righe: [], celle: new Map(), meta: null, cella: -1, n: 0, visto: ""};
 const guida = {passi: [], manuale: false, es: null, n: 0, fatto: false, timer: 0, inizio: 0};
 window.guidaEmulata = guida;   // per le prove automatiche
 const schema = d => new RegExp("^" + d.replace(/[.*+?^${}()|[\]\\]/g, c => c === "*" ? "." : "\\" + c) + "$");
@@ -2764,6 +2761,100 @@ function passiScrittura(e) {
       dentro: come(a, bs, true)});
   }
   return P;
+}
+// --- riquadro «Il tuo programma in Assembly»: ogni riga compare quando se ne scrivono i byte
+const conH = t => t.replace(/0x([0-9a-f]+)/gi, (m, h) => h.toUpperCase() + "h");
+const maiusc = t => t && t[0].toUpperCase() + t.slice(1), punto = t => /[.?!]$/.test(t) ? t : t + ".";
+function preparaAssembly(e, manuale) {
+  asm.righe = []; asm.celle.clear(); asm.meta = null; asm.cella = -1; asm.visto = "";
+  $("asmVuoto").hidden = manuale; $("asmStato").hidden = $("asmLst").hidden = !manuale;
+  if (!manuale) return;
+  $("tAsm").open = true;
+  const org = (a, com) => asm.righe.push({cod: `org ${hx(a, 4)}h`, com});
+  org(0x8000, "Non è un'istruzione per lo Z80: dice che il programma comincia dalla cella 8000, la prima della RAM.");
+  let passo = 0;
+  for (const [ind, byte, et, cod, com] of e.righe) {
+    if (ind && byte) asm.righe.push({a: parseInt(ind, 16), bs: byte.split(" ").map(x => parseInt(x, 16)), et, cod, com, passo: passo++});
+    else if (/^equ\b/.test(cod)) asm.righe.push({cod: `${et} ${conH(cod)}`, com: `Dà il nome ${et} al numero ${conH(cod).slice(4)}, senza occupare memoria. È il ${com.replace(/^servizio( del monitor)?:/, "servizio del monitor che fa questo:").replace(/^qui /, "posto dove ")}.`});
+    else asm.righe.push({cod: "; " + com.replace(/^-+\s*/, ""), com: ""});
+  }
+  // i dati: un passo della guida per ogni gruppo di celle vicine, come in passiScrittura
+  e.dati.forEach(([a, v], i) => {
+    if (i && e.dati[i - 1][0] === a - 1) passo--; else org(a, `Da qui si scrive nella cella ${hx(a, 4)}: qui stanno i numeri su cui lavora il programma.`);
+    asm.righe.push({a, bs: [v], et: "", cod: `defb 0x${hx(v)}`, com: `il numero ${v} in decimale, nella cella ${hx(a, 4)}`, passo: passo++});
+  });
+}
+// l'istruzione formata dai byte scritti finora: al posto di quelli che mancano c'è «__»
+function componi(b) {
+  if (b[0] === undefined) return "";
+  const T = ISTRUZIONI[b[0]]; if (!T) return `(byte ${hx(b[0])})`;
+  let n = 0, t = conH(T[0].replace(/^rst (\d+)h$/, "rst 0x$1"));
+  const due = v => v === undefined ? "__" : hx(v);
+  for (const x of T[1]) {
+    const k = b[n++];
+    if (x === "nn") t = t.replace("nn", due(b[n++]) + due(k) + "h");
+    else if (x === "n") t = t.replace(/\bn\b/, due(k) + "h");
+    else if (x === "e") t = t.replace(/\be$/, k === undefined ? "____" : `(${k < 128 ? k + " celle avanti" : 256 - k + " celle indietro"})`);
+  }
+  return t;
+}
+// una riga: codice, spiegazione e byte, secondo quello che è stato scritto finora
+function rigaAssembly(r) {
+  const b = r.bs.map((v, i) => asm.celle.get(r.a + i)), dati = /^def/.test(r.cod), manca = b.indexOf(undefined), sbaglio = b.findIndex((v, i) => v !== undefined && v !== r.bs[i]);
+  const x = {b, manca, sbaglio, cod: "", spiega: "", nel: ""};
+  if (manca < 0 && sbaglio < 0) {
+    const semplice = parlaSemplice(r.cod); x.cod = conH(r.cod);
+    x.spiega = dati ? `${b.length === 1 ? "Un dato, non un'istruzione" : "Dati, non istruzioni"}: ${r.com}` : maiusc(semplice || r.com);
+    if (semplice && r.com) x.nel = `Nel programma: ${r.com}`;
+    if (r.et) x.nel = `${x.nel ? punto(x.nel) + " " : ""}«${r.et}» è il nome di questo punto`;
+    x.spiega = punto(x.spiega); if (x.nel) x.nel = punto(x.nel);
+    return x;
+  }
+  x.cod = dati ? "defb " + b.map(v => v === undefined ? "__" : hx(v) + "h").join(",") : componi(b);
+  if (sbaglio >= 0) {
+    const a = hx(r.a + sbaglio, 4), senso = manca < 0 && !dati ? `Per lo Z80 adesso c'è scritto «${x.cod}», non «${conH(r.cod)}». ` : "";
+    x.spiega = `Nella cella ${a} hai scritto ${hx(b[sbaglio])}, ma nell'esempio c'è ${hx(r.bs[sbaglio])}. ${senso}Per correggere premi ADDR, scrivi ${cifre(a)}, poi DATA e ${cifre(hx(r.bs[sbaglio]))}.`;
+  } else if (dati) x.spiega = manca ? `Sono dati, non istruzioni: ${manca === b.length - 1 ? "manca 1 byte" : `mancano ${b.length - manca} byte`}.` : "Qui vanno dei dati, cioè numeri che il programma userà.";
+  else if (!manca) x.spiega = `Qui comincia un'istruzione${b.length > 1 ? ` di ${b.length} byte: il primo dice` : " di un solo byte, che dice"} allo Z80 che cosa fare.`;
+  else {
+    const [t, c] = ISTRUZIONI[b[0]], tipo = c[1], ind = /\(nn\)|^(call|jp)/.test(t) ? "dell'indirizzo" : "del numero";
+    x.spiega = `${hx(b[0])} è il codice di «${t.replace(/\bnn?\b|\be$/, "…")}». ` + (tipo === "nn" ? (manca === 1 ? `Ora serve la metà bassa ${ind}, cioè le ultime due cifre: lo Z80 la vuole per prima.` : `Ora manca solo la metà alta ${ind}, cioè le prime due cifre.`)
+      : tipo === "e" ? "Ora serve di quante celle saltare: da 00 a 7F in avanti, da 80 a FF all'indietro." : "Ora serve il numero da usare.");
+  }
+  return x;
+}
+// il monitor ha appena scritto una cifra nella cella: la prima resta a metà, con la seconda il byte è intero
+function cifraAssembly(a, v) {
+  const r = guida.manuale && asm.righe.find(r => r.bs && a >= r.a && a < r.a + r.bs.length); if (!r) return;
+  asm.n = a === asm.cella ? asm.n + 1 : 1; asm.cella = a;
+  if (asm.n % 2 === 0 || asm.n > 1 && v === r.bs[a - r.a]) { asm.celle.set(a, v); asm.meta = null; }   // contano le ultime due cifre
+  else { asm.celle.delete(a); asm.meta = [a, hx(v)[1]]; }
+}
+function seguiAssembly() {
+  if (!guida.manuale || !asm.righe.length) return;
+  const conByte = asm.righe.filter(r => r.bs), fatta = r => r.bs.every((v, i) => asm.celle.get(r.a + i) === v);
+  const delPasso = conByte.filter(r => r.passo === guida.n), ora = delPasso.find(r => !fatta(r)) || delPasso[delPasso.length - 1] || null;
+  const esegue = ora ? null : rigaInCorso(), scritta = r => r === ora || r.bs.some((v, i) => asm.celle.has(r.a + i) || asm.meta && asm.meta[0] === r.a + i);
+  const chiave = [...asm.celle].join() + "|" + asm.meta + "|" + guida.n + "|" + (esegue ? esegue[0] : "");
+  if (chiave === asm.visto) return;
+  asm.visto = chiave;
+  let h = "", attesa = "";
+  for (const r of asm.righe) {
+    if (!r.bs) { attesa += `<li class="com"><code>${escL(r.cod)}</code>${r.com ? `<p class="nel">${escL(r.com)}</p>` : ""}</li>`; continue; }
+    if (!scritta(r)) { attesa = ""; continue; }
+    const x = rigaAssembly(r), qui = esegue && parseInt(esegue[0], 16) === r.a;
+    const by = x.b.map((v, i) => { const meta = asm.meta && asm.meta[0] === r.a + i;
+      return `<span class="by${v !== undefined && v !== r.bs[i] ? " no" : r === ora && (meta || !asm.meta && i === x.manca) ? " ora" : ""}">${meta ? asm.meta[1] + "_" : v === undefined ? "__" : hx(v)}</span>`; }).join("");
+    h += attesa + `<li class="${r === ora ? "ora" : ""}${x.sbaglio >= 0 ? " male" : ""}${qui ? " qui" : ""}"><div class="testa"><span>${hx(r.a, 4)}</span>${by}</div>` +
+      `<code>${r.et ? `<span class="et">${escL(r.et)}:</span> ` : ""}${escL(x.cod) || "…"}</code><p>${escL(x.spiega)}</p>${x.nel ? `<p class="nel">${escL(x.nel)}</p>` : ""}</li>`;
+    attesa = "";
+  }
+  const L = $("asmLst"); L.innerHTML = h;
+  const nf = conByte.filter(fatta).length, stato = nf === conByte.length ? "Programma completo ✓ Segui la guida per farlo partire." : `Righe scritte: ${nf} di ${conByte.length}`;
+  if ($("asmStato").textContent !== stato) $("asmStato").textContent = stato;
+  // la riga di adesso resta in vista: scorre solo il riquadro, non la pagina
+  const li = L.querySelector(".ora,.qui");
+  if (li) { const y = li.offsetTop - L.offsetTop; if (y < L.scrollTop || y + li.offsetHeight > L.scrollTop + L.clientHeight) L.scrollTop = Math.max(0, y + li.offsetHeight - L.clientHeight + 4); }
 }
 // --- esempi con i tuoi valori: numeri in decimale e frase in testo normale
 const dh = (v, n = 2) => hx(v, n).replace(/B/g, "b").replace(/D/g, "d");      // come le mostra il display
@@ -2984,16 +3075,16 @@ function caricaEsempio(manuale) {
   $("gTitolo").textContent = `Guida: ${e.titolo}`;
   $("gVuoto").hidden = true; $("gPasso").hidden = false;
   $("tEs").open = false;   // chiudo la tendina degli esempi: resta spazio per leggere la guida
+  preparaAssembly(e, manuale);
   vaiPasso(0);
   if (matchMedia("(max-width:1180px)").matches) $("guida").scrollIntoView({behavior: "smooth", block: "nearest"});
 }
 $("esSel").addEventListener("change", () => { try { localStorage.setItem("z80pt-es", $("esSel").value); } catch {} aggiornaScelte(); });
 for (const id of ["esN1", "esN2", "esTesto"]) $(id).addEventListener("input", aggiornaScelte);
 for (const id of ["esN1", "esN2"]) $(id).addEventListener("change", () => { $(id).value = numeroScelto(id, 0); aggiornaScelte(); });
-// --- PINout Z80: piedinatura del DIP-40, con i collegamenti di questa scheda (stessi dati di sim/verifica_netlist.py)
+// --- piedini dello Z80 (DIP-40), con i collegamenti di questa scheda (stessi dati di sim/verifica_netlist.py):
+// li mostra la scheda «Circuito scheda» quando si tocca una linea che arriva allo Z80
 {
-  const GR = {ind: "indirizzi", dati: "dati", mem: "controllo memoria e I/O", cpu: "controllo CPU", bus: "controllo bus", clk: "clock", alim: "alimentazione"};
-  const VERSO = {u: "uscita: lo Z80 lo comanda", i: "ingresso: lo Z80 lo legge", b: "bidirezionale: a volte esce, a volte entra", a: "alimentazione"};
   const bit = (v, n) => (v >> n) & 1;
   const indir = n => ({g: "ind", v: "u",
     cosa: `Bit ${n} del bus indirizzi (pesa ${2 ** n}, cioè ${(2 ** n).toString(16).toUpperCase()}h). Le 16 linee A0-A15, lette insieme come un numero binario, dicono quale cella di memoria (da 0000h a FFFFh, 65536 celle) lo Z80 vuole leggere o scrivere. Con IN e OUT, invece, A0-A7 dicono il numero della porta di I/O.`,
@@ -3107,32 +3198,6 @@ for (const id of ["esN1", "esN2"]) $(id).addEventListener("change", () => { $(id
   };
   for (let n = 0; n <= 10; n++) P[30 + n] = [`A${n}`, indir(n)];
   window.PINOUT_Z80 = P;
-  const ol = (n, low) => low ? `<span class="ol">${n}</span>` : n;
-  const W = 300, H = 20 * 19 + 40, x0 = 90, cw = 120;
-  let svg = `<rect x="${x0}" y="10" width="${cw}" height="${H - 20}" rx="6" fill="#222826" stroke="#444"/><path d="M${x0 + cw / 2 - 14} 10a14 14 0 0 0 28 0" fill="var(--card)"/>` +
-    `<text x="${x0 + cw / 2}" y="${H / 2}" text-anchor="middle" transform="rotate(-90 ${x0 + cw / 2} ${H / 2})" style="fill:#aaa;font-size:14px">Z84C00</text>`;
-  for (let k = 1; k <= 40; k++) {
-    const [nome, d] = P[k], sx = k <= 20, row = sx ? k - 1 : 40 - k, y = 22 + row * 19;
-    const px = sx ? x0 - 22 : x0 + cw;
-    svg += `<g class="pin" data-p="${k}" tabindex="0" role="button" aria-label="Piedino ${k}: ${nome}"><rect class="g-${d.g}" x="${px}" y="${y - 6}" width="22" height="12" rx="2"/>` +
-      `<text class="num" x="${sx ? px - 4 : px + 26}" y="${y + 4}" text-anchor="${sx ? "end" : "start"}">${k}</text>` +
-      `<text x="${sx ? x0 + 6 : x0 + cw - 6}" y="${y + 4}" text-anchor="${sx ? "start" : "end"}" style="fill:#e6ece8"${d.low ? ' text-decoration="overline"' : ""}>${nome}</text></g>`;
-  }
-  const sv = $("pinSvg"); sv.setAttribute("viewBox", `0 0 ${W} ${H}`); sv.innerHTML = svg;
-  $("pinLeg").innerHTML = Object.entries(GR).map(([g, t]) => `<span><i class="g-${g}" style="background:currentColor"></i>${t}</span>`).join("");
-  for (const el of $("pinLeg").querySelectorAll("i")) el.style.background = getComputedStyle(el).fill;
-  $("pinTab").innerHTML = Array.from({length: 40}, (_, i) => { const [n, d] = P[i + 1]; return `<tr data-p="${i + 1}"><td>${i + 1}</td><td>${ol(n, d.low)}</td><td>${{u: "uscita", i: "ingresso", b: "bidir.", a: "alim."}[d.v]}</td><td>${d.cosa}</td></tr>`; }).join("");
-  const scegli = k => {
-    const [n, d] = P[k];
-    $("pinDet").innerHTML = `<h3>${k} · ${ol(n, d.low)}</h3><p class="verso">${GR[d.g]} · ${VERSO[d.v]}${d.low ? " · attivo basso" : ""}</p><p><b>Cosa fa.</b> ${d.cosa}</p>` + (d.quando ? `<p><b>Quando si attiva.</b> ${d.quando}</p>` : "") + (d.esempio ? `<p><b>Esempio.</b> ${d.esempio}</p>` : "") +
-      `<p><b>Su questa scheda.</b> ${d.scheda}</p>` + (d.perche ? `<p><b>Perché è così.</b> ${d.perche}</p>` : "");
-    for (const el of document.querySelectorAll("#pinSvg .pin, #pinTab tr")) el.classList.toggle("sel", el.dataset.p == k);
-  };
-  for (const el of document.querySelectorAll("#pinSvg .pin, #pinTab tr")) {
-    el.addEventListener("click", () => scegli(Number(el.dataset.p)));
-    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); scegli(Number(el.dataset.p)); } });
-  }
-  scegli(6);
 }
 // --- Macchina a stati del monitor: segue il PC dello Z80 e riconosce in quale parte di monitor.asm si trova
 {

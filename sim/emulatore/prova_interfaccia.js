@@ -243,6 +243,41 @@ prova("firmware: INI, OTIR e le altre istruzioni di blocco verso le porte", asyn
   ok(/tranne con LD A,I/.test(t) && !/il resto è il numero/.test(t), "ld a,i: cambia i flag, e i due byte sono solo il codice");
 });
 
+// scrive con la tastiera del PC, come farebbe una persona: Z = ADDR, X = DATA, N = NEXT
+async function batti(p, tasti) { for (const t of tasti) { await p.keyboard.down(t); await p.waitForTimeout(70); await p.keyboard.up(t); await p.waitForTimeout(110); } await p.waitForTimeout(150); }
+const righeAsm = p => p.evaluate(() => [...document.querySelectorAll("#asmLst li:not(.com)")].map(li => ({cl: li.className, by: [...li.querySelectorAll(".by")].map(x => x.textContent).join(" "), cod: li.querySelector("code").textContent, testo: [...li.querySelectorAll("p")].map(x => x.textContent).join(" ")})));
+
+prova("«Lo scrivo io»: il programma in Assembly compare mentre lo scrivi", async () => {
+  const p = await pagina(); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(400); await p.evaluate(() => document.activeElement.blur());
+  let r = await righeAsm(p); ok(r.length === 1 && r[0].by === "__ __ __" && r[0].cod === "…", "all'inizio c'è solo la prima riga, ancora vuota");
+  await batti(p, "z8000x3"); r = await righeAsm(p); ok(r[0].by === "3_ __ __", "una cifra sola: il byte è a metà");
+  await batti(p, "a"); r = await righeAsm(p); ok(r[0].cod === "ld a,(____h)" && /metà bassa dell'indirizzo/.test(r[0].testo), "3A: si capisce l'istruzione e che cosa manca");
+  await batti(p, "n00"); r = await righeAsm(p); ok(r[0].cod === "ld a,(__00h)", "00: metà bassa dell'indirizzo");
+  await batti(p, "n91"); r = await righeAsm(p); ok(/male/.test(r[0].cl) && /cella 8002 hai scritto 91/.test(r[0].testo), "91 invece di 90: lo dice e spiega come correggere");
+  await batti(p, "90"); r = await righeAsm(p); ok(r[0].cod === "ld a,(9000h)" && /numero che sta nella cella 9000/.test(r[0].testo) && r[0].testo.split("Nel programma").length === 2 && !/male/.test(r[0].cl), "corretto: riga intera con la spiegazione, detta una volta sola");
+  await p.waitForTimeout(1300); await batti(p, "n47"); r = await righeAsm(p); ok(r.length === 2 && r[1].cod === "ld b,a", "47: seconda riga");
+  await p.waitForTimeout(1300); await batti(p, "n3an01n90"); await p.waitForTimeout(1300); await batti(p, "n80"); await p.waitForTimeout(1300);
+  await batti(p, "n32n02n90"); await p.waitForTimeout(1300); await batti(p, "n3en00"); await p.waitForTimeout(1300); await batti(p, "ncen00"); await p.waitForTimeout(1300);
+  await batti(p, "n32n03n90"); await p.waitForTimeout(1300); await batti(p, "nff"); await p.waitForTimeout(1300);
+  r = await righeAsm(p); ok(r.length === 10 && r[8].cod === "rst 38h" && r[9].by === "__", "finito il programma tocca ai numeri");
+  await batti(p, "z9000x25n17"); r = await righeAsm(p);
+  ok(r.length === 11 && r[10].cod === "defb 17h" && /23 in decimale/.test(r[10].testo) && /completo/.test(await p.textContent("#asmStato")), "numeri scritti: programma completo");
+  await p.click("#tEs summary"); await p.click("#esCarica"); ok(!await p.isVisible("#asmLst") && await p.isVisible("#asmVuoto"), "«Carica nella RAM»: il riquadro torna vuoto");
+});
+
+prova("«Lo scrivo io»: ogni riga di ogni esempio ha codice e spiegazione", async () => {
+  const p = await pagina();
+  for (let i = 0; i < 7; i++) {
+    if (!await p.evaluate(() => document.querySelector("#tEs").open)) await p.click("#tEs summary");
+    await p.selectOption("#esSel", String(i)); await p.click("#esMano");
+    // la guida si sfoglia con «Avanti»: compare solo la riga del passo, e senza byte non dice che è scritta
+    const e = await p.evaluate(async () => { const x = [], attendi = () => new Promise(si => requestAnimationFrame(() => requestAnimationFrame(si)));
+      for (let n = guidaEmulata.passi.filter(q => q.mem).length; n--;) { await attendi(); const li = document.querySelector("#asmLst li.ora"); if (!li || !li.querySelector("p").textContent || /undefined|NaN/.test(li.textContent)) x.push(n); document.querySelector("#gAv").click(); }
+      return x; });
+    ok(!e.length, `esempio ${i + 1}: riga presente a ogni passo di scrittura${e.length ? ", tranne " + e : ""}`);
+  }
+});
+
 (async () => {
   const srv = http.createServer((q, r) => {
     const f = path.join(__dirname, q.url === "/" ? "index.html" : decodeURIComponent(q.url.split("?")[0]));
