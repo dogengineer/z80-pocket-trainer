@@ -524,7 +524,7 @@ prova("guida: «il tuo primo programma» funziona come c'è scritto", async () =
 prova("guida: «il tuo primo programma» funziona anche dopo un esempio", async () => {
   const p = await pagina(); await p.click("#esCarica"); await p.waitForTimeout(200);
   await p.click("#kReset"); await p.uncheck("#didOn"); await p.waitForTimeout(500);      // come dice la guida
-  ok(await p.evaluate(() => /RESET.*togli la spunta a Modalità didattica/.test(document.querySelector("#gd").textContent)), "la guida dice di togliere la modalità didattica");
+  ok(await p.evaluate(() => /RESET.*apri Modalità didattica e togli la spunta ad Accesa/.test(document.querySelector("#gd").textContent)), "la guida dice di togliere la modalità didattica");
   for (const x of "z8000x3en42nffz8000r") { await p.keyboard.down(x); await p.waitForTimeout(130); await p.keyboard.up(x); await p.waitForTimeout(330); }
   ok(await p.evaluate(() => schedaEmulata.max.segmenti(0) === 0x67 && schedaEmulata.max.segmenti(5) === 0x6D), "dopo RUN il display mostra PC 8002");
 });
@@ -566,7 +566,7 @@ prova("carica firmware: avvisi che dicono la cosa giusta", async () => {
 });
 
 prova("tasti del computer dopo aver toccato una casella di spunta", async () => {
-  const p = await pagina(); await p.click("#didOn"); await p.keyboard.down("5"); await p.waitForTimeout(150);
+  const p = await pagina(); await p.click("#didTend summary"); await p.click("#didOn"); await p.keyboard.down("5"); await p.waitForTimeout(150);
   ok(await premuti(p) === "5", "il 5 arriva alla scheda"); await p.keyboard.up("5"); await p.waitForTimeout(400); ok(await premuti(p) === "", "e si alza");
   await p.focus("#didVel"); await p.keyboard.down("5"); await p.waitForTimeout(150); ok(await premuti(p) === "", "dentro una lista a tendina no"); await p.keyboard.up("5");
 });
@@ -586,6 +586,29 @@ prova("tab Emulatore: velocità senza «Programma in EEPROM», e «Rimetti il mo
     await p.click("#tabFw"); await p.click("#fwAssembla"); await p.reload(); await p.waitForFunction(() => window.schedaEmulata && schedaEmulata.tStateCount > 0);
     await p.click("#tabEmu"); ok(!await monitor(p) && await p.isVisible("#monRiga"), "dopo aver ricaricato, il codice dell'editor è ancora in EEPROM e il tasto si vede");
   }
+});
+
+prova("modalità didattica in una tendina: chiusa di serie, si apre con un esempio", async () => {
+  for (const larga of [390, 1000, 1440]) {
+    const p = await pagina({larga}), aperta = () => p.evaluate(() => document.querySelector("#didTend").open), vede = q => p.isVisible(q);
+    ok(!await aperta() && !await vede("#didOn") && !await vede("#didVel") && await vede("#regs"), `${larga} px: chiusa di serie, i registri si vedono`);
+    await p.click("#didTend summary"); ok(await vede("#didOn") && await vede("#didSpiega") && !await vede("#didVel") && !await vede("#didPasso") && !await vede("#didFasi"), "aperta con la spunta tolta: solo la spunta e la spiegazione");
+    await p.check("#didOn"); ok(await vede("#didVel") && await p.isEnabled("#didPasso") && await vede("#didFasi") && !await vede("#didSpiega"), "spunta messa: compaiono gli altri comandi");
+    await p.uncheck("#didOn"); ok(await aperta() && !await vede("#didVel"), "spunta tolta a mano: i comandi spariscono, la tendina resta aperta");
+    await p.click("#didTend summary"); await p.click("#esCarica"); await p.waitForTimeout(200);
+    ok(await aperta() && await p.isChecked("#didOn") && await vede("#didPasso"), "caricando un esempio si apre e si accende");
+    await p.click("#didTend summary"); await p.click("#kReset"); await p.waitForTimeout(300); ok(!await aperta() && await vede("#didPill"), "chiusa durante l'esempio resta chiusa, e dice «accesa»");
+    await p.evaluate(() => rimettiMonitor()); ok(!await aperta() && !await p.isChecked("#didOn") && !await vede("#didPill"), "finito l'esempio: chiusa e spenta");
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "niente scorrimento di lato");
+  }
+});
+prova("modalità didattica con un programma scritto a mano", async () => {
+  const p = await pagina(); await p.click("#didTend summary"); await p.check("#didOn");
+  await p.evaluate(() => [0x3E, 0x42, 0xFF].forEach((b, i) => schedaEmulata.writeMemory(0x8000 + i, b)));
+  await p.waitForTimeout(400); for (const [x, ms] of [["z", 130], ["r", 1500]]) { await p.keyboard.down(x); await p.waitForTimeout(ms); await p.keyboard.up(x); await p.waitForTimeout(400); }
+  await p.waitForFunction(() => /Prossima istruzione: 8000/.test(document.querySelector("#didNext").textContent));
+  for (let i = 0; i < 4; i++) { await p.click("#didPasso"); await p.waitForTimeout(150); }      // LD A,42: quattro fasi
+  ok(await p.isVisible("#faseBox") && /Scrive in A: .*42/.test(await p.textContent("#faseTesto")), "le fasi si spiegano anche senza un esempio");
 });
 
 (async () => {

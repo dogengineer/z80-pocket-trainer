@@ -75,6 +75,9 @@ main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>sectio
 .anteprima{display:flex;flex-wrap:wrap;gap:3px;background:#140d0d;border-radius:8px;padding:8px;margin-top:6px}
 .gmano{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#9fd3ff;color:#0f2233;font-size:15px}
 .gattento{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#ffe27a;color:#17201c;font-size:15px}
+.didtend{border:1px solid var(--line);border-radius:10px;padding:0 12px;margin-bottom:10px}.didtend>summary{cursor:pointer;margin:0;padding:0;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none;font-weight:600}
+.didtend>summary::-webkit-details-marker{display:none}.didtend>summary>span:first-child{flex:1}.didtend>summary::after{content:"▾";font-size:20px;color:var(--mut);transition:transform .2s}.didtend:not([open])>summary::after{transform:rotate(-90deg)}
+.didtend>.hint{margin:0 0 12px}.didbar[hidden]{display:none}
 .didbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
 .chk{display:flex;align-items:center;gap:6px;margin:0;font:600 15px "Red Hat Text",sans-serif;color:var(--ink);cursor:pointer;min-height:44px}
 .chk input{width:20px;height:20px;accent-color:var(--acc)}
@@ -677,8 +680,11 @@ header{position:relative}
 <section class="info">
   <div class="card" id="cRegs">
     <h2>Registri dello Z80</h2>
-    <div class="didbar">
-      <label class="chk"><input type="checkbox" id="didOn"> Modalità didattica</label>
+    <details class="didtend" id="didTend">
+    <summary><span>Modalità didattica</span><span class="pillola ok" id="didPill" hidden>accesa</span></summary>
+    <label class="chk" style="margin-bottom:8px"><input type="checkbox" id="didOn"> Accesa</label>
+    <p class="hint" id="didSpiega">Rallenta il programma e ti racconta che cosa fa a ogni passo. Con gli esempi si accende da sola. Per un programma scritto da te, da 8000 in poi, metti la spunta.</p>
+    <div class="didbar" id="didComandi" hidden>
       <select id="didVel" aria-label="Velocità della modalità didattica" style="width:auto">
         <option value="3000">1 passo ogni 3 s</option>
         <option value="2000">1 passo ogni 2 s</option>
@@ -692,6 +698,7 @@ header{position:relative}
       <button class="b" id="didPasso">Prossima fase ▶</button>
       <label class="chk"><input type="checkbox" id="didFasi" checked> Mostra le fasi dentro ogni istruzione</label>
     </div>
+    </details>
     <p class="legenda" id="legenda" hidden>I registri sono piccole caselle dentro lo Z80, dove tiene i numeri su cui lavora. <span class="letto">letto</span> <span class="cambio">scritto</span></p>
     <div class="regs" id="regs"></div>
     <pre id="pc"></pre>
@@ -1358,7 +1365,7 @@ header{position:relative}
   </ul>
   <p>Il puntino acceso sul display ti dice se stai scrivendo l'indirizzo o il numero. Se tieni premuto <kbd>DATA</kbd> per un secondo, cambi la luminosità.</p>
   <h4>Prova: il tuo primo programma</h4>
-  <p>Mette il numero 42 nel registro A, che è un cassetto dentro lo Z80. Se prima hai caricato un esempio, premi <kbd>RESET</kbd> e togli la spunta a <b>Modalità didattica</b>: altrimenti lo Z80 si ferma ad aspettarti a ogni passo.</p>
+  <p>Mette il numero 42 nel registro A, che è un cassetto dentro lo Z80. Se prima hai caricato un esempio, premi <kbd>RESET</kbd>, apri <b>Modalità didattica</b> e togli la spunta ad <b>Accesa</b>: altrimenti lo Z80 si ferma ad aspettarti a ogni passo.</p>
   <ol>
     <li>Premi <kbd>ADDR</kbd> e scrivi <kbd>8</kbd> <kbd>0</kbd> <kbd>0</kbd> <kbd>0</kbd>. I tuoi programmi cominciano qui.</li>
     <li>Premi <kbd>DATA</kbd> e scrivi <kbd>3</kbd> <kbd>E</kbd>. Vuol dire «metti in A il numero che segue».</li>
@@ -1383,7 +1390,8 @@ header{position:relative}
   </ul>
   <p>Puoi muoverti tra i passi con <b>Indietro</b> e <b>Avanti</b>, o ripartire con <b>Ricomincia l'esempio</b>. Per saperne di più apri <b>Spiegazione completa e programma riga per riga</b>. In fondo, <b>Guarda i segnali nello schema</b> e <b>Guarda il firmware usato</b> ti portano negli altri tab.</p>
   <h4>Guardarlo al rallentatore</h4>
-  <p>Con un esempio si accende da sola la <b>Modalità didattica</b>. Lo Z80 si ferma a ogni piccolo passo e ti racconta che cosa ha fatto: vai avanti con <b>Prossima fase ▶</b>. In giallo vedi quello che è appena cambiato, in azzurro quello che è stato letto. Dalla tendina accanto puoi farlo andare da solo, piano o a velocità vera. Se togli la spunta a <b>Mostra le fasi dentro ogni istruzione</b>, ogni passo è un'istruzione intera.</p>
+  <p>In <b>Registri dello Z80</b> c'è una tendina, <b>Modalità didattica</b>. Di solito è chiusa. Quando carichi un esempio si apre e si accende da sola. Se invece il programma l'hai scritto tu nella memoria, da 8000 in poi, aprila e metti la spunta ad <b>Accesa</b>: solo allora compaiono gli altri comandi.</p>
+  <p>Quando è accesa, lo Z80 si ferma a ogni piccolo passo e ti racconta che cosa ha fatto: vai avanti con <b>Prossima fase ▶</b>. In giallo vedi quello che è appena cambiato, in azzurro quello che è stato letto. Dalla lista delle velocità lì accanto puoi farlo andare da solo, piano o a velocità vera. Se togli la spunta a <b>Mostra le fasi dentro ogni istruzione</b>, ogni passo è un'istruzione intera.</p>
   <h4>Guardare la memoria</h4>
   <p>Nel riquadro <b>Memoria</b> scrivi un indirizzo, per esempio 9000, e vedi le celle da lì in poi. <b>Registri dello Z80</b> mostra invece i cassetti interni.</p>
   <h4>Fermarlo o rallentarlo</h4>
@@ -1489,7 +1497,7 @@ header{position:relative}
 <section data-nome="Se qualcosa non va">
   <h3 tabindex="-1">Se qualcosa non va</h3>
   <dl>
-    <dt>Il programma sembra fermo.</dt><dd>Forse aspetta te: con la <b>Modalità didattica</b> accesa devi premere <b>Prossima fase ▶</b>. Controlla anche di non essere in pausa.</dd>
+    <dt>Il programma sembra fermo.</dt><dd>Forse aspetta te: con la <b>Modalità didattica</b> accesa devi premere <b>Prossima fase ▶</b>. Se non ti serve, apri la tendina e togli la spunta ad <b>Accesa</b>. Controlla anche di non essere in pausa.</dd>
     <dt>La spia HALT è accesa e i tasti non rispondono.</dt><dd>Lo Z80 si è fermato perché ha trovato l'istruzione 76. Premi <kbd>RESET</kbd>. La prossima volta chiudi il programma con FF.</dd>
     <dt>Il display mostra <code>Err</code>.</dt><dd>Quell'istruzione non si può eseguire da sola. Succede per esempio quando un programma salta su se stesso. Tieni premuto <kbd>RUN</kbd> per farlo andare tutto insieme.</dd>
     <dt>Scrivo un numero ma la cella non cambia.</dt><dd>Sotto 8000 c'è la EEPROM, che si può solo leggere. Scrivi da 8000 in poi, e lascia stare da FE00 in su: quelle celle le usa il monitor.</dd>
@@ -2391,7 +2399,10 @@ function usoPasso() {
   if (did.servizio || fermoAlPasso()) return did.usa === "serv" ? uso.serv.get(did.pcIstr) || null : did.usa === "fine" ? uso.fine : null;
   return null;
 }
-function impostaDidattica(on) {
+// la tendina si apre quando la modalità si accende e si richiude quando si spegne; togliendo la spunta a mano resta aperta
+function impostaDidattica(on, aMano) {
+  if (on !== !!did.on && !(aMano && !on)) $("didTend").open = on;
+  $("didComandi").hidden = $("didPill").hidden = !on; $("didSpiega").hidden = on;
   did.on = on; $("didOn").checked = on;
   $("didBox").hidden = !on;
   $("didVel").disabled = $("didPasso").disabled = !on;
@@ -2399,7 +2410,7 @@ function impostaDidattica(on) {
   did.cicli = []; did.fasi = []; did.fase = null; did.bus = null;
   did.servizio = null; did.vista = null; did.scritture = did.porte = null; did.cambiati = new Set(); did.letti = new Set(); did.memEvid = new Set();
 }
-$("didOn").addEventListener("change", () => impostaDidattica($("didOn").checked));
+$("didOn").addEventListener("change", () => impostaDidattica($("didOn").checked, true));
 $("didPasso").addEventListener("click", () => { did.mano = 1; did.ultimo = 0; });
 $("didPasso2").addEventListener("click", () => $("didPasso").click());
 $("didFasi").addEventListener("change", () => { did.fasi = []; did.fase = null; });
