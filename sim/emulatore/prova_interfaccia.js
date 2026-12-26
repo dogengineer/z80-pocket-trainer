@@ -546,6 +546,13 @@ prova("guida: toccare fuori la chiude, selezionare il testo no", async () => {
   await p.mouse.click(5, 5); ok(!await aperta(), "tocco fuori: si chiude");
 });
 
+prova("carica .bin: dopo aver ricaricato la pagina c'è il monitor", async () => {
+  const p = await pagina(); await p.click("#tabFw"); await p.click("#fwtModifica");
+  await p.setInputFiles("#fwFileBin", path.join(__dirname, "..", "..", "firmware_di_esempi", "dante.bin")); await p.waitForFunction(() => /è partito/.test(document.querySelector("#fwEsito").textContent));
+  await p.reload(); await p.waitForFunction(() => window.schedaEmulata && schedaEmulata.tStateCount > 0);
+  ok(await p.evaluate(() => FIRMWARE_MONITOR.every((b, i) => schedaEmulata.eeprom[i] === b) && document.querySelector("#prog").value === "mon"), "il file va scelto di nuovo, intanto c'è il monitor");
+});
+
 (async () => {
   const srv = http.createServer((q, r) => {
     const f = path.join(__dirname, q.url === "/" ? "index.html" : decodeURIComponent(q.url.split("?")[0]));

@@ -1525,7 +1525,7 @@ header{position:relative}
     <dt>I tasti del computer non fanno niente.</dt><dd>Probabilmente il cursore è dentro una casella di testo. Tocca un punto vuoto della pagina e riprova.</dd>
     <dt>Ho caricato un file e i tasti non fanno più le stesse cose.</dt><dd>È normale: adesso comanda il programma del file, non il monitor. Per tornare indietro scegli il monitor in <b>Programma in EEPROM</b> e premi <b>Carica e accendi</b>.</dd>
     <dt>«Carica .bin» rifiuta il mio file.</dt><dd>Se è uno degli esempi della scheda, va caricato da <b>Esempi spiegati</b>. Se è un testo in Assembly, usa <b>Carica firmware</b>.</dd>
-    <dt>Ho perso il mio programma.</dt><dd>La memoria si svuota quando ricarichi la pagina o premi <b>Carica e accendi</b>, come quando togli la corrente. <kbd>RESET</kbd> invece non cancella niente.</dd>
+    <dt>Ho perso il mio programma.</dt><dd>La memoria si svuota quando ricarichi la pagina o premi <b>Carica e accendi</b>, come quando togli la corrente. Se ricarichi la pagina, un file preso con <b>Carica .bin</b> va scelto di nuovo. <kbd>RESET</kbd> invece non cancella niente.</dd>
     <dt>Ho cambiato il firmware e non parte più.</dt><dd>Nel tab <b>Firmware</b>, in <b>Modifica il codice</b>, tocca due volte <b>Torna all'originale</b>.</dd>
   </dl>
 </section>
@@ -5782,7 +5782,7 @@ mostraEsempio(ESEMPI[$("esSel").value]);
 
 try {
   const m = JSON.parse(localStorage.getItem("z80pt-prog") || "null");
-  if (m) { $("prog").value = m.p === "bin" ? "fw" : m.p; $("hex").value = m.h; $("prog").dispatchEvent(new Event("change")); }
+  if (m) { $("prog").value = m.p === "bin" ? "mon" : m.p; $("hex").value = m.h; $("prog").dispatchEvent(new Event("change")); }
 } catch {}
 if (carica() === false) {                // byte salvati l'altra volta e non validi: si parte dal monitor
   const e = $("progErr").textContent;
