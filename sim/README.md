@@ -30,9 +30,10 @@ script se ne accorgerebbe. Alla fine deve dire
 ## 2. Emulatore
 
 Apri `sim/emulatore/index.html` con Firefox o Chrome (doppio clic), oppure
-usalo online: <https://dogengineer.github.io/z80-pocket-trainer/>. Scegli il
-programma (firmware di collaudo, l'esempio della guida `3E 42 32 00 90 76`,
-byte scritti a mano o un file `.bin`) e premi **Carica e accendi**.
+usalo online: <https://dogengineer.github.io/z80-pocket-trainer/>. Parte
+con il monitor. Per provare un altro programma nella EEPROM (per esempio
+`firmware/test_scheda.bin`): tab **Firmware**, **Modifica il codice**,
+**Carica .bin o .asm**.
 
 Tasti del computer: `0`-`9` e `A`-`F`, `Z` = ADDR, `X` = DATA, `N` = NEXT,
 `R` = RUN, `Esc` = RESET.

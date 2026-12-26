@@ -35,10 +35,10 @@ main{grid-template-rows:auto}
 #cPorta{flex:1 0 auto}#cMem{flex:1 0 auto;display:flex;flex-direction:column}#mem{flex:1 0 179px;height:0;min-height:179px;overflow-y:hidden;box-sizing:border-box}}
 @media(max-width:860px){
 main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>section.info,main>section.centro,main>section.side{display:contents}
-/* telefono, in colonna: scheda, esempi, guida, registri e fasi, porta, memoria, programma in EEPROM */
-.pcb{order:1}#cLega{order:1}#tEs{order:2}#guida{order:3}#cRegs{order:4}#faseBox{order:5}#busDet{order:6}#didBox{order:7}#cPorta{order:8}#cMem{order:9}#tProg{order:10}#tAsm{order:3}}
+/* telefono, in colonna: scheda, esempi, guida, registri e fasi, porta, memoria; la velocità sta subito sotto la scheda */
+.pcb{order:1}#cLega{order:1}#tEs{order:2}#guida{order:3}#cRegs{order:4}#faseBox{order:5}#busDet{order:6}#didBox{order:7}#cPorta{order:8}#cMem{order:9}#cVel{order:1}#tAsm{order:3}}
 .guida{border:2px solid var(--acc)}
-.progerr{margin:10px 0 0;padding:8px 12px;border-radius:8px;border:1px solid #e5484d;color:light-dark(#b3261e,#ff9a93)}
+.altrofw{margin-top:12px}.altrofw p{margin:0 0 8px}
 /* collegamento con la scheda vera */
 .pillola{font:600 14px "Red Hat Text",sans-serif;padding:3px 12px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--mut)}
 .pillola.ok{background:#1f7a4d;border-color:#1f7a4d;color:#fff}.pillola.attesa{background:#ffe27a;border-color:#ffe27a;color:#17201c}.pillola.male{background:#c62828;border-color:#c62828;color:#fff}
@@ -761,37 +761,7 @@ header{position:relative}
   </div>
 </section>
 <section class="side">
-  <details class="card tendina" id="tProg">
-    <summary><h2>Programma in EEPROM</h2></summary>
-    <label for="prog">Scegli cosa caricare all'indirizzo 0000</label>
-    <select id="prog">
-      <option value="mon">Monitor (memoria, registri, passo-passo)</option>
-      <option value="fw">Firmware di collaudo (prova RAM, display, tasti)</option>
-      <option value="es">Esempio della guida: 3E 42 32 00 90 76</option>
-      <option value="hex">Byte scritti da me (esadecimale)</option>
-      <option value="mio">Firmware scritto da me (scheda Firmware)</option>
-      <option value="bin">File .bin dal computer</option>
-    </select>
-    <div id="monBox" class="hint">
-      <b>Monitor.</b> Le prime 4 cifre del display sono l'indirizzo, le ultime 2 il byte che c'è in quella cella. Il punto acceso ti dice cosa stai scrivendo.
-      <b>ADDR</b>: scrivi un indirizzo. <b>DATA</b>: scrivi il byte nella cella. <b>NEXT</b>: passi alla cella dopo (quando guardi i registri, passi al registro dopo: PC, AF, bC, dE, HL, SP, IH che è IX perché la X sul display non si può fare, IY e poi i registri ombra, quelli con due punti).
-      <b>RUN</b>: esegue una sola istruzione e ti mostra i registri. Se lo tieni premuto 1 secondo esegue tutto il programma. <b>DATA</b> tenuto premuto 1 secondo cambia la luminosità del display (4 livelli).
-      Per tornare al monitor alla fine di un programma scrivi FF (e non 76, che invece ferma lo Z80).
-    </div>
-    <div id="hexBox" hidden style="margin-top:10px">
-      <label for="hex">Byte in esadecimale, separati da spazi</label>
-      <textarea id="hex">3E 42 32 00 90 76</textarea>
-    </div>
-    <div id="binBox" hidden style="margin-top:10px">
-      <label for="bin">File binario (es. assemblato con z80asm)</label>
-      <input type="file" id="bin" accept=".bin,.rom,application/octet-stream">
-    </div>
-    <p class="progerr" id="progErr" role="alert" hidden></p>
-    <div class="row">
-      <button class="b p" id="carica">Carica e accendi</button>
-      <button class="b" id="pausa">Pausa</button>
-      <button class="b" id="passo">Un'istruzione</button>
-    </div>
+  <div class="card" id="cVel">
     <div class="row" style="align-items:center">
       <label for="vel" style="margin:0">Velocità</label>
       <select id="vel" style="width:auto" autocomplete="off">
@@ -801,8 +771,11 @@ header{position:relative}
         <option value="i10">10 istruzioni al secondo</option>
         <option value="i1">1 istruzione al secondo</option>
       </select>
+      <button class="b" id="pausa">Pausa</button>
+      <button class="b" id="passo">Un'istruzione</button>
     </div>
-  </details>
+    <div class="altrofw" id="monRiga" hidden><p>Nella EEPROM adesso c'è un altro programma, non il monitor originale.</p><button class="b" data-monitor>Rimetti il monitor</button></div>
+  </div>
   <details class="card tendina" id="tEs" open>
     <summary><h2>Esempi spiegati</h2></summary>
     <label for="esSel">Scegli un esempio: con «Carica nella RAM» il programma va in memoria a partire dall'indirizzo 8000</label>
@@ -1414,9 +1387,10 @@ header{position:relative}
   <p>Con un esempio si accende da sola la <b>Modalità didattica</b>. Lo Z80 si ferma a ogni piccolo passo e ti racconta che cosa ha fatto: vai avanti con <b>Prossima fase ▶</b>. In giallo vedi quello che è appena cambiato, in azzurro quello che è stato letto. Dalla tendina accanto puoi farlo andare da solo, piano o a velocità vera. Se togli la spunta a <b>Mostra le fasi dentro ogni istruzione</b>, ogni passo è un'istruzione intera.</p>
   <h4>Guardare la memoria</h4>
   <p>Nel riquadro <b>Memoria</b> scrivi un indirizzo, per esempio 9000, e vedi le celle da lì in poi. <b>Registri dello Z80</b> mostra invece i cassetti interni.</p>
-  <h4>Cambiare il programma nella EEPROM</h4>
-  <p>La EEPROM è la memoria che non si cancella. Di solito contiene il monitor, cioè il programma che legge i tasti e accende il display. In <b>Programma in EEPROM</b> puoi metterne un altro: sceglilo dalla lista e premi <b>Carica e accendi</b>. Attenzione: è come spegnere e riaccendere, quindi quello che avevi scritto in memoria si perde.</p>
-  <p>Lì trovi anche <b>Pausa</b>, <b>Un'istruzione</b> per andare avanti di un solo passo, e <b>Velocità</b>.</p>
+  <h4>Fermarlo o rallentarlo</h4>
+  <p>Con la tendina <b>Velocità</b> decidi quanto va veloce lo Z80: da quella vera fino a un'istruzione al secondo, per seguirlo a occhio. <b>Pausa</b> lo ferma, e <b>Un'istruzione</b> lo fa andare avanti di un passo solo.</p>
+  <h4>Se nella EEPROM c'è un altro programma</h4>
+  <p>La EEPROM è la memoria che non si cancella. Di solito contiene il monitor, cioè il programma che legge i tasti e accende il display. Puoi metterne un altro dal tab <b>Firmware</b>. Quando succede, sotto la velocità compare <b>Rimetti il monitor</b>: lo premi e torna tutto come prima. Il codice che hai nell'editor resta lì. Attenzione: è come spegnere e riaccendere, quindi quello che avevi scritto in memoria si perde.</p>
   <h4>La scheda vera</h4>
   <p>In <b>Collega la scheda vera</b> fai lavorare insieme la scheda e questa pagina. Lo trovi spiegato nel capitolo «Scheda vera».</p>
   <p><button class="b" data-va="emu tEs">Fammi vedere gli esempi</button></p>
@@ -1455,7 +1429,7 @@ header{position:relative}
     <li>Un file .asm è il testo in Assembly. Finisce nell'editor, viene tradotto e parte. Se c'è un errore la pagina ti dice la riga, e intanto continua a girare il programma di prima.</li>
   </ul>
   <p>Il programma prende il posto del monitor, quindi deve cominciare dalla cella 0000. Per provare usa dante.bin e dante.asm, nella cartella firmware_di_esempi del progetto: fanno scorrere sul display i versi di Dante.</p>
-  <p>Per riavere il monitor senza toccare l'editor vai nel tab <b>Emulatore</b>, apri <b>Programma in EEPROM</b>, scegli <b>Monitor (memoria, registri, passo-passo)</b> e premi <b>Carica e accendi</b>. Anche <b>Torna all'originale</b> lo rimette, ma cancella il codice che c'è nell'editor.</p>
+  <p>Per riavere il monitor senza toccare l'editor premi <b>Rimetti il monitor</b>: compare qui dopo il caricamento, e anche nel tab <b>Emulatore</b>. Anche <b>Torna all'originale</b> lo rimette, ma cancella il codice che c'è nell'editor.</p>
   <h4>Il .bin in esadecimale</h4>
   <p><b>Il .bin in esadecimale</b> mostra lo stesso programma come lo vede lo Z80: solo numeri. Tocca una cella per sapere che cosa significa. Quelle colorate sono diverse dall'originale.</p>
   <h4>Come funziona l'Assembly</h4>
@@ -1521,10 +1495,10 @@ header{position:relative}
     <dt>Il display mostra <code>Err</code>.</dt><dd>Quell'istruzione non si può eseguire da sola. Succede per esempio quando un programma salta su se stesso. Tieni premuto <kbd>RUN</kbd> per farlo andare tutto insieme.</dd>
     <dt>Scrivo un numero ma la cella non cambia.</dt><dd>Sotto 8000 c'è la EEPROM, che si può solo leggere. Scrivi da 8000 in poi, e lascia stare da FE00 in su: quelle celle le usa il monitor.</dd>
     <dt>I tasti del computer non fanno niente.</dt><dd>Probabilmente il cursore è dentro una casella di testo. Tocca un punto vuoto della pagina e riprova.</dd>
-    <dt>Ho caricato un file e i tasti non fanno più le stesse cose.</dt><dd>È normale: adesso comanda il programma del file, non il monitor. Per tornare indietro scegli il monitor in <b>Programma in EEPROM</b> e premi <b>Carica e accendi</b>.</dd>
+    <dt>Ho caricato un file e i tasti non fanno più le stesse cose.</dt><dd>È normale: adesso comanda il programma del file, non il monitor. Per tornare indietro premi <b>Rimetti il monitor</b> nel tab <b>Emulatore</b>.</dd>
     <dt>«Carica .bin o .asm» rifiuta il mio file.</dt><dd>Se è uno degli esempi della scheda, va caricato da <b>Esempi spiegati</b>. Se è un testo in Assembly, il nome deve finire con .asm; se è già tradotto in numeri, con .bin.</dd>
     <dt>Carico un .asm e mi dice che il codice va oltre 7FFF.</dt><dd>Il programma è scritto per la memoria, che comincia da 8000. Un firmware deve invece partire da 0000.</dd>
-    <dt>Ho perso il mio programma.</dt><dd>La memoria si svuota quando ricarichi la pagina o premi <b>Carica e accendi</b>, come quando togli la corrente. Se ricarichi la pagina, un file .bin preso con <b>Carica .bin o .asm</b> va scelto di nuovo. <kbd>RESET</kbd> invece non cancella niente.</dd>
+    <dt>Ho perso il mio programma.</dt><dd>La memoria si svuota quando ricarichi la pagina, carichi un esempio o cambi il programma nella EEPROM, come quando togli la corrente. Se ricarichi la pagina, un file .bin preso con <b>Carica .bin o .asm</b> va scelto di nuovo. <kbd>RESET</kbd> invece non cancella niente.</dd>
     <dt>Ho cambiato il firmware e non parte più.</dt><dd>Nel tab <b>Firmware</b>, in <b>Modifica il codice</b>, tocca due volte <b>Torna all'originale</b>.</dd>
   </dl>
 </section>
@@ -1557,11 +1531,11 @@ window.schedaEmulata = s;   // per le prove automatiche
 s.tracciaBus(64);
 const $ = id => document.getElementById(id);
 const hx = (v, n=2) => v.toString(16).toUpperCase().padStart(n, "0");
-const ESEMPIO = [0x3E,0x42,0x32,0x00,0x90,0x76];
 // sul telefono la pagina è in colonna: scorro da solo fino alla zona da guardare
 const telefono = () => matchMedia("(max-width:860px)").matches;
 const vaiA = el => { if (telefono()) setTimeout(() => el.scrollIntoView({behavior: "smooth", block: "start"}), 50); };
 let inPausa = false, ultimo = performance.now(), binFile = null, credito = 0, cambiatiLenti = new Set();
+let progEeprom = "mon";      // che cosa c'è in EEPROM: "mon" il monitor, "mio" il codice dell'editor, "bin" un file .bin
 let fwMio = null, dopoCarica = () => {}, fwMostrata = () => {};   // scheda Firmware: monitor modificato
 
 // --- display: 6 cifre SVG, segmenti A-G e DP
@@ -1647,51 +1621,9 @@ for (const ev of ["pointerup","pointercancel","pointerleave"]) $("kReset").addEv
 $("kReset").addEventListener("contextmenu", e => e.preventDefault());
 
 // --- programma
-$("prog").addEventListener("change", () => {
-  $("hexBox").hidden = $("prog").value !== "hex";
-  $("monBox").hidden = $("prog").value !== "mon";
-  $("binBox").hidden = $("prog").value !== "bin";
-});
-$("prog").dispatchEvent(new Event("change"));
-// che cosa non va nel programma scelto: resta scritto finche' non si corregge
-function erroreProgramma(testo) { $("progErr").textContent = testo || ""; $("progErr").hidden = !testo; }
-for (const id of ["prog", "hex", "bin"]) $(id).addEventListener(id === "hex" ? "input" : "change", () => erroreProgramma(""));
-$("bin").addEventListener("change", async () => {
-  const f = $("bin").files[0]; binFile = f ? new Uint8Array(await f.arrayBuffer()) : null;
-});
-// i byte scritti a mano: accetta anche 3Eh e 0x3E; se qualcosa non e' un byte lancia la spiegazione
-function byteScritti(testo) {
-  const pezzi = testo.trim().split(/[\s,;]+/).filter(Boolean);
-  if (!pezzi.length) throw "Non hai scritto nessun byte. Per esempio: 3E 42 32 00 90 76.";
-  return pezzi.map((x, i) => {
-    const n = x.replace(/^0x/i, "").replace(/h$/i, "");
-    if (/^[0-9a-f]{1,2}$/i.test(n)) return parseInt(n, 16);
-    const dove = `«${x.length > 20 ? x.slice(0, 20) + "…" : x}» (posizione ${i + 1})`;
-    if (/^[0-9a-f]+$/i.test(n)) throw `${dove} è troppo lungo per un byte: metti uno spazio ogni due cifre. Non ho caricato niente.`;
-    throw `${dove} non è un byte esadecimale: servono due cifre da 0 a 9 e da A a F. Non ho caricato niente.`;
-  });
-}
-function programma() {
-  const v = $("prog").value;
-  if (v === "fw") return FIRMWARE_COLLAUDO;
-  if (v === "mon") return FIRMWARE_MONITOR;
-  if (v === "es") return ESEMPIO;
-  if (v === "mio") return fwMio || FIRMWARE_MONITOR;
-  if (v === "bin") {
-    if (!binFile) throw "Prima scegli un file .bin dal computer. Non ho caricato niente.";
-    if (!binFile.length) throw "Il file scelto è vuoto. Non ho caricato niente.";
-    return binFile;
-  }
-  return byteScritti($("hex").value);
-}
 function carica(esempio) {
-  let p;
-  try {
-    p = programma();
-    if (!p) throw "Programma non trovato: ricarica la pagina.";
-    if (p.length > 0x8000) throw `Il programma è di ${p.length} byte, ma nella EEPROM ce ne stanno 32768. Non ho caricato niente.`;
-  } catch (e) { erroreProgramma(typeof e === "string" ? e : "Qualcosa non va: " + e.message); $("tProg").open = true; return false; }
-  erroreProgramma("");
+  const p = progEeprom === "bin" ? binFile : progEeprom === "mio" && fwMio || FIRMWARE_MONITOR;   // già controllati dal tab Firmware
+  $("monRiga").hidden = progEeprom === "mon";
   if (lega.fase !== "no" && Array.from(p).some((b, i) => s.eeprom[i] !== b)) lega.stacca("Hai caricato un altro programma in EEPROM: l'emulatore non è più uguale alla scheda.");
   const ram = lega.attivo ? s.sram.slice() : null;     // collegati: la RAM resta quella della scheda
   scordaTasti(); s.caricaEeprom(p); s.accendi(Date.now() & 0xFFFF);
@@ -1700,10 +1632,15 @@ function carica(esempio) {
   usoPulisci();
   impostaDidattica(false); $("diario").textContent = "";
   inPausa = false; $("pausa").textContent = "Pausa";
-  try { localStorage.setItem("z80pt-prog", JSON.stringify({p:$("prog").value, h:$("hex").value})); } catch {}
+  try { localStorage.setItem("z80pt-prog", JSON.stringify({p: progEeprom})); } catch {}
   dopoCarica();
 }
-$("carica").addEventListener("click", () => carica());
+// rimette il monitor senza toccare il codice che c'è nell'editor del tab Firmware
+function rimettiMonitor() {
+  progEeprom = "mon"; carica();
+  if ($("fwEsito").textContent) $("fwEsito").innerHTML = `<div class="ok"><b>Il monitor è di nuovo al suo posto.</b> Il codice nell'editor non è cambiato: per farlo ripartire premi «Assembla e prova».</div>`;
+}
+document.addEventListener("click", e => { if (e.target.closest("[data-monitor]")) rimettiMonitor(); });
 $("pausa").addEventListener("click", () => { inPausa = !inPausa; $("pausa").textContent = inPausa ? "Riprendi" : "Pausa"; });
 $("passo").addEventListener("click", () => { inPausa = true; $("pausa").textContent = "Riprendi"; s.cpu.step(); });
 
@@ -3662,7 +3599,7 @@ function cifraSvg(b) {
 function caricaEsempio(manuale) {
   if (typeof manuale !== "boolean") manuale = guida.manuale;
   const e = personalizza(ESEMPI[$("esSel").value]);
-  $("prog").value = "mon"; $("prog").dispatchEvent(new Event("change"));
+  progEeprom = "mon";
   carica(true);
   guida.manuale = manuale;
   if (!manuale) {
@@ -3931,7 +3868,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     else if (!s.cpu.regs.halted && M.stato === "fermo" && s.cpu.regs.pc !== 0 && M.cambiato === false) {}
     const ok = monitorCaricato();
     $("statiNota").hidden = ok;
-    if (!ok) $("statiNota").textContent = "In EEPROM adesso non c'è il monitor: il diagramma vale solo per lui. Nella scheda «Emulatore», in «Programma in EEPROM», scegli «Monitor» e premi «Carica e accendi».";
+    if (!ok) $("statiNota").textContent = "In EEPROM adesso non c'è il monitor: il diagramma vale solo per lui. Per riaverlo premi «Rimetti il monitor» nel tab Emulatore.";
     // collegati a passi: tra un'istruzione e l'altra la scheda aspetta l'emulatore
     const ora = lega.passi && M.stato === "esec" ? "insieme" : M.stato;
     if (ora && ora !== M.mostrato) { M.mostrato = ora; M.cambiato = true; }
@@ -4580,7 +4517,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     // dove siamo
     let t;
     const ms = window.macchinaStati, stato = ms && ms.stato && ms.nome ? `<button class="vai" data-vista="stati">${escF(ms.nome(ms.stato))}</button>` : "";
-    if (!FW.quale) t = "In EEPROM adesso non c'è questo monitor, quindi il listato non corrisponde a quello che fa lo Z80. Nella scheda «Emulatore», in «Programma in EEPROM», carica il monitor.";
+    if (!FW.quale) t = "In EEPROM adesso non c'è questo monitor, quindi il listato non corrisponde a quello che fa lo Z80. Per riaverlo premi «Rimetti il monitor» nel tab Emulatore.";
     else if (r.halted) t = "Lo Z80 è fermo su HALT: premi RESET sulla scheda.";
     else if (pc >= 0x8000) t = `Lo Z80 sta eseguendo il tuo programma in RAM (PC = ${hx(pc, 4)}), fuori dal monitor. Tornerà qui quando trova un byte FF.`;
     else {
@@ -4612,12 +4549,12 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     if (E.scrivi_cifra !== undefined) MON_SCRIVI_CIFRA = E.scrivi_cifra;
   }
   dopoCarica = () => {
-    const v = $("prog").value;
+    const v = progEeprom;
     FW.quale = v === "mio" && fwMio ? "mio" : v === "mon" || v === "mio" ? "orig" : null;
     if (FW.quale === "mio" && (!FW.Mmio || FW.Mmio.src !== FW.srcMio)) FW.Mmio = modello(FW.srcMio);
     usaModello(FW.quale === "mio" ? FW.Mmio : M0);
     $("fwNota").hidden = !!FW.quale;
-    $("fwNota").textContent = FW.quale ? "" : "In EEPROM adesso non c'è il monitor: questo è il suo sorgente, ma lo Z80 sta eseguendo un altro programma. Per vederlo lavorare, nella scheda «Emulatore» carica il monitor.";
+    $("fwNota").textContent = FW.quale ? "" : "In EEPROM adesso non c'è il monitor: questo è il suo sorgente, ma lo Z80 sta eseguendo un altro programma. Per vederlo lavorare premi «Rimetti il monitor» nel tab Emulatore.";
     FW.pcRiga = -2;
   };
 
@@ -4805,10 +4742,10 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     // se il testo è tornato identico all'originale, nell'emulatore rimetto proprio il monitor originale
     if (testo === ORIG) { fwMio = null; FW.srcMio = null; FW.Mmio = null; FW.provato = testo; FW.binProvato = M0.a.bin; try { localStorage.removeItem(K_SRC); } catch {} }
     else { fwMio = M.a.bin; FW.srcMio = testo; FW.Mmio = M; FW.provato = testo; FW.binProvato = M.a.bin; }
-    $("prog").value = testo === ORIG ? "mon" : "mio"; $("prog").dispatchEvent(new Event("change"));
+    progEeprom = testo === ORIG ? "mon" : "mio";
     carica();
     const ch = uguale || altro ? [] : cambiateRoutine(M);
-    out.push(`<div class="ok"><b>Fatto: il ${altro ? "tuo firmware" : "monitor"} è partito nell'emulatore.</b> Sono ${M.a.bin.length} byte, da 0000 a ${hx(M.a.bin.length - 1, 4)}${uguale ? ", identici all'originale" : ""}. ${altro ? "Guarda la scheda. Al posto del monitor adesso c'è lui: «Torna all'originale» rimette il monitor." : "Guarda la scheda e prova i tasti."}` +
+    out.push(`<div class="ok"><b>Fatto: il ${altro ? "tuo firmware" : "monitor"} è partito nell'emulatore.</b> Sono ${M.a.bin.length} byte, da 0000 a ${hx(M.a.bin.length - 1, 4)}${uguale ? ", identici all'originale" : ""}. ${altro ? "Guarda la scheda. Al posto del monitor adesso c'è lui.<div class='row'><button class='b' data-monitor>Rimetti il monitor</button></div>" : "Guarda la scheda e prova i tasti."}` +
       (ch.length ? `<br>Parti cambiate rispetto all'originale: ${ch.slice(0, 12).map(x => `«${escF(x)}»`).join(", ")}${ch.length > 12 ? " …" : ""}.` : "") + `</div>`);
     if (M.a.avvisi.length) out.push(`<div class="att"><b>Attenzione:</b><ul>${M.a.avvisi.slice(0, 30).map(e => `<li><button class="riga" data-riga="${e.riga}">riga ${e.riga}</button>: ${escF(e.msg)}</li>`).join("")}</ul></div>`);
     if (c.att.length) out.push(`<div class="att"><b>Attenzione, zone delicate:</b><ol>${c.att.map(x => `<li>${escF(x)}</li>`).join("")}</ol>Se qualcosa non va: RESET sulla scheda, oppure «Torna all'originale».</div>`);
@@ -4838,8 +4775,8 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const es = ESEMPI.find(e => e.bin.length === n && e.bin.every((b, i) => b === f.byte[i]));
     if (es) return no(`È l'esempio «${escF(es.titolo)}», fatto per la RAM (da 8000) e per girare insieme al monitor: caricalo dal tab Emulatore, in «Esempi spiegati».`);
     binFile = f.byte;
-    $("prog").value = "bin"; $("prog").dispatchEvent(new Event("change")); carica();
-    esitoFile("ok", `<b>Fatto: ${escF(f.nome)} è partito nell'emulatore.</b> Sono ${n} byte, da 0000 a ${hx(n - 1, 4)}. Guarda la scheda. Il codice nell'editor non è cambiato: un .bin contiene solo i byte, non l'Assembly. Per rimettere il monitor: tab Emulatore, «Programma in EEPROM», scegli «Monitor» e premi «Carica e accendi».`);
+    progEeprom = "bin"; carica();
+    esitoFile("ok", `<b>Fatto: ${escF(f.nome)} è partito nell'emulatore.</b> Sono ${n} byte, da 0000 a ${hx(n - 1, 4)}. Guarda la scheda. Il codice nell'editor non è cambiato: un .bin contiene solo i byte, non l'Assembly. <div class="row"><button class="b" data-monitor>Rimetti il monitor</button></div>`);
   }
   let asmCaricato = null;      // l'ultimo testo preso da un file: si può sostituire senza chiedere
   function mettiAsm(nome, testo) {
@@ -4898,7 +4835,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     confermaOrig = 0; $("fwOriginale").textContent = "Torna all'originale";
     txt.value = ORIG; segna(); try { localStorage.removeItem(K_SRC); } catch {}
     fwMio = null; FW.srcMio = null; FW.provato = null; FW.binProvato = null;
-    $("prog").value = "mon"; $("prog").dispatchEvent(new Event("change")); carica();
+    progEeprom = "mon"; carica();
     $("fwEsito").innerHTML = `<div class="ok"><b>Rimesso il monitor originale</b>, sia qui sia nell'emulatore.</div>`;
     aggiornaScarica(); leggiFacile();
   });
@@ -5779,15 +5716,8 @@ if ($("esSel").selectedIndex < 0) $("esSel").selectedIndex = 0;
 aggiornaScelte();
 mostraEsempio(ESEMPI[$("esSel").value]);
 
-try {
-  const m = JSON.parse(localStorage.getItem("z80pt-prog") || "null");
-  if (m) { $("prog").value = m.p === "bin" ? "mon" : m.p; $("hex").value = m.h; $("prog").dispatchEvent(new Event("change")); }
-} catch {}
-if (carica() === false) {                // byte salvati l'altra volta e non validi: si parte dal monitor
-  const e = $("progErr").textContent;
-  $("prog").value = "mon"; $("prog").dispatchEvent(new Event("change")); carica();
-  $("prog").value = "hex"; $("prog").dispatchEvent(new Event("change")); erroreProgramma(e);
-}
+try { if (JSON.parse(localStorage.getItem("z80pt-prog") || "null")?.p === "mio") progEeprom = "mio"; } catch {}   // un file .bin non resta salvato
+carica();
 requestAnimationFrame(giro);
 }
 </script>

@@ -204,12 +204,11 @@ prova("dati salvati rovinati, memoria del browser piena o bloccata", async () =>
 });
 
 prova("tasti in attesa: Carica e RESET ripartono senza i tasti di prima", async () => {
-  for (const [nome, bottone] of [["Carica", "#carica"], ["RESET", "#kReset"]]) {
+  for (const [nome, bottone] of [["Rimetti il monitor", null], ["RESET", "#kReset"]]) {
     const p = await pagina();
-    await p.evaluate(() => { document.querySelector("#tProg").open = true; });
     await p.click("#pausa");                       // in pausa la scheda non legge i tasti: restano in coda
     for (const t of ["ADDR", "9", "1", "2", "3"]) await p.click(`#keys [data-k="${t}"]`);
-    await p.click(bottone);
+    if (bottone) await p.click(bottone); else await p.evaluate(() => rimettiMonitor());
     if (await p.evaluate(() => document.querySelector("#pausa").textContent) === "Riprendi") await p.click("#pausa");
     await p.waitForTimeout(2500);
     const r = await p.evaluate(() => ({d: schedaEmulata.testoDisplay(), giu: document.querySelectorAll("#keys .down").length, modo: schedaEmulata.peek(0xFF08) | schedaEmulata.peek(0xFF09) << 8}));
@@ -219,8 +218,8 @@ prova("tasti in attesa: Carica e RESET ripartono senza i tasti di prima", async 
 });
 
 prova("«CALL tutta insieme» interrotta da un RESET: nessuna fermata dopo", async () => {
-  for (const bottone of ["#kReset", "#carica"]) {
-    const p = await pagina(); await p.evaluate(() => { document.querySelector("#tProg").open = true; });
+  for (const bottone of ["#kReset", "[data-monitor]"]) {
+    const p = await pagina();
     await p.click("#tabFw"); await p.click("#fwtStudia"); await p.selectOption("#fwVel", "0.001"); await p.click("#fwPausa");
     await p.evaluate(() => { const passo = document.querySelector("#passo"), op = () => schedaEmulata.peek(schedaEmulata.cpu.regs.pc);
       schedaEmulata.reset(); while (op() !== 0xCD) passo.click();
@@ -228,7 +227,7 @@ prova("«CALL tutta insieme» interrotta da un RESET: nessuna fermata dopo", asy
     await p.click("#fwSopra"); await p.waitForTimeout(100);
     ok(await p.textContent("#fwPausa") === "Pausa", "il sottoprogramma sta girando");
     await p.evaluate(b => { document.querySelector(b).click(); document.querySelector("#vel").value = "1"; }, bottone); await p.waitForTimeout(1000);
-    ok(await p.textContent("#pausa") === "Pausa", `dopo ${bottone === "#carica" ? "Carica" : "RESET"} il monitor gira senza fermarsi`);
+    ok(await p.textContent("#pausa") === "Pausa", `dopo ${bottone === "#kReset" ? "RESET" : "Rimetti il monitor"} il monitor gira senza fermarsi`);
   }
 });
 
@@ -553,7 +552,7 @@ prova("carica .bin: dopo aver ricaricato la pagina c'è il monitor", async () =>
   const p = await pagina(); await p.click("#tabFw"); await p.click("#fwtModifica");
   await p.setInputFiles("#fwFile", path.join(__dirname, "..", "..", "firmware_di_esempi", "dante.bin")); await p.waitForFunction(() => /è partito/.test(document.querySelector("#fwEsito").textContent));
   await p.reload(); await p.waitForFunction(() => window.schedaEmulata && schedaEmulata.tStateCount > 0);
-  ok(await p.evaluate(() => FIRMWARE_MONITOR.every((b, i) => schedaEmulata.eeprom[i] === b) && document.querySelector("#prog").value === "mon"), "il file va scelto di nuovo, intanto c'è il monitor");
+  ok(await p.evaluate(() => FIRMWARE_MONITOR.every((b, i) => schedaEmulata.eeprom[i] === b) && document.querySelector("#monRiga").hidden), "il file va scelto di nuovo, intanto c'è il monitor");
 });
 
 prova("carica firmware: avvisi che dicono la cosa giusta", async () => {
@@ -570,6 +569,23 @@ prova("tasti del computer dopo aver toccato una casella di spunta", async () => 
   const p = await pagina(); await p.click("#didOn"); await p.keyboard.down("5"); await p.waitForTimeout(150);
   ok(await premuti(p) === "5", "il 5 arriva alla scheda"); await p.keyboard.up("5"); await p.waitForTimeout(400); ok(await premuti(p) === "", "e si alza");
   await p.focus("#didVel"); await p.keyboard.down("5"); await p.waitForTimeout(150); ok(await premuti(p) === "", "dentro una lista a tendina no"); await p.keyboard.up("5");
+});
+
+prova("tab Emulatore: velocità senza «Programma in EEPROM», e «Rimetti il monitor» quando serve", async () => {
+  const DIR = path.join(__dirname, "..", "..", "firmware_di_esempi"), monitor = p => p.evaluate(() => FIRMWARE_MONITOR.every((b, i) => schedaEmulata.eeprom[i] === b));
+  for (const larga of [390, 1440]) {
+    const p = await pagina({larga, salvati: {"z80pt-prog": '{"p":"hex","h":"3E 42 76"}'}});
+    ok(await monitor(p) && !/Programma in EEPROM/.test(await p.innerText("#vistaEmu")), `${larga} px: riquadro tolto; chi aveva salvato «byte scritti da me» riparte dal monitor`);
+    ok(await p.isVisible("#vel") && await p.isVisible("#pausa") && !await p.isVisible("#monRiga"), "velocità e pausa visibili, «Rimetti il monitor» no");
+    for (const f of ["dante.bin", "dante.asm"]) for (const dove of ["#monRiga", "#fwEsito"]) {
+      await p.click("#tabFw"); await p.click("#fwtModifica"); await p.setInputFiles("#fwFile", path.join(DIR, f)); await p.waitForFunction(() => /è partito/.test(document.querySelector("#fwEsito").textContent));
+      const prima = await p.inputValue("#fwTxt"); if (dove === "#monRiga") await p.click("#tabEmu");
+      const via = !await monitor(p); await p.click(dove + " [data-monitor]");
+      ok(via && await monitor(p) && await p.inputValue("#fwTxt") === prima && await p.evaluate(() => document.querySelector("#monRiga").hidden), `${f}, tasto in ${dove}: torna il monitor e l'editor non cambia`);
+    }
+    await p.click("#tabFw"); await p.click("#fwAssembla"); await p.reload(); await p.waitForFunction(() => window.schedaEmulata && schedaEmulata.tStateCount > 0);
+    await p.click("#tabEmu"); ok(!await monitor(p) && await p.isVisible("#monRiga"), "dopo aver ricaricato, il codice dell'editor è ancora in EEPROM e il tasto si vede");
+  }
 });
 
 (async () => {
