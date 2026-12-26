@@ -61,6 +61,13 @@ Il riquadro **Collega la scheda vera** fa andare insieme emulatore e scheda e li
 un guasto e ne simula alcuni. Si prova anche senza hardware, con la scheda simulata: vedi
 [programmatore/COLLEGAMENTO.md](../programmatore/COLLEGAMENTO.md).
 
+Il tasto rotondo con l'ingranaggio, in alto a destra, apre la **guida** all'uso,
+un capitolo per tab. Il testo sta nel `<dialog id="gd">` di `index.html`: chi
+cambia l'emulatore aggiorna anche quello, con spiegazioni complete, semplici e
+naturali (a che cosa serve, che cosa premere, che cosa si vede). In grassetto
+solo i nomi scritti davvero sulla pagina. `node sim/emulatore/prova_interfaccia.js guida`
+fallisce se un tasto non è spiegato o se la guida ne nomina uno che non c'è.
+
 ## 3. Firmware di collaudo
 
 ```

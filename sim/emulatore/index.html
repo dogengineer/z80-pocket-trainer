@@ -630,10 +630,38 @@ body.conpieno{overflow:hidden}
 .hc.g.mod .on{fill:#fff}.hc.g.selz .on{fill:#fff}
 .hxgl{display:inline-block;width:22px;height:30px;background:#150707;border-radius:4px;padding:2px;vertical-align:middle}.hxgl svg{width:100%;height:100%}.hxgl .on{fill:#ff2a2a}.hxgl path,.hxgl circle{fill:#3a1414;opacity:1}
 @media(max-width:860px){.hxsel select{font-size:16px}.hxr .hc.g{width:10px}}
+/* guida all'uso: tasto rotondo con l'ingranaggio e finestra a capitoli */
+header{position:relative}
+.gdapri{position:absolute;top:18px;right:max(16px,3vw);width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
+.gdapri svg{width:26px;height:26px;transition:transform .4s}.gdapri:hover{border-color:var(--acc);color:var(--acc)}.gdapri:hover svg{transform:rotate(60deg)}
+.gdapri:focus-visible,#gd :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#gd{width:min(1080px,94vw);height:min(820px,90dvh);max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);overflow:hidden}
+#gd::backdrop{background:#000a}
+#gd[open]{display:grid;grid-template:auto minmax(0,1fr) auto/250px minmax(0,1fr)}
+.gdtesta{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line)}.gdtesta h2{margin:0;font:700 22px "Red Hat Display",sans-serif}
+.gdtesta .b{width:44px;padding:0!important}
+.gdcap{overflow-y:auto;overscroll-behavior:contain;padding:12px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.gdcap button{text-align:left;border:0;background:none;color:inherit;font:600 15px/1.3 "Red Hat Text",sans-serif;padding:10px 12px;min-height:44px;border-radius:8px;cursor:pointer;flex:none}
+.gdcap button:hover{background:var(--bg)}.gdcap button[aria-current]{background:var(--acc);color:#fff}
+.gdtesto{overflow-y:auto;overscroll-behavior:contain;padding:18px 26px 30px;font-size:17px;line-height:1.6}
+.gdtesto section{max-width:66ch}.gdtesto h3{font:700 26px/1.2 "Red Hat Display",sans-serif;margin:0 0 10px;outline:0}.gdtesto h4{font:700 18px "Red Hat Display",sans-serif;margin:24px 0 4px}
+.gdtesto p{margin:0 0 10px}.gdtesto ol,.gdtesto ul{margin:0 0 10px;padding-left:1.5em}.gdtesto li{padding:3px 0}.gdtesto li::marker{color:var(--acc);font-weight:700}
+.gdtesto kbd{font:600 15px "Red Hat Mono",monospace;background:var(--pcb);color:#fff;border-radius:5px;padding:2px 7px;white-space:nowrap}
+.gdtesto code{font:600 16px "Red Hat Mono",monospace;background:#140d0d;color:#ff7a70;border-radius:5px;padding:2px 7px;white-space:nowrap}
+.gdtesto dt{font-weight:600;margin-top:10px}.gdtesto dd{margin:0}
+.gdpie{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;padding:10px 18px;border-top:1px solid var(--line)}.gdpie .b:disabled{visibility:hidden}
+.gdqui{outline:4px solid var(--acc);outline-offset:3px;border-radius:12px}
+@media(max-width:860px){
+.gdapri{top:12px;right:8px;width:44px;height:44px}header h1{padding-inline:40px}
+#gd{width:100vw;height:100dvh;border:0;border-radius:0}#gd[open]{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr)}
+.gdcap{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px 12px}.gdcap button{white-space:nowrap;border:1px solid var(--line)}
+.gdtesto{padding:16px 16px 28px}.gdpie{padding-bottom:max(10px,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.gdapri svg{transition:none}}
 </style>
 </head>
 <body>
 <header>
+<button class="gdapri" id="gdApri" aria-label="Guida: come si usa" title="Guida: come si usa" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 2.5h3.6l.6 2.8 1.9 1.1 2.7-.9 1.8 3.1-2.1 1.9v2.2l2.1 1.9-1.8 3.1-2.7-.9-1.9 1.1-.6 2.8h-3.6l-.6-2.8-1.9-1.1-2.7.9-1.8-3.1 2.1-1.9v-2.2L3.2 8.6 5 5.5l2.7.9 1.9-1.1z"/><circle cx="12" cy="11.6" r="3.2"/></svg></button>
 <h1>Z80 Pocket Trainer</h1>
 <p>Davide Maieron</p>
 </header>
@@ -1320,6 +1348,189 @@ body.conpieno{overflow:hidden}
     <details class="card cilista tendina" id="ciListaBox" open><summary><h2>Tutti i componenti <small id="ciConta"></small></h2></summary><div id="ciLista"></div></details>
   </div>
 </section>
+<!-- Guida all'uso. Nei testi: <b> = nome scritto su un tasto o un riquadro della pagina (la prova «guida» controlla che esista), <kbd> = tasto della scheda, <code> = quello che mostra il display -->
+<dialog id="gd" aria-labelledby="gdTit">
+<div class="gdtesta"><h2 id="gdTit">Come si usa</h2><button class="b" id="gdChiudi" aria-label="Chiudi la guida">✕</button></div>
+<nav class="gdcap" id="gdCap" aria-label="Capitoli della guida"></nav>
+<div class="gdtesto">
+<section data-nome="Per cominciare">
+  <h3 tabindex="-1">Per cominciare</h3>
+  <p>Questo è un piccolo computer da programmare a mano, un numero alla volta. È la copia della scheda vera: stesso display, stessi tasti, stesso programma dentro. Puoi provare tutto senza paura, perché qui non si rompe niente.</p>
+  <h4>Fallo funzionare in un minuto</h4>
+  <ol>
+    <li>Nel tab <b>Emulatore</b> cerca il riquadro <b>Esempi spiegati</b>.</li>
+    <li>Scegli <b>Somma di due numeri</b> e premi <b>Carica nella RAM</b>.</li>
+    <li>Segui il riquadro con il bordo colorato: ti dice quale tasto premere e che cosa vedrai. Quando fai la cosa giusta va avanti da solo.</li>
+  </ol>
+  <p><button class="b" data-va="emu tEs">Fammi vedere gli esempi</button></p>
+  <h4>A che cosa servono i tab in alto</h4>
+  <ul>
+    <li><b>Emulatore</b>: usi la scheda e scrivi i programmi. Si parte da qui.</li>
+    <li><b>Macchina a stati</b>: una mappa che mostra che cosa sta facendo la scheda.</li>
+    <li><b>Firmware</b>: leggi e cambi il programma che fa vivere la scheda.</li>
+    <li><b>Debug</b>: cerchi i guasti, veri o finti.</li>
+    <li><b>Circuito scheda</b>: tocchi i componenti e scopri a che cosa servono.</li>
+  </ul>
+  <p>Questa guida si apre sul capitolo del tab in cui ti trovi.</p>
+</section>
+<section data-nome="Display e tasti" data-tab="tabEmu">
+  <h3 tabindex="-1">Display e tasti</h3>
+  <p>Pensa alla memoria come a una lunga fila di cassetti numerati. Ogni cassetto si chiama cella e contiene un numero. Il display ti mostra un cassetto alla volta: <code>8000 3E</code> vuol dire «nella cella 8000 c'è 3E».</p>
+  <p>I numeri sono in esadecimale: dopo il 9 si continua con A, B, C, D, E, F.</p>
+  <h4>I tasti</h4>
+  <ul>
+    <li><kbd>ADDR</kbd> scegli il cassetto: premilo e scrivi le quattro cifre.</li>
+    <li><kbd>DATA</kbd> cambi quello che c'è dentro: premilo e scrivi due cifre.</li>
+    <li><kbd>NEXT</kbd> passi al cassetto dopo.</li>
+    <li><kbd>RUN</kbd> esegue una sola istruzione. Tenuto premuto un secondo, fa partire tutto il programma.</li>
+    <li><kbd>RESET</kbd> fa ripartire la scheda. Il tuo programma resta in memoria.</li>
+  </ul>
+  <p>Il puntino acceso sul display ti dice se stai scrivendo l'indirizzo o il numero. Se tieni premuto <kbd>DATA</kbd> per un secondo, cambi la luminosità.</p>
+  <h4>Prova: il tuo primo programma</h4>
+  <p>Mette il numero 42 nel registro A, che è un cassetto dentro lo Z80. Se hai caricato un esempio, premi prima <kbd>RESET</kbd>.</p>
+  <ol>
+    <li>Premi <kbd>ADDR</kbd> e scrivi <kbd>8</kbd> <kbd>0</kbd> <kbd>0</kbd> <kbd>0</kbd>. I tuoi programmi cominciano qui.</li>
+    <li>Premi <kbd>DATA</kbd> e scrivi <kbd>3</kbd> <kbd>E</kbd>. Vuol dire «metti in A il numero che segue».</li>
+    <li>Premi <kbd>NEXT</kbd> e scrivi <kbd>4</kbd> <kbd>2</kbd>. È il numero.</li>
+    <li>Premi <kbd>NEXT</kbd> e scrivi <kbd>F</kbd> <kbd>F</kbd>. Vuol dire «ho finito».</li>
+    <li>Torna all'inizio con <kbd>ADDR</kbd> <kbd>8</kbd> <kbd>0</kbd> <kbd>0</kbd> <kbd>0</kbd> e dai un colpo breve a <kbd>RUN</kbd>. Vedi <code>PC 8002</code>: è l'istruzione che verrà dopo.</li>
+    <li>Premi <kbd>NEXT</kbd>. Vedi <code>AF 4200</code>: le prime due cifre sono A, e c'è 42.</li>
+  </ol>
+  <p>Per tornare alla memoria premi <kbd>ADDR</kbd>.</p>
+  <h4>Dalla tastiera del computer</h4>
+  <p>I numeri e le lettere da A a F sono gli stessi. Poi: Z è <kbd>ADDR</kbd>, X è <kbd>DATA</kbd>, N è <kbd>NEXT</kbd>, R è <kbd>RUN</kbd>, Esc è <kbd>RESET</kbd>. Finché questa guida è aperta non premono niente.</p>
+  <p><button class="b" data-va="emu keys">Fammi vedere i tasti</button></p>
+</section>
+<section data-nome="Tab Emulatore">
+  <h3 tabindex="-1">Tab Emulatore</h3>
+  <p>È il tab dove si lavora: al centro c'è la scheda, a destra scegli che cosa farle fare, a sinistra guardi dentro lo Z80. Sul telefono i riquadri sono uno sotto l'altro.</p>
+  <h4>Gli esempi</h4>
+  <p>In <b>Esempi spiegati</b> trovi sette programmi. In alcuni scegli tu i numeri o la frase. Poi hai due strade:</p>
+  <ul>
+    <li><b>Carica nella RAM</b>: il programma è già scritto, tu lo fai partire.</li>
+    <li><b>Lo scrivo io</b>: lo batti tu, un numero alla volta. In <b>Il tuo programma in Assembly step by step</b> compare ogni riga che scrivi, spiegata.</li>
+  </ul>
+  <p>Puoi muoverti tra i passi con <b>Indietro</b> e <b>Avanti</b>, o ripartire con <b>Ricomincia l'esempio</b>. Per saperne di più apri <b>Spiegazione completa e programma riga per riga</b>. In fondo, <b>Guarda i segnali nello schema</b> e <b>Guarda il firmware usato</b> ti portano negli altri tab.</p>
+  <h4>Guardarlo al rallentatore</h4>
+  <p>Con un esempio si accende da sola la <b>Modalità didattica</b>. Lo Z80 si ferma a ogni piccolo passo e ti racconta che cosa ha fatto: vai avanti con <b>Prossima fase ▶</b>. In giallo vedi quello che è appena cambiato, in azzurro quello che è stato letto. Dalla tendina accanto puoi farlo andare da solo, piano o a velocità vera. Se togli la spunta a <b>Mostra le fasi dentro ogni istruzione</b>, ogni passo è un'istruzione intera.</p>
+  <h4>Guardare la memoria</h4>
+  <p>Nel riquadro <b>Memoria</b> scrivi un indirizzo, per esempio 9000, e vedi le celle da lì in poi. <b>Registri dello Z80</b> mostra invece i cassetti interni.</p>
+  <h4>Cambiare il programma nella EEPROM</h4>
+  <p>La EEPROM è la memoria che non si cancella. Di solito contiene il monitor, cioè il programma che legge i tasti e accende il display. In <b>Programma in EEPROM</b> puoi metterne un altro: sceglilo dalla lista e premi <b>Carica e accendi</b>. Attenzione: è come spegnere e riaccendere, quindi quello che avevi scritto in memoria si perde.</p>
+  <p>Lì trovi anche <b>Pausa</b>, <b>Un'istruzione</b> per andare avanti di un solo passo, e <b>Velocità</b>.</p>
+  <h4>La scheda vera</h4>
+  <p>In <b>Collega la scheda vera</b> fai lavorare insieme la scheda e questa pagina. Lo trovi spiegato nel capitolo «Scheda vera».</p>
+  <p><button class="b" data-va="emu tEs">Fammi vedere gli esempi</button></p>
+</section>
+<section data-nome="Tab Macchina a stati" data-tab="tabStati">
+  <h3 tabindex="-1">Tab Macchina a stati</h3>
+  <p>È una mappa di quello che la scheda può fare. Ogni riquadro è una situazione, per esempio «aspetto un tasto». Ogni freccia è ciò che la fa passare a un'altra.</p>
+  <ol>
+    <li>Premi un tasto della scheda.</li>
+    <li>Guarda la mappa: il riquadro giallo è dove si trova adesso, la freccia rossa è l'ultimo passaggio.</li>
+    <li>Tocca un riquadro per leggere che cosa succede lì e quale pezzo di codice lo fa.</li>
+  </ol>
+  <p>In <b>Ultime transizioni</b> c'è la storia dei passaggi. Con <b>Studia questo pezzo nella scheda Firmware</b> vai dritto al codice.</p>
+  <p>È utile quando ti chiedi «perché il display mi mostra questo?».</p>
+  <p><button class="b" data-va="stati statiSvg">Fammi vedere la mappa</button></p>
+</section>
+<section data-nome="Tab Firmware" data-tab="tabFw">
+  <h3 tabindex="-1">Tab Firmware</h3>
+  <p>Il firmware è il programma che sta nella EEPROM e fa vivere la scheda. Qui lo leggi, lo cambi e lo provi. Ci sono cinque schede.</p>
+  <h4>Studia</h4>
+  <p>In <b>Studia</b> c'è il programma riga per riga, con la traduzione in italiano. Tocca una riga per la spiegazione completa. Per fermare lo Z80 in un punto preciso tocca il pallino a sinistra della riga: si chiama breakpoint, cioè «fermati qui». Poi vai avanti con <b>Un'istruzione</b>, oppure con <b>CALL tutta insieme</b> se non vuoi entrare in un sottoprogramma. Per ripartire premi <b>Riprendi</b>.</p>
+  <h4>Impostazioni facili</h4>
+  <p>Per cambiare qualcosa senza scrivere codice apri <b>Impostazioni facili</b>: la scritta all'accensione, la sua velocità, il tempo di <kbd>RUN</kbd> e la luminosità. Poi premi <b>Applica e prova nell'emulatore</b>. Se cambi idea c'è <b>Valori originali</b>.</p>
+  <h4>Modifica il codice</h4>
+  <p>In <b>Modifica il codice</b> hai tutto il programma in Assembly, come in un editor di testo.</p>
+  <ol>
+    <li>Cambia quello che vuoi.</li>
+    <li>Premi <b>Assembla e prova</b>. Se c'è un errore ti dice in quale riga; se va bene, il nuovo programma parte subito.</li>
+    <li>Quando sei contento, <b>Scarica .bin</b> salva il file sul computer, mentre <b>Invia alla scheda</b> lo scrive nella scheda vera.</li>
+  </ol>
+  <p>Le modifiche restano salvate in questo browser. Se hai fatto un pasticcio, <b>Torna all'originale</b> rimette tutto com'era (ti chiede conferma: toccalo due volte).</p>
+  <h4>Caricare un programma da un file</h4>
+  <p>Se hai già il programma sul computer non devi ricopiarlo. I tasti sono sotto l'editor:</p>
+  <ul>
+    <li><b>Carica .bin</b> prende un programma già tradotto in numeri. Parte subito, e l'editor resta com'era.</li>
+    <li><b>Carica firmware</b> prende un file .asm, cioè il testo in Assembly. Lo mette nell'editor, lo traduce e lo fa partire. Se c'è un errore ti dice la riga, e intanto continua a girare il programma di prima.</li>
+  </ul>
+  <p>Il programma prende il posto del monitor, quindi deve cominciare dalla cella 0000. Per provare usa dante.bin e dante.asm, nella cartella firmware_di_esempi del progetto: fanno scorrere sul display i versi di Dante.</p>
+  <p>Per riavere il monitor senza toccare l'editor vai nel tab <b>Emulatore</b>, apri <b>Programma in EEPROM</b>, scegli <b>Monitor (memoria, registri, passo-passo)</b> e premi <b>Carica e accendi</b>. Anche <b>Torna all'originale</b> lo rimette, ma cancella il codice che c'è nell'editor.</p>
+  <h4>Il .bin in esadecimale</h4>
+  <p><b>Il .bin in esadecimale</b> mostra lo stesso programma come lo vede lo Z80: solo numeri. Tocca una cella per sapere che cosa significa. Quelle colorate sono diverse dall'originale.</p>
+  <h4>Come funziona l'Assembly</h4>
+  <p>Se parti da zero, comincia da <b>Come funziona l'Assembly</b>: sono dieci lezioni brevi.</p>
+  <p>Il tasto ⛶ allarga il riquadro a tutta la finestra. Con ✕, o con Esc, torna normale.</p>
+  <p><button class="b" data-va="fw fwLezioni fwtLezioni">Fammi vedere le lezioni</button></p>
+</section>
+<section data-nome="Tab Debug" data-tab="tabDebug">
+  <h3 tabindex="-1">Tab Debug</h3>
+  <p>Serve a capire che cosa non va in una scheda. L'emulatore fa da esempio di come dovrebbe andare: dove la scheda si comporta in modo diverso, lì c'è il problema.</p>
+  <h4>Allenati con un guasto finto</h4>
+  <ol>
+    <li>In <b>Guasto da simulare</b> scegli un difetto. La pagina si collega da sola a una scheda finta che ce l'ha.</li>
+    <li>Premi <b>Diagnosi</b>: controlla tutto, pezzo per pezzo. Alla fine ti chiede di guardare il display e di premere i tasti.</li>
+    <li>Leggi le righe gialle: dicono qual è la causa più probabile e che cosa fare.</li>
+    <li>Quando hai finito scegli <b>Nessun guasto</b>.</li>
+  </ol>
+  <p>Sotto il guasto trovi anche i passi per scoprirlo da solo, un comando alla volta.</p>
+  <h4>Il terminale</h4>
+  <p>È il riquadro scuro con i messaggi: verde va bene, rosso è diverso, giallo è la conclusione. Nella riga sotto puoi scrivere un comando, per esempio «leggi 9000 16», e premere <b>Invia</b>. Con <b>Aiuto</b> vedi tutti i comandi.</p>
+  <ul>
+    <li><b>Confronta la RAM</b> guarda se le due memorie contengono le stesse cose.</li>
+    <li><b>Collega la scheda</b> ti porta al collegamento con quella vera.</li>
+    <li><b>Copia</b> copia i messaggi e <b>Pulisci</b> svuota il terminale.</li>
+  </ul>
+  <p>Per i dettagli apri <b>Guida: a che cosa serve e come si usa</b>, in fondo al tab.</p>
+  <p><button class="b" data-va="debug dbGuasti">Fammi vedere i guasti finti</button></p>
+</section>
+<section data-nome="Tab Circuito scheda" data-tab="tabCirc">
+  <h3 tabindex="-1">Tab Circuito scheda</h3>
+  <p>Qui guardi com'è fatta la scheda. Non serve sapere di elettronica: tocca un pezzo e leggi a che cosa serve.</p>
+  <ul>
+    <li>In alto scegli quale guardare: <b>Scheda principale</b> o <b>Programmatore ESP32</b>.</li>
+    <li>Vedi sia la scheda com'è dal vero sia lo schema, cioè il disegno dei collegamenti. Sul telefono passi dall'una all'altro con <b>Scheda</b> e <b>Schema</b>.</li>
+    <li>Se cerchi un componente scrivi il nome nella casella di ricerca, per esempio «quarzo».</li>
+    <li>Trascina per spostarti. Per ingrandire usa la rotellina, due dita o il tasto +.</li>
+  </ul>
+  <h4>Vedere i segnali che si muovono</h4>
+  <p>Nello schema premi <b>Segnali dal vivo</b>: le linee si colorano con quello che lo Z80 sta facendo. Rosso vuol dire 1, blu vuol dire 0, giallo vuol dire che cambia di continuo. Sotto compare l'analizzatore logico, che disegna gli ultimi segnali nel tempo. <b>Ferma l'immagine</b> lo blocca, così lo guardi con calma.</p>
+  <p>Se hai un esempio fermo a un passo, si accendono solo le linee usate in quel momento.</p>
+  <p><button class="b" data-va="circ ciVScheda">Fammi vedere il circuito</button></p>
+</section>
+<section data-nome="Scheda vera">
+  <h3 tabindex="-1">Usarlo con la scheda vera</h3>
+  <p>La scheda e questa pagina possono lavorare insieme: premi un tasto da una parte e succede anche dall'altra. A ogni passo la pagina le confronta e ti avvisa se qualcosa è diverso.</p>
+  <h4>Senza scheda, per vedere com'è</h4>
+  <p>Nel tab <b>Emulatore</b> apri <b>Collega la scheda vera</b> e premi <b>Prova con una scheda simulata</b>.</p>
+  <h4>Con la scheda</h4>
+  <ol>
+    <li>Accendi la scheda, con la schedina ESP32 montata e il monitor nella EEPROM.</li>
+    <li>Collega il computer alla rete Wi-Fi Z80-Trainer. La password di fabbrica è z80trainer.</li>
+    <li>Premi <b>Collega la scheda vera (Wi-Fi)</b>. Si apre una finestrella: lasciala aperta, è lei che fa passare i messaggi.</li>
+    <li>Guarda la spia SCHEDA vicino al display. Verde: vanno d'accordo. Rossa: c'è una differenza, premi <b>Diagnosi</b> nel tab <b>Debug</b>.</li>
+  </ol>
+  <p>Quando hai finito premi <b>Scollega</b>.</p>
+  <p><button class="b" data-va="emu cLega">Fammi vedere il collegamento</button></p>
+</section>
+<section data-nome="Se qualcosa non va">
+  <h3 tabindex="-1">Se qualcosa non va</h3>
+  <dl>
+    <dt>Il programma sembra fermo.</dt><dd>Forse aspetta te: con la <b>Modalità didattica</b> accesa devi premere <b>Prossima fase ▶</b>. Controlla anche di non essere in pausa.</dd>
+    <dt>La spia HALT è accesa e i tasti non rispondono.</dt><dd>Lo Z80 si è fermato perché ha trovato l'istruzione 76. Premi <kbd>RESET</kbd>. La prossima volta chiudi il programma con FF.</dd>
+    <dt>Il display mostra <code>Err</code>.</dt><dd>Quell'istruzione non si può eseguire da sola. Succede per esempio quando un programma salta su se stesso. Tieni premuto <kbd>RUN</kbd> per farlo andare tutto insieme.</dd>
+    <dt>Scrivo un numero ma la cella non cambia.</dt><dd>Sotto 8000 c'è la EEPROM, che si può solo leggere. Scrivi da 8000 in poi, e lascia stare da FE00 in su: quelle celle le usa il monitor.</dd>
+    <dt>I tasti del computer non fanno niente.</dt><dd>Probabilmente il cursore è dentro una casella di testo. Tocca un punto vuoto della pagina e riprova.</dd>
+    <dt>Ho caricato un file e i tasti non fanno più le stesse cose.</dt><dd>È normale: adesso comanda il programma del file, non il monitor. Per tornare indietro scegli il monitor in <b>Programma in EEPROM</b> e premi <b>Carica e accendi</b>.</dd>
+    <dt>«Carica .bin» rifiuta il mio file.</dt><dd>Se è uno degli esempi della scheda, va caricato da <b>Esempi spiegati</b>. Se è un testo in Assembly, usa <b>Carica firmware</b>.</dd>
+    <dt>Ho perso il mio programma.</dt><dd>La memoria si svuota quando ricarichi la pagina o premi <b>Carica e accendi</b>, come quando togli la corrente. <kbd>RESET</kbd> invece non cancella niente.</dd>
+    <dt>Ho cambiato il firmware e non parte più.</dt><dd>Nel tab <b>Firmware</b>, in <b>Modifica il codice</b>, tocca due volte <b>Torna all'originale</b>.</dd>
+  </dl>
+</section>
+</div>
+<div class="gdpie"><button class="b" id="gdPrima"></button><button class="b" id="gdDopo"></button></div>
+</dialog>
 <script src="z80-emulator.js"></script>
 <script src="scheda.js"></script>
 <script src="ponte.js"></script>
@@ -5507,6 +5718,39 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   };
   for (const k in V) $(V[k][0]).addEventListener("click", () => mostraVista(k));
   try { const v = localStorage.getItem("z80pt-vista"); if (V[v] && v !== "emu") mostraVista(v); } catch {}
+}
+// guida all'uso (tasto con l'ingranaggio): un capitolo alla volta, si apre su quello del tab in cui sei.
+// REGOLA: chi cambia l'emulatore aggiorna anche la guida. Lo controlla prova_interfaccia.js («guida»)
+{
+  const gd = $("gd"), cap = [...gd.querySelectorAll(".gdtesto section")], testo = gd.querySelector(".gdtesto");
+  let n = 0;
+  $("gdCap").innerHTML = cap.map((c, i) => `<button data-n="${i}">${c.dataset.nome}</button>`).join("");
+  const mostra = i => {
+    n = i; cap.forEach((c, k) => { c.hidden = k !== i; });
+    [...$("gdCap").children].forEach((b, k) => { if (k === i) { b.setAttribute("aria-current", "true"); b.scrollIntoView({block: "nearest", inline: "center"}); } else b.removeAttribute("aria-current"); });
+    testo.scrollTop = 0; $("gdPrima").disabled = !i; $("gdDopo").disabled = i === cap.length - 1;
+    if (i) $("gdPrima").textContent = "◀ " + cap[i - 1].dataset.nome;
+    if (i < cap.length - 1) $("gdDopo").textContent = cap[i + 1].dataset.nome + " ▶";
+  };
+  const vai = i => { mostra(i); cap[i].querySelector("h3").focus({preventScroll: true}); };
+  $("gdApri").addEventListener("click", () => {
+    const tab = document.querySelector(".tabs [aria-selected=true]").id;
+    gd.showModal(); vai(Math.max(0, cap.findIndex(c => c.dataset.tab === tab && tab !== "tabEmu")));
+  });
+  $("gdCap").addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (b) vai(+b.dataset.n); });
+  $("gdPrima").addEventListener("click", () => vai(n - 1));
+  $("gdDopo").addEventListener("click", () => vai(n + 1));
+  $("gdChiudi").addEventListener("click", () => gd.close());
+  gd.addEventListener("click", e => {
+    if (e.target === gd) { gd.close(); return; }                     // tocco fuori dalla finestra
+    const b = e.target.closest("[data-va]"); if (!b) return;
+    const [v, id, sotto] = b.dataset.va.split(" "), el = $(id);      // «Fammi vedere»: tab, riquadro, sotto-scheda del Firmware
+    gd.close(); mostraVista(v); if (sotto) $(sotto).click(); if (el.tagName === "DETAILS") el.open = true;
+    for (const x of document.querySelectorAll(".gdqui")) x.classList.remove("gdqui");
+    setTimeout(() => { el.scrollIntoView({block: "center"}); el.classList.add("gdqui"); setTimeout(() => el.classList.remove("gdqui"), 2500); }, 60);
+  });
+  // con la guida aperta i tasti del computer non devono premere quelli della scheda (Esc chiude la guida, non fa RESET)
+  addEventListener("keydown", e => { if (gd.open) e.stopImmediatePropagation(); }, true);
 }
 $("esCarica").addEventListener("click", () => caricaEsempio(false));
 $("esSegnali").addEventListener("click", () => {

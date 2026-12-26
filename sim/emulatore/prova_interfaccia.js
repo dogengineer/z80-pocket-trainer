@@ -460,6 +460,65 @@ prova("carica .bin e carica firmware (.asm) dal computer", async () => {
   await p.click("#fwOriginale"); await p.click("#fwOriginale"); ok(await p.evaluate(() => FIRMWARE_MONITOR.every((b, i) => schedaEmulata.eeprom[i] === b)), "«Torna all'originale» rimette il monitor");
 });
 
+// La guida (tasto con l'ingranaggio) deve restare al passo con la pagina: se questa prova fallisce dopo una modifica
+// all'emulatore, va aggiornato il testo nel <dialog id="gd"> di index.html
+prova("guida: ogni tab e ogni tasto sono spiegati, con il nome giusto", async () => {
+  const p = await pagina();
+  await p.click("#tabCirc"); await p.waitForSelector("#ciSchede button"); await p.click("#tabFw"); await p.click("#fwPausa"); await p.waitForTimeout(200);
+  const r = await p.evaluate(() => {
+    const pul = t => t.replace(/\s+/g, " ").trim(), gd = document.querySelector("#gd"), piatto = e => { const c = e.cloneNode(true); c.querySelectorAll("small,.pillola,.lnum,[aria-hidden]").forEach(x => x.remove()); return pul(c.textContent); };
+    const nomi = new Set([...document.querySelectorAll("button,summary,label,option,h2,h3")].filter(e => !gd.contains(e)).map(e => piatto(e).replace(/^\d+\. /, "")));
+    nomi.add("Studia questo pezzo nella scheda Firmware");      // compare toccando un riquadro della mappa: controllato sotto
+    const detti = new Set([...gd.querySelectorAll("section b")].map(e => pul(e.textContent)));
+    // tasti che la guida non nomina apposta: copie di altri tasti, o che compaiono solo nel momento in cui servono
+    const NO = new Set(["Riprendi", "Passo", "CALL", "Riprendi l'immagine", "Comando dopo ▶", "Torna alla guida", "◀ Torna al firmware", "⌨ Vai alla tastiera", "◀ Indietro", "Fai girare l'emulatore", "Vai al passo", "Apri il Debug"]);
+    const pagina = [...document.querySelectorAll("button[id],button[data-v]")].filter(e => !gd.contains(e) && !e.closest("#keys,#ciSchede,.dbguida") && /[a-z]{3}/i.test(piatto(e)) && e.id !== "kReset" && e.id !== "ledScheda").map(piatto);
+    return {inventati: [...detti].filter(x => !nomi.has(x)), taciuti: [...new Set(pagina)].filter(x => !detti.has(x) && !NO.has(x)),
+      tab: [...document.querySelectorAll(".tabs button")].filter(b => !gd.querySelector(`section[data-tab="${b.id}"]`)).map(b => b.textContent),
+      porte: [...gd.querySelectorAll("[data-va]")].filter(b => b.dataset.va.split(" ").slice(1).some(i => !document.getElementById(i))).map(b => b.dataset.va)};
+  });
+  ok(!r.inventati.length, `i nomi in grassetto esistono nella pagina${r.inventati.length ? ", tranne: " + r.inventati.join(" | ") : ""}`);
+  ok(!r.taciuti.length, `ogni tasto della pagina è nella guida${r.taciuti.length ? ", tranne: " + r.taciuti.join(" | ") : ""}`);
+  ok(!r.tab.length, `ogni tab ha il suo capitolo${r.tab.length ? ", tranne: " + r.tab : ""}`);
+  ok(!r.porte.length, `ogni «Fammi vedere» porta a un riquadro che c'è${r.porte.length ? ", tranne: " + r.porte : ""}`);
+  await p.click("#tabStati"); await p.locator("#statiSvg [data-s]").last().click();
+  ok(await p.getByText("Studia questo pezzo nella scheda Firmware").first().count() > 0, "tasto verso il Firmware nella mappa");
+});
+
+prova("guida: si apre, si sfoglia, si chiude e non preme i tasti della scheda", async () => {
+  for (const [larga, alta] of [[1440, 900], [360, 740]]) {
+    const p = await pagina({larga, alta}); console.log(`  finestra ${larga} x ${alta}`);
+    const h = await p.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector("h1")); return r.getBoundingClientRect().right <= document.querySelector("#gdApri").getBoundingClientRect().left; });
+    ok(h, "il tasto non copre il titolo");
+    await p.click("#gdApri"); ok(await p.evaluate(() => document.querySelector("#gd").open && !document.querySelector("#gd section").hidden), "si apre su «Per cominciare»");
+    const quanti = await p.locator("#gdCap button").count(); let larghi = 0;
+    for (let i = 1; i < quanti; i++) { await p.click("#gdDopo"); larghi += await p.evaluate(() => { const t = document.querySelector(".gdtesto"); return t.scrollWidth > t.clientWidth; }); }
+    ok(await p.locator("#gdCap button").last().getAttribute("aria-current") === "true" && await p.isDisabled("#gdDopo"), `sfogliati ${quanti} capitoli`); ok(!larghi, "nessun capitolo esce di lato");
+    await p.keyboard.down("5"); await p.waitForTimeout(150); ok(await premuti(p) === "", "5 dal computer: la scheda non lo riceve"); await p.keyboard.up("5");
+    const prima = await p.evaluate(() => schedaEmulata.tStateCount);
+    await p.keyboard.press("Escape"); await p.waitForTimeout(60);
+    ok(await p.evaluate(t => !document.querySelector("#gd").open && schedaEmulata.tStateCount > t && !document.querySelector("#kReset").classList.contains("down"), prima), "Esc chiude la guida e non fa RESET");
+    for (const [t, id] of [["#tabStati", "tabStati"], ["#tabFw", "tabFw"], ["#tabDebug", "tabDebug"], ["#tabCirc", "tabCirc"]]) {
+      await p.click(t); await p.click("#gdApri");
+      ok(await p.evaluate(id => document.querySelector("#gd section:not([hidden])").dataset.tab === id, id), `da ${id} si apre sul suo capitolo`);
+      await p.click("#gd section:not([hidden]) [data-va]");
+      ok(await p.waitForFunction(() => { const q = document.querySelector(".gdqui"); return !document.querySelector("#gd").open && q && q.getClientRects().length > 0; }, null, {timeout: 2000}).catch(() => false), "«Fammi vedere» chiude la guida e mostra il riquadro");
+    }
+    await p.click("#gdApri"); await p.click("#gdChiudi"); ok(!await p.evaluate(() => document.querySelector("#gd").open), "✕ chiude");
+  }
+});
+
+prova("guida: «il tuo primo programma» funziona come c'è scritto", async () => {
+  const p = await pagina();
+  const batti = async t => { for (const x of t) { await p.keyboard.down(x); await p.waitForTimeout(130); await p.keyboard.up(x); await p.waitForTimeout(330); } };
+  await batti("z8000x3en42nffz8000r");
+  const r = await p.evaluate(() => [0x8000, 0x8001, 0x8002].map(a => schedaEmulata.peek(a)));
+  ok(r.join() === "62,66,255", "in memoria 3E 42 FF");
+  const cifre = () => p.evaluate(() => Array.from({length: 6}, (_, i) => [..."abcdefg"].filter(k => document.querySelector(`#s${i}${k}`).getAttribute("fill") !== "#150707").join("")).join(" "));
+  const DIS = {0: "abcdef", 2: "abdeg", 4: "bcfg", 8: "abcdefg", A: "abcefg", F: "aefg", P: "abefg", C: "adef"}, scritto = t => [...t].map(c => DIS[c]).join(" ");
+  ok(await cifre() === scritto("PC8002"), "dopo RUN il display mostra PC 8002"); await batti("n"); ok(await cifre() === scritto("AF4200"), "dopo NEXT mostra AF 4200");
+});
+
 (async () => {
   const srv = http.createServer((q, r) => {
     const f = path.join(__dirname, q.url === "/" ? "index.html" : decodeURIComponent(q.url.split("?")[0]));
