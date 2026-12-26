@@ -186,6 +186,31 @@ Le prove senza altra indicazione stanno in `sim/emulatore/prova_interfaccia.js`.
 - **Tocco con più dita su un telefono vero**: provato solo in emulazione.
 - **10 minuti pieni in ogni vista**: ci si è fermati prima (2,4 minuti nella vista esadecimale, circa 7 nelle altre più leggere), a memoria ferma.
 
+## 6. Secondo giro: riquadro Assembly (2026-12-26)
+
+Controllate tutte le modifiche che hanno aggiunto il riquadro «Il tuo programma in Assembly step by step» e le tre colonne alte uguali.
+Trovati e corretti 5 difetti, uno per commit, ognuno con la sua prova in `prova_interfaccia.js`.
+
+| ID | Gravità | Che cosa succedeva | Correzione | Stato |
+|---|---|---|---|---|
+| C01 | Media | Byte lasciato a metà (o RESET nel mezzo) e poi riscritto: il riquadro mostrava le cifre sbagliate | `a29be1d` | corretto |
+| C02 | Media | Se la RAM conteneva già per caso i byte giusti, la guida andava avanti prima che fossero scritti (c'era già prima del riquadro) | `b8a9900` | corretto |
+| C03 | Media | Collegando una scheda con altri byte in RAM, il riquadro mostrava ancora quelli vecchi | `61d26ec` | corretto |
+| C04 | Bassa | Finestra larga da 861 a 1180 px: «Porta di uscita» diventava un riquadro vuoto lunghissimo | `adda16d` | corretto |
+| C05 | Bassa | Frase vuota: «Non sono ordini» per un solo byte | `8e228af` | corretto |
+
+Controllato senza trovare altri problemi:
+
+- i 7 esempi scritti per intero con i tasti, fino a «Programma completo»;
+- circa 1200 byte giusti e sbagliati negli esempi: mai un testo vuoto o rotto;
+- gli arrivi dei salti scritti nei conti, uguali agli indirizzi delle etichette;
+- 15 coppie di numeri ai limiti: il risultato scritto è quello che il programma lascia in memoria;
+- 3 sequenze di 110 comandi casuali: i byte mostrati alla fine sono quelli della RAM;
+- tasti velocissimi, modalità didattica spenta, scheda simulata collegata mentre si scrive;
+- frasi con HTML e da 100 caratteri, larghezze da 900 a 1920 px.
+
+Non verificato: Firefox (qui non è installato) e la scheda vera.
+
 ## Rilanciare le prove
 
 ```
