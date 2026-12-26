@@ -21,10 +21,22 @@ header{text-align:center}header p{margin-inline:auto}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr) minmax(0,1fr);grid-template-areas:"info centro side";gap:20px;padding-block:14px 40px;align-items:start}
 .info{grid-area:info;display:grid;gap:14px}.centro{grid-area:centro;display:grid;gap:14px}main>.side{grid-area:side}
 @media(max-width:1180px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"centro info" "side info"}}
+/* colonne che finiscono alla stessa altezza: comanda quella di sinistra, le altre riempiono lo spazio con il riquadro Assembly e con più memoria */
+@media(min-width:861px){
+main{grid-template-rows:auto 1fr;align-items:stretch}
+main>section{display:flex!important;flex-direction:column}
+main>.side:not(:has(#tAsm[open]))>#guida{flex:1 0 auto}
+@supports selector(::details-content){
+#tAsm[open]{flex:1 0 auto;display:flex;flex-direction:column}
+#tAsm[open]::details-content{flex:1 0 auto;display:flex;flex-direction:column}
+#tAsm .asmlst{flex:1 0 360px;height:0;min-height:360px;max-height:none}}}
+@media(min-width:1181px){
+main{grid-template-rows:auto}
+#cPorta{flex:1 0 auto}#cMem{flex:1 0 auto;display:flex;flex-direction:column}#mem{flex:1 0 179px;height:0;min-height:179px;overflow-y:hidden;box-sizing:border-box}}
 @media(max-width:860px){
 main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>section.info,main>section.centro,main>section.side{display:contents}
 /* telefono, in colonna: scheda, esempi, guida, registri e fasi, porta, memoria, programma in EEPROM */
-.pcb{order:1}#cLega{order:1}#tEs{order:2}#guida{order:3}#cRegs{order:4}#faseBox{order:5}#busDet{order:6}#didBox{order:7}#cPorta{order:8}#cMem{order:9}#tProg{order:10}#tPin{order:11}}
+.pcb{order:1}#cLega{order:1}#tEs{order:2}#guida{order:3}#cRegs{order:4}#faseBox{order:5}#busDet{order:6}#didBox{order:7}#cPorta{order:8}#cMem{order:9}#tProg{order:10}#tAsm{order:3}}
 .guida{border:2px solid var(--acc)}
 .progerr{margin:10px 0 0;padding:8px 12px;border-radius:8px;border:1px solid #e5484d;color:light-dark(#b3261e,#ff9a93)}
 /* collegamento con la scheda vera */
@@ -48,6 +60,15 @@ main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>sectio
 #dbGuasto{width:100%;font-size:16px}#dbGuida .lez{margin-top:8px}#dbGuida li{margin:4px 0}.dbpassi>li{padding:8px 0!important}.dbpassi>li>p{margin:3px 0 0}#dbGuida .b.vedi{min-height:40px;margin-left:6px}
 #dbCard.dbpieno{position:fixed;inset:0;z-index:900;border-radius:0;margin:0;padding:max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;box-sizing:border-box}
 #dbCard.dbpieno .dbterm{flex:1 1 auto;height:auto;min-height:0;font-size:17px}#ledScheda.ok i{background:#4dff88;box-shadow:0 0 8px #4dff88}#ledScheda.attesa i{background:#ffe27a}#ledScheda.male i{background:#ff4a3d;box-shadow:0 0 8px #ff4a3d}
+/* computer: colonne pari anche nel tab Debug. Il terminale riempie lo spazio che resta, la guida aperta scorre nel suo riquadro */
+@media(min-width:861px){
+  #debug{align-items:stretch}#debug>.statidx{display:flex;flex-direction:column}
+  #dbScheda>.card:last-child{flex:1 0 auto;margin-bottom:0}
+  #dbCard:not(.dbpieno){flex:1 0 auto;display:flex;flex-direction:column;margin-bottom:0}#dbGuida{margin-bottom:0}
+  #dbCard:not(.dbpieno)>*{flex:none}#dbCard:not(.dbpieno)>.dbterm{flex:1 0 240px;height:auto;box-sizing:border-box;contain:size}
+  .dbguida{height:380px;overflow-y:auto;padding-right:8px}
+  #dbCaccia{height:420px;overflow-y:auto;padding-right:8px;margin-top:10px;border-top:1px solid var(--line)}
+}
 .legaind{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--mut)}.legaind input{width:12em}
 .scelte{margin:10px 0}.scelte input{font:16px "Red Hat Mono",monospace;padding:6px 8px;border-radius:8px;border:1px solid var(--mut);background:var(--bg);color:inherit}
 .scelte input[type=number]{width:6.5em}.scelte input[type=text]{width:100%;box-sizing:border-box;margin-top:4px}.scelte .op{font:700 20px "Red Hat Mono",monospace;align-self:center}
@@ -91,19 +112,18 @@ main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>sectio
 .tendina>summary::after{content:"▾";font-size:20px;color:var(--mut);transition:transform .2s}
 .tendina:not([open])>summary::after{transform:rotate(-90deg)}
 .tendina[open]>summary{margin-bottom:10px}
-/* PINout Z80 */
-.pinwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-.pinsvg{width:100%;max-width:340px;justify-self:center;display:block}
-.pinsvg .pin{cursor:pointer;outline:none}.pinsvg .pin:focus-visible rect{stroke:var(--acc);stroke-width:3}.pinsvg .pin rect{stroke:var(--line);stroke-width:1}
-.pinsvg .pin:hover rect,.pinsvg .pin.sel rect{stroke:var(--ink);stroke-width:2}
-.pinsvg text{font:600 11px "Red Hat Mono",monospace;fill:var(--ink)}.pinsvg .num{fill:var(--mut);font-size:10px}
-.pinsvg .ol{text-decoration:overline}
-.g-ind{fill:#3d9be9}.g-dati{fill:#2fae6b}.g-mem{fill:#e0115f}.g-cpu{fill:#f08c2a}.g-bus{fill:#9b6bd6}.g-alim{fill:#8a8f8c}.g-clk{fill:#e3b72a}
-.pinleg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mut)}.pinleg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.pindet{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.pindet h3{margin:0 0 4px;font:700 17px "Red Hat Mono",monospace}.pindet .ol{text-decoration:overline}
-.pindet .verso{font-size:13px;color:var(--mut);margin:0 0 6px}.pindet p{margin:4px 0}.pindet b{font-weight:600}
-.pintab .ol{text-decoration:overline}.pintab tr{cursor:pointer}.pintab tr.sel td{background:var(--bg)}
+/* il programma in Assembly, riga per riga, mentre lo scrivi con «Lo scrivo io» */
+.asmpar{margin:0 0 10px;font-size:15px;max-width:70ch}
+.asmst{margin:0 0 8px;font-weight:600;font-size:15px}
+.asmlst{list-style:none;margin:0;padding:0;max-height:min(70vh,640px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.asmlst li{padding:9px 12px;border-top:1px solid var(--line);border-left:4px solid transparent}.asmlst li:first-child{border-top:0}
+.asmlst .testa{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font:13px "Red Hat Mono",monospace;color:var(--mut)}
+.asmlst .by{padding:0 4px;border-radius:4px;border:1px solid var(--line)}.asmlst .by.ora{background:#ffe27a;border-color:#ffe27a;color:#17201c;font-weight:700}.asmlst .by.no{background:#c62828;border-color:#c62828;color:#fff}
+.asmlst code{display:block;font:600 17px/1.5 "Red Hat Mono",monospace;overflow-wrap:anywhere}.asmlst .et{color:var(--acc)}
+.asmlst p{margin:2px 0 0;font-size:15px;max-width:70ch}.asmlst .nel{color:var(--mut)}.asmlst .com code{font-weight:400;font-size:15px;color:var(--mut)}
+.asmlst .conto{margin:7px 0 4px;padding:6px 10px;border-left:3px solid var(--usop);background:color-mix(in srgb,var(--usop) 10%,transparent);border-radius:0 8px 8px 0;font:14px/1.55 "Red Hat Mono",monospace;overflow-wrap:anywhere}.asmlst .conto b{display:block;font:600 13px "Red Hat Text",sans-serif;color:var(--mut)}
+.asmlst .teo{margin:8px 0 4px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:8px}.asmlst .teo b{font:700 15px "Red Hat Display",sans-serif}.asmlst .teo .b{min-height:44px;margin-top:6px;font-size:14px}
+.asmlst li.ora{border-left-color:var(--acc);background:var(--card)}.asmlst li.male{border-left-color:#c62828}.asmlst li.qui{border-left-color:var(--usop);background:color-mix(in srgb,var(--usop) 22%,transparent)}
 /* schede (tab) e macchina a stati */
 .tabs{max-width:1560px;margin:0 auto;padding-inline:max(16px,3vw);display:flex;justify-content:center;gap:8px}
 .tabs button{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px "Red Hat Text",sans-serif;padding:9px 18px;border-radius:999px;cursor:pointer}
@@ -238,6 +258,12 @@ body.conci{overflow:hidden}
   #ciVista{display:inline-flex}}
 /* affiancate: «La scheda» e' sempre alta quanto «Schema elettrico», anche con la spiegazione aperta */
 @media(min-width:1001px){#ciVista{display:none}#ciVScheda:not(.cipieno){align-self:stretch}#ciVScheda:not(.cipieno) .cipan{flex:1 1 auto;height:auto;min-height:clamp(340px,62vh,760px)}}
+/* e le due tendine sotto finiscono pari: l'elenco dei componenti scorre nel suo riquadro */
+@media(min-width:1001px){#ciAnal{order:1}
+@supports selector(::details-content){
+.cigrid:has(#ciInfoBox[open]):has(#ciListaBox[open])>.tendina{align-self:stretch;min-height:420px;box-sizing:border-box}
+#ciInfoBox[open]~#ciListaBox[open]{display:flex;flex-direction:column}#ciInfoBox[open]~#ciListaBox[open]::details-content{flex:1 0 auto;display:flex;flex-direction:column}
+#ciInfoBox[open]~#ciListaBox[open] #ciLista{flex:1 0 300px;contain:size;overflow-y:auto}}}
 @media(max-width:860px){.tabs{justify-content:safe center;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:none}}
 @media(max-width:520px){nav.tabs{gap:4px;padding-inline:6px}nav.tabs button{font-size:12.5px;padding:8px 9px}.cicerca{max-width:none;flex-basis:100%}.seg button{padding:8px 11px;font-size:13px}}
 
@@ -268,6 +294,14 @@ body.conci{overflow:hidden}
 .asm{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:12.5px/1.45 "Red Hat Mono",monospace;overflow:auto;max-height:340px;white-space:pre;margin:8px 0 0}
 .asm .cm{color:var(--mut)}.asm .et{color:var(--acc);font-weight:600}
 .storia{margin:0;padding-left:20px;font-size:14px}.storia li{margin:3px 0}.storia li:first-child{font-weight:600}
+/* computer: colonne pari anche in «Macchina a stati». Storia e pezzo di codice scorrono nel loro riquadro, così l'altezza non cambia da uno stato all'altro */
+@media(min-width:861px){
+  #stati{align-items:stretch}#stati>.statidx{display:flex;flex-direction:column}#stati>.statidx>.card{flex:none;margin-bottom:0}
+  #stati>.statidx>.card:last-child{flex:1 0 auto;display:flex;flex-direction:column}#stati>.statidx>.card:last-child>*{flex:none}
+  #statoDet{min-height:500px;box-sizing:border-box}#statoDet>.b{align-self:flex-start}
+  #stati #statoDet>.asm{flex:1 0 180px;max-height:none;box-sizing:border-box;contain:size}
+  #stati #statiStoria{flex:1 0 180px;contain:size;overflow-y:auto}
+}
 .statinota{border:2px solid #ffe27a;border-radius:10px;padding:8px 12px;margin:8px 0 0;font-size:14px}
 .solomob{display:none}@media(max-width:860px){.solomob{display:inline-flex}}
 .gtesta{display:flex;align-items:center;gap:10px;font:600 14px "Red Hat Mono",monospace;color:var(--mut)}
@@ -536,14 +570,22 @@ body.conpieno{overflow:hidden}
 .stmod{border-left:4px solid #f2711c;padding-left:8px}.strif{border-left:4px solid #e0b400;padding-left:8px}
 .hxinfo .b{min-height:36px;padding:0 12px;font-size:14px}
 @media(max-width:1320px){.hxwrap{grid-template-columns:minmax(0,1fr)}.hxinfo{position:static}}
-/* computer: le due colonne finiscono alla stessa altezza e l'elenco esadecimale scende fino in fondo, pari al riquadro della cella */
+/* computer: le due colonne finiscono alla stessa altezza in tutte le sotto-schede. Comanda la sinistra: listato, editor, lezioni ed elenco esadecimale occupano lo spazio che resta e scorrono al loro interno */
 @media(min-width:861px){
-  #firmware:has(#fwHex:not([hidden])){align-items:stretch}
-  #firmware:has(#fwHex:not([hidden]))>.statidx{display:flex;flex-direction:column}
-  #firmware:has(#fwHex:not([hidden]))>.statidx>.card:last-child{flex:1 0 auto;margin-bottom:0}
-  #firmware:has(#fwHex:not([hidden]))>.statidx:last-child>.card{display:flex;flex-direction:column}
-  #fwHex:not([hidden]){flex:1 0 auto;display:flex;flex-direction:column}
-  #fwHex>*{flex:none}#fwHex .hxwrap{flex:1 0 auto;align-items:stretch}
+  #firmware{align-items:stretch}
+  #firmware>.statidx{display:flex;flex-direction:column}
+  #firmware>.statidx>.card:last-child{flex:1 0 auto;margin-bottom:0}
+  #firmware>.statidx:last-child>.card{display:flex;flex-direction:column}
+  #firmware>.statidx:last-child>.card>*{flex:none}
+  #firmware .fwpan:not([hidden]):not(.pieno){flex:1 0 auto;display:flex;flex-direction:column}
+  #firmware .fwpan:not(.pieno)>*{flex:none}
+  #fwStudia:not(.pieno) .conrig{flex:1 0 auto}
+  #fwStudia:not(.pieno) .fwlst{contain:size;max-height:none;min-height:420px}#fwStudia:not(.pieno) .righello{max-height:none}
+  #firmware #fwFacile .fwpar{flex:1 0 auto}
+  #firmware .fwpan:not(.pieno)>.fwesito{max-height:260px;overflow-y:auto}
+  #fwModifica:not(.pieno) .fwedbox{flex:1 0 320px;height:auto;contain:size;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+  #firmware #fwLezioni:not([hidden]){flex:1 0 420px;contain:size;overflow-y:auto;padding-right:8px}
+  #fwHex .hxwrap{flex:1 0 auto;align-items:stretch}
   #fwHex .hxdump{contain:size;max-height:none;min-height:max(420px,50vh)}
   #fwHex .hxinfo{position:static}
 }
@@ -783,17 +825,12 @@ body.conpieno{overflow:hidden}
     </div>
       </details>
   </div>
-  <details class="card tendina" id="tPin">
-    <summary><h2>PINout Z80</h2></summary>
-    <p class="hint" style="margin-top:0">Lo Z80 in contenitore DIP a 40 piedini, visto da sopra: la tacca è in alto, il piedino 1 è in alto a sinistra. Tocca un piedino per sapere cosa fa e come è collegato su questa scheda. Una riga sopra il nome (per esempio <span style="text-decoration:overline">RD</span>) vuol dire «attivo basso»: il segnale fa il suo lavoro quando vale 0.</p>
-    <div class="pinwrap">
-      <svg class="pinsvg" id="pinSvg" role="img" aria-label="Piedinatura dello Z80"></svg>
-      <div class="pinleg" id="pinLeg"></div>
-      <div class="pindet" id="pinDet" aria-live="polite"></div>
-    </div>
-    <details class="intdet"><summary>Tutti i 40 piedini in tabella</summary>
-      <div style="overflow-x:auto"><table class="lst pintab"><thead><tr><td>pin</td><td>nome</td><td>verso</td><td>cosa fa</td></tr></thead><tbody id="pinTab"></tbody></table></div>
-    </details>
+  <details class="card tendina" id="tAsm">
+    <summary><h2>Il tuo programma in Assembly step by step</h2></summary>
+    <p class="hint" id="asmVuoto" style="margin:0">Scegli un esempio e premi «Lo scrivo io»: mentre scrivi i byte sulla tastiera, qui comparirà il programma in Assembly, una riga alla volta, con la spiegazione di ogni riga.</p>
+    <p class="asmpar" id="asmParole" hidden>Una <b>cella</b> è un cassetto della memoria, con un numero: 9000. Un <b>registro</b> è un cassetto dentro lo Z80, con una lettera: A. I numeri sono in <b>esadecimale</b>: dopo il 9 vengono A, B, C, D, E, F, e 25 vuol dire 2 × 16 + 5, cioè 37.</p>
+    <p class="asmst" id="asmStato" aria-live="polite" hidden></p>
+    <ol class="asmlst" id="asmLst" tabindex="0" aria-label="Programma in Assembly riga per riga" hidden></ol>
   </details>
 </section>
 </main>
@@ -1147,8 +1184,9 @@ body.conpieno{overflow:hidden}
     <div class="dbterm" id="dbTerm" role="log" tabindex="0" aria-label="Messaggi di debug"></div>
     <form class="dbriga" id="dbForm"><label for="dbCmd" class="silk2">›</label><input id="dbCmd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="leggi 9000 16" aria-label="Comando per la scheda"><button class="b">Invia</button><button class="b" type="button" id="dbAiuto">Aiuto</button></form>
   </div>
-  <div class="card" id="dbGuida">
-    <h2>Guida: a che cosa serve e come si usa</h2>
+  <details class="card tendina" id="dbGuida">
+    <summary><h2>Guida: a che cosa serve e come si usa</h2></summary>
+    <div class="dbguida">
     <details class="lez" open><summary><span class="lnum">1</span>A che cosa serve</summary>
       <p>Quando un computer costruito da te non fa quello che dovrebbe, il colpevole può essere un componente, una saldatura oppure il programma. Da fuori sembrano tutti uguali: il display mostra una cosa strana e basta.</p>
       <p>Il debug serve a capire <b>dove</b> guardare. L'idea è semplice: la scheda e l'emulatore fanno le stesse cose nello stesso momento. L'emulatore non ha saldature né contatti che si staccano, quindi fa da esempio di come dovrebbe andare. Se la scheda fa qualcosa di diverso, il problema è lì.</p>
@@ -1229,7 +1267,8 @@ body.conpieno{overflow:hidden}
         <li>Per display e tastiera si fida di quello che vedi e che premi tu.</li>
       </ul>
     </details>
-  </div>
+    </div>
+  </details>
   </div>
 </section>
 <section class="circwrap" id="circuito" hidden>
@@ -1438,6 +1477,7 @@ function carica(esempio) {
   if (lega.fase !== "no" && Array.from(p).some((b, i) => s.eeprom[i] !== b)) lega.stacca("Hai caricato un altro programma in EEPROM: l'emulatore non è più uguale alla scheda.");
   const ram = lega.attivo ? s.sram.slice() : null;     // collegati: la RAM resta quella della scheda
   scordaTasti(); s.caricaEeprom(p); s.accendi(Date.now() & 0xFFFF);
+  if (!ram) { asm.celle.clear(); asm.meta = null; asm.cella = -1; }
   if (ram) { s.sram.set(ram); if (esempio !== true) lega.t.manda("R"); }
   usoPulisci();
   impostaDidattica(false); $("diario").textContent = "";
@@ -1450,6 +1490,9 @@ $("pausa").addEventListener("click", () => { inPausa = !inPausa; $("pausa").text
 $("passo").addEventListener("click", () => { inPausa = true; $("pausa").textContent = "Riprendi"; s.cpu.step(); });
 
 // --- disegno
+// la memoria mostra tante righe quante ne stanno nella colonna (almeno 8)
+let righeMemoria = 8;
+new ResizeObserver(() => { righeMemoria = matchMedia("(min-width:1181px)").matches ? Math.max(8, Math.floor(($("mem").clientHeight - 16) / parseFloat(getComputedStyle($("mem")).lineHeight))) : 8; }).observe($("mem"));
 let luceDisegnata = -1;
 function disegna() {
   if (s.max.intensita !== luceDisegnata) {   // luminosita' del MAX7219 (registro 0A)
@@ -1494,7 +1537,7 @@ function disegna() {
   $("max").textContent = vivo ? testoMax() : r.max;
   const a = parseInt($("addr").value, 16) & 0xFFF0 || 0;
   let t = "";
-  for (let l = 0; l < 8; l++) {
+  for (let l = 0; l < righeMemoria; l++) {
     const b = a + l*8;
     t += hx(b & 0xFFFF, 4) + "  " + Array.from({length:8}, (_, i) => hx(s.readMemory(b+i))).join(" ") + "\n";
   }
@@ -1539,7 +1582,7 @@ const utente = pc => pc >= 0x8000 && pc < 0xFE00;
 {
   const rm = s.readMemory.bind(s), wm = s.writeMemory.bind(s), wp = s.writePort.bind(s);
   s.readMemory = a => { const v = rm(a); if (did.servizio && s.dentro && !(a & 0x8000)) usoVisto(did.servizio.pc, a & 0xFFFF); if (did.bus) did.bus.push({t: "R", a: a & 0xFFFF, v}); return v; };
-  s.writeMemory = (a, v) => { if (did.on && !did.bus && s.cpu.regs.pc === MON_SCRIVI_CIFRA + 1 && utente(a & 0xFFFF)) scritturaMonitor(a & 0xFFFF, v & 0xFF, rm(a)); if (did.scritture) did.scritture.push([a & 0xFFFF, v & 0xFF]); if (did.bus) did.bus.push({t: "W", a: a & 0xFFFF, v: v & 0xFF}); wm(a, v); };
+  s.writeMemory = (a, v) => { if (s.cpu.regs.pc === MON_SCRIVI_CIFRA + 1 && utente(a & 0xFFFF)) { cifraAssembly(a & 0xFFFF, v & 0xFF); if (did.on && !did.bus) scritturaMonitor(a & 0xFFFF, v & 0xFF, rm(a)); } if (did.scritture) did.scritture.push([a & 0xFFFF, v & 0xFF]); if (did.bus) did.bus.push({t: "W", a: a & 0xFFFF, v: v & 0xFF}); wm(a, v); };
   s.writePort = (a, v) => { if (did.porte) did.porte.push(v & 0xFF); wp(a, v); };
 }
 const FLAG = [["S",0x80,"segno: 1 = negativo"],["Z",0x40,"zero: 1 = il risultato è 0"],["H",0x10,"mezzo riporto, tra il bit 3 e il bit 4"],
@@ -1800,9 +1843,13 @@ function mostraFase(f) { did.fase = f; const k = f.ciclo ? did.cicli.indexOf(f.c
 const puoAvanzare = () => did.on && !reale() && (did.fasi.length > 0 || !did.servizio && utente(s.cpu.regs.pc) && !s.cpu.regs.halted);   // tocca al programma, anche se non ha ancora eseguito niente
 const fermoAlPasso = () => did.on && !reale() && did.cicli.length > 0 && (did.fasi.length > 0 || !did.servizio && utente(s.cpu.regs.pc));
 // nel programma riga per riga dell'esempio: colora l'istruzione del passo in cui si è fermi
-function segnaRiga() {
+function rigaInCorso() {
   const e = guida.es, a = !e ? -1 : fermoAlPasso() || did.on && !reale() && did.servizio ? did.pcIstr : puoAvanzare() ? s.cpu.regs.pc : -1;
-  const r = a >= 0 ? rigaListato(a) : null, ok = r && (a !== did.pcIstr || !did.istr || did.istr.endsWith(r[3])), n = ok ? e.righe.indexOf(r) : -1;
+  const r = a >= 0 ? rigaListato(a) : null, ok = r && (a !== did.pcIstr || !did.istr || did.istr.endsWith(r[3]));
+  return ok ? r : null;
+}
+function segnaRiga() {
+  const r = rigaInCorso(), n = r ? guida.es.righe.indexOf(r) : -1;
   [...$("esLst").rows].forEach((x, i) => { if (x.classList.contains("qui") !== (i === n)) x.classList.toggle("qui", i === n); });
 }
 setInterval(() => { if ($("esDet").open) segnaRiga(); }, 150);
@@ -2216,7 +2263,7 @@ function giro(ora) {
     }
   } else if (!inPausa && did.on && !reale()) { avanzaFasi(ora); eseguiDidattico(dt * Number(v)); }
   else if (!inPausa) s.esegui(dt * Number(v));
-  disegna(); controllaGuida();
+  disegna(); controllaGuida(); seguiAssembly();
   requestAnimationFrame(giro);
 }
 // --- collegamento con la scheda vera (ponte.js): tasti nei due sensi, passi insieme, confronto a ogni passo
@@ -2244,7 +2291,7 @@ const lega = new PonteZ80.Collegamento({s,
   aPassi: () => did.on && !reale(),
   lunghezzaMonitor: () => lega.lungo(),
   tastoVisto: c => { const n = nomeTasto(c); if (!n) return; tastiPremuti.push(n); mostraTasto(n, true); setTimeout(() => mostraTasto(n, false), 180); },
-  ripartito: () => { const on = did.on; impostaDidattica(on); if (guida.es) guida.inizio = tastiPremuti.length; },
+  ripartito: () => { const on = did.on; impostaDidattica(on); if (guida.es) guida.inizio = tastiPremuti.length; riallineaAssembly(); },
   domanda: fammiDomanda, chiudiDomanda: () => chiudiDomanda(), tastiPresi: x => segnaTasti(x),
   registro: scriviDebug, dove: a => window.doveNelMonitor ? doveNelMonitor(a) : "",
   avviso: x => { scriviDebug("info", x); lgNota = x; lgNotaFino = performance.now() + 8000; disegnaCollegamento(); },
@@ -2435,7 +2482,7 @@ const posFont = e => { const f = [0x7E, 0x30, 0x6D, 0x79, 0x33], i = e.findIndex
 const posMeta = () => (lega.lungo() >> 1) & ~63;
 function mostraCaccia(g) {
   const G = GUASTI[g], x = v => v.replace(/\{B\}/g, hx(posFont(s.eeprom), 4)).replace(/\{P\}/g, hx(posMeta() - 8, 4));
-  $("dbSpiega").textContent = G.t; $("dbCaccia").hidden = !G.passi.length;
+  $("dbSpiega").textContent = G.t; $("dbCaccia").hidden = !G.passi.length; $("dbCaccia").scrollTop = 0;
   $("dbPassi").innerHTML = G.passi.map(([f, c, v]) => `<li><p class="fai">${x(f)}</p><button class="cmdb" data-cmd="${x(c)}">› ${x(c)}</button><p>${x(v)}</p></li>`).join("");
   $("dbFine").innerHTML = `<b>Che cosa hai scoperto.</b> ${G.fine}` + (G.vera ? `<br><br><b>Sulla scheda vera.</b> ${G.vera}` : "");
 }
@@ -2591,6 +2638,8 @@ $("dbGuida").addEventListener("click", e => {
 });
 $("dbRam").addEventListener("click", () => { scriviDebug("info", "Confronto la RAM della scheda con quella dell'emulatore…"); lega.controllaRam(); });
 $("dbCollega").addEventListener("click", () => { mostraVista("emu"); $("cLega").open = true; $("cLega").scrollIntoView({behavior: "smooth", block: "center"}); });
+// se il terminale cambia altezza (guida aperta, guasto scelto) resta in vista l'ultima riga
+new ResizeObserver(() => { $("dbTerm").scrollTop = $("dbTerm").scrollHeight; }).observe($("dbTerm"));
 $("dbPulisci").addEventListener("click", () => { $("dbTerm").textContent = ""; });
 $("dbCopia").addEventListener("click", async () => {
   let ok = true; try { await navigator.clipboard.writeText([...$("dbTerm").children].map(d => d.textContent).join("\n")); } catch { ok = false; }
@@ -2634,6 +2683,8 @@ function mostraEsempio(e) {
   }
 }
 
+// il programma in Assembly mentre lo si scrive: celle = byte scritti con i tasti, meta = cella con una cifra sola
+const asm = {righe: [], celle: new Map(), meta: null, cella: -1, n: 0, visto: ""};
 const guida = {passi: [], manuale: false, es: null, n: 0, fatto: false, timer: 0, inizio: 0};
 window.guidaEmulata = guida;   // per le prove automatiche
 const schema = d => new RegExp("^" + d.replace(/[.*+?^${}()|[\]\\]/g, c => c === "*" ? "." : "\\" + c) + "$");
@@ -2666,7 +2717,8 @@ function controllaGuida() {
   const dopo = tastiPremuti.slice(guida.inizio);
   if (p.mem) {                 // passo di scrittura: conta cosa c'è in memoria, così si può correggere un errore
     const avviso = avvisoScrittura(p, dopo); $("gAttento").hidden = !avviso; if (avviso) $("gAttento").innerHTML = testoElenco(avviso);
-    if (!dopo.length || !p.mem.every(([a, bs]) => bs.every((b, j) => s.readMemory(a + j) === b))) return;
+    // devono averli scritti i tasti: all'accensione la RAM ha byte a caso, e a volte sono già quelli giusti
+    if (!dopo.length || !p.mem.every(([a, bs]) => bs.every((b, j) => s.readMemory(a + j) === b && asm.celle.get(a + j) === b))) return;
   } else {
     const tastiOk = t.length <= dopo.length && t.every((k, i) => dopo[dopo.length - t.length + i] === k);
     if (!tastiOk || !schema(p.display).test(s.testoDisplay())) return;
@@ -2688,22 +2740,22 @@ function parlaSemplice(ist) {
   if (m === "ld") {
     const [d, s] = O;
     const punta = x => /^\((hl|de|bc)\)$/i.test(x) ? R(x.slice(1, 3)) : null;
-    if (reg(d) && punta(s)) return `prendi il numero che sta nella cella indicata da ${punta(s)} e mettilo nella casella ${R(d)}`;
-    if (punta(d) && reg(s)) return `copia il numero della casella ${R(s)} nella cella indicata da ${punta(d)}`;
-    if (reg(d) && cella(s)) return `prendi il numero che sta nella cella ${cella(s)} e mettilo nella casella ${R(d)}`;
-    if (cella(d) && reg(s)) return `copia il numero della casella ${R(s)} nella cella ${cella(d)}`;
+    if (reg(d) && punta(s)) return `prendi il numero che sta nella cella indicata da ${punta(s)} e mettilo nel registro ${R(d)}`;
+    if (punta(d) && reg(s)) return `copia il numero del registro ${R(s)} nella cella indicata da ${punta(d)}`;
+    if (reg(d) && cella(s)) return `prendi il numero che sta nella cella ${cella(s)} e mettilo nel registro ${R(d)}`;
+    if (cella(d) && reg(s)) return `copia il numero del registro ${R(s)} nella cella ${cella(d)}`;
     if (cella(d) && coppia(s)) return `copia ${R(s)} in memoria: ${R(s)[1]} nella cella ${cella(d)} e ${R(s)[0]} in quella dopo`;
-    if (reg(d) && reg(s)) return `copia nella casella ${R(d)} quello che c'è nella casella ${R(s)}`;
-    if (reg(d)) return `metti il numero ${num(s)} nella casella ${R(d)}`;
-    if (coppia(d)) return /^(0x[0-9a-f]+|\d+)$/i.test(s) ? `metti il numero ${num(s)} nella coppia di caselle ${R(d)}` : `metti in ${R(d)} l'indirizzo dove inizia ${num(s)}`;
+    if (reg(d) && reg(s)) return `copia nel registro ${R(d)} quello che c'è nel registro ${R(s)}`;
+    if (reg(d)) return `metti il numero ${num(s)} nel registro ${R(d)}`;
+    if (coppia(d)) return /^(0x[0-9a-f]+|\d+)$/i.test(s) ? `metti il numero ${num(s)} nella coppia di registri ${R(d)}` : `metti in ${R(d)} l'indirizzo dove inizia ${num(s)}`;
   }
   if (m === "add" && O[0] === "hl") return `somma ${R(O[1])} a HL (numeri a 16 bit): il risultato resta in HL`;
-  if (m === "add") return `somma ${reg(O[1]) ? "la casella " + R(O[1]) : "il numero " + num(O[1])} ad A: il risultato resta in A`;
+  if (m === "add") return `somma ${reg(O[1]) ? "il registro " + R(O[1]) : "il numero " + num(O[1])} ad A: il risultato resta in A`;
   if (m === "adc") return `somma ${reg(O[1]) ? R(O[1]) : num(O[1])} ad A, più il riporto della somma di prima (flag C): il risultato resta in A`;
-  if (m === "sub") return `togli ${reg(O[0]) ? "la casella " + R(O[0]) : "il numero " + num(O[0])} da A: il risultato resta in A`;
+  if (m === "sub") return `togli ${reg(O[0]) ? "il registro " + R(O[0]) : "il numero " + num(O[0])} da A: il risultato resta in A`;
   if (m === "or" && O[0] === "a") return "controlla se A è zero: A non cambia, ma il flag Z si accende se A vale 0";
   if (m === "xor" && O[0] === "a") return "azzera A (un numero XOR se stesso fa sempre 0)";
-  if (m === "cp") return `confronta A con ${reg(O[0]) ? "la casella " + R(O[0]) : "il numero " + num(O[0])}: fa A meno quel numero ma non salva il risultato, accende solo i flag (Z se sono uguali, C se A è più piccolo)`;
+  if (m === "cp") return `confronta A con ${reg(O[0]) ? "il registro " + R(O[0]) : "il numero " + num(O[0])}: fa A meno quel numero ma non salva il risultato, accende solo i flag (Z se sono uguali, C se A è più piccolo)`;
   if (m === "inc") return `aggiungi 1 a ${R(O[0])}`;
   if (m === "dec") return `togli 1 da ${R(O[0])}`;
   if (m === "daa") return "sistema A in modo che si legga come numero decimale (09 + 1 diventa 10, non 0A)";
@@ -2744,14 +2796,14 @@ function passiScrittura(e) {
   righe.forEach((r, k) => {
     const a = parseInt(r[0], 16), bs = r[1].split(" ").map(x => parseInt(x, 16)), dato = /^def/i.test(r[3]);
     const dove = bs.length > 2 ? `nelle celle da ${hx(a,4)} a ${hx(a + bs.length - 1, 4)}` : bs.length === 2 ? `nelle celle ${hx(a,4)} e ${hx(a + 1, 4)}` : `nella cella ${hx(a,4)}`;
-    const cosa = r[4] ? (/^[a-zà-ù]/.test(r[4]) || /^[A-Z][a-zà-ù]/.test(r[4]) && !/^(HL|DE|BC|IX|IY|SP|PC)\b/.test(r[4]) ? r[4][0].toLowerCase() : r[4][0]) + r[4].slice(1).replace(/\.$/, "") + (/[?]$/.test(r[4]) ? "" : ".") : "", semplice = parlaSemplice(r[3]);
+    const cosa = r[4] ? (/^[a-zà-ù]/.test(r[4]) || /^[A-Z][a-zà-ù]/.test(r[4]) && !/^(HL|DE|BC|IX|IY|SP|PC)\b/.test(r[4]) ? r[4][0].toLowerCase() : r[4][0]) + r[4].slice(1).replace(/\.$/, "") + (/[?]$/.test(r[4]) ? "" : ".") : "";
     const ist = r[3].replace(/0x([0-9a-f]+)/gi, (m, h) => h.toUpperCase() + "h");
     P.push({tasti: [], mem: [[a, bs]], display: `${hx(a + bs.length - 1, 4)}${hx(bs[bs.length - 1])}.`,
       fai: (k === 0 ? "Scriviamo il programma in memoria. " : "") + blocco(a, bs, k === 0),
       perche: dato
         ? `Stai scrivendo ${bs.map(b => hx(b)).join(" ")} ${dove}. ${bs.length === 1 ? "Questo byte non è un'istruzione" : "Questi byte non sono istruzioni"}: sono dati, cioè numeri che il programma userà.${cosa ? " Sono " + cosa : ""}`
         : `Stai scrivendo ${bs.map(b => hx(b)).join(" ")} ${dove}. ${bs.length === 1 ? "Questo byte, da solo, è" : "Questi " + bs.length + " byte, insieme, formano"} un'istruzione per lo Z80: «${ist}».${pezzi(bs, r[3])}` +
-          (semplice ? ` In parole semplici vuol dire: ${semplice}.` : "") + (cosa ? ` Nel programma serve a questo: ${cosa}` : "") + (r[2] ? ` Questo punto del programma si chiama «${r[2]}»: è un nome per ritrovarlo, ad esempio per tornarci con un salto.` : ""),
+          ` ${racconta(e, r)}` + (r[2] ? ` «${r[2]}» è il nome di questo punto del programma: serve per arrivarci con un salto.` : ""),
       dentro: come(a, bs, a !== dopo)});
     dopo = a + bs.length;
   });
@@ -2764,6 +2816,431 @@ function passiScrittura(e) {
       dentro: come(a, bs, true)});
   }
   return P;
+}
+// --- riquadro «Il tuo programma in Assembly step by step»: ogni riga compare quando se ne scrivono i byte
+const conH = t => t.replace(/0x([0-9a-f]+)/gi, (m, h) => h.toUpperCase() + "h");
+const maiusc = t => t && t[0].toUpperCase() + t.slice(1), punto = t => /[.?!]$/.test(t) ? t : t + ".";
+// --- che cosa fa ogni riga degli esempi, raccontato per intero: esempio -> indirizzo della riga -> testo. n1 e n2 sono i numeri scelti.
+// Parole fisse: «cella» = un posto della memoria, «registro» = un posto dentro lo Z80; ogni parola nuova è spiegata dove compare la prima volta
+const conDec = n => n < 10 ? `${n}` : `${hx(n)} (${n} in decimale)`;
+const FINE_ES = "Il programma finisce qui e ridà il comando al monitor, il programma fisso della scheda. Sul display vedrai dove si è fermato.";
+const RACCONTO = {
+  "1_somma": (n1, n2) => ({
+    8000: `Lo Z80 non fa i conti in memoria: prima porta i numeri dentro di sé. Qui copia nel registro A il primo numero, quello della cella 9000. LD vuol dire «carica», le parentesi «quello che c'è nella cella».`,
+    8003: `Tra poco in A arriverà il secondo numero, quindi il primo viene copiato in B, al sicuro. In LD si scrive prima dove va il numero, poi da dove arriva.`,
+    8004: `Copia in A il secondo numero, quello della cella 9001. Adesso i due numeri sono pronti: uno in A, l'altro in B.`,
+    8007: `Ecco la somma: aggiunge B ad A, e il risultato resta in A. Se supera 255 non ci sta: avanza un 1 di riporto, e lo Z80 lo segna accendendo una spia chiamata C.`,
+    8008: `Copia il risultato da A alla cella 9002, dove potrai leggerlo. È sempre LD, ma nel verso opposto.`,
+    "800B": `Ora va salvato il riporto. La spia C non si può copiare direttamente in una cella: si passa da A, che per cominciare diventa 0.`,
+    "800D": `ADC è una somma che aggiunge anche il riporto. Partendo da 0, in A resta proprio lui: 1 se c'era, 0 se non c'era.`,
+    "800F": `Copia il riporto nella cella 9003. Il risultato completo è quindi in due celle: 9003 e 9002.`,
+    8012: FINE_ES}),
+  "2_sottrazione": (n1, n2) => ({
+    8000: `Lo Z80 non fa i conti in memoria: prima porta i numeri dentro di sé. Qui copia nel registro A il numero da togliere, quello della cella 9001. Le parentesi vogliono dire «quello che c'è nella cella».`,
+    8003: `Copia il numero da togliere in B, così A si libera per l'altro. In LD si scrive prima dove va il numero, poi da dove arriva.`,
+    8004: `Copia in A il primo numero, quello della cella 9000. Ora è tutto pronto per la sottrazione.`,
+    8007: `Toglie B da A, e il risultato resta in A. Se il numero da togliere è più grande si va sotto zero, e lo Z80 lo segna accendendo una spia chiamata C.`,
+    8008: `Copia il risultato da A alla cella 9002, dove potrai leggerlo.`,
+    "800B": `Ora va salvata la spia C, che dice se sei andato sotto zero. Non si può copiare direttamente in una cella: si passa da A, che per cominciare diventa 0.`,
+    "800D": `ADC è una somma che aggiunge anche la spia C. Partendo da 0, in A resta 1 se è accesa e 0 se è spenta.`,
+    "800F": `Copia quel numero nella cella 9003. Se è 01, il risultato è sotto zero.`,
+    8012: FINE_ES}),
+  "3_moltiplicazione": (n1, n2) => ({
+    8000: `Lo Z80 non sa moltiplicare: somma il primo numero tante volte quante dice il secondo. Qui copia nel registro A il primo, quello della cella 9000. Le parentesi vogliono dire «quello che c'è nella cella».`,
+    8003: `Copia il numero da A a E. E lavora in coppia con D: insieme, DE può tenere un numero di quattro cifre.`,
+    8004: `Mette 0 in D. Adesso DE contiene lo stesso numero, scritto con quattro cifre: serve perché il risultato può diventare grande.`,
+    8006: `Legge il secondo numero, ${conDec(n2)}, dalla cella 9001 e lo mette in A. È quante volte bisogna sommare.`,
+    8009: `Copia il numero in B, che farà il conto alla rovescia: a ogni somma scenderà di 1.`,
+    "800A": `HL è un'altra coppia di registri, H e L, e conterrà il risultato. Si parte da zero, come quando azzeri la calcolatrice prima di sommare.`,
+    "800D": `Guarda se A, cioè quante volte sommare, è zero. OR A non cambia il numero: serve solo a controllarlo. Se è zero, lo Z80 accende una piccola spia chiamata Z.`,
+    "800E": `Se la spia Z è accesa, salta a «fine»: sommare zero volte fa zero, e il risultato è già pronto. Se è spenta, va avanti con la riga sotto.`,
+    8010: `Aggiunge DE, cioè il primo numero, al totale che c'è in HL. È il cuore del programma: verrà ripetuta ${n2 === 1 ? "una volta" : n2 + " volte"}.`,
+    8011: `Toglie 1 da B. Se non è ancora zero torna a «ciclo» per un'altra somma, altrimenti va avanti.`,
+    8013: `Copia il risultato in memoria. Ha quattro cifre, quindi occupa due celle: le ultime due in 9002, le prime due in 9003.`,
+    8016: FINE_ES}),
+  "4_divisione": (n1, n2) => ({
+    8000: `Lo Z80 non sa dividere: conta quante volte può togliere il secondo numero dal primo. Qui copia nel registro A il secondo, quello della cella 9001. Le parentesi vogliono dire «quello che c'è nella cella».`,
+    8003: `Guarda se quel numero è zero. OR A non cambia A: serve solo a controllarlo. Se è zero, lo Z80 accende una piccola spia chiamata Z.`,
+    8004: `Dividere per zero non si può. Quindi, se la spia Z è accesa, salta a «errore», in fondo al programma. Se è spenta, va avanti con la riga sotto.`,
+    8006: `Mette da parte in B, un altro registro, il numero per cui dividere. Resterà lì per tutto il calcolo.`,
+    8007: `Legge il numero da dividere, ${conDec(n1)}, dalla cella 9000 e lo mette in A. Da qui verranno tolti i pezzi, uno alla volta.`,
+    "800A": `Nel registro C si conta quante volte si riesce a togliere. Si parte da zero.`,
+    "800C": `Guarda se ci sta ancora: confronta A con B senza cambiarli. Se A è più piccolo accende la spia C, che non c'entra con il registro C.`,
+    "800D": `Se la spia C è accesa, quello che resta è troppo poco per togliere ancora: il conto è finito e si salta a «fine». Se è spenta, si va avanti.`,
+    "800F": `Ci sta ancora: toglie B da A una volta. In A resta quello che c'è ancora da dividere.`,
+    8010: `Hai tolto una volta in più, quindi il conto nel registro C sale di 1.`,
+    8011: `Torna a «ciclo» per riprovare. Qui il salto non ha condizioni: si fa sempre. È il confronto lassù a decidere quando smettere.`,
+    8013: `Quello che resta in A è troppo poco per togliere ancora: è il resto. Lo copia nella cella 9003.`,
+    8016: `Il risultato della divisione è nel registro C, ma in una cella si scrive passando da A. Quindi copia C in A.`,
+    8017: `Copia il risultato nella cella 9002.`,
+    "801A": FINE_ES,
+    "801B": `Si arriva qui solo se hai chiesto di dividere per zero. Mette in A il valore EE, scelto perché sul display sembra la E di «errore».`,
+    "801D": `Scrive EE nella cella 9002, al posto del risultato.`,
+    8020: `Scrive EE anche nella cella 9003, al posto del resto: così capisci subito che nessuno dei due valori è buono.`,
+    8023: `Finisce anche la strada dell'errore, e il comando torna al monitor.`}),
+  "5_contatore": () => ({
+    8000: `Il programma conta in due modi, esadecimale e decimale. Il primo conto sta in HL: due registri in coppia, per avere quattro cifre. Si parte da zero.`,
+    8003: `Il secondo conto, quello decimale, sta nel registro C. Si azzera anche lui.`,
+    8005: `Copia il conto decimale in A, perché la prossima riga mostra sul display HL e A.`,
+    8006: `CALL vuol dire «fai quel lavoro e poi torna qui». MOSTRA, già pronto nel monitor, scrive sul display HL e A.`,
+    8009: `Senza un'attesa i numeri correrebbero troppo. B conta le piccole pause da fare: 20, cioè 14 in esadecimale.`,
+    "800B": `Prepara la durata di una pausa. PAUSA guarda in A quanti centesimi di secondo deve aspettare: qui uno solo.`,
+    "800D": `Chiama PAUSA, un altro lavoro già pronto nel monitor: aspetta un centesimo di secondo e poi torna qui.`,
+    8010: `Chiama LEGGI, che guarda la tastiera senza fermarsi. In A arriva il numero del tasto premuto, oppure FF se non ce n'è nessuno.`,
+    8013: `Confronta A con FF, che vuol dire «nessun tasto». Se sono uguali, lo Z80 accende una piccola spia chiamata Z.`,
+    8015: `NZ vuol dire «se la spia Z è spenta», cioè se hai premuto un tasto. In quel caso salta a «esci». Altrimenti continua ad aspettare.`,
+    8017: `Toglie 1 da B e, se non è ancora zero, torna ad «attesa» per un'altra pausa. Venti giri da un centesimo di secondo fanno circa due decimi di secondo.`,
+    8019: `L'attesa è finita: il conto esadecimale in HL aumenta di 1. Dopo 0009 viene 000A.`,
+    "801A": `Ora tocca al conto decimale. Per fare la somma e la correzione che seguono il numero deve stare in A, quindi lo copia da C.`,
+    "801B": `Aggiunge 1. Lo Z80 però somma sempre in esadecimale: dopo 09 verrebbe 0A, che in decimale non esiste.`,
+    "801D": `DAA corregge il numero come lo scriveremmo noi: 0A diventa 10. Va messo subito dopo la somma, perché guarda le spie che la somma ha acceso.`,
+    "801E": `Rimette il conto decimale corretto in C, dove sta di solito.`,
+    "801F": `Torna a «ciclo»: mostra i nuovi numeri, aspetta e conta ancora. Da questo giro si esce solo premendo un tasto.`,
+    8021: `Hai premuto un tasto: TASTO aspetta che lo lasci. Altrimenti il monitor lo prenderebbe per un tuo comando.`,
+    8024: FINE_ES}),
+  "6_tasti": () => ({
+    8000: `HL conterà quanti tasti premi: sono due registri in coppia, per avere quattro cifre. Si parte da zero.`,
+    8003: `Mette zero in A. È un trucco molto usato: fa la stessa cosa di «ld a,0», ma occupa un byte invece di due.`,
+    8004: `CALL vuol dire «fai quel lavoro e poi torna qui». MOSTRA, già pronto nel monitor, scrive sul display HL e A. Per ora sono tutti zeri.`,
+    8007: `Chiama TASTO, che aspetta finché premi un tasto e lo lasci. In A arriva il suo numero: per le cifre è la cifra stessa.`,
+    "800A": `Guarda se era ADDR, il tasto numero 16 (10 in esadecimale). Se i due numeri sono uguali, lo Z80 accende una piccola spia chiamata Z.`,
+    "800C": `Se la spia Z è accesa era ADDR, e si salta a «esci». Con gli altri tasti si va avanti.`,
+    "800E": `Hai premuto un tasto in più, quindi aumenta di 1 il conto in HL.`,
+    "800F": `Aggiorna il display: a sinistra quanti tasti hai premuto finora, a destra il codice dell'ultimo, che è ancora in A.`,
+    8012: `Torna a «ciclo» e aspetta il prossimo tasto. Il salto non ha condizioni: si esce solo con ADDR.`,
+    8014: FINE_ES}),
+  "7_scritta": () => ({
+    8000: `Il programma prepara in memoria una «striscia» con i disegni delle lettere, poi la fa scorrere. DE, due registri in coppia, fa da segnalibro: dice dove scrivere il prossimo disegno.`,
+    8003: `CALL vuol dire «fai quel lavoro e poi torna qui». «spazi», più in basso, scrive 6 posti vuoti: così la frase entra da destra su un display spento.`,
+    8006: `Mette in HL il punto dove comincia la tua frase. È il secondo segnalibro: dice quale lettera leggere.`,
+    8009: `Copia in A la lettera indicata da HL. Ogni lettera è un numero, preso da un elenco uguale per tutti che si chiama ASCII: la A è 41.`,
+    "800A": `In fondo alla frase uno 00 fa da punto finale. Qui si guarda se è arrivato: se A è zero, si accende una piccola spia chiamata Z.`,
+    "800B": `Se la spia Z è accesa la frase è finita, e si salta a «finito». Altrimenti in A c'è una lettera vera, e si va avanti.`,
+    "800D": `Le minuscole vanno cambiate in maiuscole, perché sul display il disegno è lo stesso. La prima, la «a», è il numero 61: se A è più piccolo, si accende la spia C.`,
+    "800F": `Se la spia C è accesa non è una minuscola, e si salta a «maiusc».`,
+    8011: `Controlla l'altro limite: 7B viene subito dopo la «z». Se A è più piccolo, si accende la spia C.`,
+    8013: `NC vuol dire «se la spia C è spenta»: il numero viene dopo la «z», quindi non è una minuscola. Si salta a «maiusc».`,
+    8015: `È una minuscola. Ogni maiuscola vale 20 in meno, quindi basta togliere 20: la «a» (61) diventa «A» (41).`,
+    8017: `I disegni sono in fila, e il primo è quello dello spazio, il numero 20. Togliendo 20 si ottiene il posto in fila.`,
+    8019: `Nella tabella ci sono 40 posti in esadecimale, cioè 64. Qui si controlla di non andare oltre l'ultimo.`,
+    "801B": `Se il posto è più piccolo di 40 va bene, e si salta a «cerca». Altrimenti quel carattere nella tabella non c'è.`,
+    "801D": `Il carattere non c'è, quindi si mette 0 in A: al suo posto si vedrà uno spazio.`,
+    "801E": `Tra poco HL serve per un'altra cosa, ma contiene il segnalibro della frase. PUSH lo mette da parte in cima a una pila, come un piatto. Lo si riprenderà tra poco.`,
+    "801F": `Mette in HL l'indirizzo dove comincia la tabella dei disegni.`,
+    8022: `Il posto va sommato a HL, e per farlo serve una coppia di registri. Si usa BC: qui il numero va in C.`,
+    8023: `Mette 0 in B: così BC contiene il numero del posto, scritto con quattro cifre.`,
+    8025: `Somma l'inizio della tabella e il numero del posto. Adesso HL indica proprio la cella con il disegno di questa lettera.`,
+    8026: `Legge il disegno e lo mette in A. È un solo numero, che dice quali trattini della cifra accendere e quali no.`,
+    8027: `Riprende dalla pila il segnalibro messo da parte prima. HL torna a indicare la lettera della frase.`,
+    8028: `Scrive il disegno nella striscia, nella cella indicata da DE.`,
+    8029: `Sposta avanti di 1 il segnalibro della striscia, pronto per il prossimo disegno.`,
+    "802A": `Sposta avanti di 1 anche il segnalibro della frase: indica la lettera dopo.`,
+    "802B": `Torna a «traduci» per la lettera successiva. Il giro continua finché trova il byte 00.`,
+    "802D": `La frase è tradotta, e DE indica dove finisce. Servirà dopo, quindi lo si appoggia sulla pila.`,
+    "802E": `Aggiunge 6 posti vuoti anche dopo la frase, così la scritta esce tutta a sinistra prima di ricominciare.`,
+    8031: `Riprende in DE il punto dove finisce la frase. La preparazione è finita: ora si può far scorrere.`,
+    8032: `Immagina una finestra larga 6 cifre che si muove sulla striscia. HL dice dove comincia: si parte dall'inizio.`,
+    8035: `Chiama SEGM, un pezzo già pronto del monitor: prende i 6 disegni a partire dalla cella indicata da HL e li accende sul display.`,
+    8038: `Ogni posizione deve restare ferma il tempo di leggerla. B conterà 25 piccole pause (19 in esadecimale).`,
+    "803A": `Prepara la durata di una pausa. PAUSA guarda in A quanti centesimi di secondo deve aspettare: qui uno solo.`,
+    "803C": `Chiama PAUSA, che tiene occupato lo Z80 per un centesimo di secondo e poi torna qui.`,
+    "803F": `Chiama LEGGI, che guarda la tastiera senza fermarsi. In A arriva il numero del tasto premuto, oppure FF se non ce n'è nessuno.`,
+    8042: `Confronta A con FF, che vuol dire «nessun tasto». Se sono uguali, si accende la spia Z.`,
+    8044: `NZ vuol dire «se la spia Z è spenta», cioè se hai premuto un tasto. In quel caso salta a «esci» e la scritta si ferma.`,
+    8046: `Toglie 1 da B e, se non è ancora zero, torna ad «attesa». Venticinque giri da un centesimo di secondo fanno un quarto di secondo.`,
+    8048: `Sposta la finestra di un posto: sul display la scritta si muove di una cifra verso sinistra.`,
+    8049: `Guarda se la scritta è finita, cioè se HL è uguale a DE. Si confrontano due cifre alla volta: comincia copiando in A le ultime due di HL.`,
+    "804A": `Le confronta con le ultime due cifre di DE, che sono in E. Se sono uguali, si accende la spia Z.`,
+    "804B": `Se sono diverse non è ancora la fine: torna a «passo» e mostra la nuova posizione.`,
+    "804D": `Le ultime due cifre sono uguali, ma non basta. Copia in A anche le prime due, per controllare quelle.`,
+    "804E": `Le confronta con le prime due cifre di DE, che sono in D.`,
+    "804F": `Se sono diverse, torna a «passo». Se sono uguali, la frase è uscita tutta.`,
+    8051: `Torna a «mostra» e fa ripartire la scritta da capo.`,
+    8053: `Hai premuto un tasto: TASTO aspetta che lo lasci. Altrimenti il monitor lo prenderebbe per un tuo comando.`,
+    8056: FINE_ES,
+    8057: `Qui comincia «spazi», il pezzo di programma chiamato due volte più in alto. B conta quanti posti vuoti restano da scrivere: 6.`,
+    8059: `Mette 0 in A. Come disegno, 0 vuol dire nessun trattino acceso: una cifra spenta.`,
+    "805A": `Scrive questo posto vuoto nella striscia, nella cella indicata da DE.`,
+    "805B": `Sposta avanti di 1 il segnalibro della striscia.`,
+    "805C": `Toglie 1 da B e, se non è ancora zero, torna a «spazio» per scriverne un altro.`,
+    "805E": `Lavoro finito. RET torna alla riga subito dopo la CALL che aveva chiamato «spazi».`})
+};
+const PRONTI = {MOSTRA: "scrive sul display quello che trova in HL (4 cifre) e in A (2 cifre)", PAUSA: "aspetta tanti centesimi di secondo quanti ne trova in A", TASTO: "aspetta che premi un tasto e lo lasci, poi ne mette il numero in A",
+  LEGGI: "guarda se c'è un tasto premuto e ne mette il numero in A, oppure FF", SEGM: "accende sul display 6 disegni presi dalla memoria, a partire dalla cella indicata da HL"};
+// il testo di una riga; se manca (byte cambiati o esempi nuovi) resta la spiegazione generale dell'istruzione
+function racconta(e, r) {
+  const d = e.dati, t = RACCONTO[e.id] && RACCONTO[e.id](d.length ? d[0][1] : 0, d.length > 1 ? d[1][1] : 0)[r[0]];
+  if (t) return t;
+  if (/^def/.test(r[3])) return /^i disegni di/.test(r[4]) ? `Non sono ordini, ma i disegni di questi caratteri, uno per byte: ${r[4].replace(/^i disegni di: /, "")}` : r[1] === "00" ? "Non è un ordine, ma il byte 00, che fa da punto finale." : `Non sono ordini, ma ${r[4].replace("in codice ASCII", "della tua frase, in codice ASCII").replace("che segna la fine della frase", "che fa da punto finale")}.`;
+  return punto(maiusc(parlaSemplice(r[3]) || r[4])) + (parlaSemplice(r[3]) && r[4] ? " " + punto(maiusc(r[4])) : "");
+}
+// --- il conto che fa ogni riga, con i numeri scelti: una formula per ogni elemento
+const bin8 = v => v.toString(2).padStart(8, "0").replace(/(....)/, "$1 ");
+// i giri di un ciclo: i primi tre, poi l'ultimo
+const giri = (n, f) => Array.from({length: n}, (_, i) => i + 1).filter(k => k <= 3 || k === n).flatMap(k => k === n && n > 4 ? ["…", f(k)] : [f(k)]);
+const SALVA_C = ["A = 0", "la spia C non cambia"];
+const CONTO = {
+  "1_somma": (n1, n2) => { const s = n1 + n2, r = s >> 8; return {
+    8000: [`A = ${hx(n1)}`, spiegaHexDec(n1)],
+    8003: [`B = A = ${hx(n1)}`],
+    8004: [`A = ${hx(n2)}`, spiegaHexDec(n2)],
+    8007: [`A + B = ${hx(n2)} + ${hx(n1)} = ${hx(s)}`, `in decimale: ${n2} + ${n1} = ${s}`, ...(r ? [`${s} − 256 = ${s - 256}: in A resta ${hx(s & 255)}, riporto C = 1`] : [`${s} non supera 255: riporto C = 0`])],
+    8008: [`cella 9002 = ${hx(s & 255)}`],
+    "800B": SALVA_C,
+    "800D": [`A = 0 + 0 + C = 0 + 0 + ${r} = ${r}`],
+    "800F": [`cella 9003 = ${hx(r)}`, `risultato completo = cella 9003 × 256 + cella 9002`, `${r} × 256 + ${s & 255} = ${s}`]}; },
+  "2_sottrazione": (n1, n2) => { const d = n1 - n2, m = d & 255, c = d < 0 ? 1 : 0; return {
+    8000: [`A = ${hx(n2)}`, spiegaHexDec(n2)],
+    8003: [`B = A = ${hx(n2)}`],
+    8004: [`A = ${hx(n1)}`, spiegaHexDec(n1)],
+    8007: [`A − B = ${hx(n1)} − ${hx(n2)}`, `in decimale: ${n1} − ${n2} = ${c ? "−" + -d : d}`, ...(c ? [`sotto zero si aggiunge 256: ${n1} + 256 − ${n2} = ${m}`, `A = ${hx(m)}, prestito C = 1`] : [`A = ${hx(m)}, prestito C = 0`])],
+    8008: [`cella 9002 = ${hx(m)}`],
+    "800B": SALVA_C,
+    "800D": [`A = 0 + 0 + C = 0 + 0 + ${c} = ${c}`],
+    "800F": [`cella 9003 = ${hx(c)}`, `risultato vero = cella 9002 − cella 9003 × 256`, `${m} − ${c} × 256 = ${c ? "−" + -d : d}`]}; },
+  "3_moltiplicazione": (n1, n2) => { const p = n1 * n2; return {
+    8000: [`A = ${hx(n1)}`, spiegaHexDec(n1)],
+    8003: [`E = A = ${hx(n1)}`],
+    8004: [`DE = D × 256 + E`, `0 × 256 + ${n1} = ${n1}, cioè ${hx(n1, 4)}`],
+    8006: [`A = ${hx(n2)}`, spiegaHexDec(n2), `${n1} × ${n2} = ${n1} sommato ${n2} volte`],
+    8009: [`B = A = ${conDec(n2)}`],
+    "800A": ["HL = 0"],
+    "800D": [`A = ${conDec(n2)}: ${n2 ? "non è zero, spia Z spenta" : "è zero, spia Z accesa"}`],
+    8010: n2 ? ["in decimale:", ...giri(n2, k => `giro ${k}: HL = ${n1 * (k - 1)} + ${n1} = ${n1 * k}`)] : [`${n1} × 0 = 0: questa riga viene saltata`],
+    8011: n2 ? ["in decimale:", ...giri(n2, k => `giro ${k}: B = ${n2 - k + 1} − 1 = ${n2 - k}${k === n2 ? ", basta così" : ""}`)] : ["questa riga viene saltata"],
+    8013: [`${n1} × ${n2} = ${p}, cioè ${hx(p, 4)}`, `cella 9002 = ${hx(p & 255)}, cella 9003 = ${hx(p >> 8)}`, `${p >> 8} × 256 + ${p & 255} = ${p}`]}; },
+  "4_divisione": (n1, n2) => { const q = n2 ? Math.floor(n1 / n2) : 0, r = n2 ? n1 % n2 : 0, no = ["con il divisore 0 questa riga viene saltata"], se = x => n2 ? x : no; return {
+    8000: [`A = ${hx(n2)}`, spiegaHexDec(n2)],
+    8003: [`A = ${conDec(n2)}: ${n2 ? "non è zero, spia Z spenta" : "è zero, spia Z accesa"}`],
+    8006: se([`B = A = ${conDec(n2)}`]),
+    8007: se([`A = ${hx(n1)}`, spiegaHexDec(n1), `${n1} : ${n2} = quante volte sta ${n2} in ${n1}?`]),
+    "800A": se(["registro C = 0"]),
+    "800C": se(["in decimale:", ...giri(q, k => `giro ${k}: ${n1 - n2 * (k - 1)} non è più piccolo di ${n2}, ci sta`), `alla fine: ${r} è più piccolo di ${n2}, non ci sta più`]),
+    "800F": n2 && !q ? [`${n1} è più piccolo di ${n2}: questa riga viene saltata`] : se(["in decimale:", ...giri(q, k => `giro ${k}: A = ${n1 - n2 * (k - 1)} − ${n2} = ${n1 - n2 * k}`)]),
+    8010: n2 && !q ? ["anche questa riga viene saltata: C resta 0"] : se(["in decimale:", ...giri(q, k => `giro ${k}: C = ${k - 1} + 1 = ${k}`)]),
+    8013: se([`resto = ${r}`, `cella 9003 = ${hx(r)}`]),
+    8016: se([`A = C = ${conDec(q)}`]),
+    8017: se([`cella 9002 = ${hx(q)}`, `prova: ${n2} × ${q} + ${r} = ${n1}`]),
+    "801B": [`A = EE = 14 × 16 + 14 = 238`, n2 ? `qui il divisore è ${n2}: queste righe non vengono eseguite` : "il divisore è 0: si passa di qui"],
+    "801D": n2 ? null : ["cella 9002 = EE"],
+    8020: n2 ? null : ["cella 9003 = EE"]}; },
+  "5_contatore": () => ({
+    8000: ["HL = 0"], 8003: ["registro C = 0"], 8005: ["A = C"],
+    8009: ["14 = 1 × 16 + 4 = 20 giri"],
+    "800B": ["1 × 0,01 s = 0,01 s"],
+    8013: ["A − FF = 0 solo se A = FF", "allora spia Z accesa"],
+    8017: ["B = 20, 19, 18 … 1, 0", "20 giri × 0,01 s = 0,2 s", "1 s : 0,2 s = circa 5 numeri al secondo"],
+    8019: ["HL = HL + 1", "0009 + 1 = 000A (9 + 1 = 10)", "000F + 1 = 0010 (15 + 1 = 16)"],
+    "801A": ["A = C"],
+    "801B": ["A = A + 1", "09 + 1 = 0A"],
+    "801D": ["se l'ultima cifra supera 9 si aggiunge 6", "0A + 6 = 10, perché 10 + 6 = 16 e 16 si scrive 10", "19 + 1 = 1A, poi 1A + 6 = 20"],
+    "801E": ["C = A"]}),
+  "6_tasti": () => ({
+    8000: ["HL = 0"],
+    8003: ["bit uguali danno 0, bit diversi danno 1", "0 XOR 0 = 0 e 1 XOR 1 = 0, quindi A = 0"],
+    "800A": ["10 = 1 × 16 + 0 = 16, il codice di ADDR", "A − 16 = 0 solo se il tasto è ADDR"],
+    "800E": ["HL = HL + 1", "primo tasto: 0 + 1 = 1", "secondo tasto: 1 + 1 = 2"]}),
+  "7_scritta": () => ({
+    8000: ["DE = 8400"],
+    8009: ["esempio con la c minuscola: A = 63"],
+    "800A": ["63 non è 0: spia Z spenta, si continua"],
+    "800D": ["63 − 61 = 2, non va sotto zero: spia C spenta"],
+    8011: ["63 è più piccolo di 7B: spia C accesa", "61 ≤ 63 < 7B: è una minuscola"],
+    8015: ["63 − 20 = 43, il codice della C maiuscola"],
+    8017: ["posizione = codice − 20", "43 − 20 = 23, cioè 2 × 16 + 3 = 35"],
+    8019: ["40 = 4 × 16 = 64 posti", "in decimale: 35 è più piccolo di 64, ci sta"],
+    "801F": ["HL = 805F"],
+    8022: ["C = 23"],
+    8023: ["BC = B × 256 + C", "in decimale: 0 × 256 + 35 = 35, cioè 0023"],
+    8025: ["HL = 805F + 0023 = 8082"],
+    8026: ["A = 4E = " + bin8(0x4E), "da sinistra, dopo il primo bit: A B C D E F G", "sono accesi A, D, E, F: la forma di una C"],
+    8029: ["DE = DE + 1", "8406 + 1 = 8407"],
+    "802A": ["HL = HL + 1"],
+    8032: ["HL = 8400"],
+    8038: ["19 = 1 × 16 + 9 = 25 giri"],
+    "803A": ["1 × 0,01 s = 0,01 s"],
+    8042: ["A − FF = 0 solo se A = FF", "allora spia Z accesa"],
+    8046: ["25 giri × 0,01 s = 0,25 s", "1 s : 0,25 s = 4 passi al secondo"],
+    8048: ["HL = HL + 1", "8400 + 1 = 8401"],
+    "804A": ["L − E = 0 solo se sono uguali"],
+    "804E": ["H − D = 0 solo se sono uguali", "HL = DE quando L = E e anche H = D"],
+    8057: ["B = 6, quante sono le cifre del display"],
+    8059: ["A = 00 = " + bin8(0) + ": tutti i trattini spenti"],
+    "805B": ["DE = DE + 1", "8400 + 1 = 8401"],
+    "805C": ["B = 6, 5, 4, 3, 2, 1, 0", "6 giri: DE va avanti di 6"]})
+};
+// i conti di una riga; nei salti c'è anche come lo Z80 trova dove andare
+function conti(e, r) {
+  const d = e.dati, c = [...(CONTO[e.id] && CONTO[e.id](d.length ? d[0][1] : 0, d.length > 1 ? d[1][1] : 0)[r[0]] || [])];
+  if (/^(jr|djnz)\b/.test(r[3])) {
+    const a = parseInt(r[0], 16) + 2, v = parseInt(r[1].split(" ")[1], 16), n = v < 128 ? v : v - 256;
+    c.push(...(n < 0 ? [`salto: ${hx(v)} = ${v}, e ${v} − 256 = −${-n}`] : []), `${hx(a, 4)} ${n < 0 ? "−" : "+"} ${conDec(Math.abs(n))} = ${hx(a + n, 4)}, dove c'è «${parti(r[3])[1].pop()}»`);
+  }
+  return c;
+}
+// --- la teoria della programmazione Assembly, un'idea alla volta: [titolo, testo, lezione del tab Firmware che la approfondisce]
+const TEORIA = {
+  riga: ["Un programma è una lista di ordini", "Lo Z80 legge un ordine, lo esegue e passa a quello sotto, come in una ricetta. Non legge le parole ma solo numeri: i byte che scrivi sono lo stesso ordine nella sua lingua.", 4],
+  variabili: ["I registri sono pochi", "Un registro è come un foglietto con un numero solo: se ne scrivi uno nuovo, quello vecchio sparisce. Se ti serve ancora, copialo prima da un'altra parte.", 2],
+  diretto: ["Dire allo Z80 dove guardare", "La memoria è una fila di cassetti numerati. Qui il numero del cassetto è scritto dentro l'ordine: va bene quando sai già dove si trova il dato.", 3],
+  immediato: ["Un numero scritto nell'ordine", "Guarda le parentesi. Senza, vuol dire «usa questo numero». Con le parentesi, vuol dire «usa quello che c'è nella cella con questo numero».", 4],
+  tremosse: ["Prendi, calcola, rimetti a posto", "Quasi tutti i programmi fanno così: prendono i numeri dalla memoria, fanno il conto e rimettono a posto il risultato. Ogni ordine fa un passo solo.", 5],
+  accumulatore: ["Perché si passa sempre da A", "A è come il piano di lavoro in cucina: i conti si fanno lì, e lì resta il risultato. Gli altri registri sono le mensole, dove tenere i numeri pronti.", 5],
+  flag: ["Le spie dello Z80", "Dopo un conto lo Z80 accende o spegne delle piccole spie, i flag. Z vuol dire «è venuto zero», C vuol dire «non ci stava». Servono per decidere che cosa fare dopo.", 6],
+  ordine: ["L'ordine delle righe conta", "Una spia resta com'è finché un altro conto non la cambia. Qui la C serve ancora, quindi in mezzo va bene LD, che copia e basta. Un altro conto la rovinerebbe.", 6],
+  catena: ["Se il numero è troppo grande", "In una cella ci sta al massimo 255. Oltre, si fa come nelle somme in colonna: si riporta 1 nella cella accanto. ADC serve ad aggiungere quell'1.", 5],
+  fine: ["Bisogna dirgli quando fermarsi", "Lo Z80 non capisce da solo che il programma è finito: andrebbe avanti con i numeri a caso delle celle dopo. L'ultimo ordine ridà quindi il comando al monitor.", 7],
+  negativi: ["I numeri sotto zero", "In una cella non si può scrivere il meno. Si fa come con un contachilometri all'indietro: prima dello 0 viene 255. Quindi 255 sta per −1, 254 per −2.", 5],
+  coppie: ["Due registri uniti", "Un registro da solo arriva a 255, due insieme a 65535. Le coppie sono BC, DE e HL: la prima lettera tiene le prime due cifre, la seconda le ultime due.", 2],
+  prepara: ["Si parte sempre da zero", "Nei registri ci sono numeri rimasti da prima, e nessuno li pulisce. Se devi contare, lo zero lo metti tu, come quando azzeri il contachilometri prima di un viaggio.", 2],
+  se: ["Come si prende una decisione", "Servono due ordini. Il primo controlla e accende una spia. Il secondo la guarda: se è quella giusta salta in un altro punto, altrimenti va avanti.", 6],
+  ciclo: ["Ripetere le stesse righe", "Una cosa da fare dieci volte si scrive una volta sola, poi si torna indietro. Questo giro si chiama ciclo. Serve sempre un modo per uscirne.", 6],
+  djnz: ["Contare all'indietro", "È un conto alla rovescia: metti in B quante volte ripetere, e DJNZ toglie 1 a ogni giro finché arriva a zero. Nel frattempo B non si può usare per altro.", 6],
+  salto: ["Salti vicini e lontani", "JR dice di quante celle spostarsi, come «tre case più avanti»: occupa poco ma arriva solo vicino. JP contiene l'indirizzo intero e arriva ovunque.", 6],
+  etichette: ["Dare un nome a un punto", "Un nome come «fine» si ricorda meglio di un numero. Lo Z80 non lo vede: serve solo a chi scrive e a chi legge.", 4],
+  algoritmo: ["Risolvere a piccoli passi", "Lo Z80 sa fare poche cose: sommare, togliere, confrontare, copiare. Il resto lo costruisci mettendole in fila. Una ricetta così si chiama algoritmo.", 5],
+  parola: ["Un numero lungo occupa due celle", "Quattro cifre non stanno in una cella. Lo Z80 mette nella prima le ultime due, in quella dopo le prime due. Anche gli indirizzi li vuole così, al contrario.", 3],
+  controlli: ["Controllare prima di cominciare", "Prima di un viaggio guardi se c'è benzina. Qui il programma guarda se devi dividere per zero: senza questo controllo non finirebbe mai.", 6],
+  mentre: ["Continuare finché serve", "Quando non sai quante volte ripetere, a ogni giro prima controlli e poi lavori. È come guardare se c'è ancora un biscotto prima di prenderlo.", 6],
+  confronto: ["Come si confrontano due numeri", "Lo Z80 prova a toglierli uno dall'altro, senza cambiarli. Se viene zero sono uguali, e si accende Z. Se il primo è più piccolo, si accende C.", 6],
+  rami: ["Due strade, due finali", "La strada normale e quella dell'errore hanno ognuna il suo finale. Senza questo, lo Z80 andrebbe dritto nelle righe dell'errore anche quando è andato tutto bene.", 6],
+  chiamata: ["Farsi aiutare", "CALL fa eseguire un altro pezzo di programma e poi torna alla riga dopo. Così un lavoro che serve spesso si scrive una volta sola.", 7],
+  parametri: ["Dove lasciare i numeri", "Chi ti aiuta deve sapere dove trovare i numeri. Ci si mette d'accordo prima, per esempio «te lo lascio in A», e lo stesso vale per la risposta.", 7],
+  annidati: ["Un giro dentro un altro", "È come un orologio: per un giro della lancetta delle ore, quella dei minuti ne fa dodici. Qui il giro grande cambia il display, quello piccolo fa passare il tempo.", 6],
+  interroga: ["Guardare spesso", "Il programma guarda la tastiera a ogni giro, come chi controlla la cassetta della posta. Lo fa così spesso che a te sembra immediato.", 8],
+  sentinella: ["Un numero che vuol dire «niente»", "I tasti vanno da 0 a 19, quindi FF non è di nessuno. Lo si usa per dire «nessun tasto premuto».", 6],
+  bcd: ["Contare come noi", "Dopo il 9 lo Z80 scrive A, noi scriviamo 10. DAA corregge il numero dopo ogni somma, così sul display lo leggi come al solito.", 5],
+  xor: ["Un trucco per scrivere zero", "«xor a» mette zero in A con un byte solo, «ld a,0» ne usa due. Però cambia anche le spie: se te ne serve ancora una, usa «ld a,0».", 5],
+  infinito: ["Un programma che gira sempre", "Molti programmi non finiscono da soli: aspettano, rispondono e tornano ad aspettare, come un distributore di bibite. Anche il monitor fa così. Qui si esce con un tasto.", 6],
+  puntatore: ["Un registro che fa da segnalibro", "HL non contiene la lettera, ma il numero della cella dove si trova. Per leggere quella dopo basta spostarlo. Si chiama puntatore.", 5],
+  stringa: ["Una frase in memoria", "Ogni lettera è un numero, e la frase è una fila di celle vicine. In fondo c'è uno 00 che fa da punto finale, così può essere lunga quanto vuoi.", 6],
+  intervallo: ["In mezzo tra due numeri", "Servono due domande: viene dopo l'inizio? E prima della fine? Solo con due sì la lettera è minuscola.", 6],
+  tabella: ["Cercare in una tabella", "I disegni sono in fila, come i nomi in una rubrica. Si parte dall'inizio, si va avanti del numero giusto di posti e si legge.", 5],
+  stack: ["Mettere da parte un numero", "Quando i registri non bastano, PUSH appoggia un numero su una pila, come un piatto, e POP riprende l'ultimo messo. Per ogni PUSH ci vuole un POP.", 7],
+  avanza: ["Passare alla cella dopo", "Aggiungere 1 al segnalibro porta alla cella accanto. Così si lavora su una fila: guardi, fai, vai avanti. Quando la fila finisce, lo devi controllare tu.", 5],
+  largo: ["Confrontare numeri lunghi", "Lo Z80 confronta due cifre alla volta. Se la prima metà è diversa ha già finito. Se è uguale, controlla anche l'altra.", 6],
+  ret: ["Tornare al punto giusto", "Con CALL lo Z80 si era segnato a che punto era. RET lo riporta lì. Per questo lo stesso pezzo si può chiamare da punti diversi.", 7],
+  dati: ["Ordini e dati sono tutti numeri", "In memoria non si distinguono: se lo Z80 arriva su una cella, la esegue. Per questo i dati si mettono dove il programma non passa.", 9],
+  direttiva: ["Righe solo per chi scrive", "Non è un ordine per lo Z80: dà un nome a un numero, come quando salvi un contatto in rubrica.", 9]
+};
+// dove compare ogni idea: sulla prima riga dell'esempio in cui serve
+const TEORIA_RIGHE = {
+  "1_somma": {8000: "riga", 8003: "variabili", 8004: "diretto", 8007: "flag", 8008: "tremosse", "800B": "ordine", "800D": "catena", "800F": "accumulatore", 8012: "fine", 9000: "dati"},
+  "2_sottrazione": {8000: "riga", 8003: "variabili", 8004: "tremosse", 8007: "negativi", 8008: "diretto", "800B": "ordine", "800D": "flag", "800F": "accumulatore", 8012: "fine", 9000: "dati"},
+  "3_moltiplicazione": {8000: "algoritmo", 8003: "variabili", 8004: "coppie", "800A": "prepara", "800D": "flag", "800E": "se", 8010: "ciclo", 8011: "djnz", 8013: "parola", 8016: "fine", 9000: "dati"},
+  "4_divisione": {8000: "algoritmo", 8003: "controlli", 8004: "se", 8006: "variabili", "800A": "prepara", "800C": "confronto", "800D": "mentre", 8011: "ciclo", 8013: "etichette", 8016: "accumulatore", "801A": "rami", 8023: "fine", 9000: "dati"},
+  "5_contatore": {8000: "prepara", 8005: "parametri", 8006: "chiamata", 8009: "annidati", "800B": "immediato", 8010: "interroga", 8013: "sentinella", 8015: "se", 8017: "djnz", "801B": "accumulatore", "801D": "bcd", "801F": "infinito", 8024: "fine"},
+  "6_tasti": {8000: "prepara", 8003: "xor", 8004: "chiamata", 8007: "parametri", "800A": "confronto", "800C": "se", "800E": "coppie", 8012: "infinito", 8014: "fine"},
+  "7_scritta": {8000: "coppie", 8003: "chiamata", 8006: "immediato", 8009: "puntatore", "800A": "stringa", "800B": "se", "800D": "confronto", 8013: "intervallo", "801D": "xor", "801E": "stack", 8025: "tabella", 8029: "avanza", "802B": "ciclo", 8035: "parametri", 8038: "annidati", "803F": "interroga",
+    8042: "sentinella", 8046: "djnz", "804B": "salto", "804E": "largo", 8051: "infinito", 8056: "fine", 8057: "etichette", "805E": "ret", "805F": "dati"}
+};
+const teoria = (e, a) => TEORIA[(TEORIA_RIGHE[e.id] || {})[hx(a, 4)]] || null;
+const teoriaHtml = t => t ? `<div class="teo"><b>La teoria: ${escL(t[0])}</b><p>${escL(t[1])}</p><button class="b" data-lez="${t[2]}">Approfondisci nella lezione ${t[2]}</button></div>` : "";
+// per le prove automatiche: le istruzioni di un esempio rimaste senza testo
+window.testiAssembly = () => asm.righe.map(r => `${r.a ? hx(r.a, 4) : r.cod} ${r.testo || r.com || ""}`);
+window.contiAssembly = () => asm.righe.flatMap(r => r.conto || []);
+window.righeSenzaRacconto = () => { const e = guida.es; if (asm.righe.some(r => r.conto && /undefined|NaN/.test(r.testo + r.conto))) return ["conti"]; const I = Object.entries(TEORIA_RIGHE[e.id] || {}); if (I.length < 8 || I.some(([a, t]) => !TEORIA[t] || !asm.righe.some(r => r.bs && hx(r.a, 4) === a))) return ["teoria"]; const T = RACCONTO[e.id] ? RACCONTO[e.id](1, 1) : {}; return [...e.righe.filter(r => r[0] && r[1] && !/^def/.test(r[3]) && !T[r[0]]).map(r => r[0]), ...Object.keys(T).filter(a => !e.righe.some(r => r[0] === a))]; };
+// appena si scrive il primo byte: che genere di istruzione è
+function inizio(t) {
+  const [m, o] = parti(t), R = x => x.toUpperCase();
+  if (m === "ld") return o[1] === "(nn)" ? `prendi quello che c'è in una cella della memoria e mettilo in ${R(o[0])}` : o[0] === "(nn)" ? `copia in memoria quello che c'è in ${R(o[1])}` : `metti un numero in ${R(o[0])}`;
+  return {add: "aggiungi un numero ad A", adc: "aggiungi ad A un numero e anche il riporto", sub: "togli un numero da A", cp: "confronta A con un numero", call: "vai a fare un altro pezzo di programma e poi torna qui",
+    djnz: "togli 1 da B e, se non è ancora zero, salta in un altro punto", jr: o.length > 1 ? "salta in un altro punto, ma solo a una certa condizione" : "salta in un altro punto", jp: "salta in un altro punto"}[m] || "";
+}
+function preparaAssembly(e, manuale) {
+  asm.righe = []; asm.celle.clear(); asm.meta = null; asm.cella = -1; asm.visto = "";
+  $("asmVuoto").hidden = manuale; $("asmParole").hidden = $("asmStato").hidden = $("asmLst").hidden = !manuale;
+  if (!manuale) return;
+  $("tAsm").open = true;
+  const org = (a, com) => asm.righe.push({cod: `org ${hx(a, 4)}h`, com});
+  org(0x8000, "Il programma comincia dalla cella 8000. Questa riga serve solo a chi legge: non c'è niente da scrivere.");
+  let passo = 0;
+  for (const [ind, byte, et, cod, com] of e.righe) {
+    if (ind && byte) asm.righe.push({a: parseInt(ind, 16), bs: byte.split(" ").map(x => parseInt(x, 16)), et, cod, com, testo: racconta(e, [ind, byte, et, cod, com]), conto: /^def/.test(cod) ? [] : conti(e, [ind, byte, et, cod, com]), teo: teoria(e, parseInt(ind, 16)), passo: passo++});
+    else if (/^equ\b/.test(cod)) asm.righe.push({cod: `${et} ${conH(cod)}`, teo: asm.righe.some(x => x.teo) ? null : TEORIA.direttiva, com: `${et} sta al posto del numero ${conH(cod).slice(4, -1).padStart(4, "0")}. ${PRONTI[et] ? `È un lavoro già pronto nel monitor: ${PRONTI[et]}.` : "Da quella cella in poi si preparano i disegni da far scorrere."}`});
+    else asm.righe.push({cod: "; " + com.replace(/^-+\s*/, ""), com: ""});
+  }
+  // i dati: un passo della guida per ogni gruppo di celle vicine, come in passiScrittura
+  e.dati.forEach(([a, v], i) => {
+    if (i && e.dati[i - 1][0] === a - 1) passo--; else org(a, `Il programma è finito. Ora ci si sposta alla cella ${hx(a, 4)} per scrivere i numeri su cui dovrà lavorare.`);
+    asm.righe.push({a, bs: [v], et: "", cod: `defb 0x${hx(v)}`, testo: `Non è un'istruzione, è ${i ? "il secondo" : "il primo"} numero da dare al programma: ${conDec(v)}. Lo Z80 lo leggerà dalla cella ${hx(a, 4)} quando il programma parte.`, conto: v < 16 ? [] : [spiegaHexDec(v)], teo: teoria(e, a), passo: passo++});
+  });
+}
+// l'istruzione formata dai byte scritti finora: al posto di quelli che mancano c'è «__»
+function componi(b) {
+  if (b[0] === undefined) return "";
+  const T = ISTRUZIONI[b[0]]; if (!T) return `(byte ${hx(b[0])})`;
+  let n = 0, t = conH(T[0].replace(/^rst (\d+)h$/, "rst 0x$1"));
+  const due = v => v === undefined ? "__" : hx(v);
+  for (const x of T[1]) {
+    const k = b[n++];
+    if (x === "nn") t = t.replace("nn", due(b[n++]) + due(k) + "h");
+    else if (x === "n") t = t.replace(/\bn\b/, due(k) + "h");
+    else if (x === "e") t = t.replace(/\be$/, k === undefined ? "____" : `(${k < 128 ? k + " celle avanti" : 256 - k + " celle indietro"})`);
+  }
+  return t;
+}
+// una riga: codice, spiegazione e byte, secondo quello che è stato scritto finora
+function rigaAssembly(r) {
+  const b = r.bs.map((v, i) => asm.celle.get(r.a + i)), dati = /^def/.test(r.cod), manca = b.indexOf(undefined), sbaglio = b.findIndex((v, i) => v !== undefined && v !== r.bs[i]);
+  const x = {b, manca, sbaglio, cod: "", spiega: "", nel: "", conto: []};
+  if (manca < 0 && sbaglio < 0) {
+    x.cod = conH(r.cod); x.spiega = r.testo; x.conto = r.conto;
+    if (r.et) x.nel = dati ? `«${r.et}» è il nome che il programma usa per ritrovare questi dati.` : `«${r.et}» è il nome di questo punto.`;
+    return x;
+  }
+  x.cod = dati ? "defb " + b.map(v => v === undefined ? "__" : hx(v) + "h").join(",") : componi(b);
+  if (sbaglio >= 0) {
+    const a = hx(r.a + sbaglio, 4), senso = manca < 0 && !dati ? `Per lo Z80 adesso c'è scritto «${x.cod}», non «${conH(r.cod)}». ` : "";
+    x.spiega = `Nella cella ${a} hai scritto ${hx(b[sbaglio])}, ma nell'esempio c'è ${hx(r.bs[sbaglio])}. ${senso}Per correggere premi ADDR, scrivi ${cifre(a)}, poi DATA e ${cifre(hx(r.bs[sbaglio]))}.`;
+  } else if (dati) x.spiega = !manca && b.length === 1 ? `Qui va un numero per il programma: scrivi ${cifre(hx(r.bs[0]))}.` : `Qui vanno dei dati che il programma leggerà, non istruzioni. ${manca === b.length - 1 ? "Manca un byte" : `Mancano ${b.length - manca} byte`}: il prossimo è ${cifre(hx(r.bs[manca]))}.`;
+  else if (!manca) x.spiega = b.length > 1 ? `Comincia una nuova istruzione, lunga ${b.length} byte. Il primo dice allo Z80 che cosa fare: scrivi ${cifre(hx(r.bs[0]))}.` : `Comincia una nuova istruzione, fatta di un solo byte. Scrivi ${cifre(hx(r.bs[0]))} e qui leggerai che cosa fa.`;
+  else {
+    const [t, c] = ISTRUZIONI[b[0]], v = r.bs[manca], due = cifre(hx(v)), ind = /\(nn\)|^(call|jp)/.test(t);
+    x.spiega = `${hx(b[0])} dice allo Z80: «${inizio(t)}». ` + (c[1] === "nn" ? (manca === 1 ? `Ora serve ${ind ? "l'indirizzo" : "il numero"}, che ha quattro cifre. Lo Z80 vuole prima le ultime due: scrivi ${due}.` : `Mancano le prime due cifre ${ind ? "dell'indirizzo" : "del numero"}: scrivi ${due}.`)
+      : c[1] === "e" ? `Ora serve di quante celle spostarsi. ${hx(v)} vuol dire ${v < 128 ? `${v} in avanti` : `${256 - v} all'indietro`}, contando dall'istruzione dopo: scrivi ${due}.` : `Ora serve quale numero: scrivi ${due}.`);
+  }
+  return x;
+}
+// il monitor ha appena scritto una cifra nella cella: la prima resta a metà, con la seconda il byte è intero
+function cifraAssembly(a, v) {
+  const r = guida.manuale && asm.righe.find(r => r.bs && a >= r.a && a < r.a + r.bs.length); if (!r) return;
+  asm.n = a === asm.cella ? asm.n + 1 : 1; asm.cella = a;
+  if (asm.n % 2 === 0 || asm.n > 1 && v === r.bs[a - r.a]) { asm.celle.set(a, v); asm.meta = null; }   // contano le ultime due cifre
+  else { asm.celle.delete(a); asm.meta = [a, hx(v)[1]]; }
+}
+// la RAM è stata copiata dalla scheda vera: restano scritte solo le celle uguali
+function riallineaAssembly() { for (const [a, v] of asm.celle) if (s.peek(a) !== v) asm.celle.delete(a); asm.meta = null; asm.cella = -1; }
+function seguiAssembly() {
+  if (!guida.manuale || !asm.righe.length) return;
+  // cella lasciata (NEXT, ADDR, RESET): il conto delle cifre ricomincia; se ne erano state scritte più di una vale quello che c'è in memoria
+  if (asm.cella >= 0 && (s.peek(0xFF0A) !== 1 || (s.peek(0xFF08) | s.peek(0xFF09) << 8) !== asm.cella)) {
+    if (asm.meta && asm.n > 1) { asm.celle.set(asm.cella, s.peek(asm.cella)); asm.meta = null; }
+    asm.cella = -1;
+  }
+  const conByte = asm.righe.filter(r => r.bs), fatta = r => r.bs.every((v, i) => asm.celle.get(r.a + i) === v);
+  const delPasso = conByte.filter(r => r.passo === guida.n), ora = delPasso.find(r => !fatta(r)) || delPasso[delPasso.length - 1] || null;
+  const esegue = ora ? null : rigaInCorso(), scritta = r => r === ora || r.bs.some((v, i) => asm.celle.has(r.a + i) || asm.meta && asm.meta[0] === r.a + i);
+  const chiave = [...asm.celle].join() + "|" + asm.meta + "|" + guida.n + "|" + (esegue ? esegue[0] : "");
+  if (chiave === asm.visto) return;
+  asm.visto = chiave;
+  let h = "", attesa = "";
+  for (const r of asm.righe) {
+    if (!r.bs) { attesa += `<li class="com"><code>${escL(r.cod)}</code>${r.com ? `<p class="nel">${escL(r.com)}</p>` : ""}${teoriaHtml(r.teo)}</li>`; continue; }
+    if (!scritta(r)) { attesa = ""; continue; }
+    const x = rigaAssembly(r), qui = esegue && parseInt(esegue[0], 16) === r.a;
+    const by = x.b.map((v, i) => { const meta = asm.meta && asm.meta[0] === r.a + i;
+      return `<span class="by${v !== undefined && v !== r.bs[i] ? " no" : r === ora && (meta || !asm.meta && i === x.manca) ? " ora" : ""}">${meta ? asm.meta[1] + "_" : v === undefined ? "__" : hx(v)}</span>`; }).join("");
+    h += attesa + `<li class="${r === ora ? "ora" : ""}${x.sbaglio >= 0 ? " male" : ""}${qui ? " qui" : ""}"><div class="testa"><span>${hx(r.a, 4)}</span>${by}</div>` +
+      `<code>${r.et ? `<span class="et">${escL(r.et)}:</span> ` : ""}${escL(x.cod) || "…"}</code><p>${escL(x.spiega)}</p>${x.conto.length ? `<div class="conto"><b>Il conto</b>${x.conto.map(c => `<div>${escL(c)}</div>`).join("")}</div>` : ""}${x.nel ? `<p class="nel">${escL(x.nel)}</p>` : ""}${x.sbaglio < 0 ? teoriaHtml(r.teo) : ""}</li>`;
+    attesa = "";
+  }
+  const L = $("asmLst"); L.innerHTML = h;
+  const nf = conByte.filter(fatta).length, stato = nf === conByte.length ? "Programma completo ✓ Segui la guida per farlo partire." : `Righe scritte: ${nf} di ${conByte.length}`;
+  if ($("asmStato").textContent !== stato) $("asmStato").textContent = stato;
+  // la riga di adesso resta in vista: scorre solo il riquadro, non la pagina
+  const li = L.querySelector(".ora,.qui");
+  if (li) { const y = li.offsetTop - L.offsetTop; if (y < L.scrollTop || y + li.offsetHeight > L.scrollTop + L.clientHeight) L.scrollTop = Math.max(0, li.offsetHeight > L.clientHeight ? y : y + li.offsetHeight - L.clientHeight + 4); }
 }
 // --- esempi con i tuoi valori: numeri in decimale e frase in testo normale
 const dh = (v, n = 2) => hx(v, n).replace(/B/g, "b").replace(/D/g, "d");      // come le mostra il display
@@ -2984,16 +3461,16 @@ function caricaEsempio(manuale) {
   $("gTitolo").textContent = `Guida: ${e.titolo}`;
   $("gVuoto").hidden = true; $("gPasso").hidden = false;
   $("tEs").open = false;   // chiudo la tendina degli esempi: resta spazio per leggere la guida
+  preparaAssembly(e, manuale);
   vaiPasso(0);
   if (matchMedia("(max-width:1180px)").matches) $("guida").scrollIntoView({behavior: "smooth", block: "nearest"});
 }
 $("esSel").addEventListener("change", () => { try { localStorage.setItem("z80pt-es", $("esSel").value); } catch {} aggiornaScelte(); });
 for (const id of ["esN1", "esN2", "esTesto"]) $(id).addEventListener("input", aggiornaScelte);
 for (const id of ["esN1", "esN2"]) $(id).addEventListener("change", () => { $(id).value = numeroScelto(id, 0); aggiornaScelte(); });
-// --- PINout Z80: piedinatura del DIP-40, con i collegamenti di questa scheda (stessi dati di sim/verifica_netlist.py)
+// --- piedini dello Z80 (DIP-40), con i collegamenti di questa scheda (stessi dati di sim/verifica_netlist.py):
+// li mostra la scheda «Circuito scheda» quando si tocca una linea che arriva allo Z80
 {
-  const GR = {ind: "indirizzi", dati: "dati", mem: "controllo memoria e I/O", cpu: "controllo CPU", bus: "controllo bus", clk: "clock", alim: "alimentazione"};
-  const VERSO = {u: "uscita: lo Z80 lo comanda", i: "ingresso: lo Z80 lo legge", b: "bidirezionale: a volte esce, a volte entra", a: "alimentazione"};
   const bit = (v, n) => (v >> n) & 1;
   const indir = n => ({g: "ind", v: "u",
     cosa: `Bit ${n} del bus indirizzi (pesa ${2 ** n}, cioè ${(2 ** n).toString(16).toUpperCase()}h). Le 16 linee A0-A15, lette insieme come un numero binario, dicono quale cella di memoria (da 0000h a FFFFh, 65536 celle) lo Z80 vuole leggere o scrivere. Con IN e OUT, invece, A0-A7 dicono il numero della porta di I/O.`,
@@ -3107,32 +3584,6 @@ for (const id of ["esN1", "esN2"]) $(id).addEventListener("change", () => { $(id
   };
   for (let n = 0; n <= 10; n++) P[30 + n] = [`A${n}`, indir(n)];
   window.PINOUT_Z80 = P;
-  const ol = (n, low) => low ? `<span class="ol">${n}</span>` : n;
-  const W = 300, H = 20 * 19 + 40, x0 = 90, cw = 120;
-  let svg = `<rect x="${x0}" y="10" width="${cw}" height="${H - 20}" rx="6" fill="#222826" stroke="#444"/><path d="M${x0 + cw / 2 - 14} 10a14 14 0 0 0 28 0" fill="var(--card)"/>` +
-    `<text x="${x0 + cw / 2}" y="${H / 2}" text-anchor="middle" transform="rotate(-90 ${x0 + cw / 2} ${H / 2})" style="fill:#aaa;font-size:14px">Z84C00</text>`;
-  for (let k = 1; k <= 40; k++) {
-    const [nome, d] = P[k], sx = k <= 20, row = sx ? k - 1 : 40 - k, y = 22 + row * 19;
-    const px = sx ? x0 - 22 : x0 + cw;
-    svg += `<g class="pin" data-p="${k}" tabindex="0" role="button" aria-label="Piedino ${k}: ${nome}"><rect class="g-${d.g}" x="${px}" y="${y - 6}" width="22" height="12" rx="2"/>` +
-      `<text class="num" x="${sx ? px - 4 : px + 26}" y="${y + 4}" text-anchor="${sx ? "end" : "start"}">${k}</text>` +
-      `<text x="${sx ? x0 + 6 : x0 + cw - 6}" y="${y + 4}" text-anchor="${sx ? "start" : "end"}" style="fill:#e6ece8"${d.low ? ' text-decoration="overline"' : ""}>${nome}</text></g>`;
-  }
-  const sv = $("pinSvg"); sv.setAttribute("viewBox", `0 0 ${W} ${H}`); sv.innerHTML = svg;
-  $("pinLeg").innerHTML = Object.entries(GR).map(([g, t]) => `<span><i class="g-${g}" style="background:currentColor"></i>${t}</span>`).join("");
-  for (const el of $("pinLeg").querySelectorAll("i")) el.style.background = getComputedStyle(el).fill;
-  $("pinTab").innerHTML = Array.from({length: 40}, (_, i) => { const [n, d] = P[i + 1]; return `<tr data-p="${i + 1}"><td>${i + 1}</td><td>${ol(n, d.low)}</td><td>${{u: "uscita", i: "ingresso", b: "bidir.", a: "alim."}[d.v]}</td><td>${d.cosa}</td></tr>`; }).join("");
-  const scegli = k => {
-    const [n, d] = P[k];
-    $("pinDet").innerHTML = `<h3>${k} · ${ol(n, d.low)}</h3><p class="verso">${GR[d.g]} · ${VERSO[d.v]}${d.low ? " · attivo basso" : ""}</p><p><b>Cosa fa.</b> ${d.cosa}</p>` + (d.quando ? `<p><b>Quando si attiva.</b> ${d.quando}</p>` : "") + (d.esempio ? `<p><b>Esempio.</b> ${d.esempio}</p>` : "") +
-      `<p><b>Su questa scheda.</b> ${d.scheda}</p>` + (d.perche ? `<p><b>Perché è così.</b> ${d.perche}</p>` : "");
-    for (const el of document.querySelectorAll("#pinSvg .pin, #pinTab tr")) el.classList.toggle("sel", el.dataset.p == k);
-  };
-  for (const el of document.querySelectorAll("#pinSvg .pin, #pinTab tr")) {
-    el.addEventListener("click", () => scegli(Number(el.dataset.p)));
-    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); scegli(Number(el.dataset.p)); } });
-  }
-  scegli(6);
 }
 // --- Macchina a stati del monitor: segue il PC dello Z80 e riconosce in quale parte di monitor.asm si trova
 {
@@ -4718,6 +5169,9 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const altri = lista.filter(c => !usati.has(c.r) && ok(c));
     if (altri.length) { n += altri.length; h += `<div class="cigruppo"><h3>Altri</h3><div class="cichips">${altri.map(c => `<button data-r="${c.r}" aria-pressed="${c.r === scelto}" title="${esc(c.t)}">${c.r}</button>`).join("")}</div></div>`; }
     $("ciLista").innerHTML = h || `<p class="cinulla">Nessun componente corrisponde a «${esc(q)}».</p>`;
+    // il pezzo scelto resta in vista anche quando l'elenco scorre nel suo riquadro
+    const L = $("ciLista"), b = L.querySelector("[aria-pressed=true]");
+    if (b) { const r = b.getBoundingClientRect(), l = L.getBoundingClientRect(); if (r.bottom > l.bottom) L.scrollTop += r.bottom - l.bottom + 8; else if (r.top < l.top) L.scrollTop -= l.top - r.top + 8; }
     $("ciConta").textContent = q ? `${n} di ${lista.length}` : `${lista.length}`;
     return n;
   }
@@ -5007,6 +5461,11 @@ $("esSegnali").addEventListener("click", () => {
 });
 $("esFirmware").addEventListener("click", () => { if (!uso.es) caricaEsempio(false); mostraVista("fw"); $("fwtStudia").click(); vaiA($("fwUso")); });
 $("esMano").addEventListener("click", () => caricaEsempio(true));
+$("asmLst").addEventListener("click", e => {          // dalla teoria alla lezione del tab Firmware; quello che hai scritto resta com'è
+  const b = e.target.closest("[data-lez]"); if (!b) return;
+  mostraVista("fw"); $("fwtLezioni").click();
+  const l = $("fwLezioni").querySelectorAll(".lez")[b.dataset.lez - 1]; l.open = true; setTimeout(() => l.scrollIntoView({block: "start"}), 50);
+});
 $("gRic").addEventListener("click", caricaEsempio);
 $("gInd").addEventListener("click", () => vaiPasso(guida.n - 1));
 $("gTasti").addEventListener("click", () => $("disp").closest(".pcb").scrollIntoView({behavior: "smooth", block: "start"}));

@@ -243,6 +243,189 @@ prova("firmware: INI, OTIR e le altre istruzioni di blocco verso le porte", asyn
   ok(/tranne con LD A,I/.test(t) && !/il resto è il numero/.test(t), "ld a,i: cambia i flag, e i due byte sono solo il codice");
 });
 
+// scrive con la tastiera del PC, come farebbe una persona: Z = ADDR, X = DATA, N = NEXT
+async function batti(p, tasti) { for (const t of tasti) { await p.keyboard.down(t); await p.waitForTimeout(70); await p.keyboard.up(t); await p.waitForTimeout(110); } await p.waitForTimeout(150); }
+const righeAsm = p => p.evaluate(() => [...document.querySelectorAll("#asmLst li:not(.com)")].map(li => ({cl: li.className, by: [...li.querySelectorAll(".by")].map(x => x.textContent).join(" "), cod: li.querySelector("code").textContent, testo: [...li.querySelectorAll("p")].map(x => x.textContent).join(" ")})));
+
+prova("«Lo scrivo io»: il programma in Assembly compare mentre lo scrivi", async () => {
+  const p = await pagina(); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(400); await p.evaluate(() => document.activeElement.blur());
+  let r = await righeAsm(p); ok(r.length === 1 && r[0].by === "__ __ __" && r[0].cod === "…", "all'inizio c'è solo la prima riga, ancora vuota");
+  await batti(p, "z8000x3"); r = await righeAsm(p); ok(r[0].by === "3_ __ __", "una cifra sola: il byte è a metà");
+  await batti(p, "a"); r = await righeAsm(p); ok(r[0].cod === "ld a,(____h)" && /prima le ultime due: scrivi 0 0/.test(r[0].testo), "3A: si capisce l'istruzione e che cosa manca");
+  await batti(p, "n00"); r = await righeAsm(p); ok(r[0].cod === "ld a,(__00h)", "00: metà bassa dell'indirizzo");
+  await batti(p, "n91"); r = await righeAsm(p); ok(/male/.test(r[0].cl) && /cella 8002 hai scritto 91/.test(r[0].testo), "91 invece di 90: lo dice e spiega come correggere");
+  await batti(p, "90"); r = await righeAsm(p); ok(r[0].cod === "ld a,(9000h)" && /copia nel registro A il primo numero/.test(r[0].testo) && !/male/.test(r[0].cl), "corretto: riga intera con la spiegazione");
+  await p.waitForTimeout(1300); await batti(p, "n47"); r = await righeAsm(p); ok(r.length === 2 && r[1].cod === "ld b,a", "47: seconda riga");
+  await p.waitForTimeout(1300); await batti(p, "n3an01n90"); await p.waitForTimeout(1300); await batti(p, "n80"); await p.waitForTimeout(1300);
+  await batti(p, "n32n02n90"); await p.waitForTimeout(1300); await batti(p, "n3en00"); await p.waitForTimeout(1300); await batti(p, "ncen00"); await p.waitForTimeout(1300);
+  await batti(p, "n32n03n90"); await p.waitForTimeout(1300); await batti(p, "nff"); await p.waitForTimeout(1300);
+  r = await righeAsm(p); ok(r.length === 10 && r[8].cod === "rst 38h" && r[9].by === "__", "finito il programma tocca ai numeri");
+  await batti(p, "z9000x25n17"); r = await righeAsm(p);
+  ok(r.length === 11 && r[10].cod === "defb 17h" && /17 \(23 in decimale\)/.test(r[10].testo) && /completo/.test(await p.textContent("#asmStato")), "numeri scritti: programma completo");
+  ok(/A \+ B = 17 \+ 25 = 3C/.test(await p.textContent("#asmLst")), "sotto la somma c'è il conto con i numeri scelti");
+  await p.click("#tEs summary"); await p.click("#esCarica"); ok(!await p.isVisible("#asmLst") && await p.isVisible("#asmVuoto"), "«Carica nella RAM»: il riquadro torna vuoto");
+});
+
+prova("computer: le tre colonne finiscono alla stessa altezza", async () => {
+  for (const larga of [1190, 1440, 1920]) {
+    const p = await pagina({larga});
+    const fondi = () => p.evaluate(() => [".info", ".centro", ".side"].map(c => Math.round([...document.querySelector("main>" + c).children].filter(e => e.offsetParent).pop().getBoundingClientRect().bottom + scrollY)));
+    const pari = async quando => { const f = await fondi(); ok(Math.max(...f) - Math.min(...f) <= 1, `${larga} px, ${quando}: ${f.join(", ")}`); };
+    await pari("all'inizio"); await p.click("#esCarica"); await p.waitForTimeout(200); await pari("esempio caricato");
+    await p.click("#tEs summary"); await p.click("#esMano"); await p.waitForTimeout(300); await p.evaluate(() => document.activeElement.blur());
+    await batti(p, "z8000x3an00"); await pari("mentre si scrive");
+    const r = await p.evaluate(() => { const s = document.querySelector("main>.info").lastElementChild, m = document.querySelector("#mem"); return {vuoto: s.clientHeight - s.lastElementChild.offsetTop - s.lastElementChild.offsetHeight + s.offsetTop, righe: m.textContent.trim().split("\n").length, taglia: m.scrollHeight - m.clientHeight, lista: document.querySelector("#asmLst").clientHeight}; });
+    ok(r.vuoto < 40 && r.taglia <= 21 && r.lista >= 350, `${larga} px: comanda la sinistra (vuoto ${r.vuoto} px), memoria ${r.righe} righe, riquadro Assembly alto ${r.lista} px`);
+    await p.click("#tAsm summary"); await pari("riquadro Assembly chiuso");
+  }
+});
+
+prova("firmware: le due colonne finiscono alla stessa altezza in ogni sotto-scheda", async () => {
+  for (const larga of [900, 1190, 1440, 1920]) {
+    const p = await pagina({larga}); await p.click("#tabFw");
+    const pari = async quando => { await p.waitForTimeout(150);
+      const f = await p.evaluate(() => [...document.querySelectorAll("#firmware>.statidx")].map(c => Math.round([...c.children].filter(e => e.offsetParent).pop().getBoundingClientRect().bottom + scrollY)));
+      ok(Math.abs(f[0] - f[1]) <= 1, `${larga} px, ${quando}: ${f.join(", ")}`); };
+    for (const t of ["Studia", "Facile", "Modifica", "Hex", "Lezioni"]) { await p.click("#fwt" + t); await pari(t); }
+    await p.evaluate(() => { for (const l of document.querySelectorAll("#fwLezioni .lez")) l.open = true; }); await pari("lezioni tutte aperte");
+    ok(await p.evaluate(() => { const l = document.querySelector("#fwLezioni"); l.scrollTop = 1e6; return l.lastElementChild.getBoundingClientRect().bottom <= l.getBoundingClientRect().bottom + 1; }), `${larga} px: l'ultima lezione si raggiunge scorrendo`);
+    await p.click("#fwtFacile"); await p.click("#fpApplica"); await p.waitForTimeout(400); await pari("impostazioni applicate");
+    await p.click("#fwtModifica"); await p.click("#fwCome summary"); await pari("editor, «5 passi» chiuso");
+    const e = await p.evaluate(() => [fwTxt.clientHeight, document.querySelector("#fwModifica .fwedbox").clientHeight, fwTxt.scrollHeight]);
+    ok(e[0] >= 300 && Math.abs(e[0] - e[1]) < 20 && e[2] > e[0], `${larga} px: l'editor riempie il suo spazio e scorre (${e[0]} px)`);
+    await p.click("#edPiu"); await pari("editor, testo più grande");
+  }
+});
+
+prova("debug: colonne alla stessa altezza e guida chiusa di serie", async () => {
+  for (const larga of [900, 1190, 1440, 1920]) {
+    const p = await pagina({larga}); await p.click("#tabDebug");
+    const pari = async quando => { await p.waitForTimeout(150);
+      const f = await p.evaluate(() => [...document.querySelectorAll("#debug>.statidx")].map(c => Math.round([...c.children].filter(e => e.offsetParent).pop().getBoundingClientRect().bottom + scrollY)));
+      ok(Math.abs(f[0] - f[1]) <= 1, `${larga} px, ${quando}: ${f.join(", ")}`); };
+    ok(!await p.evaluate(() => document.querySelector("#dbGuida").open), `${larga} px: la guida è chiusa`); await pari("guida chiusa");
+    await p.click("#dbGuida>summary"); await pari("guida aperta");
+    ok(await p.evaluate(() => { const l = document.querySelector(".dbguida"); for (const d of l.querySelectorAll("details")) d.open = true; l.scrollTop = 1e6; return l.lastElementChild.getBoundingClientRect().bottom <= l.getBoundingClientRect().bottom + 1 && document.querySelector("#dbTerm").clientHeight >= 200; }), `${larga} px: la guida scorre fino in fondo e il terminale resta visibile`);
+    await p.click(".dbguida [data-db=dato]"); await p.waitForTimeout(1500); await pari("guasto scelto dalla guida");
+    await p.click("#dbCerca"); await p.waitForTimeout(1500); await pari("diagnosi");
+    ok(await p.evaluate(() => { const t = document.querySelector("#dbTerm"); return t.scrollHeight - t.scrollTop - t.clientHeight < 40; }), `${larga} px: il terminale segue l'ultima riga`);
+    ok(await p.evaluate(() => { const c = document.querySelector("#dbCaccia"); return c.clientHeight < 500 && c.scrollHeight > c.clientHeight; }), `${larga} px: i passi del guasto scorrono nel loro riquadro`);
+    await p.click("#dbPieno"); ok(await p.evaluate(() => document.querySelector("#dbTerm").clientHeight > innerHeight / 2), `${larga} px: a tutta finestra il terminale resta grande`);
+    await p.keyboard.press("Escape"); await pari("tornato normale");
+  }
+});
+
+prova("firmware: tanti errori nel codice non allungano la pagina", async () => {
+  const p = await pagina({larga: 1440}); await p.click("#tabFw"); await p.click("#fwtModifica");
+  await p.evaluate(() => { const r = fwTxt.value.split("\n"); for (let i = 300; i < 340; i++) r[i] = "  xyz a"; fwTxt.value = r.join("\n"); fwTxt.dispatchEvent(new Event("input", {bubbles: true})); });
+  await p.waitForTimeout(800); await p.click("#fwAssembla"); await p.waitForTimeout(500);
+  const e = await p.evaluate(() => [fwEsito.clientHeight, fwEsito.scrollHeight, document.documentElement.scrollHeight]);
+  ok(e[0] <= 260 && e[1] > 1000 && e[2] < 1700, `gli errori scorrono nel loro riquadro: ${e[0]} px su ${e[1]}, pagina alta ${e[2]} px`);
+});
+
+prova("macchina a stati: colonne alla stessa altezza, che non cambia da uno stato all'altro", async () => {
+  for (const larga of [900, 1190, 1440, 1920]) {
+    const p = await pagina({larga}); await p.click("#tabStati"); await p.waitForTimeout(200);
+    const f = await p.evaluate(() => [...document.querySelectorAll("#statiSvg .nodo")].map(n => { n.dispatchEvent(new MouseEvent("click", {bubbles: true}));
+      const a = document.querySelector("#statoDet .asm"), d = document.querySelector("#statoDet").getBoundingClientRect(), b = document.querySelector("#statoDet .b");
+      return [...[...document.querySelectorAll("#stati>.statidx")].map(c => Math.round(c.lastElementChild.getBoundingClientRect().bottom + scrollY)), a ? a.clientHeight : 999, b ? d.bottom - b.getBoundingClientRect().bottom : 9]; }));
+    ok(f.every(x => Math.abs(x[0] - x[1]) <= 1), `${larga} px: pari in tutti i ${f.length} stati (${f[0][0]}, ${f[0][1]})`);
+    ok(f.every(x => x[2] >= 150 && x[3] > 0), `${larga} px: il pezzo di codice si vede (almeno ${Math.min(...f.map(x => x[2]))} px) e il pulsante sta nel riquadro`);
+    if (larga >= 1190) ok(new Set(f.map(x => x[0])).size === 1, `${larga} px: altezza sempre uguale`);
+  }
+});
+
+prova("circuito: le due tendine sotto finiscono alla stessa altezza", async () => {
+  for (const larga of [1010, 1190, 1440, 1920]) {
+    const p = await pagina({larga}); await p.click("#tabCirc"); await p.waitForTimeout(600);
+    const pari = async quando => { await p.waitForTimeout(200); const f = await p.evaluate(() => ["#ciInfoBox", "#ciListaBox"].flatMap(x => { const r = document.querySelector(x).getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; }));
+      ok(Math.abs(f[0] - f[2]) <= 1 && Math.abs(f[1] - f[3]) <= 1, `${larga} px, ${quando}: alte ${f[1] - f[0]} e ${f[3] - f[2]} px`); };
+    await pari("all'inizio");
+    await p.fill("#ciCerca", "J2"); await p.waitForTimeout(200); await p.fill("#ciCerca", ""); await pari("componente scelto");
+    ok(await p.evaluate(() => { const l = document.querySelector("#ciLista"), b = l.querySelector("[aria-pressed=true]"), r = b.getBoundingClientRect(), k = l.getBoundingClientRect(); return b.dataset.r === "J2" && r.top >= k.top && r.bottom <= k.bottom; }), `${larga} px: il pezzo scelto si vede nell'elenco`);
+    await p.click("#ciSegnali"); await pari("con i segnali dal vivo"); await p.click("#ciSegnali");
+    await p.click("#ciListaBox>summary"); await p.waitForTimeout(100);
+    ok(await p.evaluate(() => document.querySelector("#ciListaBox").clientHeight < 90), `${larga} px: l'elenco chiuso resta una riga sola`);
+    await p.click("#ciSchede button >> nth=1"); await p.click("#ciListaBox>summary"); await pari("programmatore ESP32");
+  }
+});
+
+prova("finestra media, due colonne: la Porta di uscita non diventa un riquadro vuoto", async () => {
+  const p = await pagina({larga: 1000});
+  await p.click("#esMano"); await p.waitForTimeout(300);
+  const alto = await p.evaluate(() => cPorta.getBoundingClientRect().height);
+  ok(alto < 250, "il riquadro resta alto quanto quello che contiene: " + Math.round(alto) + " px");
+});
+
+prova("«Lo scrivo io»: byte lasciato a metà e poi riscritto", async () => {
+  const p = await pagina(), inizia = async () => { if (!await p.evaluate(() => document.querySelector("#tEs").open)) await p.click("#tEs summary"); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(300); await p.evaluate(() => document.activeElement.blur()); };
+  const primo = async () => { const r = (await righeAsm(p))[0]; return r.by.slice(0, 2) + (/male/.test(r.cl) ? " sbagliato" : ""); };
+  await inizia(); await batti(p, "z8000x3z8000x4b"); ok(await primo() === "4B sbagliato", "una cifra, poi di nuovo ADDR e 4B: si legge 4B, " + await primo());
+  await inizia(); await batti(p, "z8000x13bn"); ok(await primo() === "3B sbagliato", "tre cifre e NEXT: valgono le ultime due, " + await primo());
+  await inizia(); await batti(p, "z8000x3"); await p.click("#kReset"); await p.waitForTimeout(500); await p.evaluate(() => document.activeElement.blur());
+  await batti(p, "z8000x5c"); ok(await primo() === "5C sbagliato", "RESET a metà, poi 5C: si legge 5C, " + await primo());
+});
+
+prova("«Lo scrivo io»: la guida non salta i byte che la RAM contiene già per caso", async () => {
+  const p = await pagina(); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(300); await p.evaluate(() => { document.activeElement.blur(); schedaEmulata.sram[1] = 0; schedaEmulata.sram[2] = 0x90; });
+  await batti(p, "z8000x3a"); await p.waitForTimeout(1500); ok(await p.evaluate(() => guidaEmulata.n) === 0, "scritto solo 3A: la guida aspetta gli altri due byte");
+  await batti(p, "n00n90"); await p.waitForTimeout(1500); ok(await p.evaluate(() => guidaEmulata.n) === 1, "scritti tutti e tre: passo dopo");
+});
+
+prova("«Lo scrivo io»: collegando una scheda con altri byte in RAM il riquadro si aggiorna", async () => {
+  const p = await pagina(); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(300); await p.evaluate(() => document.activeElement.blur());
+  await batti(p, "z8000x3an00");
+  // la scheda ha 77 nella cella 8001, l'emulatore 00: al collegamento vale la RAM della scheda
+  await p.evaluate(() => { const c = PonteZ80.Collegamento.prototype, vero = c.leggi; c.leggi = async function (da, n) { const r = await vero.call(this, da, n); if (da === 0x8000 && n > 2) { r[1] = 0x77; c.leggi = vero; } return r; }; });
+  await p.click("#cLega summary"); await p.click("#lgSimula"); await p.waitForFunction(() => schedaEmulata.sram[1] === 0x77, null, {timeout: 15000}); await p.waitForTimeout(500);
+  const r = (await righeAsm(p))[0]; ok(r.by === "3A __ __", "resta 3A, il 00 che non c'è più va riscritto: " + r.by);
+});
+
+prova("«Lo scrivo io»: la teoria e la sua lezione", async () => {
+  const p = await pagina(); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(300); await p.evaluate(() => document.activeElement.blur());
+  ok(/Un programma è una lista di ordini/.test(await p.textContent("#asmLst .ora .teo")), "la teoria c'è già mentre si scrive la riga");
+  await batti(p, "z8000x3a"); await p.click("#asmLst .ora .teo button"); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => document.querySelectorAll("#fwLezioni .lez")[3].open && !!document.querySelectorAll("#fwLezioni .lez")[3].offsetParent), "«Approfondisci» apre la lezione 4");
+  await p.click("nav.tabs button"); ok((await righeAsm(p))[0].by === "3A __ __", "tornando all'emulatore il programma è ancora lì");
+});
+
+prova("«Lo scrivo io»: frase vuota, spiegazione al singolare", async () => {
+  const p = await pagina();
+  await p.selectOption("#esSel", "6"); await p.fill("#esTesto", ""); await p.click("#esMano");
+  const dove = await p.evaluate(() => { document.activeElement.blur(); const q = guidaEmulata.passi.filter(q => q.mem); return [q.length, q.pop().mem[0][0].toString(16)]; });
+  for (let n = dove[0]; n-- > 1;) await p.click("#gAv");
+  await batti(p, `z${dove[1]}x00`);
+  const t = await p.textContent("#asmLst"); ok(/Non è un ordine, ma il byte 00/.test(t) && !/Non sono ordini, ma il/.test(t), "un solo byte: «Non è un ordine»");
+});
+
+prova("«Lo scrivo io»: i conti sono giusti anche ai limiti", async () => {
+  const p = await pagina();
+  // il risultato scritto nel riquadro deve essere quello che il programma lascia in memoria
+  for (const [i, n1, n2] of [[0, 37, 23], [0, 200, 100], [0, 255, 255], [0, 0, 0], [1, 5, 7], [1, 7, 5], [1, 0, 255], [2, 12, 10], [2, 255, 255], [2, 9, 0], [2, 0, 3], [3, 100, 7], [3, 5, 9], [3, 7, 0], [3, 255, 1]]) {
+    if (!await p.evaluate(() => document.querySelector("#tEs").open)) await p.click("#tEs summary");
+    await p.selectOption("#esSel", String(i)); await p.fill("#esN1", String(n1)); await p.fill("#esN2", String(n2)); await p.click("#esMano");
+    const r = await p.evaluate(() => { const e = guidaEmulata.es, s = schedaEmulata, conti = contiAssembly().join("\n");
+      e.bin.forEach((b, k) => { s.sram[k] = b; }); for (const [a, v] of e.dati) s.poke(a, v);
+      s.cpu.regs.pc = 0x8000; s.cpu.regs.sp = 0xFE00; for (let k = 0; k < 9999 && s.peek(s.cpu.regs.pc) !== 0xFF; k++) s.cpu.step();
+      return {conti, mem: [0x9002, 0x9003].map(a => s.peek(a).toString(16).toUpperCase().padStart(2, "0")), vuoti: righeSenzaRacconto()}; });
+    ok(!r.vuoti.length && r.mem.every((v, k) => r.conti.includes(`cella 900${2 + k} = ${v}`)), `esempio ${i + 1} con ${n1} e ${n2}: in memoria ${r.mem.join(" ")}, come nei conti`);
+  }
+});
+
+prova("«Lo scrivo io»: ogni riga di ogni esempio ha codice e spiegazione", async () => {
+  const p = await pagina();
+  for (let i = 0; i < 7; i++) {
+    if (!await p.evaluate(() => document.querySelector("#tEs").open)) await p.click("#tEs summary");
+    await p.selectOption("#esSel", String(i)); await p.click("#esMano");
+    // la guida si sfoglia con «Avanti»: compare solo la riga del passo, e senza byte non dice che è scritta
+    const e = await p.evaluate(async () => { const x = [], attendi = () => new Promise(si => requestAnimationFrame(() => requestAnimationFrame(si)));
+      for (let n = guidaEmulata.passi.filter(q => q.mem).length; n--;) { await attendi(); const li = document.querySelector("#asmLst li.ora"); if (!li || !li.querySelector("p").textContent || /undefined|NaN/.test(li.textContent)) x.push(n); document.querySelector("#gAv").click(); }
+      return x; });
+    const senza = await p.evaluate(() => righeSenzaRacconto()); ok(!senza.length, `esempio ${i + 1}: ogni istruzione ha il suo racconto${senza.length ? ", tranne " + senza : ""}`);
+    ok(!e.length, `esempio ${i + 1}: riga presente a ogni passo di scrittura${e.length ? ", tranne " + e : ""}`);
+  }
+});
+
 (async () => {
   const srv = http.createServer((q, r) => {
     const f = path.join(__dirname, q.url === "/" ? "index.html" : decodeURIComponent(q.url.split("?")[0]));
