@@ -782,7 +782,7 @@ body.conpieno{overflow:hidden}
       </details>
   </div>
   <details class="card tendina" id="tAsm">
-    <summary><h2>Il tuo programma in Assembly</h2></summary>
+    <summary><h2>Il tuo programma in Assembly step by step</h2></summary>
     <p class="hint" id="asmVuoto" style="margin:0">Scegli un esempio e premi «Lo scrivo io»: mentre scrivi i byte sulla tastiera, qui comparirà il programma in Assembly, una riga alla volta, con la spiegazione di ogni riga.</p>
     <p class="asmpar" id="asmParole" hidden>Due parole da sapere. Una <b>cella</b> è un posto della memoria: contiene un numero di due cifre e si trova con il suo indirizzo, per esempio 9000. Un <b>registro</b> è un posto dentro lo Z80, che tiene anche lui un numero ma ha una lettera per nome: A, B, C, D, E, H, L. Lo Z80 porta i numeri dalle celle ai registri, fa il conto e rimette il risultato in una cella. Sotto ogni riga trovi anche <b>il conto</b> che fa. I numeri nelle celle e nei registri sono in esadecimale, dove dopo il 9 vengono A, B, C, D, E, F: per esempio 25 vuol dire 2 × 16 + 5, cioè 37.</p>
     <p class="asmst" id="asmStato" aria-live="polite" hidden></p>
@@ -2765,7 +2765,7 @@ function passiScrittura(e) {
   }
   return P;
 }
-// --- riquadro «Il tuo programma in Assembly»: ogni riga compare quando se ne scrivono i byte
+// --- riquadro «Il tuo programma in Assembly step by step»: ogni riga compare quando se ne scrivono i byte
 const conH = t => t.replace(/0x([0-9a-f]+)/gi, (m, h) => h.toUpperCase() + "h");
 const maiusc = t => t && t[0].toUpperCase() + t.slice(1), punto = t => /[.?!]$/.test(t) ? t : t + ".";
 // --- che cosa fa ogni riga degli esempi, raccontato per intero: esempio -> indirizzo della riga -> testo. n1 e n2 sono i numeri scelti.
