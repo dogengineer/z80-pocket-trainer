@@ -5742,8 +5742,10 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   $("gdPrima").addEventListener("click", () => vai(n - 1));
   $("gdDopo").addEventListener("click", () => vai(n + 1));
   $("gdChiudi").addEventListener("click", () => gd.close());
+  let giuFuori = false;       // il tocco deve anche cominciare fuori: chi seleziona il testo può finire fuori col mouse
+  gd.addEventListener("pointerdown", e => { giuFuori = e.target === gd; });
   gd.addEventListener("click", e => {
-    if (e.target === gd) { gd.close(); return; }                     // tocco fuori dalla finestra
+    if (e.target === gd) { if (giuFuori) gd.close(); return; }       // tocco fuori dalla finestra
     const b = e.target.closest("[data-va]"); if (!b) return;
     const [v, id, sotto] = b.dataset.va.split(" "), el = $(id);      // «Fammi vedere»: tab, riquadro, sotto-scheda del Firmware
     gd.close(); mostraVista(v); if (sotto) $(sotto).click(); if (el.tagName === "DETAILS") el.open = true;

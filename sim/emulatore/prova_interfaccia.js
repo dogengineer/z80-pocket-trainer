@@ -539,6 +539,13 @@ prova("guida: «Fammi vedere» fa vedere l'inizio del riquadro", async () => {
   ok(await p.locator(".gdqui").count() === 1, "premuto due volte di seguito: il bordo resta per tutto il suo tempo");
 });
 
+prova("guida: toccare fuori la chiude, selezionare il testo no", async () => {
+  const p = await pagina(), aperta = () => p.evaluate(() => document.querySelector("#gd").open);
+  await p.click("#gdApri"); const r = await p.locator("#gd section:not([hidden]) h3").boundingBox();
+  await p.mouse.move(r.x + 20, r.y + 10); await p.mouse.down(); await p.mouse.move(3, 300); await p.mouse.up(); ok(await aperta(), "testo selezionato fino a fuori: resta aperta");
+  await p.mouse.click(5, 5); ok(!await aperta(), "tocco fuori: si chiude");
+});
+
 (async () => {
   const srv = http.createServer((q, r) => {
     const f = path.join(__dirname, q.url === "/" ? "index.html" : decodeURIComponent(q.url.split("?")[0]));
