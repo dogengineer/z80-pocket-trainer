@@ -4937,7 +4937,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     progEeprom = testo === ORIG ? "mon" : "mio";
     carica();
     const ch = uguale || altro ? [] : cambiateRoutine(M);
-    out.push(`<div class="ok"><b>Fatto: il ${altro ? "tuo firmware" : "monitor"} è partito nell'emulatore.</b> Sono ${M.a.bin.length} byte, da 0000 a ${hx(M.a.bin.length - 1, 4)}${uguale ? ", identici all'originale" : ""}. ${altro ? "Guarda la scheda. Al posto del monitor adesso c'è lui.<div class='row'><button class='b' data-monitor>Rimetti il monitor</button></div>" : "Guarda la scheda e prova i tasti."}` +
+    out.push(`<div class="ok"><b>Fatto: il ${altro ? "tuo firmware" : "monitor"} è partito nell'emulatore.</b> ${quantiByte(M.a.bin.length)}${uguale ? ", identici all'originale" : ""}. ${altro ? "Guarda la scheda. Al posto del monitor adesso c'è lui.<div class='row'><button class='b' data-monitor>Rimetti il monitor</button></div>" : "Guarda la scheda e prova i tasti."}` +
       (ch.length ? `<br>Parti cambiate rispetto all'originale: ${ch.slice(0, 12).map(x => `«${escF(x)}»`).join(", ")}${ch.length > 12 ? " …" : ""}.` : "") + `</div>`);
     if (M.a.avvisi.length) out.push(`<div class="att"><b>Attenzione:</b><ul>${M.a.avvisi.slice(0, 30).map(e => `<li><button class="riga" data-riga="${e.riga}">riga ${e.riga}</button>: ${escF(e.msg)}</li>`).join("")}</ul></div>`);
     if (c.att.length) out.push(`<div class="att"><b>Attenzione, zone delicate:</b><ol>${c.att.map(x => `<li>${escF(x)}</li>`).join("")}</ol>Se qualcosa non va: RESET sulla scheda, oppure «Torna all'originale».</div>`);
@@ -4968,11 +4968,12 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     if (es) return no(`È l'esempio «${escF(es.titolo)}», fatto per la RAM (da 8000) e per girare insieme al monitor: caricalo dal tab Emulatore, in «Esempi spiegati».`);
     binFile = f.byte;
     progEeprom = "bin"; carica();
-    esitoFile("ok", `<b>Fatto: ${escF(f.nome)} è partito nell'emulatore.</b> Sono ${n} byte, da 0000 a ${hx(n - 1, 4)}. Guarda la scheda. Il codice nell'editor non è cambiato: un .bin contiene solo i byte, non l'Assembly. <div class="row"><button class="b" data-monitor>Rimetti il monitor</button></div>`);
+    esitoFile("ok", `<b>Fatto: ${escF(f.nome)} è partito nell'emulatore.</b> ${quantiByte(n)}. Guarda la scheda. Il codice nell'editor non è cambiato: un .bin contiene solo i byte, non l'Assembly. <div class="row"><button class="b" data-monitor>Rimetti il monitor</button></div>`);
   }
   let asmCaricato = null;      // l'ultimo testo preso da un file: si può sostituire senza chiedere
   function mettiAsm(nome, testo) {
     txt.value = testo; asmCaricato = txt.value; txt.setSelectionRange(0, 0); txt.scrollTop = 0;
+  const quantiByte = n => n === 1 ? "È 1 byte, nella cella 0000" : `Sono ${n} byte, da 0000 a ${hx(n - 1, 4)}`;
     clearTimeout(salvaTimer); clearTimeout(segnaTimer); segna(); salvaSrc(txt.value);
     prova(txt.value, "fwEsito"); aggiornaScarica(); leggiFacile();
     $("fwEsito").insertAdjacentHTML("afterbegin", `<div class="ok"><b>${escF(nome)}</b> è nell'editor: lo puoi leggere e cambiare.</div>`);

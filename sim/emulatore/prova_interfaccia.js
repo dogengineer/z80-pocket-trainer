@@ -530,6 +530,12 @@ prova("guida: ogni tab e ogni tasto sono spiegati, con il nome giusto", async ()
     nomi.add("Come si assembla").add("Vedi il comando nella tabella");      // compare sotto ogni riga scritta a mano: controllato nella sua prova
     const detti = new Set([...gd.querySelectorAll("section b")].map(e => pul(e.textContent)));
     // tasti che la guida non nomina apposta: copie di altri tasti, o che compaiono solo nel momento in cui servono
+prova("carica .bin o .asm: un programma di un byte solo, frase al singolare", async () => {
+  const p = await pagina({larga: 1440}); await p.click("#tabFw"); await p.click("#fwtModifica");
+  for (const [nome, dati] of [["uno.bin", Buffer.from([0x76])], ["uno.asm", Buffer.from(" org 0\n halt\n")]]) {
+    await p.setInputFiles("#fwFile", {name: nome, mimeType: "application/octet-stream", buffer: dati}); await p.waitForTimeout(700);
+    const t = await p.textContent("#fwEsito"); ok(/È 1 byte, nella cella 0000/.test(t) && !/Sono 1 byte/.test(t), nome + ": " + t.slice(0, 110)); }
+});
     const NO = new Set(["Riprendi", "Passo", "CALL", "Riprendi l'immagine", "Comando dopo ▶", "Torna alla guida", "◀ Torna al firmware", "⌨ Vai alla tastiera", "◀ Indietro", "Fai girare l'emulatore", "Vai al passo", "Apri il Debug"]);
     const pagina = [...document.querySelectorAll("button[id],button[data-v]")].filter(e => !gd.contains(e) && !e.closest("#keys,#ciSchede,.dbguida") && /[a-z]{3}/i.test(piatto(e)) && e.id !== "kReset" && e.id !== "ledScheda").map(piatto);
     return {inventati: [...detti].filter(x => !nomi.has(x)), taciuti: [...new Set(pagina)].filter(x => !detti.has(x) && !NO.has(x)),
