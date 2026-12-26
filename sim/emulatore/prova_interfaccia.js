@@ -78,7 +78,7 @@ prova("telefono: tab sempre in vista, scheda compatta, passo della guida in bass
         return {fuori, copre: c, basso: Math.min(99, ...k.map(r => r.height)), n: k.length, sborda: document.documentElement.scrollWidth - innerWidth, pcb: document.querySelector(".pcb").getBoundingClientRect().height}; });
       ok(!v.fuori && v.sborda <= 0, `${nome} ${t}: i cinque tab ci stanno tutti e la pagina non sborda`);
       if (t !== "tabCirc") ok(v.n === 21 && !v.copre && v.basso >= 40, `${nome} ${t}: 21 tasti, nessuno sopra l'altro, alti almeno ${Math.round(v.basso)} px`);
-      if (alta > 500 && /Stati|Fw|Debug/.test(t)) ok(v.pcb < 320, `${nome} ${t}: scheda compatta (${Math.round(v.pcb)} px)`);
+      if (alta > 500 && t !== "tabCirc") ok(v.pcb < 320, `${nome} ${t}: scheda compatta (${Math.round(v.pcb)} px)`);
     }
     if (alta < 500) continue;
     await p.evaluate(() => scrollTo(0, 900)); await p.waitForTimeout(100); ok(await p.evaluate(() => Math.abs(document.querySelector("nav.tabs").getBoundingClientRect().top) < 1), `${nome}: scorrendo, i tab restano in alto`);

@@ -725,7 +725,7 @@ input:not([type=checkbox],[type=radio],[type=range],[type=file]),select{min-heig
 .fwregs{font-size:14px}.fwregs b{font-size:12px}.fr .fa,.fr .fb{font-size:12px}
 /* il pallino del breakpoint resta piccolo, ma si prende anche toccando lì intorno */
 .fr .bp{position:relative}.fr .bp::after{content:"";position:absolute;inset:-9px -6px -9px -8px}
-/* Macchina a stati, Firmware e Debug: scheda compatta, così sotto si vede subito quello di cui parla il tab */
+/* Macchina a stati, Firmware e Debug: la scheda per prima, poi quello di cui parla il tab */
 #stati>.statidx{display:contents}#stati .pcb{order:1}#stati .card{order:2}#statiScheda>.card{order:3}
 #dbScheda>.pcb{order:-1}#dbScheda{order:-1}
 /* sotto-schede del Firmware: tutte in vista, su più righe */
@@ -741,14 +741,14 @@ input:not([type=checkbox],[type=radio],[type=range],[type=file]),select{min-heig
 @media(max-width:350px){nav.tabs button{font-size:11px}}
 /* scheda compatta: display e RESET sulla stessa riga, comandi in colonna accanto alle cifre come i tasti di una calcolatrice */
 @media(max-width:860px),(max-height:500px) and (max-width:1000px){
-:is(#stati,#firmware,#debug,body.asmgrande main) .pcb{box-sizing:border-box;padding:8px;display:grid;gap:8px;grid-template:"top rst" auto "keys keys" auto/minmax(0,1fr) auto;align-content:start;align-items:center}
-:is(#stati,#firmware,#debug,body.asmgrande main) .pcb>.top{grid-area:top}:is(#stati,#firmware,#debug,body.asmgrande main) .pcb>.rst{grid-area:rst;margin:0}:is(#stati,#firmware,#debug,body.asmgrande main) .pcb>.dalcmd{grid-column:1/-1;margin:0}
-:is(#stati,#firmware,#debug,body.asmgrande main) .pcb>.keys{grid-area:keys;margin:0;gap:8px 6px;grid-template-columns:repeat(5,minmax(0,1fr))}
-:is(#stati,#firmware,#debug,body.asmgrande main) .pcb .disp{padding:6px;max-width:250px}
-:is(#stati,#firmware,#debug,body.asmgrande main) .pcb .top>.silk:not(#buio){display:none!important}
-:is(#stati,#firmware,#debug,body.asmgrande main) .pcb .leds{margin:6px 2px 0;gap:4px 12px}
-:is(#stati,#firmware,#debug,body.asmgrande main) .key{min-height:42px}:is(#stati,#firmware,#debug,body.asmgrande main) .key.f{font-size:13px}:is(#stati,#firmware,#debug,body.asmgrande main) .key.r{min-width:76px}
-:is(#stati,#firmware,#debug,body.asmgrande main) .key[data-k=ADDR]{grid-area:1/5}:is(#stati,#firmware,#debug,body.asmgrande main) .key[data-k=DATA]{grid-area:2/5}:is(#stati,#firmware,#debug,body.asmgrande main) .key[data-k=NEXT]{grid-area:3/5}:is(#stati,#firmware,#debug,body.asmgrande main) .key[data-k=RUN]{grid-area:4/5}
+:is(#vistaEmu,#stati,#firmware,#debug) .pcb{box-sizing:border-box;padding:8px;display:grid;gap:8px;grid-template:"top rst" auto "keys keys" auto/minmax(0,1fr) auto;align-content:start;align-items:center}
+:is(#vistaEmu,#stati,#firmware,#debug) .pcb>.top{grid-area:top}:is(#vistaEmu,#stati,#firmware,#debug) .pcb>.rst{grid-area:rst;margin:0}:is(#vistaEmu,#stati,#firmware,#debug) .pcb>.dalcmd{grid-column:1/-1;margin:0}
+:is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area:keys;margin:0;gap:8px 6px;grid-template-columns:repeat(5,minmax(0,1fr))}
+:is(#vistaEmu,#stati,#firmware,#debug) .pcb .disp{padding:6px;max-width:250px}
+:is(#vistaEmu,#stati,#firmware,#debug) .pcb .top>.silk:not(#buio){display:none!important}
+:is(#vistaEmu,#stati,#firmware,#debug) .pcb .leds{margin:6px 2px 0;gap:4px 12px}
+:is(#vistaEmu,#stati,#firmware,#debug) .key{min-height:42px}:is(#vistaEmu,#stati,#firmware,#debug) .key.f{font-size:13px}:is(#vistaEmu,#stati,#firmware,#debug) .key.r{min-width:76px}
+:is(#vistaEmu,#stati,#firmware,#debug) .key[data-k=ADDR]{grid-area:1/5}:is(#vistaEmu,#stati,#firmware,#debug) .key[data-k=DATA]{grid-area:2/5}:is(#vistaEmu,#stati,#firmware,#debug) .key[data-k=NEXT]{grid-area:3/5}:is(#vistaEmu,#stati,#firmware,#debug) .key[data-k=RUN]{grid-area:4/5}
 body.asmgrande main .pcb .leds{display:none!important}
 #debug .pcb:has(#dcDopo:not([hidden])){grid-template:"top" auto "keys" auto "rst" auto/minmax(0,1fr)}}
 /* telefono girato di lato: c'è poca altezza, la scheda sta tutta sullo schermo */
@@ -1478,7 +1478,7 @@ rst 38h        FF</pre>
   </ul>
   <p>Questa guida si apre sul capitolo del tab in cui ti trovi.</p>
   <h4>Se usi il telefono</h4>
-  <p>I cinque tab restano fermi in alto anche quando scorri la pagina. Negli altri tab la scheda è più piccola, per lasciare posto al resto: <kbd>ADDR</kbd>, <kbd>DATA</kbd>, <kbd>NEXT</kbd> e <kbd>RUN</kbd> stanno in una colonna a destra dei numeri. Fanno le stesse cose di sempre. Se giri il telefono di lato, vedi il display accanto ai tasti.</p>
+  <p>I cinque tab restano fermi in alto anche quando scorri la pagina. La scheda è più piccola che sul computer, per lasciare posto al resto: <kbd>ADDR</kbd>, <kbd>DATA</kbd>, <kbd>NEXT</kbd> e <kbd>RUN</kbd> stanno in una colonna a destra dei numeri. Fanno le stesse cose di sempre. Se giri il telefono di lato, vedi il display accanto ai tasti.</p>
 </section>
 <section data-nome="Display e tasti" data-tab="tabEmu">
   <h3 tabindex="-1">Display e tasti</h3>

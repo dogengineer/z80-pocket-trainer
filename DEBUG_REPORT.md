@@ -292,7 +292,7 @@ Partenza: `158c08b`. Da computer non cambia niente: posizione e misura di ogni e
 | G01 | Alta | Riquadro Assembly in grande: la spiegazione aveva un quarto dello schermo, e la riga con i numeri da scrivere poteva restare tagliata | Titolo corto, tasti su quattro righe, «Nascondi tasti», riga sempre in cima |
 | G02 | Media | Il tab «Circuito scheda» restava fuori dallo schermo | Cinque tab sempre in vista, fermi in alto |
 | G03 | Media | Usando i tasti, il passo della guida non si vedeva più | Resta scritto in basso; toccandolo si torna alla guida |
-| G04 | Media | Macchina a stati, Firmware e Debug: la scheda riempiva lo schermo, e in Debug stava sotto anche se il testo diceva «qui sopra» | Scheda compatta e sempre per prima |
+| G04 | Media | Macchina a stati, Firmware e Debug: la scheda riempiva lo schermo, e in Debug stava sotto anche se il testo diceva «qui sopra» | Scheda compatta, anche nel tab Emulatore, e sempre per prima |
 | G05 | Media | Telefono di lato: il display era enorme e i tasti non si vedevano | Display accanto ai tasti |
 | G06 | Bassa | Mappa degli stati tagliata a destra; spiegazione dei componenti fuori dallo schermo; sotto-schede del Firmware nascoste | Si portano in vista da sole; sotto-schede su più righe |
 
