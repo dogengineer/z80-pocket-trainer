@@ -2682,7 +2682,8 @@ function controllaGuida() {
   const dopo = tastiPremuti.slice(guida.inizio);
   if (p.mem) {                 // passo di scrittura: conta cosa c'è in memoria, così si può correggere un errore
     const avviso = avvisoScrittura(p, dopo); $("gAttento").hidden = !avviso; if (avviso) $("gAttento").innerHTML = testoElenco(avviso);
-    if (!dopo.length || !p.mem.every(([a, bs]) => bs.every((b, j) => s.readMemory(a + j) === b))) return;
+    // devono averli scritti i tasti: all'accensione la RAM ha byte a caso, e a volte sono già quelli giusti
+    if (!dopo.length || !p.mem.every(([a, bs]) => bs.every((b, j) => s.readMemory(a + j) === b && asm.celle.get(a + j) === b))) return;
   } else {
     const tastiOk = t.length <= dopo.length && t.every((k, i) => dopo[dopo.length - t.length + i] === k);
     if (!tastiOk || !schema(p.display).test(s.testoDisplay())) return;

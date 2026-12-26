@@ -289,6 +289,12 @@ prova("«Lo scrivo io»: byte lasciato a metà e poi riscritto", async () => {
   await batti(p, "z8000x5c"); ok(await primo() === "5C sbagliato", "RESET a metà, poi 5C: si legge 5C, " + await primo());
 });
 
+prova("«Lo scrivo io»: la guida non salta i byte che la RAM contiene già per caso", async () => {
+  const p = await pagina(); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(300); await p.evaluate(() => { document.activeElement.blur(); schedaEmulata.sram[1] = 0; schedaEmulata.sram[2] = 0x90; });
+  await batti(p, "z8000x3a"); await p.waitForTimeout(1500); ok(await p.evaluate(() => guidaEmulata.n) === 0, "scritto solo 3A: la guida aspetta gli altri due byte");
+  await batti(p, "n00n90"); await p.waitForTimeout(1500); ok(await p.evaluate(() => guidaEmulata.n) === 1, "scritti tutti e tre: passo dopo");
+});
+
 prova("«Lo scrivo io»: la teoria e la sua lezione", async () => {
   const p = await pagina(); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(300); await p.evaluate(() => document.activeElement.blur());
   ok(/Un programma è una lista di ordini/.test(await p.textContent("#asmLst .ora .teo")), "la teoria c'è già mentre si scrive la riga");
