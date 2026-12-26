@@ -209,7 +209,28 @@ Controllato senza trovare altri problemi:
 - tasti velocissimi, modalità didattica spenta, scheda simulata collegata mentre si scrive;
 - frasi con HTML e da 100 caratteri, larghezze da 900 a 1920 px.
 
-Non verificato: Firefox (qui non è installato) e la scheda vera.
+Non verificato: la scheda vera. Firefox è stato provato nel giro dopo (sezione 7).
+
+## 7. Terzo giro: colonne pari in tutti i tab (2026-12-26)
+
+Controllate le modifiche ai tab Firmware, Debug, Macchina a stati e Circuito scheda, e di nuovo quelle della sezione 6.
+
+| ID | Gravità | Che cosa succedeva | Correzione | Stato |
+|---|---|---|---|---|
+| D01 | Bassa | Con tanti errori nel codice (per esempio 40) la pagina diventava alta più di 3000 px, con la colonna sinistra quasi vuota | `651eccd` | corretto |
+
+Controllato senza trovare altri problemi:
+
+- 800 azioni a caso su tutti i tab (pulsanti, tasti, tendine, stati) a 1000, 1440 e 1920 px: colonne sempre pari, nessun errore, nessuno scorrimento di lato;
+- Firefox 162: tutti i tab a 1010, 1440 e 1920 px, scrittura guidata, editor con testo ingrandito;
+- finestre basse (480 px) e larghe (2560 px), finestra allargata e stretta mentre si usa;
+- telefono: tutti i tab alti come prima, tranne Debug che è più corto perché la guida è chiusa;
+- diagnosi completa con la scheda sana e con una cella rovinata: il terminale resta sull'ultima riga;
+- monitor modificato, esempio caricato, breakpoint, viste a tutta finestra.
+
+Scelte fatte apposta: sotto 1181 px il tab Emulatore ha due colonne e non finisce pari. In «Circuito scheda» le due tendine sotto sono pari quando sono aperte tutte e due.
+
+Non verificato: la scheda vera.
 
 ## Rilanciare le prove
 
