@@ -2936,7 +2936,7 @@ const PRONTI = {MOSTRA: "scrive sul display quello che trova in HL (4 cifre) e i
 function racconta(e, r) {
   const d = e.dati, t = RACCONTO[e.id] && RACCONTO[e.id](d.length ? d[0][1] : 0, d.length > 1 ? d[1][1] : 0)[r[0]];
   if (t) return t;
-  if (/^def/.test(r[3])) return /^i disegni di/.test(r[4]) ? `Non sono ordini, ma i disegni di questi caratteri, uno per byte: ${r[4].replace(/^i disegni di: /, "")}` : `Non sono ordini, ma ${r[4].replace("in codice ASCII", "della tua frase, in codice ASCII").replace("che segna la fine della frase", "che fa da punto finale")}.`;
+  if (/^def/.test(r[3])) return /^i disegni di/.test(r[4]) ? `Non sono ordini, ma i disegni di questi caratteri, uno per byte: ${r[4].replace(/^i disegni di: /, "")}` : r[1] === "00" ? "Non è un ordine, ma il byte 00, che fa da punto finale." : `Non sono ordini, ma ${r[4].replace("in codice ASCII", "della tua frase, in codice ASCII").replace("che segna la fine della frase", "che fa da punto finale")}.`;
   return punto(maiusc(parlaSemplice(r[3]) || r[4])) + (parlaSemplice(r[3]) && r[4] ? " " + punto(maiusc(r[4])) : "");
 }
 // --- il conto che fa ogni riga, con i numeri scelti: una formula per ogni elemento

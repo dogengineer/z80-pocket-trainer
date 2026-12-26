@@ -319,6 +319,15 @@ prova("«Lo scrivo io»: la teoria e la sua lezione", async () => {
   await p.click("nav.tabs button"); ok((await righeAsm(p))[0].by === "3A __ __", "tornando all'emulatore il programma è ancora lì");
 });
 
+prova("«Lo scrivo io»: frase vuota, spiegazione al singolare", async () => {
+  const p = await pagina();
+  await p.selectOption("#esSel", "6"); await p.fill("#esTesto", ""); await p.click("#esMano");
+  const dove = await p.evaluate(() => { document.activeElement.blur(); const q = guidaEmulata.passi.filter(q => q.mem); return [q.length, q.pop().mem[0][0].toString(16)]; });
+  for (let n = dove[0]; n-- > 1;) await p.click("#gAv");
+  await batti(p, `z${dove[1]}x00`);
+  const t = await p.textContent("#asmLst"); ok(/Non è un ordine, ma il byte 00/.test(t) && !/Non sono ordini, ma il/.test(t), "un solo byte: «Non è un ordine»");
+});
+
 prova("«Lo scrivo io»: i conti sono giusti anche ai limiti", async () => {
   const p = await pagina();
   // il risultato scritto nel riquadro deve essere quello che il programma lascia in memoria
