@@ -459,8 +459,8 @@ prova("tabella dei comandi: completa, giusta, e ogni comando porta alla sua riga
   ok((await cerca("3a")).join() === "3A __ __ ld a,(cella)", "cerca 3A: una riga"); ok((await cerca("ld a")).length > 9, "cerca «ld a»"); ok((await cerca("salta")).length === 6, "cerca «salta»");
   ok(!(await cerca("zzz")).length && /Nessun comando/.test(await p.textContent("#tcNota")), "cerca qualcosa che non c'è: lo dice"); await p.fill("#tcCerca", "");
   // le frasi devono valere per ogni numero, non solo per quelli comodi: 200 spostato a sinistra non diventa 400
-  const frasi = await p.evaluate(() => Object.fromEntries(["sla b", "sra b", "srl b", "sli b", "daa", "rst 0", "rst 8"].map(t => [t, comandoZ80(t)])));
-  const senzaSpia = ["sla b", "sra b", "srl b", "sli b"].filter(t => !/quello che esce va nella spia C/.test(frasi[t]));
+  const frasi = await p.evaluate(() => Object.fromEntries(["sla b", "sra b", "srl b", "sli b", "rlc b", "rrca", "rl b", "rra", "daa", "rst 0", "rst 8"].map(t => [t, comandoZ80(t)])));
+  const senzaSpia = ["sla b", "sra b", "srl b", "sli b", "rlc b", "rrca", "rl b", "rra"].filter(t => !/quello che esce .*va (anche )?nella spia C/.test(frasi[t]));
   ok(!senzaSpia.length, "spostare i bit: il bit che esce finisce nella spia C" + (senzaSpia.length ? ", manca in " + senzaSpia.join(", ") : ""));
   ok(/fino a 127/.test(frasi["sla b"]), "SLA raddoppia solo i numeri fino a 127"); ok(/sottrazione/.test(frasi.daa) && /ogni cifra/.test(frasi.daa), "DAA: anche dopo una sottrazione, cifra per cifra");
   ok(/riparte da capo/.test(frasi["rst 0"]) && /torna qui/.test(frasi["rst 8"]), "RST 0 fa ripartire il monitor, non torna indietro");
