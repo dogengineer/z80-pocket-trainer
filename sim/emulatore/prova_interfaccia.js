@@ -266,6 +266,20 @@ prova("«Lo scrivo io»: il programma in Assembly compare mentre lo scrivi", asy
   await p.click("#tEs summary"); await p.click("#esCarica"); ok(!await p.isVisible("#asmLst") && await p.isVisible("#asmVuoto"), "«Carica nella RAM»: il riquadro torna vuoto");
 });
 
+prova("computer: le tre colonne finiscono alla stessa altezza", async () => {
+  for (const larga of [1190, 1440, 1920]) {
+    const p = await pagina({larga});
+    const fondi = () => p.evaluate(() => [".info", ".centro", ".side"].map(c => Math.round([...document.querySelector("main>" + c).children].filter(e => e.offsetParent).pop().getBoundingClientRect().bottom + scrollY)));
+    const pari = async quando => { const f = await fondi(); ok(Math.max(...f) - Math.min(...f) <= 1, `${larga} px, ${quando}: ${f.join(", ")}`); };
+    await pari("all'inizio"); await p.click("#esCarica"); await p.waitForTimeout(200); await pari("esempio caricato");
+    await p.click("#tEs summary"); await p.click("#esMano"); await p.waitForTimeout(300); await p.evaluate(() => document.activeElement.blur());
+    await batti(p, "z8000x3an00"); await pari("mentre si scrive");
+    const r = await p.evaluate(() => { const s = document.querySelector("main>.info").lastElementChild, m = document.querySelector("#mem"); return {vuoto: s.clientHeight - s.lastElementChild.offsetTop - s.lastElementChild.offsetHeight + s.offsetTop, righe: m.textContent.trim().split("\n").length, taglia: m.scrollHeight - m.clientHeight, lista: document.querySelector("#asmLst").clientHeight}; });
+    ok(r.vuoto < 40 && r.taglia <= 21 && r.lista >= 350, `${larga} px: comanda la sinistra (vuoto ${r.vuoto} px), memoria ${r.righe} righe, riquadro Assembly alto ${r.lista} px`);
+    await p.click("#tAsm summary"); await pari("riquadro Assembly chiuso");
+  }
+});
+
 prova("«Lo scrivo io»: la teoria e la sua lezione", async () => {
   const p = await pagina(); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(300); await p.evaluate(() => document.activeElement.blur());
   ok(/Un programma è una lista di ordini/.test(await p.textContent("#asmLst .ora .teo")), "la teoria c'è già mentre si scrive la riga");

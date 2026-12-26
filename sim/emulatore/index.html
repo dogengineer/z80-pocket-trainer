@@ -21,6 +21,18 @@ header{text-align:center}header p{margin-inline:auto}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr) minmax(0,1fr);grid-template-areas:"info centro side";gap:20px;padding-block:14px 40px;align-items:start}
 .info{grid-area:info;display:grid;gap:14px}.centro{grid-area:centro;display:grid;gap:14px}main>.side{grid-area:side}
 @media(max-width:1180px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"centro info" "side info"}}
+/* colonne che finiscono alla stessa altezza: comanda quella di sinistra, le altre riempiono lo spazio con il riquadro Assembly e con più memoria */
+@media(min-width:861px){
+main{grid-template-rows:auto 1fr;align-items:stretch}
+main>section{display:flex!important;flex-direction:column}
+#cPorta{flex:1 0 auto}main>.side:not(:has(#tAsm[open]))>#guida{flex:1 0 auto}
+@supports selector(::details-content){
+#tAsm[open]{flex:1 0 auto;display:flex;flex-direction:column}
+#tAsm[open]::details-content{flex:1 0 auto;display:flex;flex-direction:column}
+#tAsm .asmlst{flex:1 0 360px;height:0;min-height:360px;max-height:none}}}
+@media(min-width:1181px){
+main{grid-template-rows:auto}
+#cMem{flex:1 0 auto;display:flex;flex-direction:column}#mem{flex:1 0 179px;height:0;min-height:179px;overflow-y:hidden;box-sizing:border-box}}
 @media(max-width:860px){
 main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>section.info,main>section.centro,main>section.side{display:contents}
 /* telefono, in colonna: scheda, esempi, guida, registri e fasi, porta, memoria, programma in EEPROM */
@@ -1445,6 +1457,9 @@ $("pausa").addEventListener("click", () => { inPausa = !inPausa; $("pausa").text
 $("passo").addEventListener("click", () => { inPausa = true; $("pausa").textContent = "Riprendi"; s.cpu.step(); });
 
 // --- disegno
+// la memoria mostra tante righe quante ne stanno nella colonna (almeno 8)
+let righeMemoria = 8;
+new ResizeObserver(() => { righeMemoria = matchMedia("(min-width:1181px)").matches ? Math.max(8, Math.floor(($("mem").clientHeight - 16) / parseFloat(getComputedStyle($("mem")).lineHeight))) : 8; }).observe($("mem"));
 let luceDisegnata = -1;
 function disegna() {
   if (s.max.intensita !== luceDisegnata) {   // luminosita' del MAX7219 (registro 0A)
@@ -1489,7 +1504,7 @@ function disegna() {
   $("max").textContent = vivo ? testoMax() : r.max;
   const a = parseInt($("addr").value, 16) & 0xFFF0 || 0;
   let t = "";
-  for (let l = 0; l < 8; l++) {
+  for (let l = 0; l < righeMemoria; l++) {
     const b = a + l*8;
     t += hx(b & 0xFFFF, 4) + "  " + Array.from({length:8}, (_, i) => hx(s.readMemory(b+i))).join(" ") + "\n";
   }
