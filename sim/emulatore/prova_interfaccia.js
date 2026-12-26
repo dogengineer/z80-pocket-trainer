@@ -297,6 +297,24 @@ prova("firmware: le due colonne finiscono alla stessa altezza in ogni sotto-sche
   }
 });
 
+prova("debug: colonne alla stessa altezza e guida chiusa di serie", async () => {
+  for (const larga of [900, 1190, 1440, 1920]) {
+    const p = await pagina({larga}); await p.click("#tabDebug");
+    const pari = async quando => { await p.waitForTimeout(150);
+      const f = await p.evaluate(() => [...document.querySelectorAll("#debug>.statidx")].map(c => Math.round([...c.children].filter(e => e.offsetParent).pop().getBoundingClientRect().bottom + scrollY)));
+      ok(Math.abs(f[0] - f[1]) <= 1, `${larga} px, ${quando}: ${f.join(", ")}`); };
+    ok(!await p.evaluate(() => document.querySelector("#dbGuida").open), `${larga} px: la guida è chiusa`); await pari("guida chiusa");
+    await p.click("#dbGuida>summary"); await pari("guida aperta");
+    ok(await p.evaluate(() => { const l = document.querySelector(".dbguida"); for (const d of l.querySelectorAll("details")) d.open = true; l.scrollTop = 1e6; return l.lastElementChild.getBoundingClientRect().bottom <= l.getBoundingClientRect().bottom + 1 && document.querySelector("#dbTerm").clientHeight >= 200; }), `${larga} px: la guida scorre fino in fondo e il terminale resta visibile`);
+    await p.click(".dbguida [data-db=dato]"); await p.waitForTimeout(1500); await pari("guasto scelto dalla guida");
+    await p.click("#dbCerca"); await p.waitForTimeout(1500); await pari("diagnosi");
+    ok(await p.evaluate(() => { const t = document.querySelector("#dbTerm"); return t.scrollHeight - t.scrollTop - t.clientHeight < 40; }), `${larga} px: il terminale segue l'ultima riga`);
+    ok(await p.evaluate(() => { const c = document.querySelector("#dbCaccia"); return c.clientHeight < 500 && c.scrollHeight > c.clientHeight; }), `${larga} px: i passi del guasto scorrono nel loro riquadro`);
+    await p.click("#dbPieno"); ok(await p.evaluate(() => document.querySelector("#dbTerm").clientHeight > innerHeight / 2), `${larga} px: a tutta finestra il terminale resta grande`);
+    await p.keyboard.press("Escape"); await pari("tornato normale");
+  }
+});
+
 prova("finestra media, due colonne: la Porta di uscita non diventa un riquadro vuoto", async () => {
   const p = await pagina({larga: 1000});
   await p.click("#esMano"); await p.waitForTimeout(300);

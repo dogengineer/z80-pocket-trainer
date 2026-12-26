@@ -60,6 +60,15 @@ main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>sectio
 #dbGuasto{width:100%;font-size:16px}#dbGuida .lez{margin-top:8px}#dbGuida li{margin:4px 0}.dbpassi>li{padding:8px 0!important}.dbpassi>li>p{margin:3px 0 0}#dbGuida .b.vedi{min-height:40px;margin-left:6px}
 #dbCard.dbpieno{position:fixed;inset:0;z-index:900;border-radius:0;margin:0;padding:max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;box-sizing:border-box}
 #dbCard.dbpieno .dbterm{flex:1 1 auto;height:auto;min-height:0;font-size:17px}#ledScheda.ok i{background:#4dff88;box-shadow:0 0 8px #4dff88}#ledScheda.attesa i{background:#ffe27a}#ledScheda.male i{background:#ff4a3d;box-shadow:0 0 8px #ff4a3d}
+/* computer: colonne pari anche nel tab Debug. Il terminale riempie lo spazio che resta, la guida aperta scorre nel suo riquadro */
+@media(min-width:861px){
+  #debug{align-items:stretch}#debug>.statidx{display:flex;flex-direction:column}
+  #dbScheda>.card:last-child{flex:1 0 auto;margin-bottom:0}
+  #dbCard:not(.dbpieno){flex:1 0 auto;display:flex;flex-direction:column;margin-bottom:0}#dbGuida{margin-bottom:0}
+  #dbCard:not(.dbpieno)>*{flex:none}#dbCard:not(.dbpieno)>.dbterm{flex:1 0 240px;height:auto;box-sizing:border-box;contain:size}
+  .dbguida{height:380px;overflow-y:auto;padding-right:8px}
+  #dbCaccia{height:420px;overflow-y:auto;padding-right:8px;margin-top:10px;border-top:1px solid var(--line)}
+}
 .legaind{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--mut)}.legaind input{width:12em}
 .scelte{margin:10px 0}.scelte input{font:16px "Red Hat Mono",monospace;padding:6px 8px;border-radius:8px;border:1px solid var(--mut);background:var(--bg);color:inherit}
 .scelte input[type=number]{width:6.5em}.scelte input[type=text]{width:100%;box-sizing:border-box;margin-top:4px}.scelte .op{font:700 20px "Red Hat Mono",monospace;align-self:center}
@@ -1160,8 +1169,9 @@ body.conpieno{overflow:hidden}
     <div class="dbterm" id="dbTerm" role="log" tabindex="0" aria-label="Messaggi di debug"></div>
     <form class="dbriga" id="dbForm"><label for="dbCmd" class="silk2">›</label><input id="dbCmd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="leggi 9000 16" aria-label="Comando per la scheda"><button class="b">Invia</button><button class="b" type="button" id="dbAiuto">Aiuto</button></form>
   </div>
-  <div class="card" id="dbGuida">
-    <h2>Guida: a che cosa serve e come si usa</h2>
+  <details class="card tendina" id="dbGuida">
+    <summary><h2>Guida: a che cosa serve e come si usa</h2></summary>
+    <div class="dbguida">
     <details class="lez" open><summary><span class="lnum">1</span>A che cosa serve</summary>
       <p>Quando un computer costruito da te non fa quello che dovrebbe, il colpevole può essere un componente, una saldatura oppure il programma. Da fuori sembrano tutti uguali: il display mostra una cosa strana e basta.</p>
       <p>Il debug serve a capire <b>dove</b> guardare. L'idea è semplice: la scheda e l'emulatore fanno le stesse cose nello stesso momento. L'emulatore non ha saldature né contatti che si staccano, quindi fa da esempio di come dovrebbe andare. Se la scheda fa qualcosa di diverso, il problema è lì.</p>
@@ -1242,7 +1252,8 @@ body.conpieno{overflow:hidden}
         <li>Per display e tastiera si fida di quello che vedi e che premi tu.</li>
       </ul>
     </details>
-  </div>
+    </div>
+  </details>
   </div>
 </section>
 <section class="circwrap" id="circuito" hidden>
@@ -2456,7 +2467,7 @@ const posFont = e => { const f = [0x7E, 0x30, 0x6D, 0x79, 0x33], i = e.findIndex
 const posMeta = () => (lega.lungo() >> 1) & ~63;
 function mostraCaccia(g) {
   const G = GUASTI[g], x = v => v.replace(/\{B\}/g, hx(posFont(s.eeprom), 4)).replace(/\{P\}/g, hx(posMeta() - 8, 4));
-  $("dbSpiega").textContent = G.t; $("dbCaccia").hidden = !G.passi.length;
+  $("dbSpiega").textContent = G.t; $("dbCaccia").hidden = !G.passi.length; $("dbCaccia").scrollTop = 0;
   $("dbPassi").innerHTML = G.passi.map(([f, c, v]) => `<li><p class="fai">${x(f)}</p><button class="cmdb" data-cmd="${x(c)}">› ${x(c)}</button><p>${x(v)}</p></li>`).join("");
   $("dbFine").innerHTML = `<b>Che cosa hai scoperto.</b> ${G.fine}` + (G.vera ? `<br><br><b>Sulla scheda vera.</b> ${G.vera}` : "");
 }
@@ -2612,6 +2623,8 @@ $("dbGuida").addEventListener("click", e => {
 });
 $("dbRam").addEventListener("click", () => { scriviDebug("info", "Confronto la RAM della scheda con quella dell'emulatore…"); lega.controllaRam(); });
 $("dbCollega").addEventListener("click", () => { mostraVista("emu"); $("cLega").open = true; $("cLega").scrollIntoView({behavior: "smooth", block: "center"}); });
+// se il terminale cambia altezza (guida aperta, guasto scelto) resta in vista l'ultima riga
+new ResizeObserver(() => { $("dbTerm").scrollTop = $("dbTerm").scrollHeight; }).observe($("dbTerm"));
 $("dbPulisci").addEventListener("click", () => { $("dbTerm").textContent = ""; });
 $("dbCopia").addEventListener("click", async () => {
   let ok = true; try { await navigator.clipboard.writeText([...$("dbTerm").children].map(d => d.textContent).join("\n")); } catch { ok = false; }
