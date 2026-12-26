@@ -504,6 +504,33 @@ prova("«Lo scrivo io»: prima i numeri e i testi, poi il programma, poi RUN", a
   ok(await p.evaluate(() => !guidaEmulata.passi[guidaEmulata.n].mem && /ADDR/.test(document.querySelector("#gFai").textContent)), "e la guida dice di tornare a 8000");
 });
 
+prova("riquadro Assembly in grande: si legge, si scrive e si torna indietro", async () => {
+  for (const [larga, alta] of [[1440, 900], [1100, 760], [390, 844], [844, 390]]) {
+    const p = await pagina({larga}); await p.setViewportSize({width: larga, height: alta}); const nome = `${larga} × ${alta}`;
+    ok(!await p.isVisible("#asmPieno"), `${nome}: senza esempio il tasto non c'è`);
+    await p.evaluate(() => { document.querySelector("#tEs").open = true; }); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(300);
+    const grande = () => p.evaluate(() => document.body.classList.contains("asmgrande"));
+    const prima = await p.evaluate(() => document.querySelector("#asmLst").clientWidth); await p.click("#asmPieno"); ok(await grande(), `${nome}: ⛶ lo apre`);
+    await batti(p, "z9000x25n17"); await p.waitForTimeout(1300); await batti(p, "z8000x3an00n90"); const r = (await righeProg(p))[0]; ok(r.by === "3A 00 90", `${nome}: si continua a scrivere`);
+    // display, tasti, passo e programma stanno tutti nella finestra, senza coprirsi
+    const v = await p.evaluate(() => { const R = ["#disp", "#keys", "#kReset", "#gFai", "#asmLst"].map(x => document.querySelector(x).getBoundingClientRect()), sopra = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+      const L = document.querySelector("#asmLst"), li = L.querySelector(".ora").getBoundingClientRect(), q = L.getBoundingClientRect();
+      return {dentro: R.every(r => r.width > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1), sopra: R.some((a, i) => R.some((b, j) => i < j && sopra(a, b))), alto: q.height, largo: q.width, riga: li.top < q.bottom && li.bottom > q.top}; });
+    ok(v.dentro && !v.sopra && v.riga && v.alto >= 95, `${nome}: display, tasti, passo e programma si vedono tutti (programma alto ${Math.round(v.alto)} px)`);
+    if (larga >= 1100) ok(v.largo > prima * 1.3, `${nome}: più largo di prima (${prima} → ${Math.round(v.largo)} px)`);
+    await p.click("#asmLst .tcvai"); await p.waitForTimeout(300); ok(!await grande() && await p.isVisible("#tcTorna"), `${nome}: «Vedi 3A» porta alla tabella`);
+    await p.click("#tcTorna"); await p.waitForTimeout(200); ok(await grande() && (await righeProg(p))[0].by === "3A 00 90", `${nome}: e si torna al riquadro grande`);
+    const pc = await p.evaluate(() => schedaEmulata.peek(0x8000)); await p.keyboard.press("Escape"); ok(!await grande() && (await righeProg(p))[0].by === "3A 00 90" && pc === 0x3A, `${nome}: Esc lo rimpicciolisce e non fa RESET`);
+    await p.click("#asmPieno"); await p.click("#asmPieno"); ok(!await grande() && await p.evaluate(() => document.querySelector("#tAsm").open), `${nome}: ✕ lo rimpicciolisce e il riquadro resta aperto`);
+  }
+  // finito il programma: RUN e «Prossima fase» si premono da lì
+  const p = await pagina({larga: 1440}); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(300); await p.click("#asmPieno"); ok(!await p.isVisible("#gFase"), "«Prossima fase» non c'è finché si scrive");
+  await p.evaluate(() => { const e = guidaEmulata.es; e.bin.forEach((b, k) => { schedaEmulata.sram[k] = b; }); for (const [a, v] of e.dati) schedaEmulata.poke(a, v); });
+  await batti(p, "z8000"); await p.keyboard.down("r"); await p.waitForTimeout(1600); await p.keyboard.up("r"); await p.waitForTimeout(800);
+  ok(await p.isVisible("#gFase"), "premuto RUN compare «Prossima fase»"); const n = await p.evaluate(() => schedaEmulata.cpu.regs.pc);
+  for (let i = 0; i < 12; i++) await p.click("#gFase"); ok(await p.evaluate(() => schedaEmulata.cpu.regs.pc) !== n, "e fa andare avanti il programma");
+});
+
 prova("«Lo scrivo io»: ogni riga di ogni esempio ha codice e spiegazione", async () => {
   const p = await pagina();
   for (let i = 0; i < 7; i++) {

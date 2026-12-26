@@ -115,6 +115,36 @@ main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>sectio
 .tendina>summary::after{content:"▾";font-size:20px;color:var(--mut);transition:transform .2s}
 .tendina:not([open])>summary::after{transform:rotate(-90deg)}
 .tendina[open]>summary{margin-bottom:10px}
+/* il riquadro Assembly in grande: restano solo la scheda con i tasti, il passo della guida e il programma */
+#tAsm>summary{gap:10px}#tAsm>summary h2{flex:1}#asmPieno[hidden]{display:none}
+body:not(.asmgrande) #gFase,#gMano[hidden]+#gFase{display:none}
+body.asmgrande{overflow:hidden}
+body.asmgrande main{position:fixed;inset:0;z-index:900;max-width:none;margin:0;background:var(--bg);box-sizing:border-box;padding:12px 16px;gap:12px;display:grid;align-items:stretch;grid-template:"pcb asm" auto "guida asm" minmax(0,1fr)/minmax(290px,380px) minmax(0,1fr)}
+body.asmgrande main>.info,body.asmgrande main>.centro>:not(.pcb),body.asmgrande main>.side>:not(#guida,#tAsm){display:none!important}
+body.asmgrande main>.centro,body.asmgrande main>.side{display:contents!important}
+body.asmgrande main .pcb{grid-area:pcb;padding:12px}body.asmgrande main .key{min-height:38px}body.asmgrande main .keys{gap:8px}
+body.asmgrande main #guida{grid-area:guida;overflow:auto;margin:0;min-height:0}body.asmgrande #gTasti,body.asmgrande #esDet{display:none}
+body.asmgrande main #tAsm{grid-area:asm;margin:0;min-height:0;overflow:auto;display:flex;flex-direction:column}
+body.asmgrande #tAsm .asmlst p{font-size:17px}body.asmgrande #tAsm .asmlst code{font-size:20px}body.asmgrande #tAsm .asmlst .testa,body.asmgrande #tAsm .asmlst .conto{font-size:16px}
+@supports selector(::details-content){
+body.asmgrande #tAsm::details-content{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+body.asmgrande #tAsm .asmlst{flex:1 1 0;min-height:0;height:auto}
+@media(min-width:1250px){
+body.asmgrande #tAsm::details-content{display:grid;column-gap:20px;grid-template:auto auto auto auto minmax(0,1fr)/minmax(0,1fr) 320px}
+body.asmgrande #asmStato{grid-area:1/1}body.asmgrande #tAsm .asmlst{grid-area:2/1/6/2;contain:size}
+body.asmgrande #asmGiro{grid-area:1/2/3/3}body.asmgrande #asmParole{grid-area:3/2}body.asmgrande #asmMano{grid-area:4/2}}}
+/* meno spazio: del giro completo resta solo il punto in cui sei */
+@media(max-width:1249px){body.asmgrande #asmParole,body.asmgrande #asmMano,body.asmgrande #asmGiro p,body.asmgrande #asmGiro li:not(.ora){display:none}body.asmgrande #asmGiro ol{list-style:none;padding:0;margin:0}}
+@media(max-width:860px){
+body.asmgrande main{padding:max(6px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));gap:6px;height:100dvh;bottom:auto;grid-template:"asm" minmax(0,1fr) "guida" auto "pcb" auto/minmax(0,1fr)}
+body.asmgrande main #tAsm,body.asmgrande main #guida{padding:8px 10px}
+body.asmgrande #guida :is(h2,h3,.gperche,.row,.gtesta){display:none}body.asmgrande #gFai{font-size:16px;margin:0}body.asmgrande .gvedi{margin:2px 0 0}
+body.asmgrande main .pcb{padding:8px;display:grid;gap:8px;grid-template:"top rst" auto "keys keys" auto/minmax(0,1fr) auto;align-content:start;align-items:center}
+body.asmgrande main .pcb>.top{grid-area:top}body.asmgrande main .pcb>.keys{grid-area:keys;gap:7px;margin:0}body.asmgrande main .pcb>.rst{grid-area:rst;margin:0}body.asmgrande main .pcb>.dalcmd{grid-column:1/-1}
+body.asmgrande main .pcb .disp{padding:6px}body.asmgrande main .pcb :is(.leds,.silk:not(#buio)){display:none!important}body.asmgrande main .key{min-height:40px}body.asmgrande main .key.r{min-width:76px}
+body.asmgrande #asmGiro{display:none}body.asmgrande #tAsm>summary{margin-bottom:4px}body.asmgrande #tAsm>summary::after{display:none}body.asmgrande #tAsm>summary h2{font-size:17px}body.asmgrande #asmStato{margin:0 0 4px}
+body.asmgrande #tAsm .asmlst p{font-size:16px}}
+@media(max-width:860px) and (orientation:landscape){body.asmgrande main{grid-template:"pcb guida" auto "pcb asm" minmax(0,1fr)/270px minmax(0,1fr)}body.asmgrande main .pcb{overflow:auto}}
 /* il programma in Assembly, riga per riga, mentre lo scrivi con «Lo scrivo io» */
 #asmGiro ol{margin:6px 0;padding-left:22px}#asmGiro li{margin:4px 0;color:var(--mut)}#asmGiro li.ora{color:var(--ink);font-weight:600}#asmGiro p{margin:0}
 .asmpar{margin:0 0 10px;font-size:15px;max-width:70ch}
@@ -819,6 +849,7 @@ header{position:relative}
       <button class="b solomob" id="gTasti">⌨ Vai alla tastiera</button>
       <div class="gattento" id="gAttento" hidden></div>
       <p class="gmano" id="gMano" hidden>Il tuo programma sta andando a mano: premi «Prossima fase ▶» (riquadro «Che cosa sta facendo lo Z80») finché arriva alla fine. Puoi cambiare velocità in «Registri dello Z80».</p>
+      <button class="b pfase" id="gFase">Prossima fase ▶</button>
       <h3 class="gh">Che cosa significa</h3>
       <div class="gperche" id="gPerche"></div>
       <h3 class="gh">Cosa succede dentro la scheda</h3>
@@ -843,7 +874,7 @@ header{position:relative}
       </details>
   </div>
   <details class="card tendina" id="tAsm">
-    <summary><h2>Il tuo programma in Assembly step by step</h2></summary>
+    <summary><h2>Il tuo programma in Assembly step by step</h2><button class="b espandi" id="asmPieno" hidden>⛶</button></summary>
     <p class="hint" id="asmVuoto" style="margin:0">Scegli un esempio e premi «Lo scrivo io»: mentre scrivi i byte sulla tastiera, qui comparirà il programma in Assembly, una riga alla volta, con la spiegazione di ogni riga.</p>
     <div class="asmpar" id="asmGiro" hidden></div>
     <p class="asmpar" id="asmParole" hidden>Una <b>cella</b> è un cassetto della memoria, con un numero: 9000. Un <b>registro</b> è un cassetto dentro lo Z80, con una lettera: <b>A</b> è quello dove si fanno i conti. I numeri sono in <b>esadecimale</b>: dopo il 9 vengono A, B, C, D, E, F, e 25 vuol dire 2 × 16 + 5, cioè 37.</p>
@@ -1420,7 +1451,7 @@ rst 38h        FF</pre>
   <p>In <b>Esempi spiegati</b> trovi sette programmi. In alcuni scegli tu i numeri o la frase. Poi hai due strade:</p>
   <ul>
     <li><b>Carica nella RAM</b>: il programma è già scritto, tu lo fai partire.</li>
-    <li><b>Lo scrivo io</b>: lo batti tu, un numero alla volta. In <b>Il tuo programma in Assembly step by step</b> compare ogni riga che scrivi, spiegata. Sotto la riga, <b>Come si assembla</b> dice da dove viene ogni numero che batti: il primo è il comando, gli altri sono la cella o il numero che gli serve. La prima volta che compare un registro, come A, trovi anche che cos'è. Con <b>Come si fa, dall'inizio</b> apri la lezione che lo spiega con calma. In cima c'è <b>Come funziona, dall'inizio alla fine</b>: prima scrivi i numeri da usare, o la frase, poi il programma, poi tieni premuto <kbd>RUN</kbd>. Solo allora lo Z80 esegue gli ordini. Il punto in cui sei è scritto in grassetto. I numeri vanno nella RAM, fuori dal programma: così per fare un altro conto cambi solo quelle celle, e il programma resta uguale.</li>
+    <li><b>Lo scrivo io</b>: lo batti tu, un numero alla volta. In <b>Il tuo programma in Assembly step by step</b> compare ogni riga che scrivi, spiegata. Sotto la riga, <b>Come si assembla</b> dice da dove viene ogni numero che batti: il primo è il comando, gli altri sono la cella o il numero che gli serve. La prima volta che compare un registro, come A, trovi anche che cos'è. Con <b>Come si fa, dall'inizio</b> apri la lezione che lo spiega con calma. In cima c'è <b>Come funziona, dall'inizio alla fine</b>: prima scrivi i numeri da usare, o la frase, poi il programma, poi tieni premuto <kbd>RUN</kbd>. Solo allora lo Z80 esegue gli ordini. Il punto in cui sei è scritto in grassetto. I numeri vanno nella RAM, fuori dal programma: così per fare un altro conto cambi solo quelle celle, e il programma resta uguale. Per leggere meglio premi ⛶ accanto al titolo: il riquadro occupa tutta la finestra, con i tasti della scheda e il passo da fare lì accanto, così continui a scrivere. Con ✕, o con <kbd>Esc</kbd>, torna piccolo.</li>
   </ul>
   <p>Puoi muoverti tra i passi con <b>Indietro</b> e <b>Avanti</b>, o ripartire con <b>Ricomincia l'esempio</b>. Per saperne di più apri <b>Spiegazione completa e programma riga per riga</b>. In fondo, <b>Guarda i segnali nello schema</b> e <b>Guarda il firmware usato</b> ti portano negli altri tab.</p>
   <h4>Guardarlo al rallentatore</h4>
@@ -3481,7 +3512,7 @@ function cercaComando() {
 // dal riquadro step by step, o dal listato: apre la tabella proprio su quella riga
 function vaiComando(t, dove) {
   tabellaComandi(); $("tcCerca").value = ""; cercaComando();
-  mostraVista("fw"); $("fwtLezioni").click(); $("tcLez").open = true;
+  asm.tornaGrande = false; mostraVista("fw"); $("fwtLezioni").click(); $("tcLez").open = true;
   for (const r of $("tcTab").querySelectorAll("tr.scelta")) r.classList.remove("scelta");
   const r = [...$("tcTab").querySelectorAll("tbody tr")].find(x => x.dataset.com === t); if (!r) return;
   r.classList.add("scelta"); r.closest("details").open = true; $("tcTorna").hidden = dove !== "asm";
@@ -3537,6 +3568,7 @@ function segnaGiro(fatta, esegue) {
 }
 function preparaAssembly(e, manuale) {
   asm.righe = []; asm.celle.clear(); asm.meta = null; asm.cella = -1; asm.visto = "";
+  $("asmPieno").hidden = !manuale; if (!manuale) asmGrande(false);
   $("asmVuoto").hidden = manuale; $("asmGiro").hidden = $("asmParole").hidden = $("asmMano").hidden = $("asmStato").hidden = $("asmLst").hidden = !manuale;
   if (!manuale) return;
   $("tAsm").open = true;
@@ -3575,6 +3607,14 @@ function componi(b) {
     else if (x === "e") t = t.replace(/\be$/, k === undefined ? "____" : `(${k < 128 ? k + " celle avanti" : 256 - k + " celle indietro"})`);
   }
   return t;
+}
+// il riquadro a tutta finestra: si continua a scrivere, con la tastiera del computer o con i tasti della scheda accanto
+function asmGrande(on) {
+  if (on) $("tAsm").open = true;
+  document.body.classList.toggle("asmgrande", on);
+  const b = $("asmPieno"); b.textContent = on ? "✕" : "⛶"; b.title = on ? "Torna alla dimensione normale (Esc)" : "Allarga a tutta la finestra (Esc per tornare)";
+  b.setAttribute("aria-label", on ? "Torna alla dimensione normale" : "Espandi a tutta la finestra"); b.setAttribute("aria-pressed", on);
+  asm.visto = "";       // si ridisegna, così la riga di adesso torna in vista
 }
 // una riga: codice, spiegazione e byte, secondo quello che è stato scritto finora
 function rigaAssembly(r) {
@@ -5891,6 +5931,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   pcb.before(posto);
   const V = {emu: ["tabEmu", "vistaEmu"], stati: ["tabStati", "stati"], fw: ["tabFw", "firmware"], debug: ["tabDebug", "debug"], circ: ["tabCirc", "circuito"]};
   window.mostraVista = v => {
+    if (v !== "emu" && document.body.classList.contains("asmgrande")) { asm.tornaGrande = true; asmGrande(false); }
     for (const [k, [b, p]] of Object.entries(V)) { $(b).setAttribute("aria-selected", k === v); $(p).hidden = k !== v; }
     if (v === "stati") $("statiScheda").prepend(pcb); else if (v === "fw") $("fwScheda").prepend(pcb); else if (v === "debug") $("dbScheda").prepend(pcb); else posto.after(pcb);
     try { localStorage.setItem("z80pt-vista", v); } catch {}
@@ -5946,7 +5987,11 @@ $("esMano").addEventListener("click", () => caricaEsempio(true));
 $("tcLez").addEventListener("toggle", () => { if ($("tcLez").open) tabellaComandi(); });
 $("tcCerca").addEventListener("input", cercaComando);
 $("tcApri").addEventListener("click", () => { $("tcLez").open = true; $("tcTorna").hidden = true; setTimeout(() => $("tcLez").scrollIntoView({block: "start"}), 50); });
-$("tcTorna").addEventListener("click", () => { mostraVista("emu"); setTimeout(() => $("tAsm").scrollIntoView({block: "start"}), 50); });
+$("asmPieno").addEventListener("click", e => { e.preventDefault(); asmGrande(!document.body.classList.contains("asmgrande")); });
+$("tAsm").addEventListener("toggle", () => { if (!$("tAsm").open && document.body.classList.contains("asmgrande")) asmGrande(false); });
+$("gFase").addEventListener("click", () => $("didPasso").click());
+addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("asmgrande") && !$("gd").open) { e.preventDefault(); e.stopImmediatePropagation(); asmGrande(false); } }, true);
+$("tcTorna").addEventListener("click", () => { mostraVista("emu"); if (asm.tornaGrande) { asmGrande(true); return; } setTimeout(() => $("tAsm").scrollIntoView({block: "start"}), 50); });
 $("asmLst").addEventListener("click", e => { const b = e.target.closest("[data-com]"); if (b) vaiComando(b.dataset.com, "asm"); });
 for (const x of ["asmLst", "asmMano"]) $(x).addEventListener("click", e => {          // dalla teoria alla lezione del tab Firmware; quello che hai scritto resta com'è
   const b = e.target.closest("[data-lez]"); if (!b) return;
