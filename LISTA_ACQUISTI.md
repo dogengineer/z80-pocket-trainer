@@ -62,7 +62,7 @@ gli stessi piedini: cambia solo il nome della serie. Schema, PCB e zoccoli resta
 | U1 della principale | 2 | CPU Z80 CMOS DIP-40, Zilog Z84C00xxPEC | ce l'hai | A 4 MHz va bene qualsiasi Z84C00 |
 | L1, L2 e D3 | 6 | LED 3 mm: per ogni trainer 2 verdi (L1 e D3) e 1 rosso (L2) | ce l'hai | D3 è il LED di ricarica, fuori scheda |
 | J2 della principale | 2 | Pettine maschio 1 x 9, passo 2,54 mm | ce l'hai | Si taglia da una strip da 40 |
-| cella | 2 | 18650 protetta, circa 3000 mAh, per esempio KeepPower P1830R | **DA COMPRARE** | Deve accettare almeno 2,1 A di ricarica: la Panasonic NCR18650B no. Lunga 69-70 mm |
+| cella | 2 | 18650 protetta 3000 mAh, [KeepPower P1830R su Akkuteile](https://www.akkuteile.de/en/keeppower-r-18650-3000mah-3-6v-3-7v-li-ion-battery-pcb-protected_12032_2167) | **DA COMPRARE** | Deve accettare almeno 2,1 A di ricarica: la Panasonic NCR18650B no. Lunga 69 mm. Se è esaurita: [KeepPower P1831R](https://www.akkuteile.de/en/keeppower-r-18650-3120mah-3-6v-3-7v-li-ion-battery-protected-positive-terminal-elevated_12034_2168) |
 | contatto - | 2 | Molla per 18650 Keystone 5201 | **DA COMPRARE** | DigiKey 36-5201-ND. Lamella 11,2 x 12 x 0,5 mm |
 | contatto + | 2 | Piastrina col bottone per 18650 Keystone 5223 | **DA COMPRARE** | DigiKey 36-5223-ND. Lamella 11,2 x 12 x 0,5 mm |
 | cavetti J2 e J3 | 4 | Cavetti JST XH 2,5 mm: per ogni trainer uno a 2 poli e uno a 3 poli | ce l'hai | Si fanno col kit Parkside PCZF 2012 B1 (gusci XH-2Y e XH-3Y). Serve filo 22 AWG (0,33 mm²). Controlla il + con il tester prima di collegarli |

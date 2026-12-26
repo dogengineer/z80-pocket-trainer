@@ -20,7 +20,7 @@ Batteria e case,modulino USB-C,2,"Presa USB-C femmina a 2 contatti con DUE resis
 Altri pezzi della scheda principale,U1 della principale,2,"CPU Z80 CMOS DIP-40, Zilog Z84C00xxPEC",,,ce l'hai,A 4 MHz va bene qualsiasi Z84C00
 Altri pezzi della scheda principale,"L1, L2 e D3",6,LED 3 mm: per ogni trainer 2 verdi (L1 e D3) e 1 rosso (L2),,,ce l'hai,"D3 è il LED di ricarica, fuori scheda"
 Altri pezzi della scheda principale,J2 della principale,2,"Pettine maschio 1 x 9, passo 2,54 mm",,,ce l'hai,Si taglia da una strip da 40
-Batteria e case,cella,2,"18650 protetta, circa 3000 mAh, per esempio KeepPower P1830R",,,da comprare,"Deve accettare almeno 2,1 A di ricarica: la Panasonic NCR18650B no. Lunga 69-70 mm"
+Batteria e case,cella,2,"18650 protetta 3000 mAh",KeepPower P1830R,,da comprare,"Deve accettare almeno 2,1 A di ricarica: la Panasonic NCR18650B no. Lunga 69 mm. https://www.akkuteile.de/en/keeppower-r-18650-3000mah-3-6v-3-7v-li-ion-battery-pcb-protected_12032_2167 - Se è esaurita, KeepPower P1831R: https://www.akkuteile.de/en/keeppower-r-18650-3120mah-3-6v-3-7v-li-ion-battery-protected-positive-terminal-elevated_12034_2168"
 Batteria e case,contatto -,2,Molla per 18650,Keystone 5201,36-5201-ND,da comprare,"Lamella 11,2 x 12 x 0,5 mm"
 Batteria e case,contatto +,2,Piastrina col bottone per 18650,Keystone 5223,36-5223-ND,da comprare,"Lamella 11,2 x 12 x 0,5 mm"
 Batteria e case,cavetti J2 e J3,4,"Cavetti JST XH 2,5 mm: per ogni trainer uno a 2 poli e uno a 3 poli",,,ce l'hai,Si fanno col kit Parkside PCZF 2012 B1. Serve filo 22 AWG. Controlla il + con il tester prima di collegarli

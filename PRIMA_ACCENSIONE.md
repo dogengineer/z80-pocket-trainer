@@ -102,7 +102,7 @@ Come si collega l'emulatore è scritto in [programmatore/COLLEGAMENTO.md](progra
 
 Fallo **con il cavo USB-C staccato** e l'interruttore spento.
 
-Usa solo una 18650 **protetta** che accetti una ricarica di almeno **2,1 A** (per esempio la Samsung INR18650-30Q; non la Panasonic
+Usa solo una 18650 **protetta** che accetti una ricarica di almeno **2,1 A** (per esempio la KeepPower P1830R; non la Panasonic
 NCR18650B, che si ferma a 1,6 A).
 
 1. Stacca il cavetto da J2 e metti la cella nel vano, con il **+ verso il segno + inciso nel fondo** (davanti, dalla parte dell'interruttore).
