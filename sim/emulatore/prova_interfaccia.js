@@ -426,6 +426,40 @@ prova("«Lo scrivo io»: ogni riga di ogni esempio ha codice e spiegazione", asy
   }
 });
 
+prova("carica .bin e carica firmware (.asm) dal computer", async () => {
+  const DIR = path.join(__dirname, "..", "..", "firmware_di_esempi"), bin = path.join(DIR, "dante.bin"), asm = path.join(DIR, "dante.asm");
+  const p = await pagina(); await p.click("#tabFw"); await p.click("#fwtModifica");
+  const esito = () => p.textContent("#fwEsito"), stesso = f => p.evaluate(b => b.every((x, i) => schedaEmulata.eeprom[i] === x) && schedaEmulata.eeprom[b.length] === 0xFF, [...fs.readFileSync(f)]);
+  const metti = async (pulsante, file) => { const [c] = await Promise.all([p.waitForEvent("filechooser"), p.click(pulsante)]); await c.setFiles(file); await p.waitForTimeout(400); };
+  const display = () => p.evaluate(() => [0, 1, 2, 3, 4, 5].map(i => schedaEmulata.max.segmenti(i)).join());
+  const originale = await p.inputValue("#fwTxt");
+  await metti("#fwCaricaBin", bin);
+  ok(await stesso(bin) && /dante\.bin è partito/.test(await esito()), "dante.bin: è in EEPROM e lo dice");
+  ok(await p.inputValue("#fwTxt") === originale, "il codice nell'editor non cambia");
+  await p.waitForFunction(() => schedaEmulata.max.segmenti(5) === 0x77); ok(true, "sul display entra la A di Amor");
+  await metti("#fwCaricaAsm", asm);
+  ok(await stesso(bin) && /tuo firmware è partito/.test(await esito()) && !/delicate/.test(await esito()), "dante.asm: tradotto e in EEPROM, senza avvisi sul monitor");
+  ok(await p.inputValue("#fwTxt") === fs.readFileSync(asm, "utf8") && await p.isEnabled("#fwScarica"), "il sorgente è nell'editor e si può scaricare il .bin");
+  ok(!/modificat/.test(await p.textContent("#fwBarra")), "le righe non sono segnate come modificate");
+  const d1 = await display(); await p.waitForTimeout(700); ok(await display() !== d1, "il testo scorre");
+  for (const t of ["#fwtStudia", "#fwtHex", "#fwtFacile", "#tabStati", "#tabCirc", "#tabDebug", "#tabEmu"]) { await p.click(t); await p.waitForTimeout(150); }
+  await p.reload(); await p.waitForFunction(() => window.schedaEmulata && schedaEmulata.tStateCount > 0); ok(await stesso(bin), "dopo aver ricaricato la pagina c'è ancora");
+  await p.click("#tabFw"); await p.click("#fwtModifica");
+  // codice cambiato a mano: prima di sostituirlo chiede
+  await p.evaluate(() => { const t = document.querySelector("#fwTxt"); t.value += "\n; mio\n"; t.dispatchEvent(new Event("input")); });
+  await metti("#fwCaricaAsm", asm); ok(/va perso/.test(await esito()) && /; mio/.test(await p.inputValue("#fwTxt")), "con codice modificato a mano chiede conferma");
+  await p.click('[data-asm="no"]'); ok(/; mio/.test(await p.inputValue("#fwTxt")), "«Lascia com'è» non tocca niente");
+  await metti("#fwCaricaAsm", asm); await p.click('[data-asm="si"]'); ok(!/; mio/.test(await p.inputValue("#fwTxt")), "«Sostituisci» mette il file");
+  // file sbagliati: il programma in EEPROM resta quello
+  const finto = (name, b) => ({name, mimeType: "application/octet-stream", buffer: Buffer.from(b)});
+  for (const [n, puls, f, re] of [["un .asm in «Carica .bin»", "#fwCaricaBin", asm, /usa «Carica firmware»/], ["un .bin in «Carica firmware»", "#fwCaricaAsm", bin, /usa «Carica \.bin»/],
+    ["un .bin vuoto", "#fwCaricaBin", finto("v.bin", []), /vuoto/], ["un .bin troppo grande", "#fwCaricaBin", finto("g.bin", new Uint8Array(40000).fill(1)), /40000 byte/],
+    ["un esempio per la RAM", "#fwCaricaBin", path.join(__dirname, "..", "esempi", "1_somma.bin"), /Esempi spiegati/]]) {
+    await metti(puls, f); ok(re.test(await esito()) && await stesso(bin), `${n}: spiegato, e non cambia niente`); }
+  await metti("#fwCaricaAsm", finto("errato.asm", " org 0\r\n ld a,300\r\n")); ok(/riga 2/.test(await esito()) && await stesso(bin), "un .asm con un errore: dice la riga, l'emulatore resta com'era");
+  await p.click("#fwOriginale"); await p.click("#fwOriginale"); ok(await p.evaluate(() => FIRMWARE_MONITOR.every((b, i) => schedaEmulata.eeprom[i] === b)), "«Torna all'originale» rimette il monitor");
+});
+
 (async () => {
   const srv = http.createServer((q, r) => {
     const f = path.join(__dirname, q.url === "/" ? "index.html" : decodeURIComponent(q.url.split("?")[0]));

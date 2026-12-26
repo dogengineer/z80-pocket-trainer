@@ -740,7 +740,7 @@ body.conpieno{overflow:hidden}
       <option value="fw">Firmware di collaudo (prova RAM, display, tasti)</option>
       <option value="es">Esempio della guida: 3E 42 32 00 90 76</option>
       <option value="hex">Byte scritti da me (esadecimale)</option>
-      <option value="mio">Monitor modificato da me (scheda Firmware)</option>
+      <option value="mio">Firmware scritto da me (scheda Firmware)</option>
       <option value="bin">File .bin dal computer</option>
     </select>
     <div id="monBox" class="hint">
@@ -941,13 +941,14 @@ body.conpieno{overflow:hidden}
 
       <div id="fwModifica" class="fwpan" hidden>
         <p class="hint" style="margin-top:0">Qui c'è tutto il sorgente del monitor e lo puoi cambiare come vuoi. Le modifiche restano salvate in questo browser anche se chiudi la pagina.</p>
-        <details class="fwcome" id="fwCome" open><summary>Come si usa, in 5 passi</summary>
+        <details class="fwcome" id="fwCome" open><summary>Come si usa, passo per passo</summary>
         <ol class="fwpassi">
           <li>Cambia il codice qui sotto.</li>
           <li>Premi <b>«Assembla e prova»</b>: la pagina traduce l'Assembly in byte. Se c'è un errore te lo dice in italiano con il numero di riga.</li>
           <li>Se va tutto bene, il nuovo monitor parte nell'emulatore: prova i tasti, la scritta, il passo-passo.</li>
           <li>Solo quando sei contento, premi <b>«Scarica .bin»</b> e scrivi il file nella EEPROM con il programmatore. Con la scheda rev. B premi invece <b>«Invia alla scheda»</b>: si apre la pagina della schedina ESP32 (collegati prima alla sua rete Wi-Fi <b>Z80-Trainer</b>) e il .bin viene scritto e verificato senza togliere la EEPROM.</li>
           <li>Hai pasticciato? <b>«Torna all'originale»</b> rimette il monitor di prima.</li>
+          <li>Hai già un programma in un file? <b>«Carica .bin»</b> prende un file di byte già pronti e lo fa partire subito. <b>«Carica firmware»</b> prende un file <b>.asm</b> scritto in Assembly, lo mette nell'editor, lo traduce e lo fa partire. Tutti e due prendono il posto del monitor nella EEPROM, quindi il programma deve cominciare da 0000. Per provare ci sono <b>dante.bin</b> e <b>dante.asm</b>, nella cartella <b>firmware_di_esempi</b> della repo.</li>
         </ol></details>
         <p class="hint fwlegmod" id="fwLegEd" hidden><i class="mk"></i> righe diverse dal monitor originale: <span id="fwLegEdN"></span></p>
         <div class="edopz">
@@ -966,6 +967,10 @@ body.conpieno{overflow:hidden}
           <button class="b" id="fwScarica" disabled>Scarica .bin</button>
           <button class="b" id="fwInvia" disabled title="Prima premi «Assembla e prova»">Invia alla scheda</button>
           <button class="b" id="fwOriginale">Torna all'originale</button>
+          <button class="b" id="fwCaricaBin" title="Scegli un file .bin dal computer: parte subito nell'emulatore">Carica .bin</button>
+          <button class="b" id="fwCaricaAsm" title="Scegli un file .asm dal computer: va nell'editor, viene tradotto e parte nell'emulatore">Carica firmware</button>
+          <input type="file" id="fwFileBin" accept=".bin,.rom,application/octet-stream" aria-label="File .bin da caricare" hidden>
+          <input type="file" id="fwFileAsm" accept=".asm,.z80,.s,.txt,text/plain" aria-label="File .asm da caricare" hidden>
         </div>
         <p class="hint" id="fwInviaRiga">Indirizzo della schedina programmatore: <input id="fwProg" value="192.168.4.1" size="16" aria-label="Indirizzo della schedina programmatore" spellcheck="false"> <span class="dim">(192.168.4.1 sulla rete Z80-Trainer, oppure z80.local)</span></p>
         <div id="fwEsito" class="fwesito" aria-live="polite"></div>
@@ -4025,8 +4030,12 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   }
   const normR = r => r.map(x => x.trim().replace(/\s+/g, " "));
   const RIGHE0 = normR(ORIG.replace(/\r/g, "").split("\n"));
+  // un firmware tutto diverso (caricato da un file .asm) non ha nessuna delle etichette del monitor:
+  // confrontarlo riga per riga con l'originale non vuol dire niente
+  const nonMonitor = righe => !righe.some(x => /^(rientro|riprendi|attendi_tasto|presenta):/i.test(x));
   // righe cambiate rispetto all'originale: true dove la riga è nuova o diversa (le righe vuote non contano)
   function righeCambiate(righe) {
+    if (nonMonitor(righe)) return [];
     const B = normR(righe), c = diffRighe(RIGHE0, B);
     return B.map((x, j) => c[j] < 0 && x !== "");
   }
@@ -4063,7 +4072,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   function righeHTML() {
     const M = FW.M, out = [];
     const cambiata = M === M0 ? [] : righeCambiate(M.righe), rif = M === M0 ? [] : confronto(M).cls;
-    $("fwLegSt").hidden = M === M0;
+    $("fwLegSt").hidden = M === M0 || nonMonitor(M.righe);
     M.parti.forEach((p, i) => {
       const inf = M.a.righe[i], byte = inf && inf.byte ? inf.byte : [], istr = p.mn && !DIRETTIVE.has(p.mn), dati = byte.length && !istr;
       const tr = FW.trad && p.mn ? traduci(p, M) : "";
@@ -4367,7 +4376,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
       else if (inPausa && FW.motivo === "fine") t = `<b>Sottoprogramma finito</b>: fermo alla riga ${rr + 1} ${nome}, subito dopo la CALL.`;
       else if (inPausa) t = `<b>In pausa</b>${rr !== null ? `, riga ${rr + 1} ${nome}` : ` a ${hx(pc, 4)}`}. «Un'istruzione» esegue la riga evidenziata in giallo.`;
       else t = `In esecuzione${nome ? `, ora dentro ${nome}` : ""}.`;
-      if (stato) t += ` Stato del monitor: ${stato}.`;
+      if (stato && "presenta" in M.et) t += ` Stato del monitor: ${stato}.`;
     }
     if (t !== FW.testoStato) { $("fwStato").innerHTML = t; FW.testoStato = t; }
     const mb = `<b>PC ${hx(pc, 4)}</b>${i >= 0 && M.routine[i] ? " · " + escF(M.routine[i]) : ""}<br>${inPausa ? (FW.motivo === "bp" ? "breakpoint" : "in pausa") : "in esecuzione"}${i >= 0 ? " · riga " + (i + 1) : ""}`;
@@ -4526,9 +4535,9 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   function aggiornaScarica() {
     const ok = FW.provato !== null && FW.provato === txt.value;
     $("fwScarica").disabled = !ok;
-    $("fwScarica").title = ok ? "Scarica il .bin provato nell'emulatore" : "Prima premi «Assembla e prova»: si scarica solo un monitor già provato";
+    $("fwScarica").title = ok ? "Scarica il .bin provato nell'emulatore" : "Prima premi «Assembla e prova»: si scarica solo un firmware già provato";
     $("fwInvia").disabled = !ok;
-    $("fwInvia").title = ok ? "Manda il .bin provato alla schedina programmatore ESP32 (scheda rev. B)" : "Prima premi «Assembla e prova»: si invia solo un monitor già provato";
+    $("fwInvia").title = ok ? "Manda il .bin provato alla schedina programmatore ESP32 (scheda rev. B)" : "Prima premi «Assembla e prova»: si invia solo un firmware già provato";
   }
 
   // controlli sul monitor nuovo: indirizzi fissi e zone delicate
@@ -4552,6 +4561,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const fuori = M.parti.findIndex((p, i) => { const f = M.a.righe[i]; return f && f.byte && f.byte.length && f.ind + f.byte.length > 0x8000; });
     if (fuori >= 0) err.push([fuori + 1, "il codice va oltre l'indirizzo 7FFF, dove finisce la EEPROM: da 8000 in poi c'è la RAM, che si cancella quando spegni"]);
     if (!b.length) err.push([0, "non c'è nemmeno un byte da scrivere"]);
+    if (nonMonitor(M.righe)) return {err, att};     // un altro firmware: i servizi del monitor non c'entrano
     if (b.length > 0x3A && !(b[0x38] === 0xC3 && E.rientro !== undefined && w(0x38) === E.rientro)) att.push("All'indirizzo 0038 non c'è più «jp rientro». Lo Z80 salta lì ogni volta che trova il byte FF: senza, i programmi non tornano più al monitor.");
     const SV = [[0x40, "s_mostra", "MOSTRA"], [0x43, "s_pausa", "PAUSA"], [0x46, "s_tasto", "TASTO"], [0x49, "s_leggi", "LEGGI"], [0x4C, "s_segm", "SEGM"]];
     const persi = SV.filter(([a, et]) => !(b[a] === 0xC3 && E[et] !== undefined && w(a) === E[et])).map(x => `${hx(x[0], 4)} ${x[2]}`);
@@ -4569,11 +4579,11 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   }
   // assembla, controlla e carica nell'emulatore
   function prova(testo, dove) {
-    const M = modello(testo), out = [], esito = $(dove);
+    const M = modello(testo), out = [], esito = $(dove), altro = nonMonitor(M.righe);
     const errori = M.a.errori.map(e => [e.riga, e.msg]), c = controlli(M);
     errori.push(...c.err);
     if (errori.length) {
-      out.push(`<div class="no"><b>Non l'ho caricato: ${errori.length === 1 ? "c'è un errore" : `ci sono ${errori.length} errori`}.</b> Tocca il numero di riga per andarci. Il monitor nell'emulatore resta quello di prima.<ul>` +
+      out.push(`<div class="no"><b>Non l'ho caricato: ${errori.length === 1 ? "c'è un errore" : `ci sono ${errori.length} errori`}.</b> Tocca il numero di riga per andarci. Nell'emulatore resta il programma di prima.<ul>` +
         errori.slice(0, 30).map(([r, m]) => `<li>${r ? `<button class="riga" data-riga="${r}">riga ${r}</button>: ` : ""}${escF(m)}${r && M.righe[r - 1] !== undefined ? `<pre>${escF(M.righe[r - 1].trim())}</pre>` : ""}</li>`).join("") +
         (errori.length > 30 ? `<li>… e altri ${errori.length - 30}</li>` : "") + `</ul></div>`);
       esito.innerHTML = out.join(""); return false;
@@ -4584,8 +4594,8 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     else { fwMio = M.a.bin; FW.srcMio = testo; FW.Mmio = M; FW.provato = testo; FW.binProvato = M.a.bin; }
     $("prog").value = testo === ORIG ? "mon" : "mio"; $("prog").dispatchEvent(new Event("change"));
     carica();
-    const ch = uguale ? [] : cambiateRoutine(M);
-    out.push(`<div class="ok"><b>Fatto: il monitor è partito nell'emulatore.</b> Sono ${M.a.bin.length} byte, da 0000 a ${hx(M.a.bin.length - 1, 4)}${uguale ? ", identici all'originale" : ""}. Guarda la scheda e prova i tasti.` +
+    const ch = uguale || altro ? [] : cambiateRoutine(M);
+    out.push(`<div class="ok"><b>Fatto: il ${altro ? "tuo firmware" : "monitor"} è partito nell'emulatore.</b> Sono ${M.a.bin.length} byte, da 0000 a ${hx(M.a.bin.length - 1, 4)}${uguale ? ", identici all'originale" : ""}. ${altro ? "Guarda la scheda. Al posto del monitor adesso c'è lui: «Torna all'originale» rimette il monitor." : "Guarda la scheda e prova i tasti."}` +
       (ch.length ? `<br>Parti cambiate rispetto all'originale: ${ch.slice(0, 12).map(x => `«${escF(x)}»`).join(", ")}${ch.length > 12 ? " …" : ""}.` : "") + `</div>`);
     if (M.a.avvisi.length) out.push(`<div class="att"><b>Attenzione:</b><ul>${M.a.avvisi.slice(0, 30).map(e => `<li><button class="riga" data-riga="${e.riga}">riga ${e.riga}</button>: ${escF(e.msg)}</li>`).join("")}</ul></div>`);
     if (c.att.length) out.push(`<div class="att"><b>Attenzione, zone delicate:</b><ol>${c.att.map(x => `<li>${escF(x)}</li>`).join("")}</ol>Se qualcosa non va: RESET sulla scheda, oppure «Torna all'originale».</div>`);
@@ -4595,22 +4605,66 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   }
   for (const id of ["fwEsito", "fpEsito"]) $(id).addEventListener("click", e => { const b = e.target.closest("[data-riga]"); if (b) vaiRigaEditor(Number(b.dataset.riga)); });
   $("fwAssembla").addEventListener("click", () => prova(txt.value, "fwEsito"));
+  // --- file dal computer: un .bin parte così com'è, un .asm passa dall'editor
+  const esitoFile = (cls, html) => { $("fwEsito").innerHTML = `<div class="${cls}">${html}</div>`; };
+  $("fwCaricaBin").addEventListener("click", () => $("fwFileBin").click());
+  $("fwCaricaAsm").addEventListener("click", () => $("fwFileAsm").click());
+  // il file scelto; il campo si svuota, così si può riscegliere lo stesso file dopo averlo corretto
+  async function fileScelto(campo) {
+    const f = campo.files[0]; if (!f) return null;
+    try { return {nome: f.name, byte: new Uint8Array(await f.arrayBuffer())}; }
+    catch { esitoFile("no", `<b>Non riesco a leggere ${escF(f.name)}.</b> Prova a sceglierlo di nuovo.`); return null; }
+    finally { campo.value = ""; }
+  }
+  $("fwFileBin").addEventListener("change", async () => {
+    const f = await fileScelto($("fwFileBin")); if (!f) return;
+    const n = f.byte.length, no = perche => esitoFile("no", `<b>Non ho caricato ${escF(f.nome)}.</b> ${perche} Nell'emulatore resta il programma di prima.`);
+    if (/\.(asm|z80|s|txt)$/i.test(f.nome)) return no("È un file di testo: se dentro c'è del codice Assembly usa «Carica firmware».");
+    if (!n) return no("Il file è vuoto.");
+    if (n > 0x8000) return no(`È di ${n} byte, ma nella EEPROM ce ne stanno 32768.`);
+    const es = ESEMPI.find(e => e.bin.length === n && e.bin.every((b, i) => b === f.byte[i]));
+    if (es) return no(`È l'esempio «${escF(es.titolo)}», fatto per la RAM (da 8000) e per girare insieme al monitor: caricalo dal tab Emulatore, in «Esempi spiegati».`);
+    binFile = f.byte;
+    $("prog").value = "bin"; $("prog").dispatchEvent(new Event("change")); carica();
+    esitoFile("ok", `<b>Fatto: ${escF(f.nome)} è partito nell'emulatore.</b> Sono ${n} byte, da 0000 a ${hx(n - 1, 4)}. Guarda la scheda. Il codice nell'editor non è cambiato: un .bin contiene solo i byte, non l'Assembly. Per rimettere il monitor: tab Emulatore, «Programma in EEPROM», scegli «Monitor» e premi «Carica e accendi».`);
+  });
+  let asmCaricato = null;      // l'ultimo testo preso da un file: si può sostituire senza chiedere
+  function mettiAsm(nome, testo) {
+    txt.value = testo; asmCaricato = txt.value; txt.setSelectionRange(0, 0); txt.scrollTop = 0;
+    clearTimeout(salvaTimer); clearTimeout(segnaTimer); segna(); salvaSrc(txt.value);
+    prova(txt.value, "fwEsito"); aggiornaScarica(); leggiFacile();
+    $("fwEsito").insertAdjacentHTML("afterbegin", `<div class="ok"><b>${escF(nome)}</b> è nell'editor: lo puoi leggere e cambiare.</div>`);
+  }
+  $("fwFileAsm").addEventListener("change", async () => {
+    const f = await fileScelto($("fwFileAsm")); if (!f) return;
+    const no = perche => esitoFile("no", `<b>Non ho caricato ${escF(f.nome)}.</b> ${perche} L'editor e l'emulatore restano come prima.`);
+    if (!f.byte.length) return no("Il file è vuoto.");
+    if (f.byte.includes(0)) return no("Non è un file di testo: se è un programma già tradotto in byte usa «Carica .bin».");
+    if (f.byte.length > 1e6) return no("È troppo grande per essere un sorgente Assembly (più di 1 MB).");
+    let testo;
+    try { testo = new TextDecoder("utf-8", {fatal: true}).decode(f.byte); } catch { testo = new TextDecoder("windows-1252").decode(f.byte); }
+    testo = testo.replace(/\r\n?/g, "\n");
+    if (txt.value === ORIG || txt.value === asmCaricato || txt.value === testo) return mettiAsm(f.nome, testo);
+    esitoFile("att", `<b>Nell'editor c'è del codice modificato da te.</b> Se carico ${escF(f.nome)} va perso.<div class="row"><button class="b p" data-asm="si">Sostituisci con ${escF(f.nome)}</button><button class="b" data-asm="no">Lascia com'è</button></div>`);
+    for (const b of $("fwEsito").querySelectorAll("[data-asm]")) b.addEventListener("click", () => { if (b.dataset.asm === "si") mettiAsm(f.nome, testo); else $("fwEsito").innerHTML = ""; });
+  });
+  const nomeBin = () => nonMonitor(txt.value.split("\n")) ? "firmware.bin" : "monitor_modificato.bin";
   $("fwScarica").addEventListener("click", () => {
     if (FW.provato !== txt.value || !FW.binProvato) return;
     const u = URL.createObjectURL(new Blob([FW.binProvato], {type: "application/octet-stream"}));
-    const a = document.createElement("a"); a.href = u; a.download = "monitor_modificato.bin"; document.body.append(a); a.click(); a.remove();
+    const a = document.createElement("a"); a.href = u; a.download = nomeBin(); document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(u), 5000);
-    $("fwEsito").insertAdjacentHTML("beforeend", `<div class="ok">Scaricato <b>monitor_modificato.bin</b> (${FW.binProvato.length} byte). Nel programmatore scrivilo nella EEPROM partendo da 0000: il resto della EEPROM resta FF. Se il download non parte, apri la pagina pubblica su GitHub Pages.</div>`);
+    $("fwEsito").insertAdjacentHTML("beforeend", `<div class="ok">Scaricato <b>${nomeBin()}</b> (${FW.binProvato.length} byte). Nel programmatore scrivilo nella EEPROM partendo da 0000: il resto della EEPROM resta FF. Se il download non parte, apri la pagina pubblica su GitHub Pages.</div>`);
   });
   // rev. B: invio del .bin alla schedina programmatore ESP32. La pagina della schedina e' http (rete locale)
   // e questa e' https: niente fetch diretto, si apre la sua pagina e le si passa il file con postMessage.
   try { const v = localStorage.getItem("z80pt_prog"); if (v) $("fwProg").value = v; } catch {}
-  let finestraProg = null, binDaInviare = null;
+  let finestraProg = null, binDaInviare = null, nomeDaInviare = "";
   $("fwInvia").addEventListener("click", () => {
     if (FW.provato !== txt.value || !FW.binProvato) return;
     const ind = ($("fwProg").value.trim() || "192.168.4.1").replace(/^https?:\/\//, "").replace(/\/.*$/, "");
     try { localStorage.setItem("z80pt_prog", ind); } catch {}
-    binDaInviare = new Uint8Array(FW.binProvato);
+    binDaInviare = new Uint8Array(FW.binProvato); nomeDaInviare = nomeBin();
     finestraProg = window.open("http://" + ind + "/", "z80prog");
     $("fwEsito").insertAdjacentHTML("beforeend", finestraProg
       ? `<div class="ok">Ho aperto la pagina della schedina (<b>http://${escF(ind)}</b>). Quando è pronta riceve <b>${binDaInviare.length} byte</b>: lì premi «Scrivi nella EEPROM». Se la pagina non si apre, controlla di essere collegato alla rete Wi-Fi <b>Z80-Trainer</b>.</div>`
@@ -4620,7 +4674,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     if (!finestraProg || e.source !== finestraProg) return;
     const m = e.data || {};
     if (m.tipo === "pronto" && binDaInviare) {
-      finestraProg.postMessage({tipo: "bin", nome: "monitor_modificato.bin", dati: binDaInviare.buffer.slice(0)}, "*");
+      finestraProg.postMessage({tipo: "bin", nome: nomeDaInviare, dati: binDaInviare.buffer.slice(0)}, "*");
     } else if (m.tipo === "esito" && typeof m.testo === "string") {
       const div = document.createElement("div"); div.className = m.testo.startsWith("ok") ? "ok" : "att";
       div.textContent = "Schedina programmatore: " + m.testo; $("fwEsito").append(div);
@@ -4676,7 +4730,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     $("fpRun").value = P.run ? P.run.val : 100; $("fpRun").disabled = !P.run;
     $("fpLum").value = P.lum ? P.lum.val : 8; $("fpLum").disabled = !P.lum;
     const mancano = [["la scritta", P.nome], ["la velocità", P.vel], ["il tempo di RUN", P.run], ["la luminosità", P.lum]].filter(x => !x[1]).map(x => x[0]);
-    $("fpEsito").innerHTML = mancano.length ? `<div class="att">Nel codice modificato non trovo più le righe per ${mancano.join(", ")}: forse le hai cambiate a mano. «Valori originali» rimette quelle del monitor originale.</div>` : "";
+    $("fpEsito").innerHTML = nonMonitor(testo.split("\n")) ? `<div class="att">Nell'editor c'è un firmware diverso dal monitor: queste impostazioni valgono solo per il monitor. Per usarle premi «Torna all'originale» in «Modifica il codice».</div>` : mancano.length ? `<div class="att">Nel codice modificato non trovo più le righe per ${mancano.join(", ")}: forse le hai cambiate a mano. «Valori originali» rimette quelle del monitor originale.</div>` : "";
     aggiornaEtichetteFacili();
   }
   for (const id of ["fpNome", "fpVel", "fpRun", "fpLum"]) $(id).addEventListener("input", aggiornaEtichetteFacili);
@@ -4718,10 +4772,10 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   // confronto riga per riga (sottosequenza comune più lunga): una riga nuova o cambiata = «mod»;
   // una riga uguale ma con byte diversi (es. un salto a un'etichetta che si è spostata) = «rif»
   function confronto(M) {
-    const own = new Int32Array(M.a.bin.length).fill(-1), cls = new Array(M.righe.length).fill(""), prima = new Array(M.righe.length).fill(null);
+    const own = new Int32Array(M.a.bin.length).fill(-1), cls = new Array(M.righe.length).fill(""), prima = new Array(M.righe.length).fill(null), altro = nonMonitor(M.righe);
     M.parti.forEach((p, i) => { const f = M.a.righe[i]; if (f && f.byte) for (let k = 0; k < f.byte.length; k++) if (f.ind + k < own.length) own[f.ind + k] = i; });
     let righeMod = 0, tolte = 0;
-    if (M !== M0) {
+    if (M !== M0 && !altro) {
       const A = M0.parti.map(p => p.cod.trim().replace(/\s+/g, " ")), B = M.parti.map(p => p.cod.trim().replace(/\s+/g, " "));
       const n = A.length, m = B.length, L = new Uint16Array((n + 1) * (m + 1)), W = m + 1;
       for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i * W + j] = A[i] === B[j] ? L[(i + 1) * W + j + 1] + 1 : Math.max(L[(i + 1) * W + j], L[i * W + j + 1]);
@@ -4774,6 +4828,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const lung = bin.length === M0.a.bin.length ? `${bin.length} byte, come l'originale` : `${bin.length} byte invece di ${M0.a.bin.length}`;
     $("hxRias").innerHTML = !FW.quale ? `<div class="att">In EEPROM adesso non c'è il monitor: qui vedi i byte del monitor originale.</div>`
       : M === M0 ? `<div class="ok">È il monitor originale: nessuna cella è cambiata (${bin.length} byte, da 0000 a ${hx(bin.length - 1, 4)}).</div>`
+      : nonMonitor(M.righe) ? `<div class="ok">È un firmware diverso dal monitor: ${bin.length} byte, da 0000 a ${hx(bin.length - 1, 4)}. Non lo confronto con l'originale, quindi nessuna cella è colorata.</div>`
       : `<div class="ok"><b>${nMod} celle modificate</b> (arancio), in ${C.righeMod} righe nuove o cambiate del sorgente${C.tolte ? `, più ${C.tolte === 1 ? "1 riga tolta" : C.tolte + " righe tolte"}` : ""}.` +
         (nRif ? ` <b>${nRif} celle cambiate di conseguenza</b> (giallo): sono pezzi di istruzioni che non hai toccato, ma contengono un indirizzo diverso perché saltano o puntano a un'etichetta che adesso ha un altro indirizzo (hai aggiunto o tolto byte prima).` : "") + ` In tutto ${lung}.</div>`;
     infoCella(HX.sel, false);

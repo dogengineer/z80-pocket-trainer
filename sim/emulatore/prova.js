@@ -15,6 +15,7 @@
  * Prova 9: assemblatore della pagina, casi delicati
  * Prova 10: prefissi DD e FD che non servono, ED 70
  * Prova 11: collegamento con la scheda: passo e cambio di modo insieme
+ * Prova 16: il firmware di prova firmware_di_esempi/dante (.asm e .bin)
  * Prova 15: RESET a meta' di un passo (il programma in RAM resta com'era) e passo su HALT
  */
 "use strict";
@@ -437,6 +438,25 @@ console.log("\nProva 15: RESET a meta' di un passo, e passo su HALT");
     verifica(fermo === 2 && !v.haltAcceso && v.peek(0xFF59) === 1 && v.peek(0xFF58) === ((n + 1) & 255) && v.peek(0xFF56) === 2, "passo su HALT dalla schedina: rifiutato, lo Z80 non si blocca");
     manda("F", 300); verifica(v.testoDisplay().startsWith("PC."), `   e si torna al monitor senza RESET: "${v.testoDisplay()}"`);
   }
+}
+
+console.log("\nProva 16: firmware di prova dante.asm e dante.bin");
+{
+  const { assembla } = require("./assembler.js"), DIR = path.join(QUI, "..", "..", "firmware_di_esempi");
+  const sorgente = fs.readFileSync(path.join(DIR, "dante.asm"), "utf8"), a = assembla(sorgente), bin = fs.readFileSync(path.join(DIR, "dante.bin"));
+  verifica(!a.errori.length && !a.avvisi.length && Buffer.from(a.bin).equals(bin), `dante.asm e dante.bin sono lo stesso programma (${bin.length} byte)`);
+  // il testo e la tabella presi dal binario: tolgo dal display una finestra alla volta e la confronto
+  const E = a.etichette, frase = [...bin.slice(E.versi, bin.length - 1)], seg = c => bin[E.tabella + (c >= 0x61 ? c - 0x40 : c - 0x20)];
+  const s = new Scheda(Z80Lib); s.caricaEeprom(bin); s.accendi(5);
+  const viste = []; let prima = 0;
+  while (viste.length < frase.length + 20 && s.tStateCount < 4e6 * 200) {
+    s.cpu.step();
+    if (s.cpu.regs.pc === E.attesa) { viste.push([0, 1, 2, 3, 4, 5].map(i => s.max.segmenti(i)).join()); if (viste.length === 2) prima = s.tStateCount; if (viste.length === 3) prima = (s.tStateCount - prima) / 4e6; }
+  }
+  const giro = frase.length - 5, attesa = k => frase.slice(k % giro, k % giro + 6).map(seg).join();
+  verifica(viste.length === frase.length + 20 && viste.every((v, k) => v === attesa(k)), `${viste.length} finestre giuste: tutto il testo, poi si ricomincia`);
+  verifica(prima > 0.24 && prima < 0.27, `una lettera ogni ${prima.toFixed(3)} secondi, un giro in ${Math.round(giro * prima)} secondi`);
+  verifica(!s.max.avvisi.length && /Amor, ch'al cor gentil/.test(String.fromCharCode(...frase)), "comandi al MAX7219 sempre di 16 bit");
 }
 
 console.log(falliti ? `\n${falliti} verifiche NON riuscite` : "\nTutte le verifiche riuscite.");
