@@ -280,6 +280,15 @@ prova("computer: le tre colonne finiscono alla stessa altezza", async () => {
   }
 });
 
+prova("«Lo scrivo io»: byte lasciato a metà e poi riscritto", async () => {
+  const p = await pagina(), inizia = async () => { if (!await p.evaluate(() => document.querySelector("#tEs").open)) await p.click("#tEs summary"); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(300); await p.evaluate(() => document.activeElement.blur()); };
+  const primo = async () => { const r = (await righeAsm(p))[0]; return r.by.slice(0, 2) + (/male/.test(r.cl) ? " sbagliato" : ""); };
+  await inizia(); await batti(p, "z8000x3z8000x4b"); ok(await primo() === "4B sbagliato", "una cifra, poi di nuovo ADDR e 4B: si legge 4B, " + await primo());
+  await inizia(); await batti(p, "z8000x13bn"); ok(await primo() === "3B sbagliato", "tre cifre e NEXT: valgono le ultime due, " + await primo());
+  await inizia(); await batti(p, "z8000x3"); await p.click("#kReset"); await p.waitForTimeout(500); await p.evaluate(() => document.activeElement.blur());
+  await batti(p, "z8000x5c"); ok(await primo() === "5C sbagliato", "RESET a metà, poi 5C: si legge 5C, " + await primo());
+});
+
 prova("«Lo scrivo io»: la teoria e la sua lezione", async () => {
   const p = await pagina(); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(300); await p.evaluate(() => document.activeElement.blur());
   ok(/Un programma è una lista di ordini/.test(await p.textContent("#asmLst .ora .teo")), "la teoria c'è già mentre si scrive la riga");
