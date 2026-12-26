@@ -89,6 +89,13 @@ prova("telefono: tab sempre in vista, scheda compatta, passo della guida in bass
   }
 });
 
+prova("telefono: nel tab Emulatore la Porta di uscita è l'ultimo riquadro", async () => {
+  const p = await pagina({larga: 375, alta: 730, hasTouch: true, isMobile: true}), ordine = () => p.evaluate(() => [...document.querySelectorAll("#vistaEmu .pcb, #vistaEmu .card")].filter(e => e.offsetParent).map(e => [e.id || "scheda", e.getBoundingClientRect().top]).sort((a, b) => a[1] - b[1]).map(x => x[0]).join(" "));
+  const a = await ordine(); ok(/^scheda .* cMem cPorta$/.test(a), a);
+  await p.click("#esCarica"); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector("#gTasti").click()); await p.waitForTimeout(700); await batti(p, "z8000"); await p.keyboard.down("r"); await p.waitForTimeout(1600); await p.keyboard.up("r"); await p.waitForTimeout(500);
+  await p.click("#didPasso"); await p.waitForTimeout(300); const b = await ordine(); ok(/faseBox.* cMem cPorta$/.test(b), "anche con un esempio in corso: " + b);
+});
+
 prova("telefono: mentre scrivi un byte la pagina non si muove", async () => {
   for (const modo of ["#esMano", "#esCarica"]) {
     const p = await pagina({larga: 375, alta: 730, hasTouch: true, isMobile: true}); await p.selectOption("#esSel", "0"); await p.click(modo); await p.waitForTimeout(700); await p.evaluate(() => document.querySelector("#gTasti").click()); await p.waitForTimeout(900);

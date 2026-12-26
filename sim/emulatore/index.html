@@ -37,8 +37,8 @@ main{grid-template-rows:auto}
 #cPorta{flex:1 0 auto}#cMem{flex:1 0 auto;display:flex;flex-direction:column}#mem{flex:1 0 179px;height:0;min-height:179px;overflow-y:hidden;box-sizing:border-box}}
 @media(max-width:860px){
 main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>section.info,main>section.centro,main>section.side{display:contents}
-/* telefono, in colonna: scheda, esempi, guida, registri e fasi, porta, memoria; la velocità sta subito sotto la scheda */
-.pcb{order:1}#cLega{order:1}#tEs{order:2}#guida{order:3}#cRegs{order:4}#faseBox{order:5}#busDet{order:6}#didBox{order:7}#cPorta{order:8}#cMem{order:9}#cVel{order:1}#tAsm{order:3}}
+/* telefono, in colonna: scheda, esempi, guida, registri e fasi, memoria, e per ultima la porta di uscita; la velocità sta subito sotto la scheda */
+.pcb{order:1}#cLega{order:1}#tEs{order:2}#guida{order:3}#cRegs{order:4}#faseBox{order:5}#busDet{order:6}#didBox{order:7}#cMem{order:8}#cPorta{order:9}#cVel{order:1}#tAsm{order:3}}
 .guida{border:2px solid var(--acc)}
 .altrofw{margin-top:12px}.altrofw p{margin:0 0 8px}
 /* collegamento con la scheda vera */
@@ -1524,6 +1524,8 @@ rst 38h        FF</pre>
   <p>Quando è accesa, lo Z80 si ferma a ogni piccolo passo e ti racconta che cosa ha fatto: vai avanti con <b>Prossima fase ▶</b>. In giallo vedi quello che è appena cambiato, in azzurro quello che è stato letto. Dalla lista delle velocità lì accanto puoi farlo andare da solo, piano o a velocità vera. Se togli la spunta a <b>Mostra le fasi dentro ogni istruzione</b>, ogni passo è un'istruzione intera.</p>
   <h4>Guardare la memoria</h4>
   <p>Nel riquadro <b>Memoria</b> scrivi un indirizzo, per esempio 9000, e vedi le celle da lì in poi. La prima riga comincia sempre da un indirizzo che finisce con 0: con 9005 vedi da 9000. <b>Registri dello Z80</b> mostra invece i cassetti interni.</p>
+  <h4>La porta di uscita</h4>
+  <p>Il riquadro <b>Porta di uscita (74HCT273)</b> mostra gli otto segnali con cui lo Z80 comanda i tasti e il display. Un segnale colorato vale 1, uno grigio vale 0. Per scrivere programmi non ti serve: è lì per chi è curioso. Sul telefono è l'ultimo riquadro in fondo.</p>
   <h4>Fermarlo o rallentarlo</h4>
   <p>Con la tendina <b>Velocità</b> decidi quanto va veloce lo Z80: da quella vera fino a un'istruzione al secondo, per seguirlo a occhio. <b>Pausa</b> lo ferma, <b>Riprendi</b> lo fa ripartire. Per andare avanti un'istruzione alla volta usa <kbd>RUN</kbd> per i tuoi programmi, oppure il tab <b>Firmware</b> per seguire il programma che sta nella EEPROM.</p>
   <h4>Se nella EEPROM c'è un altro programma</h4>
