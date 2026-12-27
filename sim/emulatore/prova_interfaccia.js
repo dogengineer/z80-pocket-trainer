@@ -360,7 +360,7 @@ prova("«Lo scrivo io»: il programma in Assembly compare mentre lo scrivi", asy
   await batti(p, "n32n02n90"); await p.waitForTimeout(1300); await batti(p, "n3en00"); await p.waitForTimeout(1300); await batti(p, "ncen00"); await p.waitForTimeout(1300);
   await batti(p, "n32n03n90"); await p.waitForTimeout(1300); await batti(p, "nff"); await p.waitForTimeout(1300);
   r = await righeAsm(p); ok(r.length === 11 && r[10].cod === "rst 38h" && /completo/.test(await p.textContent("#asmStato")), "scritto anche il programma: tutto completo");
-  ok(/A \+ B = 17 \+ 25 = 3C/.test(await p.textContent("#asmLst")), "sotto la somma c'è il conto con i numeri scelti");
+  ok(/registro A \+ registro B = 17 \+ 25 = 3C/.test(await p.textContent("#asmLst")), "sotto la somma c'è il conto con i numeri scelti");
   await p.click("#tEs summary"); await p.click("#esCarica"); await p.waitForTimeout(300); ok((await righeAsm(p)).length === 11 && !/male/.test((await righeAsm(p)).map(r => r.cl).join()) && !await p.isVisible("#asmMano"), "«Carica nella RAM»: le righe ci sono già tutte");
 });
 
@@ -530,7 +530,7 @@ prova("«Lo scrivo io»: come si assembla ogni riga, e che cosa sono i registri"
     ok(chi.includes("A") && new Set(chi).size === chi.length, `esempio ${i + 1}: registri presentati una volta sola: ${chi.join(" ")}`);
   }
   await p.evaluate(() => { document.querySelector("#tEs").open = true; }); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(300); await p.evaluate(() => document.activeElement.blur());
-  await batti(p, "z8000x3a"); let t = await p.textContent("#asmLst"); ok(/Che cos'è A\?/.test(t) && !/Come si assembla/.test(t), "scritto 3A: dice già che cos'è A");
+  await batti(p, "z8000x3a"); let t = await p.textContent("#asmLst"); ok(/Che cos'è il registro A\?/.test(t) && !/Come si assembla/.test(t), "scritto 3A: dice già che cos'è A");
   await batti(p, "n00n90"); t = await p.textContent("#asmLst"); ok(/Come si assembla/.test(t) && /3Aè il comando\. Per lo Z80 vuol dire: «copia nel registro A il numero che c'è nella cella che ti dico adesso»/.test(t) && /00 90è la cella 9000, in due pezzi/.test(t), "riga finita: 3A è il comando, 00 90 è la cella");
   // la lezione: l'esercizio dà gli stessi byte dell'assemblatore della pagina
   await p.click("#asmMano button"); await p.waitForTimeout(200);
@@ -583,7 +583,7 @@ prova("«Lo scrivo io»: prima i numeri e i testi, poi il programma, poi RUN", a
     ok(r.primo === primo && parseInt(r.addr, 16) === primo && r.ordine, `esempio ${i + 1}: si comincia da ${primo.toString(16).toUpperCase()}, le istruzioni vengono dopo`);
     ok(r.stessi && r.ram, `esempio ${i + 1}: guida e riquadro vanno insieme, e alla fine in memoria c'è tutto`);
     ok(r.prima.length === (passi === 4 ? 1 : 0) && r.prima.every(t => /prima di premere RUN/.test(t)) && r.dopo.every(t => /hai scritt[oa] tu.*all'inizio/.test(t)), `esempio ${i + 1}: dice da dove arrivano i dati`);
-    ok(r.conti.length === (i < 4 ? 2 : 0) && r.conti.every(t => /^nella cella 900[01] c'è [0-9A-F]{2}, quindi A = /.test(t)), `esempio ${i + 1}: i conti partono dalla cella`);
+    ok(r.conti.length === (i < 4 ? 2 : 0) && r.conti.every(t => /^nella cella 900[01] c'è [0-9A-F]{2}, quindi registro A = /.test(t)), `esempio ${i + 1}: i conti partono dalla cella`);
     const g = await giro(); ok(g[0] === passi && g[1] === 0 && /ingredienti/.test(g[2]) === (passi === 4) && !/undefined/.test(g[2] + r.testi), `esempio ${i + 1}: il giro ha ${passi} passi`);
   }
   await scegli(0); await p.evaluate(() => document.activeElement.blur());
@@ -631,6 +631,26 @@ prova("«Lo scrivo io»: ogni riga di ogni esempio ha codice e spiegazione", asy
       return x; });
     const senza = await p.evaluate(() => righeSenzaRacconto()); ok(!senza.length, `esempio ${i + 1}: ogni istruzione ha il suo racconto${senza.length ? ", tranne " + senza : ""}`);
     ok(!e.length, `esempio ${i + 1}: riga presente a ogni passo di scrittura${e.length ? ", tranne " + e : ""}`);
+  }
+});
+
+prova("il programma riga per riga: completo, con i registri per intero, comodo sul telefono", async () => {
+  for (const larga of [320, 375, 1440]) {
+    const p = await pagina({larga, alta: 730, ...(larga < 600 ? {hasTouch: true, isMobile: true} : {})});
+    for (let i = 0; i < 7; i++) {
+      await p.evaluate(() => { document.querySelector("#tEs").open = true; }); await p.selectOption("#esSel", String(i)); await p.click("#esCarica"); await p.waitForTimeout(150); await p.evaluate(() => { document.querySelector("#esDet").open = true; });
+      const chiuse = await p.evaluate(() => { const L = document.querySelector("#esLst"), S = [...L.querySelectorAll("summary")]; return {n: L.children.length === guidaEmulata.es.righe.length && !L.querySelector("details[open]"), basse: S.filter(s => s.getBoundingClientRect().height < 44).length, mute: S.filter(s => s.querySelector(".rfrase").textContent.length < 12).length}; });
+      ok(chiuse.n && !chiuse.basse && !chiuse.mute, `${larga} px, esempio ${i + 1}: tutte le righe, chiuse, facili da toccare, con la loro frase`);
+      await p.click("#esTutte");
+      const v = await p.evaluate(() => { const L = document.querySelector("#esLst"), T = [...L.querySelectorAll(".rfrase,.rdet>p,.rnome p,.conto:not(.ass)>div")].map(e => e.textContent);
+        // un registro da solo: una lettera (o una coppia) senza «registro», «registri», «spia» davanti; fuori gli elenchi di lettere e di trattini, e i nomi dei comandi
+        const nudo = /(?<!(registro|registri|spia|riporto|prestito|[Ll]a lettera|OR|XOR) )(?<![\w'])(HL|DE|BC|[ABCDEHL])(?![\w']| quella cella)/;
+        return {nudi: T.filter(t => !/disegni di questi|codice ASCII: |trattini A|chiama(ta|no)? (HL|DE|[CZ])|registri (H|B|A) e|Si usano B e C|C maiuscola|«A» \(41\)|la E di/.test(t) && nudo.test(t)), rotti: T.filter(t => /undefined|NaN|null|flag/.test(t)),
+          sborda: Math.max(document.documentElement.scrollWidth - innerWidth, ...[...L.querySelectorAll("*")].map(e => e.scrollWidth - e.clientWidth).filter((x, k) => getComputedStyle(L.querySelectorAll("*")[k]).display !== "inline")), aperte: L.querySelectorAll("details:not([open])").length}; });
+      ok(!v.nudi.length && !v.rotti.length, `${larga} px, esempio ${i + 1}: sempre «registro A», mai solo «A»${[...v.nudi, ...v.rotti].slice(0, 4).map(x => "\n      " + x).join("")}`);
+      ok(!v.aperte && v.sborda <= 1, `${larga} px, esempio ${i + 1}: aperte tutte, niente da scorrere di lato (${v.sborda})`);
+    }
+    await p.click("#esTutte"); ok(!await p.locator("#esLst details[open]").count(), `${larga} px: si richiudono`); await p.locator("#esLst summary").first().click(); ok(await p.locator("#esLst details[open]").count() === 1, `${larga} px: se ne apre una sola`);
   }
 });
 
