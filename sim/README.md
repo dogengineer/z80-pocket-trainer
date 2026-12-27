@@ -79,6 +79,11 @@ z80asm -i monitor.asm -o monitor.bin
 python3 crea_js.py        # copia i .bin dentro emulatore/index.html
 ```
 
+Nel tab **Firmware** ogni riga di `monitor.asm` ha la sua spiegazione in parole
+semplici. I testi sono nella costante `PERCHE` di `emulatore/index.html`: chi
+cambia il monitor aggiorna anche quelli. `node sim/emulatore/prova_interfaccia.js "ogni riga del monitor"`
+dice quali righe sono rimaste senza.
+
 Sulla scheda vera: si scrive `test_scheda.bin` nella EEPROM AT28C256 col
 programmatore, a partire dall'indirizzo 0000. All'accensione deve comparire
 `PASS` (scritto `PA55` dai 7 segmenti), poi `000000`; ogni tasto 0-F entra da

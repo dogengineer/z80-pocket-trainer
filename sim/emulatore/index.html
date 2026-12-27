@@ -1097,7 +1097,7 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
 <li>Dentro la EEPROM non ci sono parole: ci sono solo <b>byte</b>, cioè numeri da 0 a 255. Si scrivono quasi sempre in esadecimale, da <code>00</code> a <code>FF</code>.</li>
 <li>Lo Z80 ha un segnalibro, il registro <b>PC</b> (Program Counter). All'accensione vale 0000: lo Z80 legge il byte che sta lì, capisce che cosa deve fare, lo fa, e passa al byte successivo. Per sempre.</li>
 <li>Alcuni byte da soli sono un'istruzione completa: <code>F3</code> vuol dire «non accettare interruzioni». Altri hanno bisogno di byte in più: <code>3E 05</code> vuol dire «metti 5 nel registro A».</li>
-<li>Ricordarsi che <code>3E</code> vuol dire «metti in A» è difficile. Allora ogni istruzione ha un nome breve, il <b>mnemonico</b>: <code>3E 05</code> si scrive <code>ld a,5</code>. Questo modo di scrivere si chiama <b>Assembly</b>.</li>
+<li>Ricordarsi che <code>3E</code> vuol dire «metti nel registro A» è difficile. Allora ogni istruzione ha un nome breve, il <b>mnemonico</b>: <code>3E 05</code> si scrive <code>ld a,5</code>. Questo modo di scrivere si chiama <b>Assembly</b>.</li>
 <li>Un programma, l'<b>assemblatore</b> (z80asm sul computer, o questa pagina), traduce l'Assembly nei byte. Il risultato è il file <b>.bin</b> che va nella EEPROM.</li>
 </ol>
 <pre class="asm">        di              <span class="cm">; F3        : niente interruzioni</span>
@@ -1133,8 +1133,8 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
 <ol>
 <li>Una riga ha fino a tre parti, tutte facoltative: <code>etichetta:  istruzione  ; commento</code>.</li>
 <li>L'<b>etichetta</b> è un nome per l'indirizzo dove si trova la riga. Si scrive all'inizio e finisce con i due punti. Serve per saltarci o chiamarla senza sapere l'indirizzo vero: ci pensa l'assemblatore.</li>
-<li>L'<b>istruzione</b> è il mnemonico seguito dagli operandi, separati da virgole. Il primo operando è quasi sempre <b>dove va</b> il risultato, il secondo <b>da dove viene</b>: <code>ld a,b</code> vuol dire A ← B.</li>
-<li>Le <b>parentesi</b> vogliono dire «il contenuto della cella». <code>ld hl,INDIR</code> mette in HL il numero FF08. <code>ld hl,(INDIR)</code> mette in HL quello che c'è scritto nelle celle FF08 e FF09.</li>
+<li>L'<b>istruzione</b> è il mnemonico seguito dagli operandi, separati da virgole. Il primo operando è quasi sempre <b>dove va</b> il risultato, il secondo <b>da dove viene</b>: <code>ld a,b</code> copia il registro B nel registro A.</li>
+<li>Le <b>parentesi</b> vogliono dire «il contenuto della cella». <code>ld hl,INDIR</code> mette nei registri HL il numero FF08. <code>ld hl,(INDIR)</code> mette nei registri HL quello che c'è scritto nelle celle FF08 e FF09.</li>
 <li>Il <b>commento</b> parte dal punto e virgola: lo Z80 non lo vede, serve a chi legge.</li>
 </ol>
 <pre class="asm"><span class="et">pr_giro:</span> push bc                 <span class="cm">; etichetta + istruzione</span>
@@ -1144,18 +1144,18 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
 
 <details class="lez"><summary><span class="lnum">5</span>Spostare numeri e fare i conti</summary>
 <ol>
-<li><code>ld</code> (load, «carica») copia: <code>ld a,5</code> mette 5 in A; <code>ld a,(hl)</code> legge la cella indicata da HL; <code>ld (hl),a</code> la scrive.</li>
-<li><code>add a,b</code> fa A = A + B. <code>sub b</code> fa A = A − B. <code>inc c</code> aggiunge 1 a C, <code>dec c</code> toglie 1.</li>
-<li><code>and</code>, <code>or</code>, <code>xor</code> lavorano sui singoli bit. <code>and 0x0F</code> tiene solo i 4 bit bassi di A; <code>or c</code> accende in A i bit accesi in C; <code>xor a</code> è il modo più corto per azzerare A.</li>
-<li>Il risultato dei conti resta quasi sempre in A, e i flag si aggiornano: Z si accende se il risultato è 0, C se c'è stato un riporto.</li>
+<li><code>ld</code> (load, «carica») copia: <code>ld a,5</code> mette il numero 5 nel registro A. <code>ld a,(hl)</code> legge la cella indicata dai registri HL e mette il valore nel registro A. <code>ld (hl),a</code> fa il contrario: scrive il registro A in quella cella.</li>
+<li><code>add a,b</code> aggiunge il registro B al registro A. <code>sub b</code> lo toglie dal registro A. <code>inc c</code> aggiunge 1 al registro C, <code>dec c</code> gli toglie 1.</li>
+<li><code>and</code>, <code>or</code>, <code>xor</code> lavorano sui singoli bit. <code>and 0x0F</code> tiene solo i 4 bit più a destra del registro A e spegne gli altri. <code>or c</code> accende nel registro A anche i bit accesi nel registro C. <code>xor a</code> è il modo più corto per mettere 0 nel registro A.</li>
+<li>Il risultato dei conti resta quasi sempre nel registro A, e i flag si aggiornano: il flag Z si accende se il risultato è 0, il flag C se c'è stato un riporto.</li>
 <li>Trucco del monitor: <code>add a,a</code> quattro volte moltiplica per 16, cioè sposta il numero di una cifra esadecimale a sinistra. Così ogni tasto premuto «entra da destra».</li>
 </ol>
-<pre class="asm">         ld a,(hl)               <span class="cm">; A = byte della cella</span>
+<pre class="asm">         ld a,(hl)               <span class="cm">; nel registro A il byte della cella</span>
          add a,a                 <span class="cm">; x2</span>
          add a,a                 <span class="cm">; x4</span>
          add a,a                 <span class="cm">; x8</span>
          add a,a                 <span class="cm">; x16: la cifra vecchia scivola a sinistra</span>
-         or c                    <span class="cm">; e la nuova cifra (in C) entra a destra</span></pre>
+         or c                    <span class="cm">; e la nuova cifra (nel registro C) entra a destra</span></pre>
 <p><button class="b vedi" data-l="cifra">vedi «cifra» nel monitor</button></p>
 </details>
 
@@ -1163,11 +1163,11 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
 <ol>
 <li>Il programma va avanti una riga dopo l'altra, finché non trova un <b>salto</b>. <code>jp etichetta</code> salta sempre. <code>jr</code> è uguale ma occupa un byte in meno e arriva solo a 128 byte di distanza.</li>
 <li>Un salto può avere una <b>condizione</b>: <code>jr z,x</code> salta solo se il flag Z è acceso, <code>jr nz,x</code> solo se è spento. Uguale per <code>c</code> e <code>nc</code> con il flag C.</li>
-<li>Per accendere i flag si usa <code>cp</code> (compare): <code>cp 0xFF</code> fa A − FF senza salvare il risultato. Se A valeva FF il risultato è 0, quindi Z si accende. Se A era più piccolo, si accende C.</li>
-<li><code>djnz x</code> è il ciclo più comodo: toglie 1 da B e salta a x finché B non arriva a zero. Con <code>ld b,20</code> prima, il ciclo gira 20 volte.</li>
+<li>Per accendere i flag si usa <code>cp</code> (compare): <code>cp 0xFF</code> confronta il registro A con FF, senza cambiarlo. Se sono uguali si accende il flag Z. Se il registro A è più piccolo si accende il flag C.</li>
+<li><code>djnz x</code> è il ciclo più comodo: toglie 1 al registro B e salta a x finché non arriva a 0. Con <code>ld b,20</code> prima, il ciclo gira 20 volte.</li>
 </ol>
 <pre class="asm"><span class="et">attendi_tasto:</span>
-         call leggi_tasto        <span class="cm">; A = tasto premuto, oppure FF</span>
+         call leggi_tasto        <span class="cm">; nel registro A il tasto premuto, oppure FF</span>
          cp 0xFF                 <span class="cm">; è FF?</span>
          jr z,attendi_tasto      <span class="cm">; sì: nessun tasto, riprova</span></pre>
 <p>Tre righe che fanno aspettare il monitor finché non premi un tasto. <button class="b vedi" data-l="attendi_tasto">vedi «attendi_tasto»</button></p>
@@ -1537,7 +1537,8 @@ rst 38h        FF</pre>
   <h3 tabindex="-1">Tab Firmware</h3>
   <p>Il firmware è il programma che sta nella EEPROM e fa vivere la scheda. Qui lo leggi, lo cambi e lo provi. Ci sono cinque schede.</p>
   <h4>Studia</h4>
-  <p>In <b>Studia</b> c'è il programma riga per riga, con la traduzione in italiano. Tocca una riga per la spiegazione completa. Per fermare lo Z80 in un punto preciso tocca il pallino a sinistra della riga: si chiama breakpoint, cioè «fermati qui». Poi vai avanti con <b>Un'istruzione</b>, oppure con <b>CALL tutta insieme</b> se non vuoi entrare in un sottoprogramma. Per ripartire premi <b>Riprendi</b>.</p>
+  <p>In <b>Studia</b> c'è il programma riga per riga, con la traduzione in italiano sotto ogni riga. Tocca una riga per la spiegazione completa: prima leggi perché il programma fa quella cosa, poi in quale parte del programma ti trovi. Se nella spiegazione c'è una parola difficile, come «flag» o «stack», in fondo trovi che cosa vuol dire. Più in basso puoi aprire «Che cosa fa … in generale», con un esempio. Se cambi una riga del programma, al posto della sua spiegazione ne vedi una più generale, che vale per qualsiasi programma.</p>
+  <p>Per fermare lo Z80 in un punto preciso tocca il pallino a sinistra della riga: si chiama breakpoint, cioè «fermati qui». Poi vai avanti con <b>Un'istruzione</b>, oppure con <b>CALL tutta insieme</b> se non vuoi entrare in un sottoprogramma. Per ripartire premi <b>Riprendi</b>.</p>
   <h4>Impostazioni facili</h4>
   <p>Per cambiare qualcosa senza scrivere codice apri <b>Impostazioni facili</b>: la scritta all'accensione, la sua velocità, il tempo di <kbd>RUN</kbd> e la luminosità. Poi premi <b>Applica e prova nell'emulatore</b>. Se cambi idea c'è <b>Valori originali</b>.</p>
   <h4>Modifica il codice</h4>
@@ -4305,79 +4306,79 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   const DIRETTIVE = new Set(["org","equ","defb","db","defw","dw","defs","ds","defm","end"]);
   const REGISTRI = new Set(["a","b","c","d","e","h","l","i","r","af","bc","de","hl","sp","ix","iy","af'","z","nz","nc","po","pe","p","m"]);
   // --- che cosa fa ogni istruzione: nome, spiegazione, flag, esempio
-  const FL_TUTTI = "cambiano tutti: Z = 1 se il risultato è 0, C = 1 se c'è stato riporto o prestito, S = 1 se il risultato è «negativo» (bit 7 acceso).";
+  const FL_TUTTI = "cambiano tutti. Z si accende se il risultato è 0; C se c'è stato un riporto o un prestito, cioè se il risultato non sta in un byte; S se il primo bit a sinistra è 1, il segno dei numeri negativi.";
   const DIZ = {
-    ld:   ["LD = load, «carica»", "Copia un valore in un registro o in una cella di memoria. Il primo operando è dove va, il secondo da dove viene; la sorgente non cambia.", "nessun flag cambia, tranne con LD A,I e LD A,R, che aggiornano Z, S e P/V.", "ld a,5        ; A = 5\nld b,a        ; B = A\nld a,(hl)     ; A = cella indicata da HL\nld (0x9000),a ; cella 9000 = A"],
-    push: ["PUSH, «spingi sulla pila»", "Mette da parte una coppia di registri (16 bit) sullo stack: SP scende di 2 e i due byte vanno in cima alla pila.", "nessun flag cambia.", "push bc   ; metto da parte BC\n...       ; qui posso usare B e C\npop bc    ; BC torna com'era"],
-    pop:  ["POP, «togli dalla pila»", "Riprende i due byte in cima allo stack e li mette nella coppia di registri; SP sale di 2. Si riprende sempre l'ultimo messo.", "nessuno (POP AF rimette anche i flag salvati).", "push hl\npush de\npop de    ; prima l'ultimo messo\npop hl"],
-    ex:   ["EX = exchange, «scambia»", "Scambia il contenuto di due registri (o di HL con la cima dello stack).", "nessuno (EX AF,AF' scambia anche i flag con la copia ombra).", "ex de,hl  ; DE prende HL e HL prende DE"],
-    exx:  ["EXX, «scambia tutto»", "Scambia BC, DE e HL con le loro copie ombra BC', DE', HL'. È un modo velocissimo per salvare tre coppie di registri.", "nessun flag cambia.", "exx       ; ora BC DE HL sono quelli ombra"],
-    ldi:  ["LDI, «copia e avanza»", "Copia il byte dalla cella (HL) alla cella (DE), poi HL e DE avanzano di 1 e BC scende di 1.", "P/V = 0 quando BC arriva a 0; H e N si spengono.", "ldi"],
-    ldir: ["LDIR, «copia un blocco»", "Ripete LDI finché BC non arriva a 0: copia BC byte dalla memoria indicata da HL a quella indicata da DE.", "P/V, H e N si spengono alla fine.", "ld hl,sorgente\nld de,destinazione\nld bc,6     ; quanti byte\nldir"],
-    ldd:  ["LDD, «copia e torna indietro»", "Come LDI, ma HL e DE scendono di 1.", "come LDI.", "ldd"],
-    lddr: ["LDDR, «copia un blocco all'indietro»", "Ripete LDD finché BC non arriva a 0.", "come LDIR.", "lddr"],
-    add:  ["ADD, «somma»", "Somma il secondo operando al primo; il risultato resta nel primo (A, oppure HL, IX, IY per i numeri a 16 bit).", "con A " + FL_TUTTI + " Con HL cambia solo C (e H, N).", "ld a,3\nadd a,4   ; A = 7\nadd a,a   ; A = 14 (raddoppia)"],
-    adc:  ["ADC, «somma con riporto»", "Come ADD, ma aggiunge anche il flag C (il riporto dell'operazione di prima). Serve per sommare numeri più grandi di un byte.", FL_TUTTI, "add a,l\nld l,a\nld a,0\nadc a,h   ; H + riporto\nld h,a"],
-    sub:  ["SUB, «sottrai»", "Toglie il valore da A; il risultato resta in A.", FL_TUTTI, "ld a,10\nsub 3     ; A = 7"],
-    sbc:  ["SBC, «sottrai con prestito»", "Come SUB ma toglie anche il flag C. Con HL lavora su 16 bit.", FL_TUTTI, "or a        ; spegne C\nsbc hl,de   ; HL = HL - DE"],
-    and:  ["AND, «e» bit per bit", "Tiene accesi in A solo i bit accesi sia in A sia nell'altro valore. Si usa per «filtrare» dei bit.", "Z = 1 se A diventa 0; C si spegne sempre.", "ld a,0x3C\nand 0x0F  ; A = 0C: tengo i 4 bit bassi"],
-    or:   ["OR, «o» bit per bit", "Accende in A i bit che sono accesi in A oppure nell'altro valore. OR A da solo non cambia A ma aggiorna i flag: è il modo classico per chiedere «A è zero?».", "Z = 1 se A è 0; C si spegne sempre.", "or a      ; A è zero? (Z = 1 se sì)\nor 0x20   ; accendi il bit 5"],
-    xor:  ["XOR, «o esclusivo» bit per bit", "Inverte in A i bit che sono accesi nell'altro valore. XOR A azzera A (un numero XOR se stesso fa sempre 0).", "Z = 1 se A diventa 0; C si spegne sempre.", "xor a     ; A = 0\nxor 0xFF  ; inverte tutti i bit"],
-    cp:   ["CP = compare, «confronta»", "Fa A meno il valore ma non salva il risultato: A resta uguale, cambiano solo i flag. Subito dopo di solito c'è un salto condizionato.", "Z = 1 se A è uguale al valore; C = 1 se A è più piccolo.", "cp 16\njr c,piccolo   ; salta se A < 16\njr z,uguale    ; salta se A = 16"],
-    inc:  ["INC = increment, «aumenta di 1»", "Aggiunge 1 al registro o alla cella. Da FF si passa a 00.", "con un registro da 8 bit cambiano Z e S (C no); con una coppia (BC, HL...) nessun flag cambia.", "inc a\ninc hl    ; cella successiva"],
-    dec:  ["DEC = decrement, «diminuisci di 1»", "Toglie 1 dal registro o dalla cella. Da 00 si passa a FF.", "con un registro da 8 bit cambiano Z e S (C no); con una coppia nessun flag cambia: per sapere se BC è arrivato a 0 si usa LD A,B e OR C.", "dec b\njr nz,giro   ; ripeti finché B non è 0"],
-    daa:  ["DAA, «aggiusta in decimale»", "Corregge A dopo una somma o sottrazione perché si legga come numero decimale BCD (09 + 01 = 10, non 0A).", "cambiano S, Z, H, P e C.", "ld a,0x09\nadd a,1\ndaa       ; A = 0x10"],
-    cpl:  ["CPL = complement, «inverti A»", "Inverte tutti gli 8 bit di A (gli 0 diventano 1 e viceversa).", "si accendono H e N.", "ld a,0x0F\ncpl       ; A = F0"],
-    neg:  ["NEG, «cambia segno»", "A = 0 − A.", FL_TUTTI, "ld a,1\nneg       ; A = FF (cioè -1)"],
-    scf:  ["SCF = set carry flag", "Accende il flag C.", "C = 1.", "scf"],
-    ccf:  ["CCF = complement carry flag", "Inverte il flag C.", "C cambia.", "ccf"],
-    nop:  ["NOP, «niente»", "Non fa niente: lo Z80 passa all'istruzione dopo. Occupa un byte (00) e 4 cicli di clock.", "nessuno.", "nop"],
-    halt: ["HALT, «fermati»", "Ferma lo Z80 finché non arriva un'interruzione o un RESET. Sulla scheda si accende il LED HALT.", "nessuno.", "halt      ; 76"],
-    di:   ["DI = disable interrupts", "Lo Z80 non accetta più interruzioni su /INT. Il monitor lo fa per prima cosa: su questa scheda /INT non è usato.", "nessuno.", "di"],
-    ei:   ["EI = enable interrupts", "Lo Z80 torna ad accettare le interruzioni su /INT.", "nessuno.", "ei"],
-    im:   ["IM = interrupt mode", "Sceglie come lo Z80 risponde a un'interruzione (modo 0, 1 o 2).", "nessuno.", "im 1"],
-    rlca: ["RLCA, «ruota A a sinistra»", "Sposta i bit di A di un posto a sinistra; il bit 7 rientra nel bit 0 e va anche nel flag C.", "C = bit uscito.", "ld a,0x81\nrlca      ; A = 03, C = 1"],
-    rrca: ["RRCA, «ruota A a destra»", "Sposta i bit di A di un posto a destra; il bit 0 rientra nel bit 7 e va anche nel flag C. Quattro RRCA scambiano le due cifre esadecimali di A.", "C = bit uscito.", "ld a,0x12\nrrca\nrrca\nrrca\nrrca      ; A = 21"],
-    rla:  ["RLA, «ruota A a sinistra passando per C»", "Sposta i bit di A a sinistra: nel bit 0 entra il vecchio C, il bit 7 va in C.", "C = bit uscito.", "rla"],
-    rra:  ["RRA, «ruota A a destra passando per C»", "Sposta i bit di A a destra: nel bit 7 entra il vecchio C, il bit 0 va in C.", "C = bit uscito.", "rra"],
-    rlc:  ["RLC, «ruota a sinistra»", "Come RLCA ma su qualsiasi registro o cella.", "C = bit uscito, Z = 1 se il risultato è 0.", "rlc b"],
-    rrc:  ["RRC, «ruota a destra»", "Come RRCA ma su qualsiasi registro o cella.", "C = bit uscito, Z = 1 se il risultato è 0.", "rrc b"],
-    rl:   ["RL, «ruota a sinistra passando per C»", "Come RLA ma su qualsiasi registro.", "C = bit uscito, Z = 1 se il risultato è 0.", "rl c"],
-    rr:   ["RR, «ruota a destra passando per C»", "Come RRA ma su qualsiasi registro.", "C = bit uscito, Z = 1 se il risultato è 0.", "rr c"],
-    sla:  ["SLA, «sposta a sinistra»", "Sposta i bit a sinistra; a destra entra uno 0, il bit 7 esce nel flag C. Vuol dire moltiplicare per 2.", "C = bit uscito, Z = 1 se il risultato è 0.", "ld e,0x81\nsla e     ; E = 02, C = 1"],
-    sra:  ["SRA, «sposta a destra tenendo il segno»", "Sposta i bit a destra; il bit 7 resta com'era, il bit 0 va in C.", "C = bit uscito.", "sra a"],
-    srl:  ["SRL, «sposta a destra»", "Sposta i bit a destra; a sinistra entra 0, il bit 0 va in C. Vuol dire dividere per 2.", "C = bit uscito.", "srl a"],
-    rld:  ["RLD, rotazione di cifre", "Ruota a sinistra le cifre esadecimali fra A e la cella (HL).", "cambiano S, Z, P.", "rld"],
-    rrd:  ["RRD, rotazione di cifre", "Ruota a destra le cifre esadecimali fra A e la cella (HL).", "cambiano S, Z, P.", "rrd"],
-    bit:  ["BIT, «controlla un bit»", "Guarda un solo bit (0-7) di un registro o di una cella senza cambiarlo.", "Z = 1 se quel bit è spento (0).", "bit 7,h\njr z,ram_no   ; salta se il bit 7 di H è 0"],
-    set:  ["SET, «accendi un bit»", "Mette a 1 un bit scelto (0-7).", "nessuno.", "set 0,a   ; accendi il bit 0 di A"],
-    res:  ["RES = reset, «spegni un bit»", "Mette a 0 un bit scelto (0-7).", "nessuno.", "res 7,a"],
-    jp:   ["JP = jump, «salta»", "Il programma continua da un altro indirizzo. Con una condizione (Z, NZ, C, NC...) salta solo se la condizione è vera, altrimenti va avanti.", "nessuno (li legge soltanto).", "jp avvio       ; salta sempre\njp z,uguale    ; solo se Z = 1"],
-    jr:   ["JR = jump relative, «salta vicino»", "Come JP, ma occupa 2 byte invece di 3 e arriva solo a circa 128 byte avanti o indietro. Ammette solo le condizioni Z, NZ, C, NC.", "nessuno (li legge soltanto).", "jr nz,giro"],
-    djnz: ["DJNZ = decrement, jump if not zero", "Toglie 1 da B e, se B non è ancora 0, salta. È il modo più corto per ripetere qualcosa B volte.", "nessun flag cambia.", "ld b,20\ngiro: ...\ndjnz giro     ; ripete 20 volte"],
-    call: ["CALL, «chiama un sottoprogramma»", "Mette sullo stack l'indirizzo dell'istruzione dopo, poi salta al sottoprogramma. Quando il sottoprogramma esegue RET, si torna qui. Può avere una condizione come JP.", "nessuno.", "call pausa10   ; aspetta 10 ms e torna"],
-    ret:  ["RET = return, «torna indietro»", "Riprende dallo stack l'indirizzo messo da CALL e continua da lì. Con una condizione (RET Z, RET NC...) torna solo se è vera.", "nessuno.", "ret"],
-    reti: ["RETI", "Ritorno da un'interruzione.", "nessuno.", "reti"],
-    retn: ["RETN", "Ritorno da un'interruzione NMI.", "nessuno.", "retn"],
-    rst:  ["RST = restart", "Una CALL da un solo byte verso un indirizzo fisso (00, 08, 10, ..., 38). RST 38h è il byte FF: su questa scheda fa tornare al monitor.", "nessuno.", "rst 0x38      ; FF"],
-    in:   ["IN, «leggi da una porta»", "Legge un byte da una porta di ingresso. Su questa scheda la porta è il 74HCT244: i bit 0-3 sono le 4 colonne della tastiera (0 = tasto premuto).", "IN A,(n) non cambia i flag; IN r,(C) cambia Z e S.", "in a,(PORTA)\nand 0x0F"],
-    out:  ["OUT, «scrivi su una porta»", "Manda un byte a una porta di uscita. Su questa scheda è il 74HCT273: bit 0-4 = righe della tastiera, bit 5 DIN, bit 6 CLK, bit 7 LOAD per il MAX7219 del display.", "nessuno.", "ld a,RIGHE\nout (PORTA),a"],
-    cpi:  ["CPI", "Confronta A con la cella (HL), poi HL avanza e BC scende.", "Z = 1 se uguali.", "cpi"],
-    cpir: ["CPIR", "Ripete CPI finché trova A o BC arriva a 0: cerca un byte in un blocco.", "Z = 1 se trovato.", "cpir"],
-    cpd:  ["CPD", "Confronta A con la cella (HL), poi HL torna indietro di 1 e BC scende.", "Z = 1 se uguali.", "cpd"],
-    cpdr: ["CPDR", "Ripete CPD finché trova A o BC arriva a 0: cerca un byte in un blocco, partendo dal fondo.", "Z = 1 se trovato.", "cpdr"],
-    org:  ["ORG, direttiva", "Non è un'istruzione dello Z80: dice all'assemblatore a che indirizzo mettere il codice che segue.", "—", "org 0x0000"],
-    equ:  ["EQU, direttiva", "Dà un nome a un numero. Non occupa memoria: ovunque scrivi il nome, l'assemblatore mette il numero.", "—", "PORTA: equ 0x00\nout (PORTA),a"],
-    defb: ["DEFB, direttiva", "Scrive in memoria questi byte così come sono: sono dati, non istruzioni (per esempio i segmenti di una scritta o una tabella).", "—", "defb 0x6D,0x7F,0x7E   ; «Z80»"],
-    defw: ["DEFW, direttiva", "Scrive numeri da 16 bit, 2 byte ciascuno, prima la metà bassa.", "—", "defw 0x1234    ; byte 34 12"],
-    defs: ["DEFS, direttiva", "Riserva un certo numero di byte, riempiti con un valore (0 se non lo scrivi).", "—", "defs 8,0xFF"],
-    defm: ["DEFM, direttiva", "Scrive i codici ASCII di un testo.", "—", "defm \"CIAO\""],
+    ld:   ["LD = load, «carica»", "Copia un valore in un registro o in una cella di memoria. Prima si scrive dove deve andare, dopo la virgola da dove viene. Chi viene copiato non cambia.", "non cambiano. Fanno eccezione LD A,I e LD A,R, che aggiornano Z, S e P/V.", "ld a,5        ; A = 5\nld b,a        ; B = A\nld a,(hl)     ; A = cella indicata da HL\nld (0x9000),a ; cella 9000 = A"],
+    push: ["PUSH, «spingi sulla pila»", "Mette da parte due registri sullo stack, che funziona come una pila di piatti: il valore va in cima. Il registro SP, che indica la cima, scende di 2.", "non cambiano.", "push bc   ; metto da parte BC\n...       ; qui posso usare B e C\npop bc    ; BC torna com'era"],
+    pop:  ["POP, «togli dalla pila»", "Riprende il valore in cima allo stack e lo mette in due registri. Si riprende sempre l'ultimo messo da parte. Il registro SP risale di 2.", "non cambiano. Fa eccezione POP AF, che rimette anche i flag messi da parte.", "push hl\npush de\npop de    ; prima l'ultimo messo\npop hl"],
+    ex:   ["EX = exchange, «scambia»", "Scambia il contenuto di due coppie di registri, oppure di una coppia con il valore in cima allo stack.", "non cambiano. EX AF,AF' scambia anche i flag con la loro copia ombra.", "ex de,hl  ; DE prende HL e HL prende DE"],
+    exx:  ["EXX, «scambia tutto»", "Scambia in un colpo solo i registri BC, DE e HL con le loro copie ombra, che sono registri di riserva dentro lo Z80. È il modo più veloce per metterli da parte.", "non cambiano.", "exx       ; ora BC DE HL sono quelli ombra"],
+    ldi:  ["LDI, «copia e avanza»", "Copia un byte dalla cella indicata dai registri HL alla cella indicata dai registri DE. Poi passa da sola alle due celle dopo, e toglie 1 dai registri BC, che contano quanti byte mancano.", "P/V si spegne quando i registri BC arrivano a 0; H e N si spengono.", "ldi"],
+    ldir: ["LDIR, «copia un blocco»", "Copia un intero blocco di memoria. I registri HL dicono da dove, i registri DE dicono verso dove, i registri BC dicono quanti byte. Lo Z80 ripete la copia finché i registri BC arrivano a 0.", "P/V, H e N si spengono alla fine.", "ld hl,sorgente\nld de,destinazione\nld bc,6     ; quanti byte\nldir"],
+    ldd:  ["LDD, «copia e torna indietro»", "Copia un byte dalla cella indicata dai registri HL a quella indicata dai registri DE, come LDI. Poi però torna alle due celle prima, invece di andare avanti.", "come LDI.", "ldd"],
+    lddr: ["LDDR, «copia un blocco all'indietro»", "Copia un intero blocco di memoria partendo dal fondo. È come LDIR, ma va all'indietro: serve quando la copia finisce in parte sopra l'originale.", "come LDIR.", "lddr"],
+    add:  ["ADD, «somma»", "Somma due numeri. Il risultato resta nel primo registro: il registro A per i numeri da 8 bit; i registri HL, il registro IX o il registro IY per quelli da 16 bit.", "con il registro A " + FL_TUTTI + " Con i registri HL cambia solo C (oltre a H e N).", "ld a,3\nadd a,4   ; A = 7\nadd a,a   ; A = 14 (raddoppia)"],
+    adc:  ["ADC, «somma con riporto»", "Fa una somma e aggiunge anche 1 se il flag C è acceso. È il «riporto di 1» delle somme in colonna: serve per sommare numeri più grandi di un byte.", FL_TUTTI, "add a,l\nld l,a\nld a,0\nadc a,h   ; H + riporto\nld h,a"],
+    sub:  ["SUB, «sottrai»", "Toglie un numero dal registro A. Il risultato resta nel registro A.", FL_TUTTI, "ld a,10\nsub 3     ; A = 7"],
+    sbc:  ["SBC, «sottrai con prestito»", "Fa una sottrazione e toglie anche 1 se il flag C è acceso. È il «prestito» delle sottrazioni in colonna. Con i registri HL lavora su 16 bit.", FL_TUTTI, "or a        ; spegne C\nsbc hl,de   ; HL = HL - DE"],
+    and:  ["AND, «e» bit per bit", "Confronta i due byte bit per bit e tiene accesi nel registro A solo i bit che sono accesi in tutti e due. Funziona come un filtro: serve a tenere una parte del byte e spegnere il resto.", "Z si accende se nel registro A resta 0; C si spegne sempre.", "ld a,0x3C\nand 0x0F  ; A = 0C: tengo i 4 bit bassi"],
+    or:   ["OR, «o» bit per bit", "Accende nel registro A anche i bit che sono accesi nell'altro byte. OR A, da solo, non cambia il registro A ma aggiorna i flag: è il modo classico per chiedere «vale 0?».", "Z si accende se nel registro A c'è 0; C si spegne sempre.", "or a      ; A è zero? (Z = 1 se sì)\nor 0x20   ; accendi il bit 5"],
+    xor:  ["XOR, «o esclusivo» bit per bit", "Inverte nel registro A i bit che sono accesi nell'altro byte, e lascia uguali gli altri. XOR A mette a 0 il registro A: è il modo più corto per farlo.", "Z si accende se nel registro A resta 0; C si spegne sempre.", "xor a     ; A = 0\nxor 0xFF  ; inverte tutti i bit"],
+    cp:   ["CP = compare, «confronta»", "Confronta il registro A con un altro numero. Per farlo prova a sottrarre, ma butta via il risultato: il registro A resta uguale e cambiano solo i flag. Di solito subito dopo c'è un salto che guarda la risposta.", "Z si accende se i due numeri sono uguali; C si accende se il registro A è più piccolo.", "cp 16\njr c,piccolo   ; salta se A < 16\njr z,uguale    ; salta se A = 16"],
+    inc:  ["INC = increment, «aumenta di 1»", "Aggiunge 1 a un registro o a una cella. Dopo FF, il numero più grande di un byte, si torna a 00.", "con un byte solo cambiano Z e S, ma non C. Con due registri insieme (BC, DE, HL) non cambia niente.", "inc a\ninc hl    ; cella successiva"],
+    dec:  ["DEC = decrement, «diminuisci di 1»", "Toglie 1 a un registro o a una cella. Prima di 00 c'è FF: il conto fa il giro.", "con un byte solo cambiano Z e S, ma non C. Con due registri insieme non cambia niente: per sapere se i registri BC sono arrivati a 0 si usano LD A,B e poi OR C.", "dec b\njr nz,giro   ; ripeti finché B non è 0"],
+    daa:  ["DAA, «aggiusta in decimale»", "Dopo una somma o una sottrazione, sistema il registro A perché le sue due cifre si leggano come un normale numero decimale. Per esempio 09 più 1 diventa 10, e non 0A.", "cambiano S, Z, H, P e C.", "ld a,0x09\nadd a,1\ndaa       ; A = 0x10"],
+    cpl:  ["CPL = complement, «inverti A»", "Inverte tutti gli 8 bit del registro A: gli 0 diventano 1 e gli 1 diventano 0.", "si accendono H e N.", "ld a,0x0F\ncpl       ; A = F0"],
+    neg:  ["NEG, «cambia segno»", "Cambia il segno del numero nel registro A: per esempio 1 diventa −1, che in un byte si scrive FF.", FL_TUTTI, "ld a,1\nneg       ; A = FF (cioè -1)"],
+    scf:  ["SCF = set carry flag", "Accende il flag C. Spesso serve a dare una risposta «sì» a chi ha chiamato il sottoprogramma.", "C si accende.", "scf"],
+    ccf:  ["CCF = complement carry flag", "Inverte il flag C: se era acceso lo spegne, se era spento lo accende.", "cambia C.", "ccf"],
+    nop:  ["NOP, «niente»", "Non fa niente e passa all'istruzione dopo. Serve per lasciare un posto vuoto o per perdere un attimo di tempo: 4 battiti dell'orologio dello Z80.", "non cambiano.", "nop"],
+    halt: ["HALT, «fermati»", "Ferma lo Z80 finché non arriva un'interruzione o premi RESET. Sulla scheda si accende il LED HALT.", "non cambiano.", "halt      ; 76"],
+    di:   ["DI = disable interrupts", "Dice allo Z80 di non farsi interrompere dal segnale /INT. Il monitor lo fa per prima cosa; su questa scheda quel segnale non è usato.", "non cambiano.", "di"],
+    ei:   ["EI = enable interrupts", "Dice allo Z80 che può di nuovo farsi interrompere dal segnale /INT.", "non cambiano.", "ei"],
+    im:   ["IM = interrupt mode", "Sceglie che cosa fa lo Z80 quando riceve un'interruzione. I modi possibili sono tre: 0, 1 e 2.", "non cambiano.", "im 1"],
+    rlca: ["RLCA, «ruota A a sinistra»", "Sposta tutti i bit del registro A di un posto a sinistra. Il bit che esce a sinistra rientra a destra, e una sua copia va nel flag C.", "C prende il bit uscito.", "ld a,0x81\nrlca      ; A = 03, C = 1"],
+    rrca: ["RRCA, «ruota A a destra»", "Sposta tutti i bit del registro A di un posto a destra. Il bit che esce a destra rientra a sinistra, e una sua copia va nel flag C. Quattro RRCA di fila scambiano le due cifre esadecimali.", "C prende il bit uscito.", "ld a,0x12\nrrca\nrrca\nrrca\nrrca      ; A = 21"],
+    rla:  ["RLA, «ruota A a sinistra passando per C»", "Sposta tutti i bit del registro A di un posto a sinistra. A destra entra il valore che c'era nel flag C, e il bit che esce a sinistra prende il suo posto.", "C prende il bit uscito.", "rla"],
+    rra:  ["RRA, «ruota A a destra passando per C»", "Sposta tutti i bit del registro A di un posto a destra. A sinistra entra il valore che c'era nel flag C, e il bit che esce a destra prende il suo posto.", "C prende il bit uscito.", "rra"],
+    rlc:  ["RLC, «ruota a sinistra»", "Sposta tutti i bit di un posto a sinistra; quello che esce rientra a destra. È come RLCA, ma funziona su qualsiasi registro da 8 bit o su una cella.", "C prende il bit uscito; Z si accende se il risultato è 0.", "rlc b"],
+    rrc:  ["RRC, «ruota a destra»", "Sposta tutti i bit di un posto a destra; quello che esce rientra a sinistra. È come RRCA, ma funziona su qualsiasi registro da 8 bit o su una cella.", "C prende il bit uscito; Z si accende se il risultato è 0.", "rrc b"],
+    rl:   ["RL, «ruota a sinistra passando per C»", "Sposta tutti i bit di un posto a sinistra; a destra entra il valore del flag C. È come RLA, ma funziona su qualsiasi registro da 8 bit o su una cella.", "C prende il bit uscito; Z si accende se il risultato è 0.", "rl c"],
+    rr:   ["RR, «ruota a destra passando per C»", "Sposta tutti i bit di un posto a destra; a sinistra entra il valore del flag C. È come RRA, ma funziona su qualsiasi registro da 8 bit o su una cella.", "C prende il bit uscito; Z si accende se il risultato è 0.", "rr c"],
+    sla:  ["SLA, «sposta a sinistra»", "Sposta tutti i bit di un posto a sinistra e a destra fa entrare uno 0. È come moltiplicare per 2; il bit che esce va nel flag C.", "C prende il bit uscito; Z si accende se il risultato è 0.", "ld e,0x81\nsla e     ; E = 02, C = 1"],
+    sra:  ["SRA, «sposta a destra tenendo il segno»", "Sposta tutti i bit di un posto a destra, ma lascia il primo a sinistra com'era, perché dice il segno. È come dividere per 2 un numero che può essere negativo.", "C prende il bit uscito; Z si accende se il risultato è 0.", "sra a"],
+    srl:  ["SRL, «sposta a destra»", "Sposta tutti i bit di un posto a destra e a sinistra fa entrare uno 0. È come dividere per 2; il bit che esce va nel flag C.", "C prende il bit uscito; Z si accende se il risultato è 0.", "srl a"],
+    rld:  ["RLD, rotazione di cifre", "Fa girare tre cifre esadecimali verso sinistra: le due della cella indicata dai registri HL e quella di destra del registro A. La cifra che esce dalla cella finisce nel registro A.", "cambiano S, Z e P/V.", "rld"],
+    rrd:  ["RRD, rotazione di cifre", "Fa girare tre cifre esadecimali verso destra: le due della cella indicata dai registri HL e quella di destra del registro A. La cifra che esce dalla cella finisce nel registro A.", "cambiano S, Z e P/V.", "rrd"],
+    bit:  ["BIT, «controlla un bit»", "Guarda un solo bit di un registro o di una cella, senza cambiarlo. I bit si contano da destra, da 0 a 7.", "Z si accende se quel bit è spento.", "bit 7,h\njr z,ram_no   ; salta se il bit 7 di H è 0"],
+    set:  ["SET, «accendi un bit»", "Accende un solo bit di un registro o di una cella, cioè lo mette a 1. Gli altri bit non cambiano.", "non cambiano.", "set 0,a   ; accendi il bit 0 di A"],
+    res:  ["RES = reset, «spegni un bit»", "Spegne un solo bit di un registro o di una cella, cioè lo mette a 0. Gli altri bit non cambiano.", "non cambiano.", "res 7,a"],
+    jp:   ["JP = jump, «salta»", "Il programma continua da un altro punto. Se c'è una condizione, salta solo quando è vera; altrimenti va avanti con la riga dopo.", "non cambiano: li guarda soltanto.", "jp avvio       ; salta sempre\njp z,uguale    ; solo se Z = 1"],
+    jr:   ["JR = jump relative, «salta vicino»", "Salta come JP, ma solo a un punto vicino: fino a circa 128 byte avanti o indietro. In cambio occupa 2 byte invece di 3.", "non cambiano: li guarda soltanto.", "jr nz,giro"],
+    djnz: ["DJNZ = decrement, jump if not zero", "Toglie 1 al registro B e, se non è ancora 0, salta. È il modo più corto per ripetere qualcosa un certo numero di volte.", "non cambiano.", "ld b,20\ngiro: ...\ndjnz giro     ; ripete 20 volte"],
+    call: ["CALL, «chiama un sottoprogramma»", "Va a eseguire un sottoprogramma, cioè un pezzo di programma scritto altrove. Prima annota sullo stack da dove riprendere: quando il sottoprogramma arriva a RET, si torna qui. Può avere una condizione, come JP.", "non cambiano.", "call pausa10   ; aspetta 10 ms e torna"],
+    ret:  ["RET = return, «torna indietro»", "Finisce un sottoprogramma e torna a chi lo ha chiamato: riprende dallo stack l'indirizzo che CALL aveva annotato. Se c'è una condizione, torna solo quando è vera.", "non cambiano.", "ret"],
+    reti: ["RETI", "Finisce il lavoro fatto durante un'interruzione e torna al punto in cui il programma era stato interrotto.", "non cambiano.", "reti"],
+    retn: ["RETN", "Come RETI, ma per le interruzioni che non si possono rifiutare, quelle del segnale /NMI.", "non cambiano.", "retn"],
+    rst:  ["RST = restart", "È una CALL lunga un solo byte, che può andare solo a otto indirizzi fissi: 00, 08, 10 e così via fino a 38. RST 38h è il byte FF: su questa scheda fa tornare al monitor.", "non cambiano.", "rst 0x38      ; FF"],
+    in:   ["IN, «leggi da una porta»", "Legge un byte da fuori, attraverso una porta di ingresso. Su questa scheda la porta è collegata alla tastiera: i bit da 0 a 3 sono le 4 colonne dei tasti, e uno 0 vuol dire «premuto».", "IN A,(n) non li cambia; IN con il registro C cambia Z e S.", "in a,(PORTA)\nand 0x0F"],
+    out:  ["OUT, «scrivi su una porta»", "Manda un byte fuori, attraverso una porta di uscita. Su questa scheda i bit da 0 a 4 scelgono la riga dei tasti da guardare, i bit 5, 6 e 7 parlano con il display.", "non cambiano.", "ld a,RIGHE\nout (PORTA),a"],
+    cpi:  ["CPI", "Confronta il registro A con la cella indicata dai registri HL. Poi passa alla cella dopo e toglie 1 dai registri BC, che contano quante celle mancano.", "Z si accende se sono uguali.", "cpi"],
+    cpir: ["CPIR", "Cerca un byte in un blocco di memoria. Confronta il registro A con una cella dopo l'altra, e si ferma quando lo trova o quando i registri BC arrivano a 0.", "Z si accende se lo ha trovato.", "cpir"],
+    cpd:  ["CPD", "Confronta il registro A con la cella indicata dai registri HL. Poi torna alla cella prima e toglie 1 dai registri BC, che contano quante celle mancano.", "Z si accende se sono uguali.", "cpd"],
+    cpdr: ["CPDR", "Cerca un byte in un blocco di memoria, partendo dal fondo. Si ferma quando lo trova o quando i registri BC arrivano a 0.", "Z si accende se lo ha trovato.", "cpdr"],
+    org:  ["ORG, direttiva", "Non è un'istruzione per lo Z80, ma per l'assemblatore, il programma che trasforma questo testo in byte. Gli dice da quale indirizzo mettere quello che segue.", "—", "org 0x0000"],
+    equ:  ["EQU, direttiva", "Dà un nome a un numero, per leggere meglio il programma. Non occupa memoria: dove scrivi il nome, l'assemblatore mette il numero.", "—", "PORTA: equ 0x00\nout (PORTA),a"],
+    defb: ["DEFB, direttiva", "Scrive in memoria questi byte così come sono. Sono dati, non istruzioni: per esempio i segmenti di una scritta, o una tabella.", "—", "defb 0x6D,0x7F,0x7E   ; «Z80»"],
+    defw: ["DEFW, direttiva", "Scrive in memoria dei numeri da 16 bit, cioè da 2 byte ciascuno. Prima va la metà bassa, poi quella alta.", "—", "defw 0x1234    ; byte 34 12"],
+    defs: ["DEFS, direttiva", "Lascia un certo numero di celle, tutte riempite con lo stesso valore (0 se non lo scrivi).", "—", "defs 8,0xFF"],
+    defm: ["DEFM, direttiva", "Scrive in memoria un testo, una lettera per cella. Ogni lettera diventa il suo numero nel codice ASCII.", "—", "defm \"CIAO\""],
   };
   DIZ.db = DIZ.defb; DIZ.dw = DIZ.defw; DIZ.ds = DIZ.defs;
   for (const k of ["ini","inir","ind","indr","outi","otir","outd","otdr"]) {
     const entra = k[0] === "i", giu = /d/.test(k), ripete = k.endsWith("r");
-    DIZ[k] = [k.toUpperCase(), (entra ? "Legge un byte dalla porta indicata da C e lo scrive nella cella indicata da HL" : "Prende il byte dalla cella indicata da HL e lo manda alla porta indicata da C") + `, poi HL ${giu ? "torna indietro" : "avanza"} di 1 e toglie 1 da B` + (ripete ? ", e ripete finché B arriva a 0." : "."),
-      ripete ? "alla fine Z = 1, perché B è arrivato a 0." : "Z = 1 se B è arrivato a 0.", `ld hl,0x9000\nld bc,0x0400   ; 4 byte, porta 00\n${k}`];
+    DIZ[k] = [k.toUpperCase(), (entra ? "Legge un byte dalla porta indicata dal registro C e lo scrive nella cella indicata dai registri HL" : "Prende il byte dalla cella indicata dai registri HL e lo manda alla porta indicata dal registro C") + `, poi passa alla cella ${giu ? "prima" : "dopo"} e toglie 1 al registro B` + (ripete ? ", e ripete finché il registro B arriva a 0." : "."),
+      ripete ? "alla fine Z è acceso, perché il registro B è arrivato a 0." : "Z si accende se il registro B è arrivato a 0.", `ld hl,0x9000\nld bc,0x0400   ; 4 byte, porta 00\n${k}`];
   }
 
   // una riga: etichetta, mnemonico, operandi, commento
@@ -4396,7 +4397,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   function modello(src) {
     const a = Z80Asm.assembla(src), righe = src.replace(/\r/g, "").split("\n");
     const M = {src, a, righe, parti: righe.map((r, i, R) => analizzaRiga(r)), riga: new Map(), et: Object.create(null), equ: Object.create(null), routine: []};
-    M.parti.forEach((p, i) => { for (let k = i - 1; k >= 0 && k >= i - 3; k--) if (M.parti[k].mn) { p.prima = M.parti[k]; break; } });
+    M.parti.forEach((p, i) => { p.i = i; for (let k = i - 1; k >= 0 && k >= i - 3; k--) if (M.parti[k].mn) { p.prima = M.parti[k]; break; } });
     let rout = null;
     // una «routine» comincia con un'etichetta chiamata con CALL o preceduta da una riga vuota o di commento
     const chiamate = new Set(M.parti.filter(p => p.mn === "call").map(p => p.ops[p.ops.length - 1]));
@@ -4412,94 +4413,142 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   const valore = (e, M) => { try { return Z80Asm.valuta(e, M.a.etichette, 0); } catch { return null; } };
   const hxh = v => hx(v, v > 255 ? 4 : 2) + "h";
 
-  // nome di un operando, in italiano
+  // nome di un operando, in italiano e con l'articolo: un registro si chiama sempre per intero
   function nomeOp(o, M) {
     const t = o.trim(), l = t.toLowerCase(); let m;
-    if (/^[abcdehlir]$/.test(l) || /^(af|bc|de|hl|sp|ix|iy)$/.test(l)) return l.toUpperCase();
-    if (l === "af'") return "AF'";
-    if ((m = /^\((bc|de|hl|sp)\)$/.exec(l))) return `la cella indicata da ${m[1].toUpperCase()}`;
-    if ((m = /^\((i[xy])\s*([+-].*)?\)$/.exec(l))) return `la cella ${m[1].toUpperCase()}${m[2] ? m[2].replace(/\s/g, "") : ""}`;
+    if (l === "af") return "il registro A e i flag";
+    if (/^(bc|de|hl)$/.test(l)) return `i registri ${l.toUpperCase()}`;
+    if (/^([abcdehlir]|sp|ix|iy)$/.test(l)) return `il registro ${l.toUpperCase()}`;
+    if (l === "af'") return "la loro copia ombra";
+    if ((m = /^\((bc|de|hl|sp)\)$/.exec(l))) return `la cella indicata ${prep("da", nomeOp(m[1], M))}`;
+    if ((m = /^\((i[xy])\s*(?:([+-])(.*))?\)$/.exec(l))) return `la cella indicata dal registro ${m[1].toUpperCase()}${m[2] ? ` ${m[2] === "+" ? "più" : "meno"} ${m[3].trim()}` : ""}`;
     if ((m = /^\((.*)\)$/.exec(t))) {
       const e = m[1].trim(), v = valore(e, M);
-      if (e in M.equ) return `la variabile ${e} (cella ${hx(v, 4)}${M.equ[e] ? ": " + M.equ[e] : ""})`;
-      return `la cella ${v !== null ? hx(v, 4) : e}${/[A-Za-z_]/.test(e) && v !== null ? " (" + e + ")" : ""}`;
+      if (e in M.equ && v >= 0x8000) return `la variabile ${e} (cella ${hx(v, 4)})`;
+      return `la cella ${v !== null ? hx(v, 4) : e}${/[A-Za-z_]/.test(e.replace(/0x[0-9a-f]+/gi, "")) && v !== null ? " (" + e + ")" : ""}`;
     }
     const v = valore(t, M);
-    if (/^[A-Za-z_.][\w.]*$/.test(t)) return t in M.equ ? `${t} (= ${v !== null ? hxh(v) : "?"}${M.equ[t] ? ", " + M.equ[t] : ""})` : `l'indirizzo di «${t}»`;
-    if (v !== null) return /[A-Za-z_]{2,}/.test(t.replace(/0x[0-9a-f]+/gi, "")) ? `${t} (= ${hxh(v)})` : `il numero ${hxh(v)}${v > 9 ? " (" + v + " in decimale)" : ""}`;
-    return `«${t}»`;
+    if (/^[A-Za-z_.][\w.]*$/.test(t) && !(t in M.equ)) return `l'indirizzo di «${t}»`;
+    if (v === null) return `«${t}»`;
+    if (/[A-Za-z_]/.test(t.replace(/0x[0-9a-f]+/gi, "").replace(/\b[0-9][0-9a-f]*h\b/gi, ""))) return v >= 0x8000 ? `l'indirizzo ${hx(v, 4)} (${t})` : `il numero ${t in M.equ && /^\d+$/.test(M.parti[M.et[t]].args) ? v : hxh(v)} (${t})`;
+    return v < 10 ? `il numero ${v}` : /^\d+$/.test(t) ? `il numero ${v} (${hxh(v)})` : `il numero ${hxh(v)} (${v} in decimale)`;
   }
-  const COND = {z: "se il risultato di prima era zero (Z = 1)", nz: "se il risultato di prima non era zero (Z = 0)", c: "se c'è stato riporto o A era più piccolo (C = 1)", nc: "se non c'è stato riporto (C = 0)",
-    pe: "se P/V = 1", po: "se P/V = 0", m: "se il risultato era negativo (S = 1)", p: "se il risultato era positivo (S = 0)"};
+  // preposizione e articolo insieme: prep("in", "la cella») = «nella cella»
+  function prep(p, nome) {
+    const P = {in: "ne", di: "de", a: "a", da: "da"}[p], m = /^(il |i |la |l')(.*)$/.exec(nome);
+    return m ? P + {"il ": "l ", "i ": "i ", "la ": "lla ", "l'": "ll'"}[m[1]] + m[2] : `${p} ${nome}`;
+  }
+  const COND = {z: "se l'ultimo risultato era 0 (flag Z acceso)", nz: "se l'ultimo risultato non era 0 (flag Z spento)", c: "se il flag C è acceso", nc: "se il flag C è spento",
+    pe: "se il flag P/V è acceso", po: "se il flag P/V è spento", m: "se l'ultimo risultato era negativo (flag S acceso)", p: "se l'ultimo risultato non era negativo (flag S spento)"};
+  // che cosa vuol dire la risposta dei sottoprogrammi che rispondono con un flag
+  const RISPOSTA = {ponte_tasto: {c: "l'emulatore ha mandato un tasto", nc: "l'emulatore non ha mandato nessun tasto"}, prepara_passo: {c: "il passo non si può fare", nc: "il passo si può fare"},
+    ammesso: {c: "in quella cella la trappola si può mettere", nc: "in quella cella la trappola non si può mettere"}, luce_valida: {z: "il livello di luce salvato è buono", nz: "il livello di luce salvato non è buono"}};
+  // la condizione di un salto detta a parole, guardando la riga che ha acceso o spento il flag: {testo, riga}, oppure null
+  function condizione(p, c, M) {
+    let k = p.i, prima = false, q;
+    for (;;) {
+      if (k < 0 || M.parti[k].et && k !== p.i || M.parti[k].et && k === p.i) return null;     // qui si arriva anche da altre righe
+      do k--; while (k >= 0 && !M.parti[k].mn && !M.parti[k].et);
+      if (k < 0 || !M.parti[k].mn) return null;
+      q = M.parti[k]; const o0 = (q.ops[0] || "").toLowerCase();
+      const passa = /^(push|out|set|res|nop|exx|djnz|ld)$/.test(q.mn) && !/^[ir]$/i.test(q.ops[1] || "") || q.mn === "pop" && o0 !== "af" || q.mn === "ex" && o0 !== "af" ||
+        /^(jp|jr)$/.test(q.mn) && q.ops.length === 2 || q.mn === "ret" && q.ops.length === 1 || /^(inc|dec)$/.test(q.mn) && /^(bc|de|hl|sp|ix|iy)$/.test(o0) || q.mn === "add" && /^(hl|ix|iy)$/.test(o0) && /^n?z$/.test(c);
+      if (!passa) break;
+      if (q.mn === "ld" && o0 === "a") prima = true;
+    }
+    const o = q.ops.map(x => x.toLowerCase()), z = c === "z", zz = z || c === "nz", cc = c === "c" || c === "nc", no = z ? "" : "non ", dai = t => t && {testo: t, riga: k};
+    if (q.mn === "cp") {
+      if (o[0] === "a" || !zz && !cc) return null;
+      const v = valore(q.ops[0], M), reg = /^[bcdehl]$|^\(/.test(o[0]), num = !reg && v !== null, nome = num ? (/^0x/i.test(q.ops[0]) ? hxh(v) : q.ops[0] in M.equ ? `${v} (${q.ops[0]})` : /^\d+$/.test(q.ops[0]) ? q.ops[0] : hxh(v)) : nomeOp(q.ops[0], M);
+      const e = prima ? "era" : "è", su = pr => num ? `${pr} ${nome}` : prep(pr, nome);
+      return dai(`il registro A ${{z: `${e} uguale ${su("a")}`, nz: `${e} diverso ${su("da")}`, c: `${e} più piccolo ${su("di")}`, nc: `${e} uguale o più grande ${su("di")}`}[c]}`);
+    }
+    if (q.mn === "call") return dai(RISPOSTA[q.ops[q.ops.length - 1]] && RISPOSTA[q.ops[q.ops.length - 1]][c]);
+    if (/^(rrca|rlca|rra|rla|rl|rr|rlc|rrc|sla|sra|srl)$/.test(q.mn) && cc) return dai(`il bit appena uscito è ${c === "c" ? 1 : 0}`);
+    if (/^(sub|sbc)$/.test(q.mn) && q.args.toLowerCase().replace(/\s/g, "") !== "a,a") {
+      if (zz && (q.mn === "sub" || o[0] === "hl")) return dai(`i due numeri appena sottratti ${z ? "sono uguali" : "sono diversi"}`);
+      return cc ? dai(`il primo dei due numeri appena sottratti ${c === "c" ? "è" : "non è"} più piccolo del secondo`) : null;
+    }
+    if (!zz) return null;
+    if (q.mn === "or" && o[0] === "a" || q.mn === "and" && o[0] === "a") return dai(`il registro A ${no}${prima ? "valeva" : "vale"} 0`);
+    if (q.mn === "or") {
+      const u = q.prima, a = u && u.mn === "ld" && u.ops[0].toLowerCase() === "a" ? (u.ops[1] || "").toLowerCase() : "", cp = {bc: "BC", cb: "BC", de: "DE", ed: "DE", hl: "HL", lh: "HL"}[a + o[0]];
+      return dai(cp ? `i registri ${cp} ${z ? "valgono" : "non valgono"} 0` : `il risultato ${z ? "è" : "non è"} 0`);
+    }
+    if (q.mn === "inc" || q.mn === "dec") return dai(`${nomeOp(q.ops[0], M)} ${no}è diventat${/^\(/.test(o[0]) ? "a" : "o"} 0`);
+    if (q.mn === "and") return dai(z ? "dopo il filtro AND non resta nessun bit acceso" : "dopo il filtro AND resta almeno un bit acceso");
+    if (q.mn === "bit") return dai(`il bit ${q.ops[0]} ${prep("di", nomeOp(q.ops[1], M))} è ${z ? "spento" : "acceso"}`);
+    return null;
+  }
   // traduzione di una riga in italiano semplice
   function traduci(p, M) {
-    const {mn, ops} = p, O = ops.map(x => x.toLowerCase()), N = x => nomeOp(x, M), lab = x => `«${x}»`;
-    const reg = x => /^[abcdehl]$/.test(x);
+    const {mn, ops} = p, O = ops.map(x => x.toLowerCase()), N = x => nomeOp(x, M), lab = x => `«${x}»`, ult = ops[ops.length - 1];
+    const se = c => { const x = condizione(p, c, M); return x ? `se ${x.testo}` : COND[c] || "se " + c; };
+    const dove = ops.length === 2 && ops[0] ? N(ops[0]) : "il registro A";
     switch (mn) {
       case "": return "";
       case "ld": {
         const [d, s] = ops; if (!s) break;
         const imm = !/^\(/.test(s) && !/^(a|b|c|d|e|h|l|i|r|af|bc|de|hl|sp|ix|iy)$/i.test(s);
-        if (/^\(/.test(d) && imm) return `scrivi ${N(s)} in ${N(d)}`;
-        if (/^\(/.test(d)) return `copia ${N(s)} in ${N(d)}`;
-        if (/^\(/.test(s)) return `leggi ${N(s)} e mettilo in ${N(d)}`;
-        if (imm) return `metti in ${N(d)} ${N(s)}`;
-        return `copia in ${N(d)} quello che c'è in ${N(s)}`;
+        if (imm) return `${/^\(/.test(d) ? "scrivi" : "metti"} ${N(s)} ${prep("in", N(d))}`;
+        if (/^\(/.test(s)) return `leggi ${N(s)} e metti il valore ${prep("in", N(d))}`;
+        return `copia ${N(s)} ${prep("in", N(d))}`;
       }
       case "push": return `metti da parte ${N(ops[0])} sullo stack`;
-      case "pop": return `riprendi dallo stack l'ultimo valore messo da parte e rimettilo in ${N(ops[0])}`;
-      case "ex": return O[0] === "(sp)" ? `scambia ${N(ops[1])} con il valore in cima allo stack` : `scambia ${N(ops[0])} e ${N(ops[1])}`;
-      case "exx": return "scambia BC, DE e HL con le loro copie ombra";
-      case "ldir": return "copia BC byte dalla memoria indicata da HL a quella indicata da DE";
-      case "add": return O[0] === "a" || ops.length === 1 ? `A = A + ${N(ops[ops.length - 1])}` : `${ops[0].toUpperCase()} = ${ops[0].toUpperCase()} + ${N(ops[1])}`;
-      case "adc": return `${ops.length === 2 ? ops[0].toUpperCase() : "A"} = ${ops.length === 2 ? ops[0].toUpperCase() : "A"} + ${N(ops[ops.length - 1])} + riporto (flag C)`;
-      case "sub": return `A = A − ${N(ops[ops.length - 1])}`;
-      case "sbc": return `${ops.length === 2 ? ops[0].toUpperCase() : "A"} = ${ops.length === 2 ? ops[0].toUpperCase() : "A"} − ${N(ops[ops.length - 1])} − prestito (flag C)`;
-      case "and": return `tieni in A solo i bit accesi anche in ${N(ops[0])}`;
+      case "pop": return `riprendi dallo stack l'ultimo valore messo da parte e mettilo ${O[0] === "af" ? "nel registro A e nei flag" : prep("in", N(ops[0]))}`;
+      case "ex": return O[0] === "(sp)" ? `scambia ${N(ops[1])} con il valore in cima allo stack` : O[0] === "af" ? "scambia il registro A e i flag con la loro copia ombra" : `scambia tra loro ${N(ops[0])} e ${N(ops[1])}`;
+      case "exx": return "scambia i registri BC, DE e HL con le loro copie ombra";
+      case "ldir": return "copia un blocco di byte: i registri HL dicono da dove, i registri DE dicono verso dove, i registri BC dicono quanti";
+      case "add": return ops.length === 2 && O[0] === O[1] ? `raddoppia il numero ${prep("in", dove)}` : `aggiungi ${N(ult)} ${prep("a", dove)}`;
+      case "adc": return `aggiungi ${N(ult)} ${prep("a", dove)}, più 1 se il flag C è acceso (il riporto)`;
+      case "sub": return `togli ${N(ult)} dal registro A`;
+      case "sbc": return O[0] === "a" && O[1] === "a" ? "metti nel registro A 00 se il flag C è spento, FF se è acceso" : `togli ${N(ult)} ${prep("da", dove)}, e ancora 1 se il flag C è acceso (il prestito)`;
+      case "and": return O[0] === "a" ? "controlla se il registro A vale 0: se sì, si accende il flag Z" : `tieni accesi nel registro A solo i bit accesi anche ${prep("in", N(ops[0]))}`;
       case "or": if (p.prima && p.prima.mn === "ld" && p.prima.ops[0].toLowerCase() === "a" && /^[bdhl]$/i.test(p.prima.ops[1] || "")) {
           const cp = {b: "BC", d: "DE", h: "HL"}[p.prima.ops[1].toLowerCase()];
-          if (cp && O[0] === cp[1].toLowerCase()) return `controlla se ${cp} è arrivato a 0: Z = 1 se ${cp[0]} e ${cp[1]} sono tutti e due 0`; }
-        return O[0] === "a" ? "controlla se A è zero: A non cambia, Z si accende se A vale 0" : `accendi in A i bit accesi in ${N(ops[0])}`;
-      case "xor": return O[0] === "a" ? "azzera A" : `inverti in A i bit accesi in ${N(ops[0])}`;
-      case "cp": return `confronta A con ${N(ops[0])}: Z = 1 se sono uguali, C = 1 se A è più piccolo`;
-      case "inc": return `aggiungi 1 a ${N(ops[0])}`;
-      case "dec": return `togli 1 da ${N(ops[0])}`;
+          if (cp && O[0] === cp[1].toLowerCase()) return `controlla se i registri ${cp} valgono 0: se sì, si accende il flag Z`; }
+        return O[0] === "a" ? "controlla se il registro A vale 0: se sì, si accende il flag Z. In ogni caso spegne il flag C" : `accendi nel registro A anche i bit accesi ${prep("in", N(ops[0]))}`;
+      case "xor": return O[0] === "a" ? "metti 0 nel registro A" : `inverti nel registro A i bit accesi ${prep("in", N(ops[0]))}`;
+      case "cp": return O[0] === "a" ? "accendi il flag Z, confrontando il registro A con se stesso" : `confronta il registro A con ${N(ops[0])}`;
+      case "inc": return `aggiungi 1 ${prep("a", N(ops[0]))}`;
+      case "dec": return `togli 1 ${prep("a", N(ops[0]))}`;
       case "jp": case "jr":
-        if (O[0] === "(hl)" || O[0] === "(ix)" || O[0] === "(iy)") return `salta all'indirizzo che c'è in ${ops[0].slice(1, -1).toUpperCase()}`;
-        return ops.length === 2 ? `${COND[O[0]] || "se " + ops[0]}, salta a ${lab(ops[1])}; altrimenti vai avanti` : `salta a ${lab(ops[0])}`;
-      case "djnz": return `togli 1 da B; se B non è ancora 0 torna a ${lab(ops[0])}`;
-      case "call": return ops.length === 2 ? `${COND[O[0]] || "se " + ops[0]}, esegui il sottoprogramma ${lab(ops[1])}` : `esegui il sottoprogramma ${lab(ops[0])}, poi torna qui`;
-      case "ret": return ops.length ? `${COND[O[0]] || "se " + ops[0]}, torna a chi ha chiamato questo sottoprogramma` : "torna a chi ha chiamato questo sottoprogramma (riga dopo la CALL)";
-      case "rst": return valore(ops[0], M) === 0x38 ? "salta a 0038h (byte FF): si torna al monitor" : `salta al sottoprogramma fisso ${N(ops[0])}`;
-      case "out": return `manda ${N(ops[1])} alla porta di uscita (74HCT273: righe della tastiera e linee del display)`;
-      case "in": return `leggi la porta di ingresso (74HCT244: colonne della tastiera) e metti il valore in ${N(ops[0])}`;
-      case "rrca": return "ruota A di un bit a destra (il bit 0 va nel bit 7 e nel flag C)";
-      case "rlca": return "ruota A di un bit a sinistra (il bit 7 va nel bit 0 e nel flag C)";
-      case "rla": return "ruota A a sinistra passando per il flag C";
-      case "rra": return "ruota A a destra passando per il flag C";
-      case "rlc": return `ruota ${N(ops[0])} di un bit a sinistra (il bit 7 va nel bit 0 e in C)`;
-      case "rrc": return `ruota ${N(ops[0])} di un bit a destra`;
-      case "sla": return `sposta ${N(ops[0])} di un bit a sinistra (×2); il bit uscito va nel flag C`;
-      case "srl": return `sposta ${N(ops[0])} di un bit a destra (÷2); il bit uscito va nel flag C`;
-      case "bit": return `controlla il bit ${ops[0]} di ${N(ops[1])}: Z = 1 se è spento`;
-      case "set": return `accendi il bit ${ops[0]} di ${N(ops[1])}`;
-      case "res": return `spegni il bit ${ops[0]} di ${N(ops[1])}`;
-      case "di": return "non accettare interruzioni";
-      case "ei": return "accetta di nuovo le interruzioni";
-      case "halt": return "ferma lo Z80 (LED HALT acceso)";
-      case "nop": return "non fare niente";
+        if (O[0] === "(hl)" || O[0] === "(ix)" || O[0] === "(iy)") return `salta all'indirizzo che c'è ${prep("in", N(ops[0].slice(1, -1)))}`;
+        return ops.length === 2 ? `${se(O[0])}, salta a ${lab(ops[1])}; altrimenti vai avanti` : `salta a ${lab(ops[0])}`;
+      case "djnz": return `togli 1 al registro B; se non è ancora 0, salta a ${lab(ops[0])}`;
+      case "call": return ops.length === 2 ? `${se(O[0])}, esegui il sottoprogramma ${lab(ops[1])} e poi torna qui` : `esegui il sottoprogramma ${lab(ops[0])}, poi torna qui`;
+      case "ret": return ops.length ? `${se(O[0])}, torna a chi ha chiamato questo sottoprogramma; altrimenti vai avanti` : "torna a chi ha chiamato questo sottoprogramma";
+      case "rst": return valore(ops[0], M) === 0x38 ? "salta a 0038 (è il byte FF): si torna al monitor" : `esegui il sottoprogramma che comincia all'indirizzo ${hx(valore(ops[0], M) ?? 0, 4)}, poi torna qui`;
+      case "out": return `manda ${N(ops[1])} alla porta di uscita, che comanda le righe della tastiera e il display`;
+      case "in": return `leggi le colonne della tastiera dalla porta di ingresso e metti il valore ${prep("in", N(ops[0]))}`;
+      case "rrca": return "sposta i bit del registro A di un posto a destra: quello che esce rientra a sinistra e va anche nel flag C";
+      case "rlca": return "sposta i bit del registro A di un posto a sinistra: quello che esce rientra a destra e va anche nel flag C";
+      case "rla": return "sposta i bit del registro A di un posto a sinistra: a destra entra il flag C, e quello che esce va nel flag C";
+      case "rra": return "sposta i bit del registro A di un posto a destra: a sinistra entra il flag C, e quello che esce va nel flag C";
+      case "rlc": return `sposta i bit ${prep("di", N(ult))} di un posto a sinistra: quello che esce rientra a destra`;
+      case "rrc": return `sposta i bit ${prep("di", N(ult))} di un posto a destra: quello che esce rientra a sinistra`;
+      case "sla": return `sposta i bit ${prep("di", N(ult))} di un posto a sinistra: quello che esce va nel flag C`;
+      case "srl": return `sposta i bit ${prep("di", N(ult))} di un posto a destra: quello che esce va nel flag C`;
+      case "bit": return `guarda il bit ${ops[0]} ${prep("di", N(ops[1]))}: se è spento, si accende il flag Z`;
+      case "set": return `accendi il bit ${ops[0]} ${prep("di", N(ops[1]))}`;
+      case "res": return `spegni il bit ${ops[0]} ${prep("di", N(ops[1]))}`;
+      case "di": return "da adesso non farti interrompere da segnali esterni";
+      case "ei": return "da adesso puoi farti interrompere da segnali esterni";
+      case "halt": return "ferma lo Z80 (si accende il LED HALT)";
+      case "nop": return "non fare niente e passa alla riga dopo";
       case "scf": return "accendi il flag C";
       case "ccf": return "inverti il flag C";
-      case "cpl": return "inverti tutti i bit di A";
-      case "neg": return "A = 0 − A";
-      case "daa": return "sistema A perché si legga in decimale";
-      case "org": return `il codice che segue parte dall'indirizzo ${hx(valore(p.args, M) ?? 0, 4)}`;
-      case "equ": { const v = valore(p.args, M); return `${p.et} è un nome per il numero ${v !== null ? hxh(v) : p.args}: non occupa memoria`; }
-      case "defb": case "db": { const f = M.a.righe[M.parti.indexOf(p)], n = f && f.byte ? f.byte.length : ops.length; return `dati: ${n} byte scritti così come sono, non sono istruzioni`; }
-      case "defw": case "dw": return `dati: ${ops.length} numer${ops.length === 1 ? "o" : "i"} da 16 bit (prima la metà bassa)`;
-      case "defs": case "ds": return `riempi ${valore(ops[0], M) ?? ops[0]} byte con ${ops[1] ? N(ops[1]) : "0"}`;
+      case "cpl": return "inverti tutti i bit del registro A";
+      case "neg": return "cambia il segno del numero nel registro A";
+      case "daa": return "sistema il registro A perché si legga come un numero decimale";
+      case "org": return `quello che segue parte dall'indirizzo ${hx(valore(p.args, M) ?? 0, 4)}`;
+      case "equ": { const v = valore(p.et || "", M); if (v === null) return `dai il nome ${p.et} a ${p.args}`; return v >= 0x8000 ? `chiama ${p.et} la cella ${hx(v, 4)}` : `chiama ${p.et} il numero ${v < 10 ? v : /^\d+$/.test(p.args) ? `${v} (${hxh(v)})` : `${hxh(v)} (${v} in decimale)`}`; }
+      case "defb": case "db": case "defm": { const f = M.a.righe[p.i], n = f && f.byte ? f.byte.length : ops.length; return n === 1 ? "un byte di dati: non è un'istruzione" : `${n} byte di dati: non sono istruzioni`; }
+      case "defw": case "dw": return ops.length === 1 ? (/^[A-Za-z_]/.test(ops[0]) ? `scrivi qui ${N(ops[0])}: è un dato, non un'istruzione` : `scrivi qui ${N(ops[0])}, in 2 byte: è un dato, non un'istruzione`) : `${ops.length} numeri di dati, da 2 byte ciascuno`;
+      case "defs": case "ds": { const f = M.a.righe[p.i]; return `lascia ${f && f.byte ? f.byte.length : ops[0]} celle, tutte con ${ops[1] ? N(ops[1]) : "il numero 0"}`; }
     }
-    const d = DIZ[mn]; return d ? d[1].split(".")[0].toLowerCase() : "";
+    const d = DIZ[mn]; if (!d) return "";
+    const t = d[1].split(/\.(?=\s|$)/)[0]; return t[0].toLowerCase() + t.slice(1);
   }
   // codice colorato, con le etichette cliccabili
   function colora(p, M) {
@@ -4719,37 +4768,946 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     ammesso: "un controllo del passo-passo: dice se in una certa cella si può mettere una trappola FF (solo in RAM e non dentro l'istruzione stessa)",
     riprendi: "il pezzo che rimette nei registri i valori del tuo programma e gli ripassa il comando",
     analizza: "un sottoprogramma del passo-passo: guarda l'istruzione da eseguire e calcola quanto è lunga e dove potrebbe saltare",
-    lung_base: "il calcolo della lunghezza di un'istruzione, usando la tabella tab_lung",
+    lung_base: "il sottoprogramma che cerca in una tabella quanti byte è lunga un'istruzione",
     aggiorna: "il pezzo che prepara le 6 cifre del display (indirizzo e dato, oppure nome e valore di un registro) e le manda al MAX7219",
     attendi_tasto: "il sottoprogramma che aspetta che premi un tasto, conta quanto lo tieni premuto (per capire «RUN tenuto» e «DATA tenuto», che cambia la luce del display) e aspetta che lo lasci. Intanto guarda anche se il tasto arriva dall'emulatore collegato",
     at_luce: "la risposta a DATA tenuto premuto 1 secondo: passa al livello di luce successivo del display",
-    luce_valida: "il controllo del livello di luce salvato in memoria: è buono solo se il byte di controllo LUMIK corrisponde (così dopo un RESET la luce resta quella scelta, mentre all'accensione la RAM ha valori a caso)",
-    luce_imposta: "il sottoprogramma che manda al MAX7219 il livello di luce scelto (registro 0A) e lo salva in memoria con il suo byte di controllo",
+    luce_valida: "il controllo della luminosità salvata in memoria: dopo un RESET è quella che avevi scelto, ma all'accensione la RAM contiene numeri a caso e non bisogna fidarsi",
+    luce_imposta: "il sottoprogramma che dice al chip del display quanto deve essere luminoso, e ricorda la scelta in memoria",
     luce_su: "il passaggio al livello di luce successivo (1, 2, 3, 4 e poi di nuovo 1), con la scritta «Lu» e il numero sul display",
     leggi_tasto: "il sottoprogramma che guarda la tastiera una volta sola: accende una riga di tasti alla volta e controlla le colonne",
-    s_mostra: "il servizio MOSTRA (0040h) per i tuoi programmi: scrive HL e A sul display",
-    s_pausa: "il servizio PAUSA (0043h): aspetta A volte 10 millesimi di secondo",
-    s_tasto: "il servizio TASTO (0046h): aspetta un tasto e restituisce il suo codice in A",
-    s_leggi: "il servizio LEGGI (0049h): dice in A quale tasto è premuto adesso, o FF se nessuno",
-    s_segm: "il servizio SEGM (004Ch): accende sul display 6 cifre di segmenti scelti dal tuo programma",
+    s_mostra: "il servizio MOSTRA (0040h) per i tuoi programmi: scrive sul display i registri HL (4 cifre) e il registro A (2 cifre)",
+    s_pausa: "il servizio PAUSA (0043h): aspetta 10 millesimi di secondo, tante volte quante ne dice il registro A",
+    s_tasto: "il servizio TASTO (0046h): aspetta che premi un tasto e mette il suo codice nel registro A",
+    s_leggi: "il servizio LEGGI (0049h): mette nel registro A il codice del tasto premuto in questo momento, o FF se non ce n'è nessuno",
+    s_segm: "il servizio SEGM (004Ch): mostra sul display 6 cifre disegnate dal tuo programma, segmento per segmento",
     presenta: "la scritta che scorre all'accensione, una cifra alla volta, che si interrompe se premi un tasto",
     max_init: "l'accensione del MAX7219, il chip che comanda il display: gli dice quante cifre usare e quanto devono essere luminose",
     togli_trappole: "il sottoprogramma che toglie dal programma le trappole FF del passo-passo e rimette i byte veri. Lo usano il rientro e l'avvio, se premi RESET a metà di un passo",
     tt_rimetti: "il pezzo che rimette a posto una sola trappola: prima controlla che nella cella ci sia ancora FF",
-    max_scrivi: "il sottoprogramma che manda un comando al MAX7219: un numero di registro (in B) e un valore (in C)",
-    max_8bit: "il sottoprogramma che manda 8 bit al MAX7219, uno alla volta, muovendo le linee DIN e CLK",
+    max_scrivi: "il sottoprogramma che manda un comando al MAX7219, il chip che comanda il display: il registro B dice che cosa cambiare, il registro C con quale valore",
+    max_8bit: "il sottoprogramma che manda un byte al chip del display, un bit alla volta",
     mostra: "il pezzo che manda al display le 6 cifre preparate in memoria (da DISP in poi)",
-    testo: "un sottoprogramma che copia 6 byte di segmenti (una scritta) nella zona del display e la mostra",
+    testo: "un sottoprogramma che copia 6 byte di segmenti (una scritta) nelle celle del display e la mostra",
     byte_hex: "il sottoprogramma che trasforma un byte nelle due cifre esadecimali da mostrare sul display",
     cifra_seg: "la conversione di una cifra da 0 a F nei segmenti che la disegnano, presa dalla tabella font",
     pausa10: "il sottoprogramma che fa aspettare circa 10 millesimi di secondo contando a vuoto: dà il tempo a tutto il monitor",
     font: "la tabella che dice quali segmenti accendere per disegnare le cifre da 0 a F",
     tab_reg: "la tabella dei registri da mostrare: per ognuno il nome sul display e dove è stato salvato",
     txt_run: "la scritta « run» mostrata quando tieni premuto RUN", txt_err: "la scritta «Err»", txt_halt: "la scritta «HALt» per l'istruzione HALT",
-    txt_luce: "la scritta «Lu» (luce) mostrata quando cambi la luminosità", tab_luce: "la tabella dei 4 livelli di luce: i valori 1, 4, 8 e 15 da mandare al MAX7219",
+    txt_luce: "la scritta «Lu» (luce) mostrata quando cambi la luminosità", tab_luce: "la tabella dei 4 livelli di luce: i valori 1, 4, 8 e 15 da mandare al chip del display",
     txt_nome: "la scritta che scorre all'accensione", tab_lung: "la tabella delle lunghezze delle istruzioni, usata dal passo-passo",
   };
-  const DOMANDA = {z: ["è uguale a", "vale zero"], nz: ["è diverso da", "non vale zero"], c: ["è più piccolo di", null], nc: ["è maggiore o uguale a", null]};
+  // il perché di ogni riga del monitor, scritto a mano: «@pezzo» e poi «istruzione :: spiegazione», nell'ordine del listato.
+  // Se cambi una riga la sua spiegazione non vale più: al suo posto resta quella generale di racconto()
+  const PERCHE = (() => {
+    const m = Object.create(null); let b = "";
+    for (const r of `
+@equ
+PORTA :: PORTA è il numero della porta con cui lo Z80 parla con l'esterno. Su questa scheda è la porta 0: scrivendo si comandano le righe della tastiera e il display, leggendo si vedono i tasti.
+RIGHE :: RIGHE è il byte che «spegne» la tastiera: tiene a 1 tutte e cinque le righe dei tasti, così nessuna è scelta. In binario è 0001 1111: un 1 per ogni riga.
+DIN :: DIN è il bit collegato al filo dei dati del display. Il monitor lo accende quando deve mandare un 1 al MAX7219, il chip che comanda le cifre.
+CLK :: CLK è il bit collegato al filo del ritmo del display. Ogni volta che passa da 0 a 1, il MAX7219 legge un bit dal filo DIN.
+LOAD :: LOAD è il bit collegato al filo che dice al MAX7219: «il comando è finito, eseguilo».
+USER_SP :: USER_SP è l'indirizzo da cui parte lo stack del tuo programma, cioè la pila dove si mettono da parte i valori. Lo stack cresce verso il basso, quindi la prima cella usata è FDFF.
+MON_SP :: MON_SP è l'indirizzo da cui parte lo stack del monitor. È diverso da quello del tuo programma, così i due non si pestano i piedi.
+DISP :: DISP è l'inizio di 6 celle di memoria, una per ogni cifra del display. In ognuna c'è scritto quali segmenti accendere.
+INDIR :: INDIR occupa 2 celle e ricorda l'indirizzo che stai guardando sul display.
+MODO :: MODO ricorda che cosa stai facendo: 0 = scrivi l'indirizzo, 1 = scrivi il byte dentro la cella, 2 = guardi i registri.
+REGN :: REGN ricorda quale registro è sul display: 0 è il primo (PC), 11 è l'ultimo.
+PASSO :: PASSO vale 1 mentre nel tuo programma ci sono le trappole del passo-passo, cioè i byte FF messi al posto dei tuoi. Altrimenti vale 0.
+BP1 :: BP1 occupa 2 celle e ricorda dove è stata messa la prima trappola. Se vale 0, la trappola non c'è.
+BP1V :: BP1V conserva il byte che stava dove ora c'è la prima trappola, per poterlo rimettere al suo posto.
+BP2 :: BP2 è come BP1, ma per la seconda trappola: quella messa dove il programma potrebbe saltare.
+BP2V :: BP2V conserva il byte che stava dove ora c'è la seconda trappola.
+LUNG :: LUNG ricorda quanti byte è lunga l'istruzione che si sta per eseguire nel passo-passo.
+TASTO :: TASTO ricorda il codice dell'ultimo tasto premuto.
+LUMI :: LUMI ricorda la luminosità scelta per il display, da 0 a 3. Sta fuori dalle celle che il monitor azzera quando parte, così resta anche dopo un RESET.
+LUMIK :: LUMIK serve a capire se LUMI è un valore vero. All'accensione la RAM contiene numeri a caso: solo se LUMIK corrisponde a LUMI il monitor si fida.
+P_FIRMA :: P_FIRMA occupa 2 celle. Quando contengono 5A e C1, la schedina ESP32 capisce che questo monitor sa parlare con l'emulatore.
+P_AVVII :: P_AVVII aumenta di 1 a ogni RESET. Così l'emulatore si accorge che la scheda è ripartita.
+P_MODO :: P_MODO dice se la scheda è collegata all'emulatore: 0 = no, 1 = sì, 2 = sì, e il programma va avanti un passo alla volta. Lo scrive la schedina ESP32.
+P_CMD :: P_CMD è la richiesta che arriva dall'emulatore: 1 = «premi un tasto», 2 = «esegui un passo», 3 = «il programma è finito». Dopo averla letta, lo Z80 rimette 0.
+P_ARG :: P_ARG accompagna la richiesta in P_CMD: dice quale tasto premere. FF vuol dire «nessun tasto».
+P_STATO :: P_STATO racconta all'emulatore che cosa sta facendo la scheda: 0 = lavora, 1 = il monitor aspetta un tasto, 2 = il programma è fermo tra due passi, 3 = il tuo programma aspetta un tasto.
+P_SEQ :: P_SEQ conta quanti tasti sono stati premuti finora. Se il numero cambia, l'emulatore sa che c'è un tasto nuovo.
+P_PASSI :: P_PASSI conta quanti passi sono stati eseguiti. Se il numero cambia, l'emulatore sa che il passo è finito.
+P_ESITO :: P_ESITO dice com'è andato l'ultimo passo: 0 = fatto, 1 = non si poteva fare.
+P_TPASSO :: P_TPASSO tiene pronto un tasto per il tuo programma, che lo riceverà quando lo chiede. FF vuol dire «nessun tasto pronto».
+P_ULT :: P_ULT ricorda l'ultimo tasto visto dal servizio LEGGI. Serve a contare una volta sola un tasto che resta premuto.
+P_DENTRO :: P_DENTRO vale 1 mentre la scheda esegue un passo chiesto dall'emulatore.
+P_CODA :: P_CODA è l'inizio di 16 celle in cui il monitor annota gli ultimi tasti premuti, uno dopo l'altro. L'emulatore li legge da qui.
+S_PC :: S_PC conserva il PC del tuo programma, cioè il punto da cui riprenderà. Occupa 2 celle.
+S_AF :: S_AF conserva il registro A e i flag del tuo programma mentre lavora il monitor. Occupa 2 celle.
+S_BC :: S_BC conserva i registri BC del tuo programma mentre lavora il monitor. Occupa 2 celle.
+S_DE :: S_DE conserva i registri DE del tuo programma mentre lavora il monitor. Occupa 2 celle.
+S_HL :: S_HL conserva i registri HL del tuo programma mentre lavora il monitor. Occupa 2 celle.
+S_SP :: S_SP conserva il registro SP del tuo programma, cioè dove era arrivato il suo stack. Occupa 2 celle.
+S_IX :: S_IX conserva il registro IX del tuo programma mentre lavora il monitor. Occupa 2 celle.
+S_IY :: S_IY conserva il registro IY del tuo programma mentre lavora il monitor. Occupa 2 celle.
+S_AF2 :: S_AF2 conserva la copia ombra del registro A e dei flag. I registri ombra sono un secondo gruppo di registri, di riserva, dentro lo Z80.
+S_BC2 :: S_BC2 conserva la copia ombra dei registri BC del tuo programma.
+S_DE2 :: S_DE2 conserva la copia ombra dei registri DE del tuo programma.
+S_HL2 :: S_HL2 conserva la copia ombra dei registri HL del tuo programma.
+NREG :: NREG dice quanti sono i registri che puoi guardare con NEXT: 12.
+NOME_PASSI :: NOME_PASSI dice quante volte la scritta iniziale deve spostarsi per passare tutta sul display. Lo calcola l'assemblatore: la lunghezza della scritta meno 5. Se allunghi la scritta, il numero si aggiorna da solo.
+@
+di :: È la prima istruzione che lo Z80 esegue quando accendi la scheda. Gli dice di non farsi interrompere da segnali esterni: su questa scheda non ce ne sono, e così il monitor lavora tranquillo.
+defs 0x38-$, 0x00 :: Sono celle lasciate vuote, tutte a 00. Servono solo a riempire lo spazio fino all'indirizzo 0038, perché l'istruzione dopo deve stare proprio lì: è il posto in cui lo Z80 salta quando trova un byte FF.
+defs 0x40-$, 0x00 :: Altre celle vuote, per arrivare fino all'indirizzo 0040. Da lì cominciano i servizi del monitor, che devono restare sempre allo stesso indirizzo: i tuoi programmi li chiamano con quel numero.
+@rientro
+ld (S_HL),hl :: Il tuo programma si è appena fermato e il monitor deve salvare i suoi registri. Comincia dai registri HL, perché tra un attimo gli serviranno per lavorare: se non li salvasse subito, il loro valore andrebbe perso.
+pop hl :: Quando lo Z80 ha trovato il byte FF, ha messo sullo stack l'indirizzo della cella dopo. Qui il monitor lo riprende e lo mette nei registri HL: così sa dove si è fermato il tuo programma.
+dec hl :: L'indirizzo ripreso è quello dopo il byte FF. Togliendo 1 si ottiene la cella in cui c'è proprio l'FF: è lì che il programma si è fermato.
+ld (S_PC),hl :: Salva quel punto nella variabile S_PC. È il PC che vedrai sul display, ed è anche il punto da cui si riparte se premi ancora RUN.
+ld (S_SP),sp :: Salva dove era arrivato lo stack del tuo programma, per ritrovarlo uguale quando riparte.
+ld sp,MON_SP :: Da qui in poi il monitor usa uno stack tutto suo. Così non rovina quello del tuo programma.
+push af :: Ora tocca al registro A e ai flag. Lo Z80 non ha un'istruzione per copiarli direttamente in memoria, quindi si fa un giro: prima si appoggiano sullo stack.
+pop hl :: Li riprende dallo stack, ma nei registri HL. È solo un passaggio: i registri HL si possono copiare in memoria.
+ld (S_AF),hl :: Ecco la fine del giro: il registro A e i flag del tuo programma sono salvati nella variabile S_AF.
+ld (S_BC),bc :: Salva i registri BC del tuo programma, così potrai vederli sul display e ritrovarli uguali alla ripartenza.
+ld (S_DE),de :: Salva allo stesso modo i registri DE.
+ld (S_IX),ix :: Salva allo stesso modo il registro IX.
+ld (S_IY),iy :: Salva allo stesso modo il registro IY.
+ex af,af' :: Lo Z80 ha un secondo gruppo di registri, detti «ombra», che di solito restano nascosti. Qui il monitor porta davanti la copia ombra del registro A e dei flag, per poter salvare anche quella.
+push af :: Stesso giro di prima, questa volta per la copia ombra: la appoggia sullo stack.
+pop hl :: La riprende nei registri HL.
+ld (S_AF2),hl :: E la salva nella variabile S_AF2.
+ex af,af' :: Rimette al loro posto il registro A e i flag normali: la copia ombra torna nascosta.
+exx :: Porta davanti anche le copie ombra dei registri BC, DE e HL, tutte e tre in un colpo solo.
+ld (S_BC2),bc :: Salva la copia ombra dei registri BC.
+ld (S_DE2),de :: Salva la copia ombra dei registri DE.
+ld (S_HL2),hl :: Salva la copia ombra dei registri HL.
+exx :: Rimette davanti i registri normali. A questo punto tutti i registri del tuo programma sono al sicuro in memoria.
+ld a,RIGHE :: Prepara il byte che mette la tastiera a riposo, con nessuna riga di tasti scelta.
+out (PORTA),a :: Manda quel byte alla porta di uscita. Il tuo programma poteva averla lasciata in qualsiasi stato: così il monitor riparte da una situazione sicura.
+ld a,(P_DENTRO) :: Guarda se questo passo era stato chiesto dall'emulatore collegato: in quel caso qui c'è 1.
+dec a :: È un trucco per chiedere «vale 1?»: se era 1, togliendo 1 diventa 0 e si accende il flag Z. La riga dopo guarda proprio quel flag.
+@rientro_mostra
+ld a,2 :: Prepara il numero 2, che per il monitor vuol dire «mostra i registri».
+ld (MODO),a :: Lo scrive nella variabile MODO. Da adesso il display fa vedere i registri invece della memoria.
+xor a :: È il modo più corto per mettere 0 nel registro A.
+ld (REGN),a :: Sceglie il registro numero 0, cioè il PC: è il primo che vedrai quando il programma si ferma.
+@togli_trappole
+ld a,(PASSO) :: Guarda se nel tuo programma ci sono trappole da togliere. Se sì, qui c'è 1.
+dec a :: Toglie 1 per capire se valeva 1: in quel caso diventa 0 e si accende il flag Z.
+ret nz :: Se non valeva 1, non c'è nessuna trappola e nessun lavoro da fare: si esce subito.
+ld hl,(BP2) :: Prende l'indirizzo della seconda trappola.
+ld a,(BP2V) :: Prende il byte vero, quello che stava lì prima della trappola.
+ld hl,(BP1) :: Adesso la stessa cosa per la prima trappola: prende il suo indirizzo.
+ld a,(BP1V) :: E il byte vero da rimettere al suo posto.
+xor a :: Mette 0 nel registro A, da scrivere nella riga dopo.
+ld (PASSO),a :: Segna che le trappole non ci sono più. Così nessuno proverà a toglierle una seconda volta.
+@tt_rimetti
+bit 7,h :: Guarda se l'indirizzo della trappola è in RAM, cioè da 8000 in su: in quel caso il bit più alto del registro H vale 1. Se la trappola non c'è, l'indirizzo è 0 e anche quel bit è 0.
+ret z :: Il bit è spento: qui non c'è nessuna trappola, quindi si torna indietro senza fare niente.
+ld b,a :: Mette al sicuro nel registro B il byte vero, perché il registro A serve subito per un controllo.
+ld a,(hl) :: Legge che cosa c'è adesso nella cella della trappola.
+inc a :: Aggiunge 1 per controllare se c'è ancora l'FF: FF è il numero più grande di un byte, e aggiungendo 1 torna a 00. Allora si accende il flag Z.
+ret nz :: Nella cella non c'è più l'FF: vuol dire che il tuo programma ci ha scritto sopra qualcosa. Il suo valore è quello buono, quindi si lascia com'è.
+ld (hl),b :: C'è ancora la trappola: al suo posto rimette il byte vero. Il tuo programma torna com'era.
+@avvio
+ld sp,MON_SP :: Prima di tutto si sceglie dove mettere lo stack, la pila in cui lo Z80 annota dove tornare. Senza questa riga nessuna CALL potrebbe funzionare.
+ld a,RIGHE :: Prepara il byte che mette la tastiera a riposo.
+out (PORTA),a :: Lo manda alla porta di uscita: nessuna riga di tasti scelta e fili del display fermi.
+ld hl,(P_FIRMA) :: Il monitor vuole capire se hai appena acceso la scheda o se hai premuto RESET. Per questo legge la «firma», due byte che lui stesso lascia in RAM quando parte.
+ld de,0xC15A :: Mette nei registri DE la firma giusta, per poterla confrontare con quella letta.
+or a :: Il registro A resta uguale. Serve solo a spegnere il flag C, perché la sottrazione della riga dopo toglierebbe 1 in più se fosse acceso.
+sbc hl,de :: Fa la sottrazione tra la firma letta e quella giusta. Se sono uguali il risultato è 0 e si accende il flag Z: vuol dire che era un RESET.
+call z,togli_trappole :: Era un RESET, forse arrivato a metà di un passo: nel tuo programma potrebbe esserci ancora una trappola FF, e va tolta prima di andare avanti. Alla prima accensione invece la RAM contiene numeri a caso, e non c'è niente da rimettere a posto.
+ld hl,DISP :: Il monitor adesso pulisce le sue variabili. I registri HL fanno da dito puntato: partono dalla prima cella da azzerare.
+ld b,0x40 :: Nel registro B mette quante celle azzerare: 64.
+@av_zero
+ld (hl),0 :: Scrive 0 nella cella indicata dai registri HL.
+inc hl :: Sposta il dito alla cella dopo.
+ld hl,0x8000 :: Prepara l'indirizzo 8000, la prima cella della RAM: è lì che di solito comincia il tuo programma.
+ld (INDIR),hl :: Lo sceglie come indirizzo da mostrare: per questo all'accensione il display parte da 8000.
+ld (S_PC),hl :: Lo usa anche come punto di partenza del programma.
+ld hl,USER_SP :: Prepara l'indirizzo da cui partirà lo stack del tuo programma.
+ld (S_SP),hl :: Lo salva: il tuo programma lo troverà già pronto nel registro SP quando premi RUN.
+@principale
+ld sp,MON_SP :: Il giro ricomincia sempre con lo stack vuoto. Così, qualsiasi cosa sia successa prima, non restano valori vecchi sulla pila.
+@pr_tasto
+cp 16 :: Nel registro A c'è il codice del tasto premuto. I codici da 0 a 15 sono i tasti 0-F, il 16 è ADDR: con un solo confronto si riconoscono tutti e due i casi.
+cp 17 :: Controlla se è il tasto DATA, che ha il codice 17.
+cp 18 :: Controlla se è il tasto NEXT, che ha il codice 18.
+cp 19 :: Controlla se è il tasto RUN premuto per poco, che ha il codice 19.
+cp 21 :: Controlla se il codice è 21: vuol dire che hai tenuto premuto DATA per cambiare la luce del display.
+jr z,principale :: Se era DATA tenuto premuto, la luce è già stata cambiata e non c'è altro da fare: si torna all'inizio del giro.
+jp t_run :: Tutti gli altri codici sono già stati controllati. Resta solo RUN tenuto premuto: si va a far partire il tuo programma.
+@cifra
+ld c,a :: Mette da parte nel registro C la cifra che hai premuto, perché il registro A serve subito per altro.
+ld a,(MODO) :: Guarda che cosa stai scrivendo: 0 = l'indirizzo, 1 = il byte, 2 = niente, stai guardando i registri.
+or a :: Controlla se MODO vale 0. Il registro A non cambia, ma se vale 0 si accende il flag Z.
+dec a :: Toglie 1 per sapere se MODO valeva 1: in quel caso diventa 0.
+jr nz,principale :: MODO non valeva 1, quindi stai guardando i registri. Lì le cifre non servono: il tasto viene ignorato e si torna al giro principale.
+ld hl,(INDIR) :: Stai scrivendo un byte: prende l'indirizzo della cella mostrata sul display.
+ld a,(hl) :: Legge il byte che c'è già in quella cella. La cifra nuova deve entrare da destra, spingendo le altre a sinistra.
+add a,a :: Raddoppia il numero nel registro A. Quattro raddoppi di fila fanno «per 16», che in esadecimale sposta tutto di una cifra a sinistra. Questo è il primo.
+add a,a :: Secondo raddoppio: in tutto, per 4.
+add a,a :: Terzo raddoppio: in tutto, per 8.
+add a,a :: Quarto raddoppio: in tutto, per 16. Per esempio 25 è diventato 50, e a destra c'è posto per la cifra nuova.
+or c :: Mette la cifra che hai premuto nel posto libero a destra. Per esempio 50 e il tasto 7 danno 57.
+@scrivi_cifra
+ld (hl),a :: Scrive il byte nuovo nella cella. Se l'indirizzo è nella EEPROM non succede niente: lì si può solo leggere.
+@cifra_ind
+ld hl,(INDIR) :: Stai scrivendo un indirizzo: prende quello mostrato adesso. Anche qui la cifra nuova entra da destra.
+add hl,hl :: Raddoppia il numero nei registri HL. Quattro raddoppi di fila lo spostano di una cifra esadecimale a sinistra. Questo è il primo.
+add hl,hl :: Secondo raddoppio: in tutto, per 4.
+add hl,hl :: Terzo raddoppio: in tutto, per 8.
+add hl,hl :: Quarto raddoppio: in tutto, per 16. Per esempio 8000 è diventato 0000: l'8 è uscito a sinistra e a destra c'è posto per la cifra nuova.
+ld a,l :: La cifra va aggiunta nella metà destra dell'indirizzo, che sta nel registro L. La copia nel registro A, perché OR funziona solo lì.
+or c :: Mette la cifra che hai premuto nel posto libero a destra.
+ld l,a :: Rimette la metà destra nel registro L: ora i registri HL contengono l'indirizzo nuovo.
+ld (INDIR),hl :: Lo salva come indirizzo da mostrare. Al prossimo giro lo vedrai sul display.
+@t_addr
+ld b,0 :: Hai premuto ADDR. Il numero 0 vuol dire «adesso scrivi l'indirizzo»: lo tiene pronto nel registro B.
+@t_data
+ld b,1 :: Hai premuto DATA. Il numero 1 vuol dire «adesso scrivi il byte»: lo tiene pronto nel registro B.
+@t_modo
+ld a,(MODO) :: Guarda in che modo eri prima di premere il tasto.
+cp 2 :: Controlla se stavi guardando i registri, cioè se MODO vale 2.
+ld hl,(S_PC) :: Stavi guardando i registri e ora torni alla memoria. Prende il PC, cioè il punto in cui il tuo programma si è fermato.
+ld (INDIR),hl :: Lo sceglie come indirizzo da mostrare: ti ritrovi subito sull'istruzione che verrà eseguita dopo.
+@t_modo2
+ld a,b :: Riprende il numero preparato all'inizio: 0 per ADDR, 1 per DATA.
+ld (MODO),a :: Lo salva nella variabile MODO: da adesso le cifre che premi vanno nel posto scelto.
+@t_next
+ld a,(MODO) :: NEXT fa due cose diverse, a seconda di che cosa c'è sul display: per questo guarda MODO.
+cp 2 :: Controlla se stai guardando i registri, cioè se MODO vale 2.
+ld hl,(INDIR) :: Stai guardando la memoria: prende l'indirizzo mostrato.
+inc hl :: Passa alla cella successiva.
+ld (INDIR),hl :: Salva il nuovo indirizzo da mostrare.
+@next_reg
+ld a,(REGN) :: Prende il numero del registro che stai guardando.
+inc a :: Passa al registro successivo.
+cp NREG :: Controlla se sei andato oltre l'ultimo: i registri sono 12, numerati da 0 a 11.
+xor a :: Eri all'ultimo registro: mette 0, così si ricomincia dal primo, il PC.
+@next_r2
+ld (REGN),a :: Salva il numero del registro da mostrare.
+@t_run
+ld a,(P_MODO) :: Guarda se la scheda è collegata all'emulatore e se deve andare un passo alla volta.
+cp 2 :: Il valore 2 vuol dire proprio «collegata, un passo alla volta».
+@t_passo
+ld hl,(S_PC) :: Prende l'indirizzo dell'istruzione da eseguire.
+ld a,(hl) :: Legge il suo primo byte, quello che dice di che istruzione si tratta.
+cp 0x76 :: Controlla se è 76, cioè HALT. Eseguirla fermerebbe lo Z80 e il monitor non potrebbe più rispondere.
+ld hl,txt_halt :: È proprio HALT: invece di eseguirla, prepara la scritta «HALt» per il display.
+@errore
+ld hl,txt_err :: Questo passo non si può fare: prepara la scritta «Err» per il display.
+@prepara_passo
+ld a,h :: Per sapere se il programma è in RAM basta guardare la metà alta del suo indirizzo, che sta nel registro H. La copia nel registro A per controllarla.
+and 0x80 :: Tiene solo il bit più alto e spegne tutti gli altri. Se resta 0, l'indirizzo è sotto 8000, cioè nella EEPROM.
+jr z,passo_no :: Il programma è nella EEPROM, dove non si può scrivere: le trappole FF non si possono mettere, quindi il passo non si può fare.
+ld hl,(S_PC) :: C'è un caso difficile da escludere: un'istruzione che salta a se stessa non finisce mai. Riprende l'indirizzo dell'istruzione per controllarlo.
+ld a,(hl) :: Legge il suo primo byte.
+cp 0x18 :: Controlla se è 18, cioè JR, il salto vicino.
+cp 0xC3 :: Controlla se è C3, cioè JP, il salto normale.
+@passo_se
+or a :: Spegne il flag C senza cambiare il registro A, per fare bene la sottrazione della riga dopo.
+sbc hl,de :: Fa la differenza tra l'indirizzo dell'istruzione e quello a cui salta. Se è 0, l'istruzione salta a se stessa.
+@passo_1
+ld a,b :: Il registro B contiene la lunghezza dell'istruzione, trovata da «analizza». La copia nel registro A per poterla salvare.
+ld (LUNG),a :: Salva la lunghezza: servirà per non mettere una trappola dentro l'istruzione stessa.
+ld hl,0 :: Prepara lo 0, che qui vuol dire «nessuna trappola».
+ld (BP1),hl :: Per ora la prima trappola non c'è.
+ld (BP2),hl :: E neanche la seconda.
+push de :: Nei registri DE c'è l'indirizzo a cui l'istruzione potrebbe saltare. Lo mette da parte sullo stack, perché servirà più avanti.
+ld hl,(S_PC) :: Comincia la prima trappola, da mettere subito dopo l'istruzione. Parte dall'indirizzo dell'istruzione stessa.
+ld e,b :: Mette la lunghezza dell'istruzione nel registro E.
+ld d,0 :: Mette 0 nel registro D: così i registri DE insieme valgono proprio la lunghezza.
+add hl,de :: Indirizzo più lunghezza: i registri HL ora indicano l'istruzione dopo.
+ld (BP1),hl :: Lì la trappola si può mettere: salva l'indirizzo.
+@passo_3
+pop de :: Riprende dallo stack l'indirizzo a cui l'istruzione potrebbe saltare.
+ld a,c :: Il registro C vale 1 se l'istruzione può saltare altrove, 0 se no. Lo copia nel registro A per controllarlo.
+or a :: Controlla se vale 0: in quel caso si accende il flag Z e la seconda trappola non serve.
+ex de,hl :: Porta nei registri HL l'indirizzo a cui si potrebbe saltare: è lì che va la seconda trappola.
+ld de,(BP1) :: Prende l'indirizzo della prima trappola, per vedere se per caso sono uguali.
+or a :: Spegne il flag C, per fare bene la sottrazione della riga dopo.
+sbc hl,de :: Fa la differenza tra i due indirizzi: se è 0 sono uguali e basta una trappola sola.
+add hl,de :: Annulla la sottrazione: i registri HL tornano all'indirizzo di prima. La risposta non si perde, perché questa somma non tocca il flag Z.
+ld (BP2),hl :: Sono diversi: salva l'indirizzo della seconda trappola.
+@passo_4
+ld hl,(BP1) :: Prima di andare avanti controlla che ci sia almeno una trappola. Prende l'indirizzo della prima.
+ld de,(BP2) :: E quello della seconda.
+ld a,h :: Vuole sapere se i due indirizzi sono tutti e due 0. Mette nel registro A il primo dei loro quattro byte.
+or l :: Ci unisce il secondo byte: basta un solo bit acceso perché il risultato non sia 0.
+or d :: Ci unisce il terzo byte.
+or e :: Ci unisce il quarto. Se il risultato è 0, erano tutti 0: nessuna trappola.
+jr z,passo_no :: Senza nemmeno una trappola il monitor non riprenderebbe più il comando: meglio non fare il passo.
+ld hl,(BP1) :: Riprende l'indirizzo della prima trappola, questa volta per metterla davvero.
+ld a,h :: Controlla se l'indirizzo è 0, cioè se la prima trappola non c'è. Comincia dalla metà alta.
+or l :: Ci unisce la metà bassa: il risultato è 0 solo se tutto l'indirizzo è 0.
+ld a,(hl) :: Legge il byte del tuo programma che sta per essere coperto.
+ld (BP1V),a :: Lo mette al sicuro, per poterlo rimettere dopo.
+ld (hl),0xFF :: Mette la trappola: quando lo Z80 arriverà su questo FF, il comando tornerà al monitor.
+@passo_5
+ld hl,(BP2) :: Ora la seconda trappola: prende il suo indirizzo.
+ld a,h :: Controlla se è 0, cioè se non c'è. Comincia dalla metà alta.
+or l :: Ci unisce la metà bassa: il risultato è 0 solo se tutto l'indirizzo è 0.
+ld a,(hl) :: Legge il byte del tuo programma che sta per essere coperto.
+ld (BP2V),a :: Lo mette al sicuro, per poterlo rimettere dopo.
+ld (hl),0xFF :: Mette la seconda trappola.
+@passo_6
+ld a,1 :: Prepara il numero 1, che per PASSO vuol dire «le trappole ci sono».
+ld (PASSO),a :: Lo salva: così il monitor si ricorderà di toglierle.
+or a :: Spegne il flag C. Qui il flag C è la risposta per chi ha chiamato: spento vuol dire «tutto pronto, il passo si può fare».
+@passo_no
+scf :: Accende il flag C. È la risposta per chi ha chiamato: acceso vuol dire «questo passo non si può fare».
+@pc_da_memoria
+ld a,(MODO) :: Guarda che cosa c'è sul display quando premi RUN.
+cp 2 :: Controlla se stai guardando i registri, cioè se MODO vale 2.
+ret z :: Stai guardando i registri: il programma era già partito e si riprende dal punto in cui è fermo. Il PC salvato va già bene.
+ld hl,(INDIR) :: Stai guardando la memoria: prende l'indirizzo mostrato sul display.
+ld (S_PC),hl :: Lo usa come punto di partenza: il programma comincerà dalla cella che stai vedendo.
+@ammesso
+bit 7,h :: Guarda il bit più alto dell'indirizzo: è 1 da 8000 in su, cioè in RAM.
+or a :: Siamo nella EEPROM, dove una trappola non si può scrivere. Spegne il flag C, che qui vuol dire «no, non si può».
+@amm_ram
+push de :: Mette da parte i registri DE, perché sta per usarli e chi ha chiamato li vuole ritrovare uguali.
+ld de,(S_PC) :: Prende l'indirizzo dell'istruzione da eseguire.
+or a :: Spegne il flag C, per fare bene la sottrazione della riga dopo.
+sbc hl,de :: Calcola quanto dista la cella dall'inizio dell'istruzione.
+jr c,amm_si :: La cella viene prima dell'istruzione, quindi non può starci dentro: la trappola si può mettere.
+ld a,h :: Guarda la metà alta della distanza.
+or a :: Controlla se è 0. Se non lo è, la cella è lontana almeno 256 posti.
+jr nz,amm_si2 :: La cella è lontana, quindi è sicuramente fuori dall'istruzione: la trappola si può mettere.
+ld a,(LUNG) :: Prende la lunghezza dell'istruzione, in byte.
+dec a :: Toglie 1: così ha la posizione dell'ultimo byte dell'istruzione, contando da 0.
+cp l :: Confronta quella posizione con la distanza, che sta nel registro L. Se la distanza non è più grande, la cella è dentro l'istruzione.
+jr nc,amm_no :: La cella è dentro l'istruzione da eseguire: una trappola lì la rovinerebbe, quindi non si può mettere.
+@amm_si2
+add hl,de :: Annulla la sottrazione: i registri HL tornano a indicare la cella.
+pop de :: Rimette nei registri DE il valore messo da parte.
+scf :: Accende il flag C, che qui vuol dire «sì, la trappola si può mettere».
+@amm_si
+add hl,de :: Annulla la sottrazione: i registri HL tornano a indicare la cella.
+pop de :: Rimette nei registri DE il valore messo da parte.
+scf :: Accende il flag C, che qui vuol dire «sì, la trappola si può mettere».
+@amm_no
+add hl,de :: Annulla la sottrazione: i registri HL tornano a indicare la cella.
+pop de :: Rimette nei registri DE il valore messo da parte.
+or a :: Spegne il flag C, che qui vuol dire «no, non si può».
+@riprendi
+ld a,RIGHE :: Prepara il byte che mette la tastiera a riposo.
+out (PORTA),a :: Lo manda alla porta di uscita, così il tuo programma parte con la tastiera e il display a riposo.
+ld hl,(S_AF2) :: Il monitor rimette i registri come li aveva lasciati il tuo programma. Comincia da quelli ombra, i registri di riserva: prende la copia ombra del registro A e dei flag.
+push hl :: Dalla memoria non si può andare direttamente nei registri AF, quindi si fa un giro: prima appoggia il valore sullo stack.
+pop af :: Poi lo riprende nel registro A e nei flag.
+ex af,af' :: Lo mette al suo posto, tra i registri ombra.
+exx :: Porta davanti le copie ombra dei registri BC, DE e HL, per poterle riempire.
+ld bc,(S_BC2) :: Rimette il valore salvato nella copia ombra dei registri BC.
+ld de,(S_DE2) :: Rimette il valore salvato nella copia ombra dei registri DE.
+ld hl,(S_HL2) :: Rimette il valore salvato nella copia ombra dei registri HL.
+exx :: Le copie ombra tornano nascoste: da qui si lavora sui registri normali.
+ld sp,(S_SP) :: Torna allo stack del tuo programma, nel punto in cui era.
+ld hl,(S_PC) :: Prende il punto da cui il programma deve ripartire.
+push hl :: Lo appoggia sullo stack. Sarà l'ultima istruzione, RET, a riprenderlo e a saltare proprio lì.
+ld hl,(S_AF) :: Prende il registro A e i flag salvati.
+push hl :: Stesso giro di prima: li appoggia sullo stack.
+pop af :: E li riprende al loro posto, nel registro A e nei flag.
+ld bc,(S_BC) :: Rimette il valore salvato nei registri BC.
+ld de,(S_DE) :: Rimette il valore salvato nei registri DE.
+ld ix,(S_IX) :: Rimette il valore salvato nel registro IX.
+ld iy,(S_IY) :: Rimette il valore salvato nel registro IY.
+ld hl,(S_HL) :: Per ultimi rimette i registri HL, perché fino a un attimo fa servivano al monitor per lavorare.
+ret :: Qui c'è un trucco. RET di solito torna a chi ha fatto la CALL, ma sullo stack il monitor ha messo l'indirizzo del tuo programma: così lo Z80 salta lì, e il tuo programma riparte.
+@analizza
+ld c,0 :: Parte dall'idea che l'istruzione non salti da nessuna parte: 0 nel registro C vuol dire «niente salto».
+ld a,(hl) :: Legge il primo byte dell'istruzione da studiare.
+cp 0xED :: Controlla se è ED. Alcune istruzioni cominciano con un byte «prefisso», che annuncia una famiglia particolare: ED è uno di questi.
+cp 0xDD :: Controlla se è DD, il prefisso delle istruzioni che usano il registro IX.
+cp 0xFD :: Controlla se è FD, il prefisso delle istruzioni che usano il registro IY.
+push hl :: Mette da parte l'indirizzo dell'istruzione, perché «lung_base» usa i registri HL per altro.
+pop hl :: Riprende l'indirizzo dell'istruzione.
+and 3 :: Nel numero letto dalla tabella la lunghezza sta solo nei due bit più a destra. Qui tiene quelli e spegne gli altri.
+ld b,a :: Mette la lunghezza nel registro B, dove la cercherà chi ha chiamato «analizza».
+ld a,(hl) :: Legge di nuovo il primo byte: ora vuole capire se l'istruzione può saltare altrove.
+cp 0xC3 :: Controlla se è C3, cioè JP: salta sempre all'indirizzo scritto nei due byte dopo.
+cp 0xCD :: Controlla se è CD, cioè CALL: anche qui l'indirizzo è nei due byte dopo.
+cp 0xC9 :: Controlla se è C9, cioè RET: l'indirizzo in cui tornare è sullo stack.
+cp 0xE9 :: Controlla se è E9, cioè JP (HL): l'indirizzo è nei registri HL del tuo programma.
+cp 0x18 :: Controlla se è 18, cioè JR: il byte dopo dice di quanti posti saltare.
+cp 0x10 :: Controlla se è 10, cioè DJNZ: anche qui il byte dopo dice di quanti posti saltare.
+ld d,a :: Mette al sicuro il byte nel registro D, perché la prossima riga lo modifica.
+and 0xE7 :: I quattro salti JR con una condizione (20, 28, 30, 38) sono quasi uguali: cambiano solo due bit. Spegnendo quei due bit diventano tutti 20, e basta un solo confronto.
+cp 0x20 :: Controlla se è uno di quei quattro salti.
+ld a,d :: Riprende il byte intero, messo al sicuro prima.
+and 0xC7 :: Stesso trucco per i salti con otto condizioni diverse: spegne i tre bit che dicono quale condizione è, così ne resta solo il tipo.
+cp 0xC2 :: Controlla se è un JP con una condizione, per esempio JP Z.
+cp 0xC4 :: Controlla se è una CALL con una condizione, per esempio CALL Z.
+cp 0xC0 :: Controlla se è un RET con una condizione, per esempio RET Z.
+cp 0xC7 :: Controlla se è un RST, la chiamata corta da un solo byte.
+ret nz :: Non è nemmeno un RST: è un'istruzione normale, che non salta. La lunghezza è già nel registro B e il lavoro è finito.
+ld a,d :: Riprende il byte intero, per vedere quale RST è.
+cp 0xFF :: Controlla se è FF, cioè RST 38h: è il segno di «fine programma».
+ret z :: È FF: va benissimo così, si tratta come un'istruzione da un byte.
+ld b,0 :: È un altro RST, che il passo-passo non sa seguire. La lunghezza 0 è un segnale: niente trappole, e sul display comparirà «Err».
+@an_nn
+inc hl :: L'indirizzo a cui saltare è scritto nei due byte dopo il primo. Si sposta sul primo dei due.
+ld e,(hl) :: Legge la metà bassa dell'indirizzo: lo Z80 scrive sempre prima quella.
+inc hl :: Si sposta sul byte dopo.
+ld d,(hl) :: Legge la metà alta. Ora nei registri DE c'è l'indirizzo a cui l'istruzione può saltare.
+ld c,1 :: Mette 1 nel registro C, che vuol dire «sì, può saltare».
+@an_ret
+ld hl,(S_SP) :: RET torna all'indirizzo che sta in cima allo stack. Prende il punto in cui era arrivato lo stack del tuo programma.
+ld e,(hl) :: Legge la metà bassa dell'indirizzo a cui si tornerà.
+inc hl :: Si sposta sul byte dopo.
+ld d,(hl) :: Legge la metà alta. Ora l'indirizzo è tutto nei registri DE.
+ld c,1 :: Mette 1 nel registro C, che vuol dire «sì, può saltare».
+@an_jphl
+ld de,(S_HL) :: JP (HL) salta all'indirizzo che c'è nei registri HL del tuo programma: lo prende dalla copia salvata.
+ld c,1 :: Mette 1 nel registro C, che vuol dire «sì, può saltare».
+@an_jr
+inc hl :: JR non contiene un indirizzo, ma quanti posti andare avanti o indietro. Quel numero è nel byte dopo: ci si sposta sopra.
+ld a,(hl) :: Legge di quanti posti saltare. Da 0 a 127 si va avanti; da 128 a 255 si torna indietro.
+inc hl :: Si sposta sull'istruzione dopo: è da lì che si contano i posti.
+ld e,a :: Mette il numero di posti nel registro E, la metà bassa dei registri DE.
+rla :: Fa uscire il bit più alto del numero e lo mette nel flag C. Quel bit dice il verso: 1 = indietro, 0 = avanti.
+sbc a,a :: Un trucco per trasformare quel bit in un byte intero: il registro A diventa 00 se si va avanti, FF se si va indietro.
+ld d,a :: Lo mette nel registro D. Ora i registri DE contengono lo stesso numero, ma scritto su 16 bit e col verso giusto.
+add hl,de :: Fa la somma e trova l'indirizzo a cui si salta. Se il numero è negativo, la somma torna indietro.
+ex de,hl :: Porta il risultato nei registri DE, dove lo cercherà chi ha chiamato «analizza».
+ld c,1 :: Mette 1 nel registro C, che vuol dire «sì, può saltare».
+@an_ed
+inc hl :: Il primo byte era ED: per sapere di che istruzione si tratta bisogna guardare il secondo.
+ld a,(hl) :: Legge il secondo byte.
+ld b,2 :: Quasi tutte le istruzioni che cominciano con ED sono lunghe 2 byte: parte da lì.
+ld d,a :: Copia il byte nel registro D, dove resta intero.
+and 0xC7 :: Spegne i tre bit che cambiano da un registro all'altro, così le istruzioni dello stesso tipo diventano uguali.
+cp 0x43 :: Controlla se è una di quelle che copiano due registri in memoria, o dalla memoria. Queste portano con sé anche un indirizzo.
+ld b,4 :: L'indirizzo occupa altri 2 byte: in tutto l'istruzione è lunga 4.
+@an_ed2
+cp 0x45 :: Controlla se è RETN o RETI, i ritorni speciali: si comportano come un RET.
+ret nz :: Non lo è: l'istruzione non salta e la lunghezza 2 è giusta. Finito.
+@an_ix
+ld de,(S_IX) :: L'istruzione usa il registro IX. Prende già il suo valore salvato: servirà se si scopre che è un salto all'indirizzo che c'è lì dentro.
+@an_iy
+ld de,(S_IY) :: L'istruzione usa il registro IY. Prende già il suo valore salvato: servirà se si scopre che è un salto all'indirizzo che c'è lì dentro.
+@an_idx
+inc hl :: Si sposta sul secondo byte dell'istruzione, dopo il prefisso.
+ld a,(hl) :: Lo legge.
+cp 0xCB :: Controlla se è CB: vuol dire che l'istruzione lavora su un singolo bit di una cella.
+ld b,4 :: Queste istruzioni sono sempre lunghe 4 byte.
+@an_idx2
+cp 0xE9 :: Controlla se è E9: con questo prefisso è un salto all'indirizzo che c'è nel registro IX, o nel registro IY.
+ld b,2 :: È lunga 2 byte.
+ld c,1 :: Mette 1 nel registro C: «sì, può saltare». L'indirizzo è già nei registri DE.
+@an_idx3
+ld b,0 :: Prepara la lunghezza 0, il segnale che vuol dire «questo passo non si può fare». Vale solo se uno dei controlli qui sotto riconosce un'istruzione strana.
+cp 0x76 :: Controlla se dopo il prefisso c'è 76, cioè HALT.
+ret z :: È così: si esce con la lunghezza 0, e sul display comparirà «Err».
+and 0xDF :: I due prefissi DD e FD sono diversi per un solo bit. Spegnendolo diventano tutti e due DD.
+cp 0xDD :: Controlla se c'è un secondo prefisso subito dopo il primo: è una combinazione senza senso.
+ret z :: È così: si esce con la lunghezza 0, e sul display comparirà «Err».
+ld a,(hl) :: Legge di nuovo il secondo byte, perché il controllo di prima lo aveva modificato.
+push hl :: Mette da parte l'indirizzo, perché «lung_base» usa i registri HL per altro.
+pop hl :: Riprende l'indirizzo.
+bit 2,a :: Nella tabella delle lunghezze questo bit dice se l'istruzione usa la cella indicata dai registri HL. Con il prefisso, la cella è indicata dal registro IX o IY più una distanza, che occupa un byte in più.
+and 3 :: Tiene solo i due bit in cui c'è la lunghezza.
+add a,2 :: Aggiunge 2 byte: uno per il prefisso e uno per la distanza.
+ld b,a :: Mette la lunghezza nel registro B, dove la cercherà chi ha chiamato.
+@an_idx4
+ld a,b :: Prende la lunghezza trovata per l'istruzione senza prefisso.
+or a :: Controlla se è 0.
+ret z :: È 0: era un RST, che il passo-passo non sa seguire. Si lascia 0, e sul display comparirà «Err».
+inc b :: Aggiunge 1, il byte del prefisso.
+@lung_base
+ld hl,tab_lung :: Porta i registri HL all'inizio della tabella delle lunghezze. C'è una casella per ognuno dei 256 byte possibili.
+add a,l :: Il byte dell'istruzione dice in quale casella guardare: si somma alla metà bassa dell'indirizzo.
+ld l,a :: Mette il risultato nella metà bassa. Se la somma ha superato 255, il «riporto di 1» è rimasto nel flag C.
+ld a,0 :: Mette 0 nel registro A senza toccare il flag C. Per questo non usa XOR A, che lo spegnerebbe.
+adc a,h :: Somma la metà alta dell'indirizzo e il riporto rimasto in sospeso, come il «riporto 1» delle somme in colonna.
+ld h,a :: Mette il risultato nella metà alta: ora i registri HL indicano la casella giusta.
+ld a,(hl) :: Legge la casella: è la risposta per chi ha chiamato.
+@aggiorna
+ld a,(MODO) :: Guarda che cosa bisogna mostrare: la memoria o i registri.
+cp 2 :: Controlla se MODO vale 2, cioè se vanno mostrati i registri.
+ld de,DISP :: I registri DE indicano dove scrivere: la prima delle 6 celle del display.
+ld hl,(INDIR) :: Prende l'indirizzo da mostrare.
+ld a,h :: Prende la metà alta dell'indirizzo: diventerà le cifre 1 e 2.
+ld a,l :: Prende la metà bassa dell'indirizzo: diventerà le cifre 3 e 4.
+ld a,(hl) :: Prende il byte che c'è in quella cella: diventerà le cifre 5 e 6.
+ld a,(MODO) :: Guarda di nuovo MODO, per sapere dove accendere il puntino: segna la parte che stai scrivendo.
+or a :: Controlla se MODO vale 0, cioè se stai scrivendo l'indirizzo.
+ld hl,DISP+3 :: Prepara la quarta cifra, l'ultima dell'indirizzo. Questa istruzione non tocca i flag, quindi la risposta del controllo di prima resta valida.
+ld hl,DISP+5 :: Stai scrivendo il byte: il puntino va invece sulla sesta cifra.
+@ag_punto
+set 7,(hl) :: Accende il bit 7 di quella cifra: è il bit del puntino.
+@ag_reg
+ld a,(REGN) :: Prende il numero del registro da mostrare.
+ld l,a :: Lo mette nel registro L, la metà bassa dei registri HL, per fare un conto a 16 bit.
+ld h,0 :: Mette 0 nella metà alta: ora i registri HL valgono proprio quel numero.
+add hl,hl :: Raddoppia il numero. Nella tabella ogni registro occupa 4 byte, quindi bisogna moltiplicare per 4. Questo è il primo raddoppio.
+add hl,hl :: Secondo raddoppio: ora è moltiplicato per 4.
+ld de,tab_reg :: Prende l'indirizzo in cui comincia la tabella.
+add hl,de :: Li somma: i registri HL indicano la riga della tabella che parla del registro scelto.
+ld a,(hl) :: Legge il disegno della prima lettera del nome, per esempio la P di PC.
+ld (DISP+0),a :: Lo mette nella prima cifra del display.
+inc hl :: Passa al byte dopo della tabella.
+ld a,(hl) :: Legge il disegno della seconda lettera.
+or 0x80 :: Accende anche il puntino, che separa il nome dal valore.
+ld (DISP+1),a :: Lo mette nella seconda cifra del display.
+inc hl :: Passa al byte dopo: da qui la tabella dice dove è salvato il valore.
+ld e,(hl) :: Legge la metà bassa di quell'indirizzo.
+inc hl :: Passa al byte dopo.
+ld d,(hl) :: Legge la metà alta: ora i registri DE indicano la variabile giusta, per esempio S_PC.
+ex de,hl :: Porta l'indirizzo della variabile nei registri HL, per poterla leggere.
+ld e,(hl) :: Legge la metà bassa del valore salvato.
+inc hl :: Passa alla cella dopo.
+ld d,(hl) :: Legge la metà alta: ora il valore da mostrare è nei registri DE.
+push de :: Lo appoggia sullo stack, perché i registri DE servono subito per altro.
+ld de,DISP+2 :: I registri DE indicano dove scrivere: la terza cifra del display, subito dopo il nome.
+pop hl :: Riprende il valore da mostrare, questa volta nei registri HL.
+ld a,h :: Prende la metà alta del valore: diventerà le cifre 3 e 4.
+ld a,l :: Prende la metà bassa del valore: diventerà le cifre 5 e 6.
+@tab_reg
+defb 0x67,0x4E :: I disegni delle due lettere «PC» per il display. Ogni byte dice quali segmenti accendere.
+defw S_PC :: Dice dove è salvato il valore del PC.
+defb 0x77,0x47 :: I disegni delle due lettere «AF».
+defw S_AF :: Dice dove sono salvati il registro A e i flag.
+defb 0x1F,0x4E :: I disegni di «bC». La b è minuscola perché, su un display a segmenti, la B maiuscola sembrerebbe un 8.
+defw S_BC :: Dice dove sono salvati i registri BC.
+defb 0x3D,0x4F :: I disegni di «dE». La d è minuscola perché la D maiuscola sembrerebbe uno 0.
+defw S_DE :: Dice dove sono salvati i registri DE.
+defb 0x37,0x0E :: I disegni delle due lettere «HL».
+defw S_HL :: Dice dove sono salvati i registri HL.
+defb 0x5B,0x67 :: I disegni delle due lettere «SP».
+defw S_SP :: Dice dove è salvato il registro SP.
+defb 0x06,0x37 :: I disegni di «IH», che sta per IX: con i segmenti del display la X non si può disegnare.
+defw S_IX :: Dice dove è salvato il registro IX.
+defb 0x06,0x3B :: I disegni delle due lettere «IY».
+defw S_IY :: Dice dove è salvato il registro IY.
+defb 0xF7,0x47 :: I disegni di «A.F.», con due puntini. I due puntini vogliono dire che è un registro ombra, cioè di riserva.
+defw S_AF2 :: Dice dove è salvata la copia ombra del registro A e dei flag.
+defb 0x9F,0x4E :: I disegni di «b.C.», la copia ombra dei registri BC.
+defw S_BC2 :: Dice dove è salvata la copia ombra dei registri BC.
+defb 0xBD,0x4F :: I disegni di «d.E.», la copia ombra dei registri DE.
+defw S_DE2 :: Dice dove è salvata la copia ombra dei registri DE.
+defb 0xB7,0x0E :: I disegni di «H.L.», la copia ombra dei registri HL.
+defw S_HL2 :: Dice dove è salvata la copia ombra dei registri HL.
+@attendi_tasto
+ld a,0xFF :: Prepara FF, che qui vuol dire «nessun tasto».
+ld (P_TPASSO),a :: Cancella un eventuale tasto rimasto in attesa per il tuo programma: ormai è tornato il monitor.
+ld a,1 :: Prepara il numero 1, che per P_STATO vuol dire «il monitor aspetta un tasto».
+ld (P_STATO),a :: Lo scrive dove l'emulatore collegato può leggerlo.
+@at_ciclo
+jr c,at_remoto :: L'emulatore ha mandato un tasto: lo si tratta come se lo avessi premuto sulla scheda.
+cp 0xFF :: Il codice FF vuol dire «nessun tasto premuto»: controlla se è così.
+ld (TASTO),a :: C'è un tasto: si segna subito il suo codice.
+ld b,100 :: Prepara un contatore per misurare quanto lo tieni premuto: 100 giri da 10 millesimi di secondo fanno circa 1 secondo.
+@at_tieni
+push bc :: Mette da parte il contatore, perché «leggi_tasto» usa i registri B e C per sé.
+pop bc :: Riprende il contatore.
+cp 0xFF :: Controlla se hai lasciato il tasto.
+djnz at_tieni :: Toglie 1 dal contatore, cioè dal registro B. Se non è ancora 0 e il tasto è sempre premuto, fa un altro giro. Quando arriva a 0 è passato circa 1 secondo.
+ld a,(TASTO) :: Il tasto è rimasto premuto per 1 secondo: guarda quale era.
+cp 17 :: Controlla se era DATA: tenerlo premuto cambia la luce del display.
+cp 19 :: Controlla se era RUN: tenerlo premuto fa partire il programma a piena velocità.
+ld hl,txt_run :: Era RUN: prepara la scritta «run», così sai che puoi lasciare il tasto.
+ld a,20 :: Prepara il codice 20, che per il monitor vuol dire «RUN tenuto premuto».
+ld (TASTO),a :: Lo mette al posto del codice normale di RUN.
+@at_luce
+ld a,21 :: Prepara il codice 21, che per il monitor vuol dire «DATA tenuto premuto».
+ld (TASTO),a :: Lo mette al posto del codice normale di DATA.
+@at_rilascio
+cp 0xFF :: Controlla se hai lasciato il tasto. Finché non lo lasci si resta qui, altrimenti lo stesso tasto verrebbe contato tante volte.
+@at_lasciato
+ld a,(TASTO) :: Rimette nel registro A il codice del tasto: è la risposta per chi ha chiamato.
+@at_remoto
+and 0x3F :: Il codice del tasto sta nei 6 bit più a destra; gli altri due sono annotazioni dell'emulatore. Qui tiene solo il codice.
+ld (TASTO),a :: Si segna il codice, come per un tasto vero.
+cp 20 :: Controlla se è RUN tenuto premuto, che ha il codice 20.
+cp 21 :: Controlla se è DATA tenuto premuto, che ha il codice 21.
+ld a,80 :: Prepara la durata della pausa: 80 volte 10 millesimi, cioè 0,8 secondi. È il tempo per leggere il livello di luce sul display.
+@at_rem_run
+ld hl,txt_run :: Prepara la scritta «run», come quando tieni premuto RUN sulla scheda.
+@at_rem_fine
+ld a,(TASTO) :: Rimette nel registro A il codice del tasto: è la risposta per chi ha chiamato.
+@leggi_tasto
+ld c,0 :: I tasti sono disposti in 5 righe. Il registro C ricorda quale riga si sta guardando: parte dalla 0.
+ld b,0xFE :: In binario è 1111 1110: lo 0 sceglie la riga da guardare, cioè la prima. Spostando quello 0 si passerà alle altre.
+@lt_riga
+ld a,b :: Copia nel registro A il byte con lo 0 sulla riga da guardare.
+and RIGHE :: Tiene solo i 5 bit delle righe dei tasti e spegne gli altri tre, che muovono i fili del display. Così il display non viene disturbato.
+out (PORTA),a :: Manda il byte alla porta di uscita: adesso è attiva una sola riga di tasti.
+in a,(PORTA) :: Legge la porta di ingresso. I 4 bit più a destra sono le colonne: se un tasto di questa riga è premuto, il bit della sua colonna vale 0.
+and 0x0F :: Tiene solo i 4 bit delle colonne.
+cp 0x0F :: 0F vuol dire «quattro bit a 1», cioè nessun tasto premuto in questa riga. Controlla se è così.
+rlc b :: Sposta lo 0 di un posto a sinistra: così sceglie la riga dopo.
+inc c :: Aggiorna anche il numero della riga.
+ld a,c :: Copia il numero della riga nel registro A, per poterlo controllare.
+cp 5 :: Controlla se le 5 righe sono finite. Sono numerate da 0 a 4.
+ld a,RIGHE :: Nessun tasto trovato. Prepara il byte che mette la tastiera a riposo.
+out (PORTA),a :: Lo manda alla porta di uscita: nessuna riga scelta.
+ld a,0xFF :: Mette FF nel registro A: è la risposta «nessun tasto premuto».
+@lt_trovato
+ld d,0 :: C'è un tasto premuto, e la riga è già nel registro C. Ora cerca la colonna: il registro D la conta, partendo da 0.
+@lt_col
+rrca :: Sposta i bit di un posto a destra. Quello che esce finisce nel flag C: è il bit di una colonna.
+jr nc,lt_fine :: Il bit uscito è 0: è la colonna del tasto premuto. Trovata.
+inc d :: Il bit uscito è 1, quindi non è questa: passa alla colonna dopo.
+@lt_fine
+ld a,RIGHE :: Prepara il byte che mette la tastiera a riposo.
+out (PORTA),a :: Lo manda alla porta di uscita: nessuna riga scelta.
+ld a,c :: Ora calcola il codice del tasto, che è «riga per 4, più colonna». Parte dal numero della riga.
+add a,a :: Raddoppia: riga per 2.
+add a,a :: Raddoppia ancora: riga per 4, perché ogni riga ha 4 tasti.
+add a,d :: Aggiunge la colonna: ecco il codice del tasto, da 0 a 19.
+@s_mostra
+push bc :: Il tuo programma deve ritrovare i suoi registri come li aveva lasciati. Prima di lavorare, il servizio li mette da parte: comincia dai registri BC.
+push de :: Mette da parte i registri DE.
+push hl :: Mette da parte i registri HL.
+push af :: Mette da parte il registro A, che contiene il numero da mostrare nelle ultime due cifre.
+ld de,DISP :: I registri DE indicano dove scrivere: la prima delle 6 celle del display.
+ld a,h :: Prende la metà alta dei registri HL: diventerà le cifre 1 e 2.
+ld a,l :: Prende la metà bassa dei registri HL: diventerà le cifre 3 e 4.
+pop af :: Riprende dallo stack il numero che il tuo programma aveva messo nel registro A.
+push af :: E ce ne rimette subito una copia, perché bisognerà restituirlo alla fine.
+pop af :: Ora rimette tutto com'era, dall'ultimo messo al primo: il registro A e i flag.
+pop hl :: Rimette a posto i registri HL.
+pop de :: Rimette a posto i registri DE.
+pop bc :: Rimette a posto i registri BC. Il tuo programma può continuare come se niente fosse.
+@s_pausa
+push af :: Mette da parte il registro A e i flag, per restituirli uguali al tuo programma.
+push bc :: Mette da parte i registri BC, perché il registro B farà da contatore.
+or a :: Controlla se il tuo programma ha chiesto una pausa di 0: in quel caso non c'è niente da aspettare.
+jr z,sp_fine :: La pausa è 0: si esce subito. Senza questo controllo il contatore partirebbe da 0 e farebbe 256 giri.
+ld b,a :: Mette nel registro B quante pause da 10 millesimi di secondo fare.
+@sp_fine
+pop bc :: Rimette a posto i registri BC.
+pop af :: Rimette a posto il registro A e i flag.
+@s_tasto
+push bc :: Mette da parte i registri BC, per restituirli uguali al tuo programma.
+push de :: Mette da parte anche i registri DE.
+ld a,(P_TPASSO) :: Guarda se c'è già un tasto pronto, mandato dall'emulatore collegato.
+cp 0xFF :: Il codice FF vuol dire «nessun tasto pronto»: controlla se è così.
+push af :: C'è un tasto pronto: lo mette da parte un momento, perché il registro A serve per la riga dopo.
+ld a,0xFF :: Prepara FF, cioè «nessun tasto».
+ld (P_TPASSO),a :: Cancella il tasto pronto, così non verrà usato due volte.
+pop af :: Riprende il codice del tasto: è la risposta per il tuo programma.
+@st_nostro
+ld a,3 :: Prepara il numero 3, che per P_STATO vuol dire «il programma aspetta un tasto».
+ld (P_STATO),a :: Lo scrive dove l'emulatore collegato può leggerlo.
+@st_attendi
+jr c,st_remoto :: L'emulatore ha mandato un tasto: vale come uno premuto sulla scheda.
+cp 0xFF :: Il codice FF vuol dire «nessun tasto premuto»: controlla se è così.
+ld (TASTO),a :: C'è un tasto: si segna il suo codice, perché ora deve aspettare che tu lo lasci.
+@st_rilascio
+cp 0xFF :: Controlla se hai lasciato il tasto. Finché non lo lasci si resta qui.
+ld a,(TASTO) :: Rimette nel registro A il codice del tasto premuto.
+@st_remoto
+and 0x3F :: Tiene solo i 6 bit con il codice del tasto. Gli altri due sono annotazioni per l'emulatore.
+@st_fine
+pop de :: Rimette a posto i registri DE.
+pop bc :: Rimette a posto i registri BC. La risposta per il tuo programma è nel registro A.
+@s_leggi
+push bc :: Mette da parte i registri BC, per restituirli uguali al tuo programma.
+push de :: Mette da parte anche i registri DE.
+ld a,(P_DENTRO) :: Guarda se il programma sta andando un passo alla volta con l'emulatore: in quel caso qui c'è 1.
+dec a :: Toglie 1 per capire se valeva 1: in quel caso diventa 0 e si accende il flag Z.
+ld a,(P_TPASSO) :: Sta andando a passi: la risposta non arriva dalla tastiera, ma dal tasto preparato dall'emulatore.
+@sl_nostro
+jr nc,sl_tastiera :: L'emulatore non ha mandato nessun tasto: si va a guardare la tastiera vera.
+set 6,a :: Accende il bit 6 del codice: è un'annotazione che vuol dire «questo tasto l'ha preso il servizio LEGGI».
+bit 7,a :: Guarda il bit 7 del codice: è un'altra annotazione, e se vale 1 vuol dire «era un tasto vero, premuto con il dito».
+res 7,a :: Spegne il bit 7, per lasciare solo il codice del tasto. RES non tocca i flag, quindi la risposta della riga prima resta valida.
+res 6,a :: Spegne anche il bit 6: ora nel registro A c'è solo il codice.
+jr nz,sl_fine :: Era un tasto vero: di solito è ancora premuto quando il programma lo chiede di nuovo, quindi non serve altro.
+ld (P_TPASSO),a :: Era un tasto mandato dall'emulatore, che dura un attimo. Lo tiene pronto, così il tuo programma lo trova anche se subito dopo chiama il servizio TASTO.
+@sl_tastiera
+ld b,a :: Mette al sicuro nel registro B il codice del tasto letto adesso.
+ld a,(P_ULT) :: Prende il tasto che aveva visto la volta scorsa.
+cp b :: Confronta i due. Se sono uguali, il tasto è lo stesso di prima e non è successo niente di nuovo.
+ld a,b :: Rimette nel registro A il tasto letto adesso, che è la risposta per il tuo programma. I flag non cambiano: il risultato del confronto resta valido.
+jr z,sl_fine :: È lo stesso di prima, forse solo tenuto premuto: è già stato annotato e si può uscire.
+ld (P_ULT),a :: È cambiato qualcosa: ricorda il nuovo valore per la prossima volta.
+cp 0xFF :: Controlla se adesso non c'è nessun tasto, cioè se lo hai appena lasciato.
+jr z,sl_fine :: Hai solo lasciato il tasto: non c'è niente da annotare.
+or 0xC0 :: È un tasto nuovo. Accende i bit 6 e 7 del codice, cioè le due annotazioni «preso da LEGGI» e «tasto vero».
+and 0x3F :: Toglie le due annotazioni: al tuo programma va restituito solo il codice.
+@sl_fine
+pop de :: Rimette a posto i registri DE.
+pop bc :: Rimette a posto i registri BC. La risposta per il tuo programma è nel registro A.
+@s_segm
+push bc :: Mette da parte i registri BC, per restituirli uguali al tuo programma.
+push de :: Mette da parte i registri DE.
+push hl :: Mette da parte i registri HL, che indicano dove sono i 6 disegni da mostrare.
+pop hl :: Rimette a posto i registri HL.
+pop de :: Rimette a posto i registri DE.
+pop bc :: Rimette a posto i registri BC.
+@presenta
+ld hl,txt_nome :: I registri HL indicano l'inizio della scritta. Immagina una finestrella larga 6 cifre che ci scorre sopra: HL dice da dove comincia.
+ld b,NOME_PASSI :: Nel registro B mette quante volte la finestrella deve spostarsi per far vedere tutta la scritta.
+@pr_giro
+push bc :: Mette da parte il contatore degli spostamenti, perché i registri BC servono per altro.
+push hl :: Mette da parte anche la posizione della finestrella.
+ld b,20 :: Decide quanto resta ferma la scritta prima di spostarsi: 20 pause da 10 millesimi, cioè 0,2 secondi. È il numero che cambi con «Velocità della scritta».
+@pr_att
+ld a,(P_CMD) :: Mentre aspetta, guarda se l'emulatore collegato ha mandato un tasto.
+or a :: Controlla se è 0, cioè se non è arrivato niente.
+jr nz,pr_salta :: È arrivato qualcosa: la scritta si interrompe e si va avanti.
+push bc :: Mette da parte il contatore delle pause, perché «leggi_tasto» usa i registri B e C per sé.
+pop bc :: Riprende il contatore delle pause.
+cp 0xFF :: Controlla se non hai premuto nessun tasto: FF vuol dire proprio questo.
+jr nz,pr_salta :: Hai premuto un tasto: la scritta si interrompe subito.
+pop hl :: Il tempo è passato: riprende la posizione della finestrella.
+pop bc :: E il contatore degli spostamenti.
+inc hl :: Sposta la finestrella avanti di una cifra: sul display la scritta scorre verso sinistra.
+@pr_salta
+pop hl :: La scritta è stata interrotta. Sullo stack c'erano ancora due valori messi da parte: vanno tolti, altrimenti RET non troverebbe l'indirizzo giusto a cui tornare. Questo è il primo.
+pop bc :: E questo è il secondo.
+@ponte_avvio
+ld hl,P_AVVII :: I registri HL indicano il contatore delle partenze.
+inc (hl) :: Lo aumenta di 1: così l'emulatore collegato si accorge che la scheda è appena ripartita.
+xor a :: Mette 0 nel registro A: serve per azzerare le celle qui sotto.
+ld hl,P_MODO :: I registri HL indicano la prima cella da azzerare.
+ld b,7 :: Le celle da azzerare sono 7, da FF53 a FF59.
+@pa_zero
+ld (hl),a :: Scrive 0 nella cella.
+inc hl :: Passa alla cella dopo.
+ld (P_DENTRO),a :: Azzera anche questa: nessun passo in corso.
+dec a :: Toglie 1 da 0: il conto fa il giro e diventa FF, che vuol dire «nessun tasto».
+ld (P_TPASSO),a :: Nessun tasto pronto per il tuo programma.
+ld (P_ULT),a :: E nessun tasto visto finora dal servizio LEGGI.
+ld hl,0xC15A :: Prepara la firma, i due byte 5A e C1. Nei registri si leggono al contrario, perché in memoria va prima la metà bassa.
+ld (P_FIRMA),hl :: La scrive per ultima, quando tutto il resto è pronto: per l'ESP32 vuol dire «ora puoi fidarti di queste celle».
+@ponte_tasto
+ld a,(P_CMD) :: Guarda se l'emulatore ha lasciato una richiesta.
+cp 1 :: Il numero 1 vuol dire «premi un tasto»: controlla se è questo.
+or a :: Nessun tasto. Spegne il flag C, che qui è la risposta per chi ha chiamato: spento vuol dire «niente».
+@pt_preso
+ld a,(P_ARG) :: Prende il codice del tasto mandato dall'emulatore.
+push af :: Lo mette da parte un momento, perché il registro A serve per scrivere uno 0.
+xor a :: Mette 0 nel registro A.
+ld (P_CMD),a :: Cancella la richiesta: è il modo per dire «preso, puoi mandarne un altro».
+pop af :: Riprende il codice del tasto.
+scf :: Accende il flag C: la risposta è «sì, c'è un tasto, ed è nel registro A».
+@ponte_evento
+push hl :: Mette da parte i registri HL, per restituirli uguali alla fine.
+push af :: Mette da parte il codice del tasto, che è nel registro A.
+xor a :: Mette 0 nel registro A.
+ld (P_STATO),a :: Dice all'emulatore che la scheda non sta più aspettando: adesso lavora.
+ld a,(P_SEQ) :: Prende il numero di tasti annotati finora: dice in quale posto scrivere il prossimo.
+and 0x0F :: I posti sono solo 16. Tenendo i 4 bit più a destra il numero resta tra 0 e 15: dopo l'ultimo posto si ricomincia dal primo.
+add a,0x60 :: Il primo posto è la cella FF60: aggiungendo 60 si ottiene la metà bassa dell'indirizzo giusto.
+ld l,a :: La mette nel registro L.
+ld h,0xFF :: Mette FF nella metà alta: ora i registri HL indicano il posto in cui scrivere.
+pop af :: Riprende il codice del tasto.
+ld (hl),a :: Lo annota nel suo posto.
+push af :: Mette di nuovo da parte il codice e i flag, perché la prossima operazione cambia i flag.
+ld hl,P_SEQ :: I registri HL indicano il contatore dei tasti.
+inc (hl) :: Lo aumenta di 1. Lo fa solo adesso, a tasto già scritto: così l'emulatore non rischia di leggere un posto ancora vuoto.
+pop af :: Rimette a posto il registro A e i flag.
+pop hl :: Rimette a posto i registri HL.
+@pp_fatto
+xor a :: Mette 0 nel registro A, che per P_ESITO vuol dire «passo riuscito».
+ld (P_ESITO),a :: Lo scrive dove l'emulatore può leggerlo.
+@pp_conta
+xor a :: Mette 0 nel registro A.
+ld (P_DENTRO),a :: Segna che il passo è finito.
+dec a :: Toglie 1 da 0: diventa FF, che vuol dire «nessun tasto».
+ld (P_TPASSO),a :: Cancella il tasto preparato per quel passo: se il programma non l'ha usato, non deve restare per il prossimo.
+ld hl,P_PASSI :: I registri HL indicano il contatore dei passi fatti.
+inc (hl) :: Lo aumenta di 1: quando l'emulatore vede il numero cambiare, sa che la scheda ha finito.
+@ponte_passi
+ld sp,MON_SP :: Riparte con lo stack del monitor vuoto, così non restano valori vecchi.
+@pp_aspetta
+ld a,2 :: Prepara il numero 2, che per P_STATO vuol dire «fermo tra un passo e l'altro».
+ld (P_STATO),a :: Lo scrive dove l'emulatore può leggerlo.
+@pp_ciclo
+ld a,(P_MODO) :: Controlla se l'emulatore è ancora collegato e vuole ancora andare a passi.
+cp 2 :: Il numero 2 vuol dire «sì, un passo alla volta».
+ld a,(P_CMD) :: Guarda se l'emulatore ha lasciato una richiesta.
+cp 2 :: Il numero 2 vuol dire «esegui un passo».
+cp 3 :: Il numero 3 vuol dire «il programma è finito».
+cp 0xFF :: Nessuna richiesta: intanto guarda la tastiera della scheda. FF vuol dire «nessun tasto premuto».
+ld (TASTO),a :: C'è un tasto: si segna il suo codice e aspetta che tu lo lasci.
+@pp_rilascio
+cp 0xFF :: Controlla se hai lasciato il tasto. Finché non lo lasci si resta qui.
+ld a,(TASTO) :: Riprende il codice del tasto, per annotarlo.
+@pp_libero
+xor a :: L'emulatore si è staccato. Mette 0 nel registro A, che per P_STATO vuol dire «al lavoro».
+ld (P_STATO),a :: Lo scrive, poi il programma continua da solo a piena velocità.
+@pp_passo
+xor a :: Mette 0 nel registro A, che per P_STATO vuol dire «al lavoro».
+ld (P_STATO),a :: Dice all'emulatore che la scheda sta eseguendo il passo.
+ld a,(P_ARG) :: Insieme al via, l'emulatore può mandare un tasto per il tuo programma: lo prende.
+ld (P_TPASSO),a :: Lo tiene pronto: il programma lo riceverà se in questo passo chiede un tasto.
+xor a :: Mette di nuovo 0 nel registro A.
+ld (P_CMD),a :: Cancella la richiesta: vuol dire «ricevuta».
+ld hl,(S_PC) :: Prende l'indirizzo dell'istruzione da eseguire.
+ld a,(hl) :: Legge il suo primo byte.
+cp 0x76 :: Controlla se è 76, cioè HALT: fermerebbe lo Z80 fino al RESET, quindi non va eseguita.
+ld a,1 :: Prepara il numero 1, che per P_DENTRO vuol dire «passo in corso».
+ld (P_DENTRO),a :: Lo segna: così, a passo finito, il monitor saprà che era stato chiesto dall'emulatore e non cambierà il display.
+@pp_no
+ld a,1 :: Prepara il numero 1, che per P_ESITO vuol dire «questo passo non si può fare».
+ld (P_ESITO),a :: Lo scrive dove l'emulatore può leggerlo.
+@pp_fine
+xor a :: Il programma è finito. Mette 0 nel registro A, per scriverlo nelle due righe qui sotto.
+ld (P_STATO),a :: Dice all'emulatore che la scheda è al lavoro.
+ld (P_CMD),a :: Cancella la richiesta: vuol dire «ricevuta».
+@max_init
+ld bc,0x0F00 :: Il display va preparato con alcuni comandi. In ognuno il primo byte dice quale impostazione cambiare, il secondo il valore. Questo, 0F con 00, spegne la modalità di prova, in cui tutti i segmenti restano accesi.
+ld bc,0x0900 :: Prepara il comando 09 con 00: dice al chip del display di non disegnare i numeri da solo. I segmenti li sceglie il monitor, così può scrivere anche lettere.
+ld bc,0x0B05 :: Prepara il comando 0B con 05: dice che le cifre da usare sono 6. Si contano da 0 a 5.
+ld bc,0x0A08 :: Prepara il comando 0A con 08: è la luminosità, qui a metà strada. Vale finché non ne scegli un'altra.
+ld bc,0x0C01 :: Prepara il comando 0C con 01: accende il display. Si fa per ultimo, quando tutto è pronto.
+@luce_valida
+ld a,(LUMI) :: Prende il livello di luce salvato. Potrebbe però essere un numero a caso, se hai appena acceso la scheda.
+xor 0x5A :: Inverte alcuni bit seguendo una regola fissa. Quando il monitor salva il livello fa lo stesso conto e ne scrive il risultato in LUMIK: qui lo rifà per controllare.
+ld b,a :: Mette il risultato del conto nel registro B.
+ld a,(LUMIK) :: Prende il risultato salvato insieme al livello.
+cp b :: Confronta i due: se sono uguali, il livello è stato salvato davvero dal monitor.
+ld a,(LUMI) :: Rimette nel registro A il livello, che è la risposta per chi ha chiamato. I flag non cambiano: il risultato del confronto resta valido.
+ret nz :: I due non corrispondono: il livello è un numero a caso. Si esce con il flag Z spento, che qui vuol dire «non fidarti».
+cp 4 :: Controllo in più: i livelli vanno da 0 a 3, quindi il numero deve essere più piccolo di 4.
+cp a :: Confronta il registro A con se stesso. Sono per forza uguali: è un trucco per accendere il flag Z, che qui vuol dire «il livello è buono».
+@lv_no
+or a :: Il numero è troppo grande. Questa riga spegne il flag Z, che qui vuol dire «non fidarti».
+@luce_imposta
+ld (LUMI),a :: Salva il livello di luce scelto.
+ld c,a :: Lo copia nel registro C: dirà quale posto guardare nella tabella delle luci.
+xor 0x5A :: Calcola il byte di controllo: inverte alcuni bit seguendo una regola fissa.
+ld (LUMIK),a :: Lo salva. Dopo un RESET, il monitor capirà da qui che il livello è vero e non un numero a caso.
+ld b,0 :: Mette 0 nel registro B: così i registri BC insieme valgono proprio il livello.
+ld hl,tab_luce :: Prende l'indirizzo in cui comincia la tabella delle luci.
+add hl,bc :: Aggiunge il livello: ora i registri HL indicano il posto giusto della tabella.
+ld c,(hl) :: Legge la luminosità da mandare al display, da 0 a 15.
+ld b,0x0A :: Mette 0A nel registro B: per il chip del display è il comando «cambia la luminosità».
+@luce_su
+jr z,ls_ok :: Il livello salvato è buono: si parte da quello.
+ld a,2 :: Non c'è ancora un livello salvato: parte dal livello 2, quello con la stessa luce dell'accensione.
+@ls_ok
+inc a :: Passa al livello dopo.
+and 3 :: Tiene solo i due bit più a destra, così dopo il 3 si torna a 0: i livelli girano in tondo.
+ld hl,txt_luce :: Prepara la scritta «Lu», cioè luce. I registri HL dicono da dove copiarla.
+ld de,DISP :: I registri DE dicono dove copiarla: nelle 6 celle del display.
+ld bc,6 :: I registri BC dicono quanti byte copiare: uno per ogni cifra.
+ldir :: Copia i 6 byte in un colpo solo, dalla scritta alle celle del display.
+ld a,(LUMI) :: Prende il livello appena scelto.
+inc a :: Aggiunge 1: dentro la scheda i livelli vanno da 0 a 3, ma sul display li vedi da 1 a 4.
+ld (DISP+5),a :: Mette il disegno di quel numero nell'ultima cifra del display.
+@tab_luce
+defb 1,4,8,15 :: I quattro livelli di luce: il primo è fioco, l'ultimo è il massimo. Sono i numeri che capisce il chip del display.
+@max_scrivi
+push de :: Mette da parte i registri DE, perché «max_8bit» li usa per sé.
+ld a,b :: Prende il numero del comando, che dice al chip del display quale cifra o quale impostazione cambiare.
+ld a,c :: Prende il valore da dare a quella cifra o a quella impostazione.
+ld a,RIGHE|LOAD :: Prepara il byte che accende il filo LOAD e tiene la tastiera a riposo.
+out (PORTA),a :: Accende LOAD: in quel momento il chip del display prende i 16 bit appena ricevuti e li usa.
+ld a,RIGHE :: Prepara lo stesso byte, ma con LOAD spento.
+out (PORTA),a :: Spegne LOAD, pronto per il prossimo comando.
+pop de :: Rimette a posto i registri DE.
+@max_8bit
+ld e,a :: Mette nel registro E il byte da mandare. Il display ha un solo filo per i dati, quindi i bit partono uno alla volta.
+ld d,8 :: Nel registro D mette quanti bit restano da mandare: 8.
+@m8_bit
+ld a,RIGHE :: Prepara il byte per la porta: tastiera a riposo e filo dei dati a 0.
+sla e :: Sposta i bit di un posto a sinistra: quello che esce finisce nel flag C. È il prossimo bit da mandare.
+jr nc,m8_zero :: Il bit uscito è 0: il filo dei dati è già a 0, quindi va bene così.
+or DIN :: Il bit uscito è 1: accende anche il filo dei dati, DIN.
+@m8_zero
+out (PORTA),a :: Mette il bit sul filo dei dati.
+or CLK :: Aggiunge al byte il filo del ritmo, CLK.
+out (PORTA),a :: Accende CLK: è il segnale che dice al chip del display «leggi il bit adesso».
+and 0xFF-CLK :: Toglie di nuovo CLK dal byte e lascia tutto il resto com'è.
+out (PORTA),a :: Spegne CLK, pronto per il prossimo bit.
+dec d :: Un bit in meno da mandare.
+@mostra
+ld hl,DISP :: I registri HL indicano la prima delle 6 celle del display.
+ld b,1 :: Nel registro B mette il numero della cifra da scrivere: si comincia dalla 1.
+@mo_cifra
+ld c,(hl) :: Prende il disegno di quella cifra, cioè quali segmenti accendere.
+push hl :: Mette da parte la posizione nelle celle del display.
+push bc :: Mette da parte il numero della cifra.
+pop bc :: Riprende il numero della cifra.
+pop hl :: Riprende la posizione nelle celle del display.
+inc hl :: Passa alla cella dopo.
+inc b :: Passa alla cifra dopo.
+ld a,b :: Copia il numero della cifra nel registro A, per poterlo controllare.
+cp 7 :: Le cifre vanno da 1 a 6: arrivati a 7 sono finite.
+@testo
+ld de,DISP :: I registri DE dicono dove copiare la scritta: nelle 6 celle del display. Da dove copiarla lo dicono i registri HL, già pronti.
+ld bc,6 :: I registri BC dicono quanti byte copiare: uno per ogni cifra.
+ldir :: Copia i 6 byte in un colpo solo, dalla scritta alle celle del display.
+@byte_hex
+push af :: Un byte si scrive con due cifre. Lo mette da parte intero, perché servirà di nuovo per la seconda.
+rrca :: Per isolare la cifra di sinistra bisogna spostarla a destra di 4 bit. Questo è il primo spostamento.
+rrca :: Secondo spostamento.
+rrca :: Terzo spostamento.
+rrca :: Quarto spostamento: le due cifre si sono scambiate di posto. Per esempio 3A è diventato A3.
+ld (de),a :: Mette il disegno della cifra di sinistra nella cella del display indicata dai registri DE.
+inc de :: Passa alla cella dopo del display.
+pop af :: Riprende il byte intero: ora la cifra di destra è già al posto giusto.
+ld (de),a :: Mette il disegno della cifra di destra nella sua cella del display.
+inc de :: Passa alla cella dopo, pronta per chi vuole scrivere altre cifre.
+@cifra_seg
+push hl :: Mette da parte i registri HL, per restituirli uguali a chi ha chiamato.
+and 0x0F :: Tiene solo la cifra di destra del byte: resta un numero da 0 a 15.
+ld hl,font :: Porta i registri HL all'inizio della tabella dei disegni. Ce n'è uno per ogni cifra, da 0 a F.
+add a,l :: La cifra dice quale disegno prendere: si somma alla metà bassa dell'indirizzo.
+ld l,a :: Mette il risultato nella metà bassa. Se la somma ha superato 255, il «riporto di 1» è rimasto nel flag C.
+ld a,0 :: Mette 0 nel registro A senza toccare il flag C. Per questo non usa XOR A, che lo spegnerebbe.
+adc a,h :: Somma la metà alta dell'indirizzo e il riporto rimasto in sospeso, come il «riporto 1» delle somme in colonna.
+ld h,a :: Mette il risultato nella metà alta: ora i registri HL indicano il disegno giusto.
+ld a,(hl) :: Prende il disegno della cifra: è la risposta per chi ha chiamato.
+pop hl :: Rimette a posto i registri HL.
+@pausa10
+push bc :: Mette da parte i registri BC, perché serviranno da contatore.
+ld bc,1540 :: Per aspettare, lo Z80 conta a vuoto. 1540 giri, alla velocità di questa scheda, durano circa 10 millesimi di secondo.
+@p10
+dec bc :: Toglie 1 dal contatore.
+ld a,b :: Bisogna capire se il contatore è arrivato a 0, ma DEC BC non lo dice. Allora si controllano le sue due metà: prende la prima.
+or c :: Ci unisce la seconda metà: il risultato è 0 solo se sono 0 tutte e due.
+pop bc :: Rimette a posto i registri BC.
+@font
+defb 0x7E,0x30,0x6D,0x79,0x33,0x5B,0x5F,0x70 :: I disegni delle cifre da 0 a 7 per il display. Ogni byte dice quali segmenti accendere: per esempio 30 accende i due a destra, e viene fuori un 1.
+defb 0x7F,0x7B,0x77,0x1F,0x4E,0x3D,0x4F,0x47 :: I disegni di 8 e 9 e delle lettere A, b, C, d, E, F.
+@txt_run
+defb 0x00,0x05,0x1C,0x15,0x00,0x00 :: I 6 disegni che formano la scritta « run ». Il byte 00 è una cifra spenta.
+@txt_err
+defb 0x4F,0x05,0x05,0x00,0x00,0x00 :: I 6 disegni che formano la scritta «Err». Il byte 00 è una cifra spenta.
+@txt_luce
+defb 0x0E,0x1C,0x00,0x00,0x00,0x00 :: I 6 disegni che formano la scritta «Lu», cioè luce. Il numero del livello viene messo dopo, nell'ultima cifra.
+@txt_halt
+defb 0x37,0x77,0x0E,0x0F,0x00,0x00 :: I 6 disegni che formano la scritta «HALt». Il byte 00 è una cifra spenta.
+@txt_nome
+defb 0x00,0x00,0x00,0x00,0x00,0x00 :: Sei cifre spente prima della scritta: per questo la vedi entrare da destra, partendo dal display vuoto.
+defb 0x6D,0x7F,0x7E,0x00 :: I disegni di «Z», «8», «0» e di uno spazio.
+defb 0x76,0x77,0x06,0x4F,0x05,0x7E,0x15 :: I disegni delle lettere di «MAIErOn».
+defb 0x00,0x00,0x00,0x00,0x00,0x00 :: Sei cifre spente dopo la scritta: così esce tutta a sinistra e il display torna vuoto.
+`.trim().split("\n")) { if (r[0] === "@") { b = r.slice(1); continue; } const k = r.indexOf(" :: "), c = b + "|" + normale(r.slice(0, k)); (m[c] = m[c] || []).push(r.slice(k + 4)); }
+    return m;
+  })();
+  function normale(c) { return c.replace(/\s+/g, " ").replace(/\s*,\s*/g, ",").trim(); }
+  // la spiegazione scritta a mano della riga i, o "" se la riga non è quella del monitor
+  function perche(i, M) {
+    if (!M.perche) {
+      M.perche = []; const altre = Object.create(null); let b = "";
+      if (!nonMonitor(M.righe)) M.parti.forEach((p, k) => {
+        if (p.et && p.mn !== "equ") b = p.et;
+        if (p.mn && p.mn !== "equ") { const c = b + "|" + normale(p.corpo); (altre[c] = altre[c] || []).push(k); }
+        else if (p.mn && PERCHE["equ|" + p.et] && (M0.parti[M0.et[p.et]] || {}).args === p.args) M.perche[k] = PERCHE["equ|" + p.et][0];
+      });
+      for (const c in altre) if (PERCHE[c] && PERCHE[c].length === altre[c].length) altre[c].forEach((k, n) => { M.perche[k] = PERCHE[c][n]; });
+    }
+    return M.perche[i] || "";
+  }
+  // le parole difficili, spiegate in fondo quando compaiono nella riga
+  const PAROLE = [[/\bflag\b/, "Un flag è una spia dentro lo Z80, che può essere accesa o spenta. Z si accende quando un risultato è 0 o due numeri sono uguali; C quando un conto non sta nei suoi bit o il primo numero è più piccolo del secondo."],
+    [/\bstack\b/, "Lo stack è una pila in RAM, come una pila di piatti: l'ultimo valore appoggiato è il primo che si riprende."],
+    [/\btrappol/, "Una trappola è un byte FF messo per un momento al posto di un byte del tuo programma: quando lo Z80 ci arriva, il comando torna al monitor. È così che funziona il passo-passo."],
+    [/\bombra\b/, "I registri ombra sono una seconda copia dei registri dentro lo Z80. Si usano solo scambiandoli con quelli normali."]];
+  // una riga di soli commenti: l'appunto intero, anche se occupa più righe
+  function appunto(i, M) {
+    const di = k => { const p = M.parti[k]; return p && !p.mn && !p.et && p.cmRaw ? p.cm : null; }, vuota = t => t === null || !/[^\s\-=*_]/.test(t);
+    if (vuota(di(i))) return null;
+    let a = i, b = i; while (!vuota(di(a - 1))) a--; while (!vuota(di(b + 1))) b++;
+    return Array.from({length: b - a + 1}, (x, k) => di(a + k).replace(/^-+\s*|\s*-{3,}$/g, ""));
+  }
   const FLAGBIT = {z: [0x40, 1], nz: [0x40, 0], c: [0x01, 1], nc: [0x01, 0], m: [0x80, 1], p: [0x80, 0], pe: [0x04, 1], po: [0x04, 0]};
   const NOMEFLAG = {z: "Z", nz: "Z", c: "C", nc: "C", m: "S", p: "S", pe: "P/V", po: "P/V"};
   // un paragrafo è un testo; se contiene HTML della pagina è {html}, e quello che viene dal sorgente va passato da escF
@@ -4762,60 +5720,62 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const dsc = x => ROUT[x] && x !== R ? `, cioè ${ROUT[x]}` : "";
     // salto verso un punto della stessa routine: si dice «torna indietro» o «salta avanti»
     const verso = x => { const k = M.et[x]; if (k === undefined || M.routine[k] !== R) return `salta a ${dove(x)}${dsc(x)}`; return k <= i ? `torna indietro a ${dove(x)} e ripete quel pezzo` : `salta avanti a ${dove(x)}, saltando le righe in mezzo`; };
-    if (R && ROUT[R] && (p.et !== R || !p.mn)) P.push(`Questa riga fa parte di «${R}», ${ROUT[R]}.`);
-    else if (p.et && ROUT[p.et]) P.push(`Qui comincia «${p.et}»: ${ROUT[p.et]}.`);
-    const cond = O.length === 2 && FLAGBIT[o[0]] ? o[0] : null, dest = O[O.length - 1];
-    // il confronto subito prima, per trasformare il flag in una domanda
-    let domanda = "";
-    if (cond && p.prima) {
-      const q = p.prima, qo = q.ops.map(x => x.toLowerCase());
-      const bello = x => /^0x[0-9a-f]+$/i.test(x) ? x.slice(2).toUpperCase() + "h" : x;
-      if (q.mn === "cp" && DOMANDA[cond]) domanda = `«A ${DOMANDA[cond][0]} ${bello(q.ops[0])}?»`;
-      else if (q.mn === "or" && qo[0] === "a" && DOMANDA[cond] && DOMANDA[cond][1]) domanda = `«A ${DOMANDA[cond][1]}?»`;
-      else if (q.mn === "or" && q.prima && q.prima.mn === "ld" && /^[bdh]$/.test((q.prima.ops[1] || "").toLowerCase()) && (cond === "z" || cond === "nz")) { const cp = {b: "BC", d: "DE", h: "HL"}[q.prima.ops[1].toLowerCase()]; domanda = `«${cp} ${cond === "z" ? "è arrivato" : "non è ancora arrivato"} a zero?»`; }
-      else if ((q.mn === "dec" || q.mn === "inc") && (cond === "z" || cond === "nz")) domanda = `«${q.ops[0].toUpperCase()} ${cond === "z" ? "è arrivato" : "non è ancora arrivato"} a zero?»`;
-      else if (q.mn === "and" && (cond === "z" || cond === "nz")) domanda = `«${cond === "z" ? "dopo il filtro AND non resta nessun bit acceso" : "dopo il filtro AND resta almeno un bit acceso"}?»`;
-      else if (q.mn === "bit" && (cond === "z" || cond === "nz")) domanda = `«il bit ${q.ops[0]} di ${q.ops[1].toUpperCase()} è ${cond === "z" ? "spento" : "acceso"}?»`;
-    }
-    switch (p.mn) {
+    const W = perche(i, M), salto = /^(call|jp|jr|djnz|ret)$/.test(p.mn);
+    if (p.et && ROUT[p.et]) P.push(`Qui comincia «${p.et}»: ${ROUT[p.et]}.`);
+    if (W) P.push(W);
+    const cond = O.length && FLAGBIT[o[0]] && (O.length === 2 || p.mn === "ret") ? o[0] : null, dest = O[O.length - 1];
+    // la riga che ha acceso o spento il flag trasforma il salto in una domanda
+    const cq = cond ? condizione(p, cond, M) : null, domanda = cq ? `«${cq.testo}?»` : "";
+    if (!W || salto) switch (p.mn) {
       case "call":
-        P.push(`${cond ? `Prima controlla una condizione${domanda ? `, in pratica ${domanda}` : ` (${COND[cond]})`}: solo se la risposta è sì fa quello che segue. ` : ""}Qui il monitor ha bisogno di un lavoro che sta scritto altrove, in ${dove(dest)}${dsc(dest)}. Invece di ripetere quelle istruzioni le «chiama»: lo Z80 si annota sullo stack che poi dovrà tornare alla ${rN(dopo)}, e salta lì. Quando ${dest} finisce con RET, si riprende dalla ${rN(dopo)}.`); break;
+        P.push(`${cond ? (domanda ? `Prima c'è una domanda: ${domanda} Solo se la risposta è sì fa quello che segue. ` : `Fa quello che segue solo ${COND[cond]}. `) : ""}Qui serve un lavoro che è scritto altrove, in ${dove(dest)}${dsc(dest)}. Lo Z80 si annota sullo stack di tornare alla ${rN(dopo)}, poi va a eseguire quel pezzo. Quando «${dest}» ha finito, si riprende da qui sotto.`); break;
       case "jp": case "jr":
-        if (/^\(/.test(o[0])) { P.push(`Qui il programma salta a un indirizzo che non è scritto nell'istruzione: lo prende dal registro ${O[0].slice(1, -1).toUpperCase()}. È il modo per saltare a un punto che si conosce solo mentre il programma gira.`); break; }
-        if (cond) P.push(`Questo è un bivio. ${domanda ? `La domanda è ${domanda}: la risposta sta nel flag ${NOMEFLAG[cond]}, acceso o spento dall'istruzione appena prima.` : `Lo Z80 guarda il flag ${NOMEFLAG[cond]}: salta ${COND[cond]}.`} Se la risposta è sì ${verso(dest)}; se è no non salta e continua con la ${rN(dopo)}.`);
+        if (/^\(/.test(o[0])) { P.push(`Qui il programma salta a un indirizzo che non è scritto nell'istruzione: lo prende ${prep("da", nomeOp(O[0].slice(1, -1), M))}. Serve per andare in un punto che si conosce solo mentre il programma gira.`); break; }
+        if (cond) P.push(`Questo è un bivio. ${domanda ? `La domanda è ${domanda} La risposta sta nel flag ${NOMEFLAG[cond]}, che dipende dalla riga ${cq.riga + 1}.` : `Lo Z80 guarda il flag ${NOMEFLAG[cond]} e salta solo ${COND[cond]}.`} ${domanda ? "Se la risposta è sì" : "In quel caso"}, ${verso(dest)}. ${domanda ? "Se è no" : "Altrimenti"}, continua con la ${rN(dopo)}.`);
         else P.push(`Qui il programma non va alla riga sotto: ${verso(dest)}.${p.mn === "jr" ? " JR è un salto «vicino»: occupa solo 2 byte." : ""}`);
         break;
-      case "djnz": P.push(`È la fine di un ciclo che si ripete, e B fa da contatore. A ogni giro lo Z80 toglie 1 da B: se B non è ancora zero torna a ${dove(dest)} e rifà il giro; quando B arriva a zero esce dal ciclo e continua con la ${rN(dopo)}.`); break;
-      case "ret": P.push(cond ? `È un'uscita anticipata da «${R}»${domanda ? `: la domanda è ${domanda}` : ` (${COND[cond]})`}. Se la risposta è sì, «${R}» finisce subito e lo Z80 torna a chi l'aveva chiamata; se è no continua con la ${rN(dopo)}.`
-        : `Qui finisce «${R}». Lo Z80 riprende dallo stack l'indirizzo che la CALL aveva messo da parte e torna lì, cioè alla riga subito dopo quella CALL.`); break;
-      case "push": P.push(`Il valore di ${O[0].toUpperCase()} servirà ancora, ma il monitor sta per usare questi registri per altro. Allora lo mette da parte sullo stack, una pila in RAM; più avanti lo riprenderà con POP ${O[0].toUpperCase()}.`); break;
-      case "pop": P.push(`Riprende dallo stack un valore messo da parte prima con PUSH e lo rimette in ${O[0].toUpperCase()}. Lo stack è come una pila di piatti: si riprende sempre l'ultimo appoggiato, quindi i POP vanno nell'ordine inverso dei PUSH.`); break;
-      case "cp": P.push(`Qui il monitor fa una domanda: confronta A con ${nomeOp(O[0], M)}. A non cambia; si accendono o si spengono solo i flag, che la riga dopo userà per decidere: Z acceso vuol dire «sono uguali», C acceso vuol dire «A è più piccolo».`); break;
-      case "out": P.push(`Qui lo Z80 manda un byte fuori dal chip, alla porta di uscita (il 74HCT273). I bit 0-4 di quel byte scelgono quale riga della tastiera attivare, i bit 5-7 muovono le linee DIN, CLK e LOAD che parlano col MAX7219 del display. In questa riga il byte è ${nomeOp(O[1], M)}.`); break;
-      case "in": P.push(`Qui lo Z80 legge dall'esterno, dalla porta di ingresso (il 74HCT244): i 4 bit bassi sono le 4 colonne della tastiera, e un bit a 0 vuol dire «c'è un tasto premuto in questa colonna».`); break;
-      case "equ": P.push(`Questa riga non diventa byte nella EEPROM: dà soltanto un nome al numero ${p.args}. ${p.cm ? `Serve a questo: ${p.cm}. ` : ""}Ovunque nel sorgente compare ${p.et}, l'assemblatore mette quel numero.`); break;
-      case "defb": case "db": case "defw": case "dw": case "defs": case "ds": P.push(`Questi byte non sono istruzioni da eseguire: sono dati che il monitor legge quando gli servono${R && ROUT[R] ? ` (fanno parte di «${R}»)` : ""}. Lo Z80 non deve mai arrivarci con il PC, altrimenti li scambierebbe per istruzioni.`); break;
-      case "org": P.push(`Dice all'assemblatore che il codice che segue va messo a partire dall'indirizzo ${p.args}. Per il monitor è 0000, perché lo Z80 all'accensione comincia proprio da lì.`); break;
+      case "djnz": P.push(`Qui finisce un pezzo che si ripete, e il registro B conta i giri che mancano. A ogni giro lo Z80 gli toglie 1. Se non è ancora arrivato a 0, torna a ${dove(dest)} e fa un altro giro. Quando arriva a 0, continua con la ${rN(dopo)}.`); break;
+      case "ret": if (W && !cond) break; P.push(cond ? `Questa è un'uscita anticipata${R ? ` da «${R}»` : ""}. ${domanda ? `La domanda è ${domanda}` : `Lo Z80 guarda il flag ${NOMEFLAG[cond]} ed esce solo ${COND[cond]}.`} ${domanda ? "Se la risposta è sì" : "In quel caso"}, il sottoprogramma finisce subito e si torna a chi lo aveva chiamato. ${domanda ? "Se è no" : "Altrimenti"}, continua con la ${rN(dopo)}.`
+        : `Qui finisce ${R ? `«${R}»` : "il sottoprogramma"}. Lo Z80 riprende dallo stack l'indirizzo che la CALL aveva annotato e torna lì, cioè alla riga subito dopo quella CALL.`); break;
+      case "push": P.push(`Il valore che c'è ${o[0] === "af" ? "nel registro A e nei flag" : prep("in", nomeOp(O[0], M))} servirà ancora, ma tra poco quei registri verranno usati per altro. Allora si mette da parte sullo stack; più avanti si riprenderà con un POP.`); break;
+      case "pop": P.push(`Riprende dallo stack l'ultimo valore messo da parte con PUSH e lo mette ${o[0] === "af" ? "nel registro A e nei flag" : prep("in", nomeOp(O[0], M))}. Si riprende sempre l'ultimo appoggiato, quindi i POP vanno nell'ordine inverso dei PUSH.`); break;
+      case "cp": P.push(`Qui il programma fa una domanda: confronta il registro A con ${nomeOp(O[0], M)}. Il registro A non cambia. La risposta finisce nei flag, che servono alle righe dopo per decidere: se i due numeri sono uguali si accende il flag Z, se il registro A è più piccolo si accende il flag C.`); break;
+      case "out": P.push(`Qui lo Z80 manda un byte fuori, alla porta di uscita. Il byte è ${prep("in", nomeOp(O[1], M))}. I suoi primi 5 bit (da 0 a 4) scelgono quale riga di tasti guardare; gli altri 3 sono i fili che portano i comandi al display.`); break;
+      case "in": P.push(`Qui lo Z80 legge un byte da fuori, dalla porta di ingresso. I 4 bit più a destra sono le 4 colonne della tastiera: se un bit vale 0, in quella colonna c'è un tasto premuto.`); break;
+      case "equ": P.push(`Questa riga dà un nome a un numero, per leggere meglio il programma.${p.cm ? ` L'appunto accanto dice a che cosa serve: «${p.cm}».` : ""}`); break;
+      case "defb": case "db": case "defw": case "dw": case "defs": case "ds": case "defm":
+        if (R === "tab_lung" && /^[0-9A-F]{2}-[0-9A-F]{2}$/.test(p.cm)) { P.push(`Sono le lunghezze di 16 istruzioni: quelle che cominciano con un byte da ${p.cm.slice(0, 2)} a ${p.cm.slice(3)}. I numeri 1, 2 e 3 dicono quanti byte occupa l'istruzione. I numeri 5 e 6 vogliono dire 1 e 2, più un'annotazione: «usa la cella indicata dai registri HL».`); break; }
+        P.push("Questi byte non sono istruzioni da eseguire: sono dati, che il programma legge quando gli servono."); break;
+      case "org": P.push(`Dice da quale indirizzo mettere quello che segue: ${hx(valore(p.args, M) ?? 0, 4)}.${valore(p.args, M) === 0 ? " Si parte da 0000 perché è lì che lo Z80 comincia a leggere quando lo accendi." : ""}`); break;
       case "": break;
       default: {
         const tr = traduci(p, M);
-        if (tr) P.push(`In pratica: ${tr}.`);
-        const varb = O.map(x => /^\((\w+)\)$/.exec(x)).find(m => m && m[1] in M.equ);
-        if (varb) P.push(`${varb[1]} è una variabile del monitor: una cella di RAM (${hx(valore(varb[1], M), 4)}) in cui il monitor si ricorda ${M.equ[varb[1]] ? `questo: ${M.equ[varb[1]]}` : "un valore"}.`);
+        if (tr && (!FW.trad || !DIZ[p.mn])) P.push(tr[0].toUpperCase() + tr.slice(1) + ".");      // di solito c'è già sotto la riga
+        if (DIZ[p.mn]) P.push(DIZ[p.mn][1]);
       }
     }
-    if (p.cm && p.mn !== "equ") P.push(`Chi ha scritto il monitor ci ha messo questa nota: «${p.cm}».`);
-    if (!p.mn && p.et) P.push(`Questa riga dà solo un nome, «${p.et}», all'indirizzo della prima istruzione qui sotto, così le altre righe possono saltarci o chiamarla senza sapere il numero esatto.`);
+    if (W && !salto && !FW.trad && !DIRETTIVE.has(p.mn)) { const tr = traduci(p, M); P.push(`L'ordine, in breve: ${tr}.`); }
+    // le variabili si presentano da sole, con lo stesso testo della loro riga equ
+    const varb = p.mn !== "equ" && O.map(x => /^\(?(\w+)\)?$/.exec(x)).find(m => m && m[1] in M.equ && valore(m[1], M) >= 0x8000);
+    if (varb) { const w = perche(M.et[varb[1]], M); if (w || M.equ[varb[1]]) P.push(w || `${varb[1]} è il nome della cella ${hx(valore(varb[1], M), 4)}. L'appunto nella sua riga dice: «${M.equ[varb[1]]}».`); }
+    if (p.mn === "equ") P.push("Non diventa un byte nella EEPROM: dove nel programma c'è scritto " + p.et + ", l'assemblatore mette quel numero.");
+    if (!p.mn && !p.et && p.cmRaw) {
+      const t = appunto(i, M);
+      P.push(t ? "Questa riga è un appunto per chi legge il programma. Lo Z80 non la vede e non occupa memoria." : "Questa riga serve solo a separare le parti del programma, per leggerlo meglio. Lo Z80 non la vede.");
+      if (t && t.length > 1) P.push({html: "<b>L'appunto intero:</b><br>" + t.map(escF).join("<br>")});
+    } else if (p.cm && !W && !/^[0-9A-F]{4}h$/.test(p.cm) && p.mn !== "equ" && R !== "tab_lung") P.push(`Chi ha scritto questa riga ha lasciato un appunto: «${p.cm}».`);
+    if (!p.mn && p.et) P.push(`Questa riga non fa niente: dà solo un nome, «${p.et}», al punto in cui comincia l'istruzione qui sotto. Così le altre righe possono saltare qui usando il nome, senza sapere l'indirizzo.`);
+    if ((p.mn || p.et) && p.mn !== "equ" && R && ROUT[R] && p.et !== R) P.push({html: `<b>Dove siamo:</b> in «<span class="lab" data-l="${escF(R)}">${escF(R)}</span>», ${escF(ROUT[R])}.`});
     // valori veri, se lo Z80 è fermo proprio qui
     if (qui && p.mn && !DIRETTIVE.has(p.mn)) {
       const reg8 = {a: r.a, b: r.bc >> 8, c: r.bc & 255, d: r.de >> 8, e: r.de & 255, h: r.hl >> 8, l: r.hl & 255};
       const usati = [...new Set(o.join(",").match(/\b(af|bc|de|hl|sp|ix|iy|[abcdehl])\b/g) || [])].filter(x => !(cond && x === o[0]) && x !== "af");
       const val = x => x.length === 1 ? hx(reg8[x]) : hx(r[x], 4);
       let v = `<b>Lo Z80 è fermo proprio qui</b>: è la prossima istruzione che eseguirà.`;
-      if (usati.length) v += ` Adesso ${usati.map(x => `${x.toUpperCase()} vale ${val(x)}`).join(", ")}.`;
-      if (cond) { const [m, b] = FLAGBIT[cond], si = ((f & m) ? 1 : 0) === b; v += ` Il flag ${NOMEFLAG[cond]} adesso vale ${f & m ? 1 : 0}, quindi ${p.mn === "ret" ? (si ? "uscirà da qui" : "non uscirà") : p.mn === "call" ? (si ? "farà la chiamata" : "non farà la chiamata") : (si ? `salterà a «${escF(dest)}»` : "non salterà")}.`; }
-      if (p.mn === "djnz") v += ` B adesso vale ${hx(r.bc >> 8)}: ${(r.bc >> 8) === 1 ? "diventerà 0, quindi il ciclo finisce" : "dopo il DEC non sarà zero, quindi rifà il giro"}.`;
-      if (p.mn === "cp") { const e = valore(O[0], M), n = e === null ? reg8[o[0]] : e & 255; if (n !== undefined) v += ` A (${hx(r.a)}) ${r.a === n ? "è uguale a" : r.a < n ? "è più piccolo di" : "è più grande di"} ${hx(n)}: dopo questa riga Z sarà ${r.a === n ? 1 : 0} e C sarà ${r.a < n ? 1 : 0}.`; }
+      if (usati.length) v += ` Adesso ${usati.map(x => `${nomeOp(x, M)} ${/^(bc|de|hl)$/.test(x) ? "valgono" : "vale"} ${val(x)}`).join(", ")}.`;
+      if (cond) { const [m, b] = FLAGBIT[cond], si = ((f & m) ? 1 : 0) === b; v += ` Il flag ${NOMEFLAG[cond]} adesso è ${f & m ? "acceso" : "spento"}, quindi ${p.mn === "ret" ? (si ? "uscirà da qui" : "non uscirà") : p.mn === "call" ? (si ? "farà la chiamata" : "non farà la chiamata") : (si ? `salterà a «${escF(dest)}»` : "non salterà")}.`; }
+      if (p.mn === "djnz") v += ` Il registro B adesso vale ${hx(r.bc >> 8)}: togliendo 1 ${(r.bc >> 8) === 1 ? "diventerà 0, quindi i giri sono finiti" : "non sarà ancora 0, quindi farà un altro giro"}.`;
+      if (p.mn === "cp") { const e = valore(O[0], M), n = e === null ? reg8[o[0]] : e & 255; if (n !== undefined) v += ` Il registro A (${hx(r.a)}) ${r.a === n ? "è uguale a" : r.a < n ? "è più piccolo di" : "è più grande di"} ${hx(n)}: dopo questa riga il flag Z sarà ${r.a === n ? "acceso" : "spento"} e il flag C sarà ${r.a < n ? "acceso" : "spento"}.`; }
       P.push({html: v});
     }
     return P;
@@ -4826,7 +5786,10 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     let h = `<div class="fwdet"><h4>Riga ${i + 1}${p.et ? ` · etichetta «${escF(p.et)}»` : ""}</h4>`;
     if (byte.length) h += `<p class="dove">indirizzo ${hx(inf.ind, 4)} · byte ${byte.slice(0, 16).map(b => hx(b)).join(" ")}${byte.length > 16 ? " …" : ""} (${byte.length} byte nella EEPROM)</p>`;
     h += racconto(i).map(x => `<p class="racc">${x.html ?? escF(x).replace(/«([^»]+)»/g, (m, n) => n in M.et ? `«<span class="lab" data-l="${escF(n)}">${escF(n)}</span>»` : m)}</p>`).join("");
-    if (d) h += `<details class="scheda"><summary>Scheda dell'istruzione ${p.mn.toUpperCase()}: flag ed esempio</summary><p><b>${escF(d[0])}.</b> ${escF(d[1])}</p><p><b>Flag:</b> ${escF(d[2])}</p><p><b>Esempio:</b></p><pre>${escF(d[3])}</pre></details>`;
+    const frasi = document.createElement("div"); frasi.innerHTML = h;
+    const nuove = p.mn || p.et ? PAROLE.filter(([re]) => re.test([...frasi.querySelectorAll(".racc")].map(x => x.textContent).join(" "))) : [];
+    if (nuove.length) h += `<p class="hint">${nuove.map(x => x[1]).join("<br>")}</p>`;
+    if (d) h += `<details class="scheda"><summary>Che cosa fa ${p.mn.toUpperCase()} in generale, con un esempio</summary><p><b>${escF(d[0])}.</b> ${escF(d[1])}</p><p><b>Flag:</b> ${escF(d[2])}</p><p><b>Esempio:</b></p><pre>${escF(d[3])}</pre></details>`;
     if (istr && byte.length >= 2 && !/^(jr|djnz)$/.test(p.mn) && byte.length <= 4) h += `<p class="hint">${[0xCB,0xDD,0xED,0xFD].includes(byte[0]) ? `I primi due byte (${hx(byte[0])} ${hx(byte[1])}) dicono` : `Il primo byte (${hx(byte[0])}) dice`} allo Z80 che cosa fare; ${byte.length === 2 && [0xCB,0xDD,0xED,0xFD].includes(byte[0]) ? "questa istruzione non ha altri numeri" : byte.length > 2 && /\(i[xy]\s*[+-]/i.test(p.args) ? `il terzo (${hx(byte[2])}) è lo spostamento, cioè quanto aggiungere a ${/iy/i.test(p.args) ? "IY" : "IX"}${byte.length < 4 ? "" : byte[1] === 0xCB ? "; il quarto completa l'istruzione" : "; il quarto è il numero da usare"}` : byte.length - ([0xCB,0xDD,0xED,0xFD].includes(byte[0]) ? 2 : 1) === 2 ? "gli ultimi due sono un numero da 16 bit scritto al contrario: prima la metà bassa, poi quella alta" : "il resto è il numero da usare"}.</p>`;
     const com = istr && byte.length ? (ISTRUZIONI[[0xDD, 0xFD].includes(byte[0]) && byte[1] === 0xCB ? [byte[0], byte[1], byte[3]].join() : [0xCB, 0xDD, 0xED, 0xFD].includes(byte[0]) ? byte.slice(0, 2).join() : byte[0]] || [])[0] : "";
     h += `<div class="row">` + (com ? `<button class="b" data-az="tab" data-com="${escF(com)}">Vedi il comando nella tabella</button>` : "") + (istr && byte.length ? `<button class="b" data-az="bp">${FW.bpRighe.has(i) ? "Togli il breakpoint" : "● Breakpoint qui"}</button>` : "") +

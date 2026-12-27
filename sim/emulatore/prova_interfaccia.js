@@ -269,21 +269,42 @@ prova("firmware: spiegazioni giuste per righe scritte dall'utente", async () => 
   const p = await pagina();
   await firmware(p, ["; prova", "inizio: ld a,5", "  and a,3 ; terzo", "  xor a,5", "  or a,c", "  cp a,(hl)", "  jp m,inizio", "  jp pe,inizio",
     "  ld (ix+2),7", "  set 1,(iy+3)", "  cpd", "dati: defb \"CIAO, a te\",0"]);
-  let t = await spiega(p, "and a,3"); ok(/il numero 03h/.test(t) && !/accesi anche in A/.test(t), "and a,3: filtra con 3");
-  t = await spiega(p, "xor a,5"); ok(/il numero 05h/.test(t) && !/azzera A/.test(t.split("\n")[0]), "xor a,5 non «azzera A»");
-  t = await spiega(p, "or a,c"); ok(/accesi in C/.test(t) && !/controlla se A è zero/.test(t), "or a,c accende i bit di C");
-  t = await spiega(p, "cp a,(hl)"); ok(/confronta A con la cella indicata da HL/.test(t), "cp a,(hl): confronta con la cella");
+  let t = await spiega(p, "and a,3"); ok(/numero 3\b/.test(t) && !/accesi anche nel registro A/.test(t), "and a,3: filtra con 3");
+  t = await spiega(p, "xor a,5"); ok(/numero 5\b/.test(t) && !/metti 0/.test(t.split("\n")[0]), "xor a,5 non mette 0 nel registro A");
+  t = await spiega(p, "or a,c"); ok(/accesi nel registro C/.test(t) && !/controlla se il registro A vale 0/.test(t), "or a,c accende i bit di C");
+  t = await spiega(p, "cp a,(hl)"); ok(/confronta il registro A con la cella indicata dai registri HL/.test(t), "cp a,(hl): confronta con la cella");
   t = await spiega(p, "jp m,"); ok(/flag S\b/.test(t) && !/flag M\b/.test(t), "jp m guarda il flag S");
   t = await spiega(p, "jp pe,"); ok(/flag P\/V/.test(t) && !/flag PE\b/.test(t), "jp pe guarda il flag P/V");
   t = await spiega(p, "ld (ix+2),7"); ok(!/16 bit/.test(t) && /spostamento/.test(t), "ld (ix+2),7: spostamento e numero, non un numero da 16 bit");
   t = await spiega(p, "set 1,(iy+3)"); ok(!/16 bit/.test(t) && /spostamento/.test(t), "set 1,(iy+3): spostamento, non un numero da 16 bit");
   t = await spiega(p, "cpd"); ok(!/HL avanza/.test(t), "cpd: HL torna indietro");
-  t = await spiega(p, "defb"); ok(/dati: 11 byte/.test(t), "defb con un testo: 11 byte");
+  t = await spiega(p, "defb"); ok(/11 byte di dati/.test(t), "defb con un testo: 11 byte");
   // nella vista esadecimale, i byte di ld (ix+2),7
   await p.click("#fwtHex");
   const cella = async testo => p.evaluate(t => { const M = firmwareStudio.M, i = M.righe.findIndex(r => r.includes(t)), f = M.a.righe[i]; return f.byte.map((b, k) => { document.querySelector(`#hxDump [data-a="${f.ind + k}"]`).click(); return document.querySelector("#hxInfo").innerText; }); }, testo);
   let c = await cella("ld (ix+2),7"); ok(/spostamento/.test(c[2]) && /è il numero/.test(c[3]) && !/16 bit \d/.test(c.join()), "esadecimale: spostamento e numero di ld (ix+2),7");
   c = await cella("set 1,(iy+3)"); ok(/spostamento/.test(c[2]) && /codice dell'istruzione/.test(c[3]), "esadecimale: spostamento e codice di set 1,(iy+3)");
+});
+
+prova("firmware: ogni riga del monitor è spiegata a parole", async () => {
+  const p = await pagina(); await p.click("#tabFw"); await p.click("#fwtStudia"); await p.click("#fwPausa");
+  const r = await p.evaluate(() => { const M = firmwareStudio.M, senza = [], soli = [], rotte = [];
+    for (const el of document.querySelectorAll("#fwLst .fr")) { const i = Number(el.dataset.i), q = M.parti[i]; if (!q.mn && !q.et) continue;
+      el.click(); const t = [...el.querySelectorAll(".ft, .racc")].map(x => x.textContent).join("\n"), n = `riga ${i + 1} (${q.corpo || q.et})`, nostro = t.replace(/ha lasciato un appunto: .*/g, "");
+      // i salti si spiegano da soli e la tabella delle lunghezze ha un testo suo: tutte le altre righe hanno il loro perché
+      if (q.mn && !M.perche[i] && !/^(call|jp|jr|ret|djnz|org)$/.test(q.mn) && M.routine[i] !== "tab_lung") senza.push(n);
+      if (/\b(in|di|da|con|a|al|copia|confronta|togli|aggiungi) (AF|BC|DE|HL|SP|IX|IY|[ABCDEHL])(?![\w'/.])/.test(nostro)) soli.push(n);
+      if (/\b(undefined|NaN|null)\b|(^|\s)(in|di|da|a) (il|la|i) |\.\.(?!\.)/.test(t)) rotte.push(n);
+      el.querySelector(".fb").click(); }
+    return {senza, soli, rotte}; });
+  ok(!r.senza.length, "ogni riga ha il suo perché" + (r.senza.length ? ", tranne " + r.senza.slice(0, 5).join(" ; ") : ""));
+  ok(!r.soli.length, "i registri sono chiamati per intero" + (r.soli.length ? ", tranne " + r.soli.slice(0, 5).join(" ; ") : ""));
+  ok(!r.rotte.length, "nessuna frase rotta" + (r.rotte.length ? ", tranne " + r.rotte.slice(0, 5).join(" ; ") : ""));
+  // una riga cambiata dall'utente perde il suo perché, quella vicina lo tiene
+  await p.click("#fwtModifica"); await p.evaluate(() => { const t = document.querySelector("#fwTxt"); t.value = t.value.replace("ld bc,1540", "ld bc,1000"); t.dispatchEvent(new Event("input", {bubbles: true})); });
+  await p.click("#fwAssembla"); await p.waitForTimeout(300); await p.click("#fwtStudia");
+  let t = await spiega(p, "ld bc,1000"); ok(/metti il numero 1000/.test(t) && !/1540/.test(t), "riga cambiata: spiegazione generale");
+  t = await spiega(p, "p10:"); ok(/Toglie 1 dal contatore/.test(t), "riga vicina: il suo perché resta");
 });
 
 prova("dati salvati rovinati, memoria del browser piena o bloccata", async () => {
@@ -333,12 +354,12 @@ prova("«CALL tutta insieme» interrotta da un RESET: nessuna fermata dopo", asy
 prova("firmware: INI, OTIR e le altre istruzioni di blocco verso le porte", async () => {
   const p = await pagina();
   await firmware(p, ["  ini", "  inir", "  ind", "  indr", "  outi", "  otir", "  outd", "  otdr", "  ld a,i"]);
-  for (const [m, dir, ripete] of [["ini", "avanza"], ["inir", "avanza", 1], ["ind", "torna indietro"], ["indr", "torna indietro", 1], ["outi", "avanza"], ["otir", "avanza", 1], ["outd", "torna indietro"], ["otdr", "torna indietro", 1]]) {
+  for (const [m, dir, ripete] of [["ini", "dopo"], ["inir", "dopo", 1], ["ind", "prima"], ["indr", "prima", 1], ["outi", "dopo"], ["otir", "dopo", 1], ["outd", "prima"], ["otdr", "prima", 1]]) {
     const t = await spiega(p, "  " + m);
-    ok(new RegExp("HL " + dir).test(t) && /toglie 1 da B/.test(t) && /Z = 1/.test(t) && !/il resto è il numero/.test(t) && !!ripete === /finché B arriva a 0/.test(t), `${m}: B, HL e flag Z spiegati giusti`);
+    ok(new RegExp("poi passa alla cella " + dir).test(t) && /toglie 1 al registro B/.test(t) && /Z è acceso|Z si accende/.test(t) && !/il resto è il numero/.test(t) && !!ripete === /finché il registro B arriva a 0/.test(t), `${m}: B, HL e flag Z spiegati giusti`);
   }
   const t = await spiega(p, "  ld a,i");
-  ok(/tranne con LD A,I/.test(t) && !/il resto è il numero/.test(t), "ld a,i: cambia i flag, e i due byte sono solo il codice");
+  ok(/eccezione LD A,I/.test(t) && !/il resto è il numero/.test(t), "ld a,i: cambia i flag, e i due byte sono solo il codice");
 });
 
 // scrive con la tastiera del PC, come farebbe una persona: Z = ADDR, X = DATA, N = NEXT
