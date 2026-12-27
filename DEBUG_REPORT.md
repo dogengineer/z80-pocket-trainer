@@ -299,9 +299,30 @@ Partenza: `158c08b`. Da computer non cambia niente: posizione e misura di ogni e
 
 Prove: quattro nuove, che cominciano con «telefono». Controllato anche con WebKitGTK 2.52, il motore di Safari per Linux. Non verificato: iPhone vero.
 
+## 11. Pulizia: difetti, spiegazioni doppie, lavoro inutile
+
+Partenza: `4a4ee3d`. Letta tutta la pagina e provata a mano; ogni difetto è stato riprodotto prima di correggerlo.
+
+| ID | Gravità | Che cosa succedeva | Correzione |
+|---|---|---|---|
+| H01 | Alta | A «1 istruzione al secondo» caricare un esempio bloccava tutto | Con un esempio la velocità torna quella vera; alle velocità lentissime una scritta avvisa che i tasti quasi non rispondono |
+| H02 | Media | «Ricomincia l'esempio» caricava quello scelto nella lista, non quello in corso | Riparte l'esempio in corso, con gli stessi numeri |
+| H03 | Media | In pausa «Prossima fase» non faceva niente | Toglie la pausa e va avanti |
+| H04 | Media | Il testo di memoria, registri e PC non si poteva selezionare né copiare: la pagina lo riscriveva 60 volte al secondo | Si riscrive solo quello che cambia |
+| H05 | Bassa | Scegliendo un altro esempio nella lista, la spiegazione cambiava solo in parte | Resta quella dell'esempio in corso |
+| H06 | Bassa | «Apri tutte le spiegazioni» sbagliava nome se le righe si aprivano a mano | Il nome segue le righe |
+| H07 | Bassa | La tabella dei comandi diceva «Che cos'è A?» | «Che cos'è il registro A?» |
+| H08 | Bassa | Il disegno del bus e l'analizzatore non andavano d'accordo sul rinfresco dopo M1 | Scritto che l'analizzatore non lo disegna |
+
+Spiegazioni doppie tolte: nei passi di «Lo scrivo io» (le ripeteva il riquadro Assembly), in che cos'è un registro, nei colori dei segnali e nelle parole del tab Circuito, nelle istruzioni dell'editor del Firmware e nel collegamento della scheda (ora un tasto apre la guida al punto giusto). La memoria ha sempre «celle», lo Z80 «cassetti».
+
+Lavoro della pagina: da circa 4150 a circa 620 modifiche al secondo nel tab Emulatore col monitor acceso, circa 60 in pausa.
+
+Prove: cinque nuove. Non verificato: iPhone vero, Safari, scheda vera.
+
 ## Rilanciare le prove
 
 ```
 node sim/emulatore/prova.js
-node sim/emulatore/prova_interfaccia.js     # serve Playwright con Chromium
+node sim/emulatore/prova_interfaccia.js     # serve Playwright con Chromium; 1/3, 2/3 e 3/3 insieme fanno prima
 ```

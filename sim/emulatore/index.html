@@ -93,7 +93,6 @@ main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>sectio
 .legenda{margin:0 0 8px;font-size:14px;color:var(--mut)}.legenda span{display:inline-block;border-radius:5px;padding:0 6px;color:#17201c}
 .legenda .letto{background:#9fd3ff}.legenda .cambio{background:#ffe27a}
 .card.cambio{box-shadow:0 0 0 3px #ffe27a}
-.regsnota{margin:0 0 6px;font-size:14px;color:var(--mut);min-height:2.6em}
 /* che cosa sta facendo lo Z80: sta dentro il riquadro Assembly, sotto la riga che lavora */
 .fasebox{border:2px solid #ffe27a;border-radius:10px;background:var(--card);padding:0 12px;margin:8px 0 6px}.fasebox>summary{cursor:pointer;font:700 18px/1.3 "Red Hat Display",sans-serif;padding:9px 0}.fasenum{font:13px "Red Hat Mono",monospace;color:var(--mut);margin:0 0 6px}
 .fasebarra{display:flex;align-items:center;gap:10px;margin:0 0 10px}.fasebarra[hidden]{display:none}.fasebarra .didnext{flex:1;margin:0}.fasebarra .b{flex:none}
@@ -494,7 +493,7 @@ body.conpieno{overflow:hidden}
 .fwesito .ok{background:light-dark(#e3f6ea,#143323);border:1px solid #16804f}.fwesito .no{background:light-dark(#fde7e7,#3a1717);border:1px solid #d12f2f}.fwesito .att{background:light-dark(#fff6d6,#3a3214);border:1px solid #c89b00}
 .fwesito ul,.fwesito ol{margin:4px 0;padding-left:1.4em}.fwesito li{padding:2px 0}.fwesito .riga{appearance:none;border:0;background:none;color:inherit;font:600 14px "Red Hat Mono",monospace;text-decoration:underline;cursor:pointer;padding:0}
 .fwesito pre{font:12.5px/1.45 "Red Hat Mono",monospace;background:var(--bg);border-radius:6px;padding:6px 8px;margin:4px 0;white-space:pre-wrap}
-.fwpassi{margin:0 0 10px;padding-left:1.5em;font-size:15px}.fwpassi li{padding:2px 0}
+
 .fwpar{border-top:1px solid var(--line);padding:10px 0}.fwpar label{font-weight:600}.fwpar input[type=range]{width:100%;accent-color:var(--acc)}.fwpar p{margin:4px 0 0}
 .fwanteprima{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px;background:#150707;border-radius:8px;padding:8px;min-height:44px}
 .fwanteprima svg{width:22px;height:30px}
@@ -527,7 +526,6 @@ body.conpieno{overflow:hidden}
 .fwpar label{display:block;margin-bottom:6px}
 .fwanteprima{box-shadow:inset 0 0 0 2px #2a0b0b;justify-content:center}
 .fwed{box-shadow:inset 0 1px 3px #0000000d}
-.fwpassi{background:var(--bg);border-radius:10px;padding:10px 12px 10px 2.2em}
 .hxtesta{position:sticky;top:-6px;background:var(--bg);color:var(--mut);font-size:11px;z-index:1;border-bottom:1px solid var(--line)}
 .hxtesta .hb{cursor:default}
 .hxr:not(.hxtesta):hover{background:light-dark(#eef1ec,#1c2621)}
@@ -542,7 +540,7 @@ body.conpieno{overflow:hidden}
 .lnum{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font:700 14px "Red Hat Display",sans-serif;flex:none}
 
 .fwmob{display:none}
-.fwcome>summary{cursor:pointer;font-weight:600;margin:4px 0 8px}
+.fwcome{margin:4px 0 8px}
 @media(max-width:860px){
   #firmware .statidx{display:contents}
   #firmware .pcb{order:1}#firmware .statidx>.card:not(#fwCtrl){order:2}#fwCtrl{order:3}
@@ -801,7 +799,7 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
       <label class="chk"><input type="checkbox" id="didFasi" checked> Mostra le fasi dentro ogni istruzione</label>
     </div>
     </details>
-    <p class="legenda" id="legenda" hidden>I registri sono piccole caselle dentro lo Z80, dove tiene i numeri su cui lavora. <span class="letto">letto</span> <span class="cambio">scritto</span></p>
+    <p class="legenda" id="legenda" hidden>I registri sono i cassetti dove lo Z80 tiene i numeri su cui lavora. <span class="letto">letto</span> <span class="cambio">scritto</span></p>
     <div class="regs" id="regs"></div>
     <details class="didtend" id="altriReg"><summary><span>Altri registri</span><span class="pillola attesa" id="altriPill" hidden>cambiati</span></summary><div class="regs" id="regs2"></div></details>
     <pre id="pc"></pre>
@@ -873,6 +871,7 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
       </select>
       <button class="b" id="pausa">Pausa</button>
     </div>
+    <p class="hint" id="velNota" hidden>Così piano i tasti della scheda quasi non rispondono. Per usarli torna a «reale (4 MHz)».</p>
     <div class="altrofw" id="monRiga" hidden><p>Nella EEPROM adesso c'è un altro programma, non il monitor originale.</p><button class="b" data-monitor>Rimetti il monitor</button></div>
   </div>
   <details class="card tendina" id="tEs" open>
@@ -1049,15 +1048,7 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
 
       <div id="fwModifica" class="fwpan" hidden>
         <p class="hint" style="margin-top:0">Qui c'è tutto il sorgente del monitor e lo puoi cambiare come vuoi. Le modifiche restano salvate in questo browser anche se chiudi la pagina.</p>
-        <details class="fwcome" id="fwCome"><summary>Come si usa, passo per passo</summary>
-        <ol class="fwpassi">
-          <li>Cambia il codice qui sotto.</li>
-          <li>Premi <b>«Assembla e prova»</b>: la pagina traduce l'Assembly in byte. Se c'è un errore te lo dice in italiano con il numero di riga.</li>
-          <li>Se va tutto bene, il nuovo monitor parte nell'emulatore: prova i tasti, la scritta, il passo-passo.</li>
-          <li>Solo quando sei contento, premi <b>«Scarica .bin»</b> e scrivi il file nella EEPROM con il programmatore. Con la scheda rev. B premi invece <b>«Invia alla scheda»</b>: si apre la pagina della schedina ESP32 (collegati prima alla sua rete Wi-Fi <b>Z80-Trainer</b>) e il .bin viene scritto e verificato senza togliere la EEPROM.</li>
-          <li>Hai pasticciato? <b>«Torna all'originale»</b> rimette il monitor di prima.</li>
-          <li>Hai già un programma in un file? Premi <b>«Carica .bin o .asm»</b> e sceglilo: la pagina capisce da sola che file è. Un <b>.bin</b> contiene byte già pronti e parte subito. Un <b>.asm</b> è scritto in Assembly: va nell'editor, viene tradotto e parte. In tutti e due i casi il programma prende il posto del monitor nella EEPROM, quindi deve cominciare da 0000. Per provare ci sono <b>dante.bin</b> e <b>dante.asm</b>, nella cartella <b>firmware_di_esempi</b> della repo.</li>
-        </ol></details>
+        <p class="fwcome"><button class="b" id="fwCome" data-guida="Tab Firmware/Modifica il codice">Come si usa, passo per passo</button></p>
         <p class="hint fwlegmod" id="fwLegEd" hidden><i class="mk"></i> righe diverse dal monitor originale: <span id="fwLegEdN"></span></p>
         <div class="edopz">
           <label class="chk"><input type="checkbox" id="edAcapo"> Righe lunghe a capo</label>
@@ -1083,7 +1074,7 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
       </div>
 
       <div id="fwHex" class="fwpan" hidden>
-        <p class="hint" style="margin-top:0">Questi sono i byte del monitor che c'è adesso nell'emulatore, cioè esattamente quello che finisce nella EEPROM: 16 celle per riga (8 sul telefono), a sinistra l'indirizzo della prima. Le celle colorate sono quelle diverse dal monitor originale. Tocca una cella (o spostati con le frecce): l'<b>ispettore dati</b>, qui accanto o sotto, la legge in tutti i modi e ti dice da quale riga del sorgente viene.</p>
+        <p class="hint" style="margin-top:0">Questi sono i byte del monitor che c'è adesso nell'emulatore, cioè esattamente quello che finisce nella EEPROM: 16 celle per riga (8 sul telefono), a sinistra l'indirizzo della prima. Tocca una cella (o spostati con le frecce): l'<b>ispettore dati</b>, qui accanto o sotto, la legge in tutti i modi e ti dice da quale riga del sorgente viene.</p>
         <div class="hxleg"><span><i class="hb mod"></i>modificata da te</span><span><i class="hb rif"></i>cambiata di conseguenza</span><span><i class="hb"></i>uguale all'originale</span><span><i class="hb pcq"></i>cella che lo Z80 sta leggendo (PC)</span></div>
         <div id="hxRias" class="fwesito"></div>
         <div class="hxopz">
@@ -1114,11 +1105,11 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
 <p>Sono le prime due righe del monitor: occupano 4 byte, da 0000 a 0003. <button class="b vedi" data-l="avvio">vedi «avvio» nel monitor</button></p>
 </details>
 
-<details class="lez"><summary><span class="lnum">2</span>I registri: le caselle dentro lo Z80</summary>
+<details class="lez"><summary><span class="lnum">2</span>I registri: i cassetti dentro lo Z80</summary>
 <ol>
-<li>Lo Z80 non fa i conti direttamente in memoria: prima porta i numeri dentro di sé, in piccole caselle chiamate <b>registri</b>. Ognuna tiene un byte.</li>
-<li><b>A</b> (accumulatore) è la casella principale: quasi tutti i calcoli e i confronti si fanno con A.</li>
-<li><b>B, C, D, E, H, L</b> sono caselle di appoggio. Si possono usare a coppie per tenere numeri da 16 bit (0000-FFFF): <b>BC</b>, <b>DE</b>, <b>HL</b>. HL è la coppia preferita per tenere un indirizzo di memoria.</li>
+<li>Lo Z80 non fa i conti direttamente in memoria: prima porta i numeri dentro di sé, in piccoli cassetti chiamati <b>registri</b>. Ognuno tiene un byte.</li>
+<li>Il registro <b>A</b> (accumulatore) è il cassetto principale: quasi tutti i calcoli e i confronti si fanno lì.</li>
+<li><b>B, C, D, E, H, L</b> sono cassetti di appoggio. Si possono usare a coppie per tenere numeri da 16 bit (0000-FFFF): <b>BC</b>, <b>DE</b>, <b>HL</b>. HL è la coppia preferita per tenere un indirizzo di memoria.</li>
 <li><b>F</b> contiene i <b>flag</b>: bit che si accendono da soli dopo un calcolo. I più usati: <b>Z</b> (il risultato era zero) e <b>C</b> (c'è stato un riporto, o il numero era più piccolo).</li>
 <li><b>PC</b> è il segnalibro del programma, <b>SP</b> indica la cima dello stack (lezione 7), <b>IX</b> e <b>IY</b> sono altri due registri da 16 bit.</li>
 <li>Esistono anche le copie «ombra» A' F' B' C' D' E' H' L': con <code>exx</code> e <code>ex af,af'</code> si scambiano con quelle normali. Il monitor le usa per salvare i tuoi registri.</li>
@@ -1248,7 +1239,7 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
 </details>
 <details class="lez"><summary><span class="lnum">11</span>Assemblare a mano</summary>
 <ol>
-<li>Tu pensi un ordine, come <code>ld a,5</code>: «metti 5 nel registro A». Un <b>registro</b> è un cassetto dentro lo Z80, e in A si fanno i conti. Lo Z80 però capisce solo numeri. Tradurre l'ordine in numeri si chiama <b>assemblare</b>.</li>
+<li>Tu pensi un ordine, come <code>ld a,5</code>: «metti 5 nel registro A». Lo Z80 però capisce solo numeri. Tradurre l'ordine in numeri si chiama <b>assemblare</b>.</li>
 <li>Il primo numero è il <b>comando</b>: dice che cosa fare. Ogni comando ha il suo, deciso da chi ha progettato lo Z80, e si cerca in una tabella. «Metti un numero nel registro A» è <code>3E</code>.</li>
 <li>Se al comando serve un <b>numero</b>, lo scrivi subito dopo. Quindi <code>ld a,5</code> diventa <code>3E 05</code>. I numeri normali vanno prima cambiati in esadecimale: 20 diventa <code>14</code>.</li>
 <li>Se gli serve una <b>cella</b>, come 9000, la dividi in due pezzi, perché ogni byte contiene solo due cifre. Lo Z80 vuole prima il secondo pezzo: <code>00</code>, poi <code>90</code>.</li>
@@ -1303,7 +1294,7 @@ rst 38h        FF</pre>
       <p id="dbSpiega" style="margin:10px 0 0"></p>
       <div id="dbCaccia" hidden>
         <h3 style="margin:14px 0 4px">Scoprilo tu, un comando alla volta</h3>
-        <p class="hint" style="margin:0">Fai un passo alla volta. Leggi che cosa stai per provare, tocca il comando e guarda la risposta sul display. Sotto trovi che cosa vuol dire. Nel terminale le caselle della memoria si chiamano «celle».</p>
+        <p class="hint" style="margin:0">Fai un passo alla volta. Leggi che cosa stai per provare, tocca il comando e guarda la risposta sul display. Sotto trovi che cosa vuol dire.</p>
         <ol id="dbPassi"></ol>
         <p id="dbFine"></p>
       </div>
@@ -1349,9 +1340,7 @@ rst 38h        FF</pre>
     <details class="lez"><summary><span class="lnum">4</span>Passo passo: con la scheda vera</summary>
       <ol class="dbpassi">
         <li><b>Prepara la scheda, una volta sola.</b><p>Servono il nuovo monitor nella EEPROM e il nuovo programma nell'ESP32.</p><p class="hint">Se il monitor è vecchio, il terminale te lo dice.</p></li>
-        <li><b>Accendi il trainer e collega il computer alla sua rete Wi-Fi.</b><p>La rete si chiama Z80-Trainer, se non hai impostato quella di casa. La password di fabbrica è z80trainer.</p></li>
-        <li><b>Nel tab Emulatore apri «Collega la scheda vera» e premi «Collega la scheda vera (Wi-Fi)».</b> <button class="b vedi" data-db="emu">Vai all'Emulatore</button><p>Si apre una finestrella: lasciala aperta.</p><p class="hint">È lei che fa passare i messaggi tra la scheda e questa pagina.</p></li>
-        <li><b>Se si collega, usa la scheda normalmente.</b><p>Finché la spia SCHEDA è verde, scheda ed emulatore vanno d'accordo.</p></li>
+        <li><b>Accendi la scheda e collegala a questa pagina.</b> <button class="b vedi" data-guida="Scheda vera">Come si collega</button> <button class="b vedi" data-db="emu">Vai all'Emulatore</button><p>Poi usala normalmente: finché la spia SCHEDA è verde, scheda ed emulatore vanno d'accordo.</p></li>
         <li><b>Se non si collega, o se la spia diventa rossa, vieni qui e premi «Diagnosi».</b><p>Con la scheda vera può volerci qualche decina di secondi.</p><p class="hint">Se non si collega, la ricerca parte da sola.</p></li>
         <li><b>Spegni, controlla quello che dice «Che cosa fare», riaccendi e ripeti la prova.</b><p>Quando esce «Nessun guasto trovato», quel problema è risolto.</p><p class="hint">Una cosa alla volta: così sai qual era la causa.</p></li>
       </ol>
@@ -1363,7 +1352,6 @@ rst 38h        FF</pre>
         <li>Le righe <b>gialle</b> con ► sono le conclusioni.</li>
       </ul>
       <p>Per esempio, «RAM 9002: emulatore 3C, scheda 3D» vuol dire che nella cella 9002 doveva esserci 3C e invece c'è 3D. Tra i due cambia un solo bit, l'ultimo.</p>
-      <p>Con ⛶ il terminale occupa tutta la finestra; con ✕, o con il tasto Esc, torna piccolo.</p>
     </details>
     <details class="lez"><summary><span class="lnum">6</span>Che cosa controlla «Diagnosi»</summary>
       <ol>
@@ -1421,28 +1409,27 @@ rst 38h        FF</pre>
       </div>
       <div class="cipan foglio" id="ciSchema" tabindex="0" aria-label="Schema elettrico: tocca un componente"></div>
       <p class="cileg" id="ciLeg" hidden><span><i style="background:#ff6159"></i>1 (5 V)</span><span><i style="background:#4d9bff"></i>0 (0 V)</span><span><i style="background:repeating-linear-gradient(90deg,#ffd23f 0 5px,transparent 5px 9px)"></i>cambia di continuo</span><span><i style="background:#e9efe9;outline:1px solid #8a958f"></i>bus usato dal passo</span><span id="ciLegNota"></span></p>
-      <p class="ciaiuto">Trascina per spostarti, rotellina o due dita per ingrandire, tocca un componente o una pista per sapere cos'è.</p>
+      <p class="ciaiuto">Trascina per spostarti, rotellina o due dita per ingrandire.</p>
       <details class="cilegg"><summary>Come si legge uno schema elettrico</summary><ul>
         <li>Ogni <b>riquadro</b> o simbolo è un componente; accanto c'è la sua sigla (U1, R5, C3…) e il valore.</li>
         <li>Le <b>linee verdi</b> sono le piste: dove si incrociano con un <b>pallino</b> sono collegati, senza pallino si scavalcano soltanto.</li>
         <li><b>Tocca una pista</b>: si illumina tutto il segnale, anche i pezzi lontani, e qui accanto leggi cos'è e quali piedini collega. In alto c'è scritto <b>BUS</b> se è un gruppo di linee (indirizzi, dati…), <b>LINEA</b> se è un solo segnale logico (0 o 1, come CLK o /RESET), <b>PISTA</b> se porta alimentazione, massa o un segnale analogico. Le <b>linee spesse</b> sono bus: tante linee disegnate come una sola.</li>
-        <li>Con <b>Segnali dal vivo</b> le piste si colorano con quello che sta facendo lo Z80 dell'emulatore: rosso = 1, blu = 0, giallo che scorre = cambia di continuo. Sotto compare l'analizzatore logico.</li>
+        <li>Con <b>Segnali dal vivo</b> le piste si colorano con quello che sta facendo lo Z80 dell'emulatore. I colori sono spiegati sotto il disegno, dove compare anche l'analizzatore logico.</li>
         <li>Se un <b>esempio è fermo a un passo</b>, i segnali restano fermi anche qui: si accendono solo le linee e i chip usati da quell'istruzione. Un'istruzione usa il bus più volte (un <b>ciclo</b> ogni volta): tocca un ciclo per vedere le sue linee.</li>
         <li>Le <b>scritte sulle piste</b> (A0, D3, CLK…) sono etichette: due piste con lo stesso nome sono collegate anche se la linea non si vede, così il disegno resta pulito.</li>
-        <li><b>+5V</b> e il simbolo di <b>massa</b> (GND) sono l'alimentazione: tutti i +5V sono la stessa pista, e così tutte le masse.</li>
-        <li>Una <b>barra sopra il nome</b> (come RD) vuol dire «attivo basso»: il segnale fa il suo lavoro quando è a 0 V.</li>
+        <li><b>+5V</b> e il simbolo di <b>massa</b> (GND) sono l'alimentazione: tutti i +5V sono la stessa pista.</li>
         <li>I <b>numeri rossi</b> vicino ai piedini sono il numero del piedino sul chip vero; una <b>×</b> blu indica un piedino lasciato libero apposta.</li>
       </ul></details>
     </div>
     <div class="card civ" id="ciVScheda">
       <div class="cihead"><h2>La scheda <small id="ciLato"></small></h2><div class="cizoom"><button data-z="-1" aria-label="Rimpicciolisci">−</button><button data-z="1" aria-label="Ingrandisci">+</button><button data-z="0" aria-label="Mostra tutto">⤢</button><button class="ciesp" data-cipieno="ciVScheda" aria-label="Espandi a tutta la finestra" title="Allarga la scheda a tutta la finestra (Esc per tornare)">⛶</button></div></div>
       <div class="cipan pcbv" id="ciScheda" tabindex="0" aria-label="Scheda: tocca un componente"></div>
-      <p class="ciaiuto">La stessa scheda che vedi nel visualizzatore 3D di KiCad, vista dall'alto. Tocca un pezzo per sapere cos'è.</p>
+      <p class="ciaiuto">La stessa scheda che vedi nel visualizzatore 3D di KiCad, vista dall'alto.</p>
     </div>
     <details class="card ciinfo tendina" id="ciInfoBox" open><summary><h2 id="ciInfoTit">Tocca un componente</h2></summary><div id="ciInfo" aria-live="polite"></div></details>
     <div class="card cianal" id="ciAnal" hidden>
       <div class="testanal"><h2>Analizzatore logico: gli ultimi cicli di bus</h2><button class="b pfase" id="ciAnalAv" hidden>Prossima fase ▶</button></div>
-      <p class="hint" style="margin:4px 0 0">Come una sonda su ogni linea: il tempo scorre da sinistra a destra, in alto = 1 (5 V), in basso = 0. Ogni colonna è un ciclo di bus dello Z80, con i segnali che arrivano a memorie e porte. Un colpo di clock (T) dura 250 ns.</p>
+      <p class="hint" style="margin:4px 0 0">Come una sonda su ogni linea: il tempo scorre da sinistra a destra, in alto = 1 (5 V), in basso = 0. Ogni colonna è un ciclo di bus dello Z80, con i segnali che arrivano a memorie e porte. Un colpo di clock (T) dura 250 ns. Alla fine di ogni M1 lo Z80 fa anche un rinfresco, che questa scheda non usa: qui non è disegnato.</p>
       <div class="scorre"><svg id="ciAnalSvg" role="img" aria-label="Forme d'onda dei segnali del bus"></svg></div>
       <div class="riga"><button class="b" id="ciAnalFerma">Ferma l'immagine</button><button class="b" id="ciAnalVai" hidden>Fai girare l'emulatore</button><span class="hint" id="ciAnalStato" style="margin:0"></span></div>
     </div>
@@ -1493,11 +1480,11 @@ rst 38h        FF</pre>
   <p>Mette il numero 42 nel registro A, che è un cassetto dentro lo Z80. Se prima hai caricato un esempio, premi <kbd>RESET</kbd>, apri <b>Modalità didattica</b> e togli la spunta ad <b>Accesa</b>: altrimenti lo Z80 si ferma ad aspettarti a ogni passo.</p>
   <ol>
     <li>Premi <kbd>ADDR</kbd> e scrivi <kbd>8</kbd> <kbd>0</kbd> <kbd>0</kbd> <kbd>0</kbd>. I tuoi programmi cominciano qui.</li>
-    <li>Premi <kbd>DATA</kbd> e scrivi <kbd>3</kbd> <kbd>E</kbd>. Vuol dire «metti in A il numero che segue».</li>
+    <li>Premi <kbd>DATA</kbd> e scrivi <kbd>3</kbd> <kbd>E</kbd>. Vuol dire «metti nel registro A il numero che segue».</li>
     <li>Premi <kbd>NEXT</kbd> e scrivi <kbd>4</kbd> <kbd>2</kbd>. È il numero.</li>
     <li>Premi <kbd>NEXT</kbd> e scrivi <kbd>F</kbd> <kbd>F</kbd>. Vuol dire «ho finito».</li>
     <li>Torna all'inizio con <kbd>ADDR</kbd> <kbd>8</kbd> <kbd>0</kbd> <kbd>0</kbd> <kbd>0</kbd> e dai un colpo breve a <kbd>RUN</kbd>. Vedi <code>PC 8002</code>: è l'istruzione che verrà dopo.</li>
-    <li>Premi <kbd>NEXT</kbd>. Vedi <code>AF 4200</code>: le prime due cifre sono A, e c'è 42.</li>
+    <li>Premi <kbd>NEXT</kbd>. Vedi <code>AF 4200</code>: le prime due cifre sono il registro A, e c'è 42.</li>
   </ol>
   <p>Per tornare alla memoria premi <kbd>ADDR</kbd>.</p>
   <h4>Dalla tastiera del computer</h4>
@@ -1506,32 +1493,32 @@ rst 38h        FF</pre>
 </section>
 <section data-nome="Tab Emulatore">
   <h3 tabindex="-1">Tab Emulatore</h3>
-  <p>È il tab dove si lavora: al centro c'è la scheda, a destra scegli che cosa farle fare, a sinistra guardi dentro lo Z80. Sul telefono i riquadri sono uno sotto l'altro.</p>
-  <p>Sul telefono, appena apri la pagina, vedi solo quello che serve per cominciare: la scheda, gli esempi, la velocità, i registri e la memoria. La guida passo passo compare quando carichi un esempio, e il riquadro dell'Assembly quando premi <b>Lo scrivo io</b>. In fondo trovi due riquadri chiusi, <b>Collega la scheda vera</b> e <b>Porta di uscita (74HCT273)</b>: toccali per aprirli.</p>
+  <p>È il tab dove si lavora: al centro c'è la scheda, a destra scegli che cosa farle fare, a sinistra guardi dentro lo Z80. </p>
+  <p>Sul telefono i riquadri sono uno sotto l'altro. Appena apri la pagina vedi solo quello che serve per cominciare: la scheda, gli esempi, la velocità, i registri e la memoria. La guida passo passo compare quando carichi un esempio, e il riquadro dell'Assembly quando premi <b>Lo scrivo io</b> o quando il programma parte. In fondo trovi due riquadri chiusi, <b>Collega la scheda vera</b> e <b>Porta di uscita (74HCT273)</b>: toccali per aprirli.</p>
   <p>Sempre sul telefono, quando segui un esempio e vai ai tasti della scheda, il passo da fare resta sempre in vista: subito sotto i tasti se c'è posto, oppure in una striscia in basso, con quello che vedrai sul display. Se sbagli un numero, lì leggi come rimediare. Tocca la striscia per tornare alla spiegazione completa. Mentre scrivi la pagina non si muove: va alla guida da sola solo quando hai finito il passo e ti fermi un momento.</p>
   <h4>Gli esempi</h4>
   <p>In <b>Esempi spiegati</b> trovi sette programmi. In alcuni scegli tu i numeri o la frase. Poi hai due strade:</p>
   <ul>
-    <li><b>Carica nella RAM</b>: il programma è già scritto, tu lo fai partire. Le sue righe sono in <b>Il tuo programma in Assembly step by step</b>. Sul telefono quel riquadro compare quando il programma parte.</li>
-    <li><b>Lo scrivo io</b>: lo batti tu, un numero alla volta. In <b>Il tuo programma in Assembly step by step</b> compare ogni riga che scrivi, spiegata. Sotto la riga, <b>Come si assembla</b> dice da dove viene ogni numero che batti: il primo è il comando, gli altri sono la cella o il numero che gli serve. La prima volta che compare un registro, come A, trovi anche che cos'è. Con <b>Come si fa, dall'inizio</b> apri la lezione che lo spiega con calma. In cima c'è <b>Come funziona, dall'inizio alla fine</b>: prima scrivi i numeri da usare, o la frase, poi il programma, poi tieni premuto <kbd>RUN</kbd>. Solo allora lo Z80 esegue gli ordini. Il punto in cui sei è scritto in grassetto. I numeri vanno nella RAM, fuori dal programma: così per fare un altro conto cambi solo quelle celle, e il programma resta uguale. Per leggere meglio premi ⛶ accanto al titolo: il riquadro occupa tutta la finestra, con i tasti della scheda e il passo da fare lì accanto, così continui a scrivere. Sul telefono c'è anche <b>Nascondi tasti</b>: i tasti spariscono e la spiegazione ha più posto. Quando vuoi scrivere ancora premi <b>Mostra tasti</b>. Con ✕, o con <kbd>Esc</kbd>, torna piccolo.</li>
+    <li><b>Carica nella RAM</b>: il programma è già scritto, tu lo fai partire. Le sue righe sono in <b>Il tuo programma in Assembly step by step</b>.</li>
+    <li><b>Lo scrivo io</b>: lo batti tu, un numero alla volta. In <b>Il tuo programma in Assembly step by step</b> compare ogni riga che scrivi, spiegata. Sotto la riga, <b>Come si assembla</b> dice da dove viene ogni numero che batti: il primo è il comando, gli altri sono la cella o il numero che gli serve. La prima volta che compare un registro trovi anche che cos'è. Con <b>Come si fa, dall'inizio</b> apri la lezione che lo spiega con calma. In cima c'è <b>Come funziona, dall'inizio alla fine</b>: prima scrivi i numeri da usare, o la frase, poi il programma, poi tieni premuto <kbd>RUN</kbd>. Solo allora lo Z80 esegue gli ordini. Il punto in cui sei è scritto in grassetto. I numeri vanno nella RAM, fuori dal programma: così per fare un altro conto cambi solo quelle celle, e il programma resta uguale. Per leggere meglio premi ⛶ accanto al titolo: il riquadro occupa tutta la finestra, con i tasti della scheda e il passo da fare lì accanto, così continui a scrivere. Sul telefono c'è anche <b>Nascondi tasti</b>: i tasti spariscono e la spiegazione ha più posto. Quando vuoi scrivere ancora premi <b>Mostra tasti</b>. Con ✕, o con <kbd>Esc</kbd>, torna piccolo.</li>
   </ul>
-  <p>Puoi muoverti tra i passi con <b>Indietro</b> e <b>Avanti</b>, o ripartire con <b>Ricomincia l'esempio</b>. Per saperne di più apri <b>Spiegazione completa e programma riga per riga</b>. Lì trovi il programma intero: ogni riga dice in una frase che cosa fa. Toccala e si apre: leggi perché serve, il conto con i numeri dell'esempio e che cosa finisce in memoria. <b>Apri tutte le spiegazioni</b> le apre insieme. In fondo, <b>Guarda i segnali nello schema</b> e <b>Guarda il firmware usato</b> ti portano negli altri tab.</p>
+  <p>Puoi muoverti tra i passi con <b>Indietro</b> e <b>Avanti</b>, o ripartire con <b>Ricomincia l'esempio</b>: riparte quello che stai seguendo, con gli stessi numeri. Per saperne di più apri <b>Spiegazione completa e programma riga per riga</b>. Lì trovi il programma intero: ogni riga dice in una frase che cosa fa. Toccala e si apre: leggi perché serve, il conto con i numeri dell'esempio e che cosa finisce in memoria. <b>Apri tutte le spiegazioni</b> le apre insieme. In fondo, <b>Guarda i segnali nello schema</b> e <b>Guarda il firmware usato</b> ti portano negli altri tab.</p>
   <h4>Guardarlo al rallentatore</h4>
   <p>In <b>Registri dello Z80</b> c'è una tendina, <b>Modalità didattica</b>. Di solito è chiusa. Quando carichi un esempio si apre e si accende da sola. Se invece il programma l'hai scritto tu nella memoria, da 8000 in poi, aprila e metti la spunta ad <b>Accesa</b>: solo allora compaiono gli altri comandi.</p>
-  <p>Quando è accesa, lo Z80 si ferma a ogni piccolo passo e ti racconta che cosa sta facendo. Il racconto è dentro <b>Il tuo programma in Assembly step by step</b>, nel riquadro giallo sotto la riga che lo Z80 sta eseguendo. Così vedi insieme la riga e quello che succede. Per andare avanti premi <b>Prossima fase ▶</b>, in cima allo stesso riquadro. Se il programma è tuo e non c'è un esempio, trovi solo il racconto, senza le righe.</p>
+  <p>Quando è accesa, lo Z80 si ferma a ogni piccolo passo e ti racconta che cosa sta facendo. Il racconto è dentro <b>Il tuo programma in Assembly step by step</b>, nel riquadro giallo sotto la riga che lo Z80 sta eseguendo. Così vedi insieme la riga e quello che succede. Per andare avanti premi <b>Prossima fase ▶</b>, in cima allo stesso riquadro. Funziona anche se avevi messo in pausa. Se il programma è tuo e non c'è un esempio, trovi solo il racconto, senza le righe.</p>
   <p>Mentre scrivi un byte, il riquadro giallo resta chiuso: toccalo se vuoi sapere come il monitor salva il numero in memoria.</p>
   <p>In <b>Registri dello Z80</b>, sotto i registri, c'è <b>Dentro lo Z80: PC, istruzione, bus</b>. Mostra cinque numeri: a che cella è arrivato lo Z80 (PC), il comando che sta eseguendo (IR), la cella che sta chiamando (bus indirizzi), il numero che sta passando (bus dati) e un foglietto dove tiene un indirizzo per un attimo (WZ). Due lineette vogliono dire che in quel momento non c'è niente. Se non ti serve, toccalo per chiuderlo.</p>
   <p>In giallo vedi quello che è appena cambiato, in azzurro quello che è stato letto. Dalla lista delle velocità lì accanto puoi farlo andare da solo, piano o a velocità vera. Se togli la spunta a <b>Mostra le fasi dentro ogni istruzione</b>, ogni passo è un'istruzione intera.</p>
   <h4>Guardare la memoria</h4>
   <p>Nel riquadro <b>Memoria</b> scrivi un indirizzo, per esempio 9000, e vedi le celle da lì in poi. La prima riga comincia sempre da un indirizzo che finisce con 0: con 9005 vedi da 9000. <b>Registri dello Z80</b> mostra invece i cassetti interni. Sul telefono quelli meno usati stanno in <b>Altri registri</b>: toccalo per aprirlo. Se il programma ne cambia uno, compare la scritta «cambiati».</p>
   <h4>La porta di uscita</h4>
-  <p>Il riquadro <b>Porta di uscita (74HCT273)</b> mostra gli otto segnali con cui lo Z80 comanda i tasti e il display. Un segnale colorato vale 1, uno grigio vale 0. Per scrivere programmi non ti serve: è lì per chi è curioso. Sul telefono è l'ultimo riquadro in fondo, chiuso: toccalo per aprirlo.</p>
+  <p>Il riquadro <b>Porta di uscita (74HCT273)</b> mostra gli otto segnali con cui lo Z80 comanda i tasti e il display. Un segnale colorato vale 1, uno grigio vale 0. Per scrivere programmi non ti serve: è lì per chi è curioso.</p>
   <h4>Fermarlo o rallentarlo</h4>
-  <p>Con la tendina <b>Velocità</b> decidi quanto va veloce lo Z80: da quella vera fino a un'istruzione al secondo, per seguirlo a occhio. <b>Pausa</b> lo ferma, <b>Riprendi</b> lo fa ripartire. Per andare avanti un'istruzione alla volta usa <kbd>RUN</kbd> per i tuoi programmi, oppure il tab <b>Firmware</b> per seguire il programma che sta nella EEPROM.</p>
+  <p>Con la tendina <b>Velocità</b> decidi quanto va veloce lo Z80: da quella vera fino a un'istruzione al secondo, per seguirlo a occhio. Alle velocità più lente anche il monitor va piano, e i tasti della scheda quasi non rispondono: una scritta te lo ricorda. Quando carichi un esempio la velocità torna quella vera. <b>Pausa</b> lo ferma, <b>Riprendi</b> lo fa ripartire. Per andare avanti un'istruzione alla volta usa <kbd>RUN</kbd> per i tuoi programmi, oppure il tab <b>Firmware</b> per seguire il programma che sta nella EEPROM.</p>
   <h4>Se nella EEPROM c'è un altro programma</h4>
   <p>La EEPROM è la memoria che non si cancella. Di solito contiene il monitor, cioè il programma che legge i tasti e accende il display. Puoi metterne un altro dal tab <b>Firmware</b>. Quando succede, sotto la velocità compare <b>Rimetti il monitor</b>: lo premi e torna tutto come prima. Il codice che hai nell'editor resta lì. Attenzione: è come spegnere e riaccendere, quindi quello che avevi scritto in memoria si perde.</p>
   <h4>La scheda vera</h4>
-  <p>In <b>Collega la scheda vera</b> fai lavorare insieme la scheda e questa pagina. Lo trovi spiegato nel capitolo «Scheda vera».</p>
+  <p>In <b>Collega la scheda vera</b> fai lavorare insieme la scheda e questa pagina. Come si fa è nel capitolo «Scheda vera».</p>
   <p><button class="b" data-va="emu tEs">Fammi vedere gli esempi</button></p>
 </section>
 <section data-nome="Tab Macchina a stati" data-tab="tabStati">
@@ -1554,11 +1541,11 @@ rst 38h        FF</pre>
   <h4>Impostazioni facili</h4>
   <p>Per cambiare qualcosa senza scrivere codice apri <b>Impostazioni facili</b>: la scritta all'accensione, la sua velocità, il tempo di <kbd>RUN</kbd> e la luminosità. Poi premi <b>Applica e prova nell'emulatore</b>. Se cambi idea c'è <b>Valori originali</b>.</p>
   <h4>Modifica il codice</h4>
-  <p>In <b>Modifica il codice</b> hai tutto il programma in Assembly, come in un editor di testo. Se vuoi le istruzioni sotto mano, tocca <b>Come si usa, passo per passo</b> e si aprono sopra l'editor.</p>
+  <p>In <b>Modifica il codice</b> hai tutto il programma in Assembly, come in un editor di testo. Il tasto <b>Come si usa, passo per passo</b>, sopra l'editor, ti riporta qui.</p>
   <ol>
     <li>Cambia quello che vuoi.</li>
-    <li>Premi <b>Assembla e prova</b>. Se c'è un errore ti dice in quale riga; se va bene, il nuovo programma parte subito.</li>
-    <li>Quando sei contento, <b>Scarica .bin</b> salva il file sul computer, mentre <b>Invia alla scheda</b> lo scrive nella scheda vera.</li>
+    <li>Premi <b>Assembla e prova</b>. Se c'è un errore ti dice in quale riga; se va bene, il nuovo programma parte subito. Prova i tasti, la scritta e il passo-passo.</li>
+    <li>Quando sei contento, mettilo nella scheda vera. Se hai la schedina ESP32 (scheda rev. B), collega il computer alla rete Wi-Fi Z80-Trainer e premi <b>Invia alla scheda</b>: il programma viene scritto e ricontrollato, senza togliere la EEPROM. Se non ce l'hai, <b>Scarica .bin</b> salva il file, e lo scrivi nella EEPROM con il tuo programmatore.</li>
   </ol>
   <p>Le modifiche restano salvate in questo browser. Se hai fatto un pasticcio, <b>Torna all'originale</b> rimette tutto com'era (ti chiede conferma: toccalo due volte).</p>
   <h4>Caricare un programma da un file</h4>
@@ -1622,7 +1609,7 @@ rst 38h        FF</pre>
   <h4>Con la scheda</h4>
   <ol>
     <li>Accendi la scheda, con la schedina ESP32 montata e il monitor nella EEPROM.</li>
-    <li>Collega il computer alla rete Wi-Fi Z80-Trainer. La password di fabbrica è z80trainer.</li>
+    <li>Collega il computer alla rete Wi-Fi Z80-Trainer, oppure a quella di casa se l'hai impostata nella schedina. La password di fabbrica è z80trainer.</li>
     <li>Premi <b>Collega la scheda vera (Wi-Fi)</b>. Si apre una finestrella: lasciala aperta, è lei che fa passare i messaggi.</li>
     <li>Guarda la spia SCHEDA vicino al display. Verde: vanno d'accordo. Rossa: c'è una differenza, premi <b>Diagnosi</b> nel tab <b>Debug</b>.</li>
   </ol>
@@ -1784,6 +1771,9 @@ function rimettiMonitor() {
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-monitor]")) rimettiMonitor(); });
 $("pausa").addEventListener("click", () => { inPausa = !inPausa; $("pausa").textContent = inPausa ? "Riprendi" : "Pausa"; });
+// sotto 1/10 un tasto resta premuto troppo poco perché il monitor lo veda: lo si dice, invece di sembrare rotti
+function notaVelocita() { $("velNota").hidden = !/^(0\.001|i\d+)$/.test($("vel").value); }
+$("vel").addEventListener("change", notaVelocita);
 // una sola istruzione, poi fermo: la usa il tab Firmware
 function unaIstruzione() { inPausa = true; $("pausa").textContent = "Riprendi"; s.cpu.step(); }
 
@@ -1791,7 +1781,23 @@ function unaIstruzione() { inPausa = true; $("pausa").textContent = "Riprendi"; 
 // la memoria mostra tante righe quante ne stanno nella colonna (almeno 8)
 let righeMemoria = 8;
 new ResizeObserver(() => { righeMemoria = matchMedia("(min-width:1181px)").matches ? Math.max(8, Math.floor(($("mem").clientHeight - 16) / parseFloat(getComputedStyle($("mem")).lineHeight))) : 8; }).observe($("mem"));
-let luceDisegnata = -1;
+// disegna() lavora 60 volte al secondo: si tocca la pagina solo dove qualcosa è cambiato. Così si consuma meno
+// batteria, e il testo dei riquadri si può selezionare e copiare
+const scritto = new WeakMap();
+const nuovo = (el, v) => scritto.get(el) !== v && (scritto.set(el, v), true);
+const testoSe = (el, t) => { if (nuovo(el, t)) el.textContent = t; };
+const htmlSe = (el, h) => { if (nuovo(el, h)) el.innerHTML = h; };
+const nascondi = (el, si) => { if (el.hidden !== si) el.hidden = si; };
+const accendi = (el, nome, si) => { if (el.classList.contains(nome) !== si) el.classList.toggle(nome, si); };
+// una fila di pezzi, uno per elemento: si rifà solo il pezzo cambiato
+function pezziSe(el, pezzi) {
+  const prima = scritto.get(el) || [];
+  if (prima.length !== pezzi.length || el.children.length !== pezzi.length) el.innerHTML = pezzi.join("");
+  else pezzi.forEach((h, i) => { if (h !== prima[i]) el.children[i].outerHTML = h; });
+  scritto.set(el, pezzi);
+}
+const cifreViste = [];
+let cicloDisegnato = null, luceDisegnata = -1;
 function disegna() {
   if (s.max.intensita !== luceDisegnata) {   // luminosita' del MAX7219 (registro 0A)
     luceDisegnata = s.max.intensita;
@@ -1800,19 +1806,19 @@ function disegna() {
   }
   for (let i = 0; i < 6; i++) {
     const g = suSimulata() ? lgSim.vera : s, v = g.guasto && g.guasto.cifra === i ? 0 : vetrinaAperta() ? vetrina[i] : g.max.segmenti(i);
+    if (cifreViste[i] === v) continue; cifreViste[i] = v;
     ORD.forEach((k, j) => $(`s${i}${k}`).setAttribute("fill", (v >> (6-j)) & 1 ? "var(--seg)" : "#150707"));
     $(`s${i}p`).setAttribute("fill", v & 0x80 ? "var(--seg)" : "#150707");
   }
-  $("ledHalt").classList.toggle("on", s.haltAcceso);
-  $("buio").hidden = !s.max.shutdown;
-  $("stato").textContent = vetrinaAperta() ? "dal comando" : suSimulata() ? "scheda simulata" : inPausa ? "in pausa" : "";
+  accendi($("ledHalt"), "on", s.haltAcceso);
+  nascondi($("buio"), !s.max.shutdown);
+  testoSe($("stato"), vetrinaAperta() ? "dal comando" : suSimulata() ? "scheda simulata" : inPausa ? "in pausa" : "");
   // in modalità didattica si vedono i registri del programma dell'esempio, non quelli del monitor
   const fase = did.on && $("didFasi").checked && !reale() ? did.fase : null;
   const live = did.on && (reale() || !fase && utente(s.cpu.regs.pc) && !did.servizio);
   const INIZIO = {a:0,f:0,af:0,bc:0,de:0,hl:0,ix:0,iy:0,sp:0xFE00,pc:0x8000,afPrime:0,bcPrime:0,dePrime:0,hlPrime:0,i:0,r:0,latch:null,max:""};   // come li prepara il monitor prima di RUN
   const r = fase ? fase.regs : !did.on || live ? s.cpu.regs : did.vista || INIZIO;
-  if (!r) { $("regs").textContent = ""; $("pc").textContent = ""; }
-  else {
+  {
   const p8 = (n, v) => [n, v & 0xFF, 2];
   const R = [p8("A", r.af >> 8), p8("F", r.af), p8("B", r.bc >> 8), p8("C", r.bc), p8("D", r.de >> 8), p8("E", r.de), p8("H", r.hl >> 8), p8("L", r.hl),
     ["IX",r.ix,4],["IY",r.iy,4],["SP",r.sp,4],["PC",r.pc,4], p8("I", r.i), p8("R", r.r),
@@ -1821,25 +1827,25 @@ function disegna() {
   const lenti = !did.on && !fase && $("vel").value[0] === "i";   // 10 o 1 istruzione al secondo: coloro cosa cambia
   const cm = n => lenti ? (cambiatiLenti.has(n) || (n === "flag" && cambiatiLenti.has("F")) ? " cambio" : "") : !did.on ? "" : (letti.has(n) || (n === "flag" && letti.has("F")) ? " letto" : "") +
     (insieme.has(n) || (n === "flag" && insieme.has("F")) ? " cambio" : "");
-  $("legenda").hidden = !did.on;
+  nascondi($("legenda"), !did.on);
   const NOMI = {IX: "registro indice IX", IY: "registro indice IY", SP: "stack pointer: la cima dello stack", PC: "contatore di programma: la prossima istruzione", I: "registro delle interruzioni", R: "registro di rinfresco (refresh)"};
-  const casella = ([n,v,w]) => (n === "A'" ? `<h3>Registri ombra: una seconda serie di registri, si scambia con quella normale usando EX AF,AF' ed EXX</h3>` : "") + `<div class="${cm(n)}${n.endsWith("'") ? " ombra" : ""}${w === 4 ? " r16" : ""}"${NOMI[n] ? ` title="${NOMI[n]}"` : ""}><b>${n}</b>${hx(v,w)}</div>`;
+  const casella = ([n,v,w]) => [...(n === "A'" ? [`<h3>Registri ombra: una seconda serie di registri, si scambia con quella normale usando EX AF,AF' ed EXX</h3>`] : []), `<div class="${cm(n)}${n.endsWith("'") ? " ombra" : ""}${w === 4 ? " r16" : ""}"${NOMI[n] ? ` title="${NOMI[n]}"` : ""}><b>${n}</b>${hx(v,w)}</div>`];
   // sul telefono I, R e i registri ombra stanno nella tendina «Altri registri»
   const raro = x => /^[IR]$|'$/.test(x[0]), tel = telefono();
-  $("altriPill").hidden = !(tel && R.some(x => x[0].endsWith("'") && / cambio/.test(cm(x[0]))));
-  $("regs2").innerHTML = tel ? R.filter(raro).map(casella).join("") : "";
-  $("regs").innerHTML = R.filter(x => !tel || !raro(x)).map(casella).join("") +
-    `<div class="fl${cm("flag")}"><b>flag</b>${["S","Z","-","H","-","P","N","C"].map((f,i)=> (r.f>>(7-i))&1 ? f : "·").join("")}</div>`;
+  nascondi($("altriPill"), !(tel && R.some(x => x[0].endsWith("'") && / cambio/.test(cm(x[0])))));
+  pezziSe($("regs2"), tel ? R.filter(raro).flatMap(casella) : []);
+  pezziSe($("regs"), [...R.filter(x => !tel || !raro(x)).flatMap(casella),
+    `<div class="fl${cm("flag")}"><b>flag</b>${["S","Z","-","H","-","P","N","C"].map((f,i)=> (r.f>>(7-i))&1 ? f : "·").join("")}</div>`]);
   const pc = r.pc;
-  $("pc").textContent = `PC ${hx(pc,4)}: ` + Array.from({length:8}, (_, i) => hx(s.readMemory(pc+i))).join(" ");
+  testoSe($("pc"), `PC ${hx(pc,4)}: ` + Array.from({length:8}, (_, i) => hx(s.readMemory(pc+i))).join(" "));
   }
   // in modalità didattica anche la porta segue il programma: ferma quando lavora il monitor
   const vivo = !did.on || live, lat = vivo ? s.latch : r.latch;
-  $("bits").innerHTML = ["LOAD","CLK","DIN","Q4","Q3","Q2","Q1","Q0"].map((n,i) =>
-    `<span class="${lat != null && (lat>>(7-i))&1 ? "h" : ""}">${n}</span>`).join("");
-  $("max").textContent = vivo ? testoMax() : r.max;
+  pezziSe($("bits"), ["LOAD","CLK","DIN","Q4","Q3","Q2","Q1","Q0"].map((n,i) =>
+    `<span class="${lat != null && (lat>>(7-i))&1 ? "h" : ""}">${n}</span>`));
+  testoSe($("max"), vivo ? testoMax() : r.max);
   const ind = $("addr").value.trim(), a = parseInt(ind, 16) & 0xFFF0;
-  if (!/^[0-9a-f]+$/i.test(ind)) $("mem").textContent = "Scrivi un indirizzo in esadecimale:\nsolo cifre da 0 a 9 e lettere da A a F.\nPer esempio 9000.";
+  if (!/^[0-9a-f]+$/i.test(ind)) htmlSe($("mem"), "Scrivi un indirizzo in esadecimale:\nsolo cifre da 0 a 9 e lettere da A a F.\nPer esempio 9000.");
   else {
     let t = "";
     for (let l = 0; l < righeMemoria; l++) {
@@ -1847,45 +1853,44 @@ function disegna() {
       t += hx(b & 0xFFFF, 4) + "  " + Array.from({length:8}, (_, i) => hx(s.readMemory(b+i))).join(" ") + "\n";
     }
     if (did.on && did.memEvid.size) {
-      $("mem").innerHTML = t.split("\n").map(riga => {
+      htmlSe($("mem"), t.split("\n").map(riga => {
         if (!riga) return riga;
         const base = parseInt(riga.slice(0, 4), 16);
         return riga.slice(0, 6) + riga.slice(6).split(" ").map((x, i) => did.memEvid.has((base + i) & 0xFFFF) ? `<i>${x}</i>` : x).join(" ");
-      }).join("\n");
-    } else $("mem").textContent = t;
+      }).join("\n"));
+    } else htmlSe($("mem"), t);
   }
-  $("portaTit").parentElement.classList.toggle("cambio", did.on && did.cambiati.has("porta"));
+  accendi($("cPorta"), "cambio", did.on && did.cambiati.has("porta"));
   // sul telefono porta dove si vede che cosa fa lo Z80, ma solo quando lavora il programma: se stai scrivendo un byte la pagina resta sui tasti
   const lento = did.on && !reale(), racconto = fase || (lento && !$("didFasi").checked ? did.fatto : null), alLavoro = !!racconto && !racconto.scrivi;
   did.racconto = racconto;
   // tocca al programma, o ha appena finito: il riquadro Assembly mostra «Prossima fase» e il racconto
   const corre = lento && (alLavoro || puoAvanzare() || !!did.servizio);
   if (corre && !$("tAsm").classList.contains("corre")) { $("tAsm").classList.add("corre"); $("tAsm").open = true; vaiA($("tAsm")); }
-  else if (!corre) $("tAsm").classList.remove("corre");
-  $("faseBarra").hidden = !corre && !(did.on && reale());
-  $("didPasso2").hidden = !(puoAvanzare() || lento && did.servizio);
+  else if (!corre) accendi($("tAsm"), "corre", false);
+  nascondi($("faseBarra"), !corre && !(did.on && reale()));
+  nascondi($("didPasso2"), !(puoAvanzare() || lento && !!did.servizio));
   did.eraAlLavoro = alLavoro;
-  $("intBox").hidden = !(lento && $("didFasi").checked);
-  $("busDet").hidden = !(fase && fase.ciclo);
-  {
+  nascondi($("intBox"), !(lento && $("didFasi").checked));
+  nascondi($("busDet"), !(fase && fase.ciclo));
+  if (!$("intBox").hidden) {
     const I = fase ? fase.interni : {}, mod = fase ? fase.mod : new Set(), v4 = x => x == null ? "----" : hx(x, 4), v2 = x => x == null ? "--" : hx(x);
-    $("interni").innerHTML = [["PC","PC",v4(I.PC)],["IR","IR (istruzione)",v2(I.IR)],["BA","bus indirizzi",v4(I.BA)],["BD","bus dati",v2(I.BD)],["WZ","WZ (temporaneo)",v4(I.WZ)]]
-      .map(([k, n, x]) => `<div class="${mod.has(k) ? "cambio" : ""}"><b>${n}</b>${x}</div>`).join("");
-    if (fase && fase.ciclo) $("busDia").innerHTML = diagrammaBus(fase.ciclo);
+    pezziSe($("interni"), [["PC","PC",v4(I.PC)],["IR","IR (istruzione)",v2(I.IR)],["BA","bus indirizzi",v4(I.BA)],["BD","bus dati",v2(I.BD)],["WZ","WZ (temporaneo)",v4(I.WZ)]]
+      .map(([k, n, x]) => `<div class="${mod.has(k) ? "cambio" : ""}"><b>${n}</b>${x}</div>`));
   }
+  if (fase && fase.ciclo && fase.ciclo !== cicloDisegnato) { cicloDisegnato = fase.ciclo; $("busDia").innerHTML = diagrammaBus(fase.ciclo); }
   for (const id of ["ciPassoAv", "ciAnalAv", "fwUsoAv"]) {   // lo stesso «Prossima fase» anche nei tab Circuito e Firmware
-    const b = $(id), no = !puoAvanzare(); b.hidden = !did.on || reale();
+    const b = $(id), no = !puoAvanzare(); nascondi(b, !did.on || reale());
     if (b.disabled !== no) { b.disabled = no; b.title = no ? "Si accende quando tocca al programma dell'esempio (parte con il tasto RUN)" : ""; }
   }
-  if (!did.on) $("gMano").hidden = true;
-  if (did.on && reale()) { $("gMano").hidden = true; $("didNext").textContent = "Velocità reale, 4 MHz: il programma va a piena velocità, quindi le fasi e i segnali sul bus non si vedono. Per vederli scegli una velocità più lenta o «a mano»."; }
+  if (!did.on || reale()) nascondi($("gMano"), true);
+  if (did.on && reale()) testoSe($("didNext"), "Velocità reale, 4 MHz: il programma va a piena velocità, quindi le fasi e i segnali sul bus non si vedono. Per vederli scegli una velocità più lenta o «a mano».");
   else if (did.on) {
     const pcU = s.cpu.regs.pc;
     const mano = $("didVel").value === "0";
-    const manoOra = mano && (did.fasi.length || utente(pcU)) && !$("gPasso").hidden;
-    $("gMano").hidden = !manoOra;
-    $("didNext").textContent = did.fasi.length || (fase && utente(pcU)) ? (did.fasi.length ? `Ancora ${did.fasi.length} fasi per questa istruzione.` : mano ? "Istruzione finita." : "Istruzione finita: tra poco parte la prossima.") : did.servizio ? `Il servizio del monitor chiamato da ${hx(did.servizio.pc,4)} è in esecuzione…`
-      : utente(pcU) ? `Prossima istruzione: ${hx(pcU,4)}  ${descrivi(pcU).ist}` : "Ora sta lavorando il monitor (EEPROM), a velocità piena.";
+    nascondi($("gMano"), !(mano && (did.fasi.length || utente(pcU)) && !$("gPasso").hidden));
+    testoSe($("didNext"), did.fasi.length || (fase && utente(pcU)) ? (did.fasi.length ? `Ancora ${did.fasi.length} fasi per questa istruzione.` : mano ? "Istruzione finita." : "Istruzione finita: tra poco parte la prossima.") : did.servizio ? `Il servizio del monitor chiamato da ${hx(did.servizio.pc,4)} è in esecuzione…`
+      : utente(pcU) ? `Prossima istruzione: ${hx(pcU,4)}  ${descrivi(pcU).ist}` : "Ora sta lavorando il monitor (EEPROM), a velocità piena.");
   }
 }
 
@@ -2019,7 +2024,7 @@ function costruisciFasi(pc, prima, dopo, bus, d, servizio) {
     pcv = (a + 1) & 0xFFFF;
     if (ixd && k === 0) metti("Lettura dello spostamento", N(`Lo Z80 legge la cella ${hx(a,4)}: ci trova ${hx(v)}.`, `${hx(v)} è lo spostamento: la cella da usare è ${ixd} ${v < 128 ? "+ " + v : "− " + (256 - v)}, cioè ${hx(prima[ixd.toLowerCase()] + (v << 24 >> 24) & 0xFFFF,4)}${v >= 128 ? " (i byte da 80 a FF valgono come numeri negativi)" : ""}.`, `Il PC avanza a ${hx(pcv,4)}.`), {BA: a, BD: v, WZ: v, PC: pcv});
     else if (ixd && arg[1] !== "n") metti("Lettura della seconda parte dell'istruzione", N(`Lo Z80 legge la cella ${hx(a,4)}: ci trova ${hx(v)}.`, `${hx(v)} completa l'istruzione: adesso lo Z80 sa che cosa fare con quella cella.`, `Il PC avanza a ${hx(pcv,4)}.`), {BA: a, BD: v, IR: v, PC: pcv});
-    else if (nOp === 2 && !ixd && k === 0) metti("Lettura del byte basso", N(`Lo Z80 legge la cella ${hx(a,4)}: ci trova ${hx(v)}.`, `${hx(v)} va nella metà bassa (Z) di WZ, una casella di appoggio interna allo Z80 che il programma non può usare.`, `Il PC avanza a ${hx(pcv,4)}.`), {BA: a, BD: v, WZ: v, PC: pcv});
+    else if (nOp === 2 && !ixd && k === 0) metti("Lettura del byte basso", N(`Lo Z80 legge la cella ${hx(a,4)}: ci trova ${hx(v)}.`, `${hx(v)} va nella metà bassa (Z) di WZ, un cassetto di appoggio interno allo Z80 che il programma non può usare.`, `Il PC avanza a ${hx(pcv,4)}.`), {BA: a, BD: v, WZ: v, PC: pcv});
     else if (nOp === 2 && !ixd) metti("Lettura del byte alto", N(`Lo Z80 legge la cella ${hx(a,4)}: ci trova ${hx(v)}.`, `${hx(v)} va nella metà alta (W). Ora WZ = ${hx(v)}${hx(int.WZ)}.`, `Il byte alto arriva per secondo perché lo Z80 scrive sempre i numeri a 16 bit con il byte basso prima (si dice little endian).`, `Il PC avanza a ${hx(pcv,4)}.`), {BA: a, BD: v, WZ: v << 8 | int.WZ, PC: pcv});
     else if (/^(jr|djnz)$/.test(m)) metti("Lettura dello spostamento", N(`Lo Z80 legge la cella ${hx(a,4)}: ci trova ${hx(v)}.`, `${hx(v)} dice di quanto saltare: ${v < 128 ? "avanti di " + v : "indietro di " + (256 - v)} byte, contati dall'istruzione successiva${v >= 128 ? " (i byte da 80 a FF valgono come numeri negativi)" : ""}.`, `Il PC avanza a ${hx(pcv,4)}.`), {BA: a, BD: v, WZ: v, PC: pcv});
     else metti("Lettura del dato", N(`Lo Z80 legge la cella ${hx(a,4)}: ci trova ${hx(v)} (${v} in decimale).`, /^(ld|add|adc|sub|sbc|and|or|xor|cp)$/.test(m) ? `È il numero scritto dentro l'istruzione: servirà nell'ultima fase.` : `È il numero scritto dentro l'istruzione: lo tiene da parte in WZ.`, `Il PC avanza a ${hx(pcv,4)}.`), {BA: a, BD: v, WZ: v, PC: pcv});
@@ -2214,7 +2219,6 @@ function spiegaLetti(ist, letti, o) {
 // il conto con i numeri veri, per le operazioni aritmetiche e logiche
 function calcolo(m, ops, prima, dopo, letti) {
   const val = x => /^[abcdehl]$/.test(x) ? prima[x] : /^(bc|de|hl|sp|ix|iy)$/.test(x) ? prima[x] : /^\(/.test(x) ? (letti[0] ? letti[0].v : null) : /^(0x[0-9a-f]+|\d+)$/.test(x) ? Number(x) : null;
-  const dec = (v, w) => w === 4 ? `${v}` : `${v}`;
   if (/^(add|adc|sub|sbc)$/.test(m) && ops.length === 2 && /^(hl|ix|iy)$/.test(ops[0])) {
     const a = prima[ops[0]], b = val(ops[1]), r = dopo[ops[0]], c = m === "adc" || m === "sbc" ? ` ${m === "adc" ? "+" : "−"} C` : "";
     const segno = m.startsWith("s") ? "−" : "+", cv = c ? ` ${segno} ${prima.f & 1}` : "", vero = m.startsWith("s") ? a - b - (c ? prima.f & 1 : 0) : a + b + (c ? prima.f & 1 : 0);
@@ -2470,21 +2474,22 @@ function eseguiDidattico(secondi) {
   s.avanzo = Math.max(0, s.tStateCount - fine);
 }
 const reale = () => $("didVel").value === "reale";
+// si buttano le spiegazioni e il servizio rimasti a metà
+function scordaPassi() {
+  did.daFare = did.fase = did.fatto = did.bus = did.servizio = did.scritture = did.porte = did.vista = null;
+  did.ripete = []; did.cicli = []; did.fasi = []; did.cambiati = new Set(); did.letti = new Set(); did.memEvid = new Set();
+}
 // passando alla velocità reale (o tornando indietro) si buttano le fasi a metà e si riparte dai registri veri
 $("didVel").addEventListener("change", () => {
   if (lega.passi && !reale()) return;           // insieme alla scheda cambia solo il ritmo, non si butta niente
-  did.daFare = null; did.ripete = [];
-  did.cicli = []; did.fasi = []; did.fase = did.fatto = null; did.bus = null; did.servizio = null; did.scritture = did.porte = null;
-  did.vista = fotografia(); did.cambiati = new Set(); did.letti = new Set(); did.memEvid = new Set();
+  scordaPassi(); did.vista = fotografia();
   $("didPasso").disabled = reale();
 });
 // col tasto RESET lo Z80 ricomincia dal monitor: si buttano le spiegazioni e il servizio rimasti a metà
 {
   const rs = s.reset.bind(s);
   s.reset = () => {
-    rs(); did.daFare = null; did.ripete = []; did.mano = 0;
-    did.cicli = []; did.fasi = []; did.fase = did.fatto = null; did.bus = null; did.servizio = null; did.scritture = did.porte = null;
-    did.vista = null; did.cambiati = new Set(); did.letti = new Set(); did.memEvid = new Set();
+    rs(); did.mano = 0; scordaPassi();
   };
 }
 // --- quali byte del monitor usa l'esempio: lo provo di nascosto su una seconda scheda emulata, a piena velocità.
@@ -2549,12 +2554,10 @@ function impostaDidattica(on, aMano) {
   $("didComandi").hidden = $("didPill").hidden = !on; $("didSpiega").hidden = on;
   did.on = on; $("didOn").checked = on;
   $("didVel").disabled = $("didPasso").disabled = !on;
-  did.daFare = null; did.ripete = [];
-  did.cicli = []; did.fasi = []; did.fase = did.fatto = null; did.bus = null;
-  did.servizio = null; did.vista = null; did.scritture = did.porte = null; did.cambiati = new Set(); did.letti = new Set(); did.memEvid = new Set();
+  scordaPassi();
 }
 $("didOn").addEventListener("change", () => impostaDidattica($("didOn").checked, true));
-$("didPasso").addEventListener("click", () => { did.mano = 1; did.ultimo = 0; });
+$("didPasso").addEventListener("click", () => { if (inPausa) $("pausa").click(); did.mano = 1; did.ultimo = 0; });
 $("didPasso2").addEventListener("click", () => $("didPasso").click());
 $("didFasi").addEventListener("change", () => { did.fasi = []; did.fase = did.fatto = null; });
 impostaDidattica(false);
@@ -2564,13 +2567,13 @@ function giro(ora) {
   const v = $("vel").value;
   rilasci(ora); giroCollegamento(ora, dt);
   if (lega.occupato) {}                    // ci si sta allineando con la scheda: lo Z80 emulato aspetta
-  else if (!inPausa && v[0] === "i") {          // modalità lenta: istruzioni intere
+  else if (!inPausa && v[0] === "i" && !(did.on && !reale() && (did.fasi.length || did.servizio || utente(s.cpu.regs.pc)))) {   // modalità lenta: istruzioni intere. Il programma in modalità didattica ha già i suoi passi
     credito += dt * Number(v.slice(1));
     while (credito >= 1 && !inPausa) {
       const prima = fotografia(); s.cpu.step(); credito--;
       cambiatiLenti = differenze(prima, fotografia()).cambiati;   // per colorare i registri che cambiano
     }
-  } else if (!inPausa && did.on && !reale()) { avanzaFasi(ora); eseguiDidattico(dt * Number(v)); }
+  } else if (!inPausa && did.on && !reale()) { avanzaFasi(ora); eseguiDidattico(dt * (Number(v) || 1)); }
   else if (!inPausa) s.esegui(dt * Number(v));
   disegna(); controllaGuida(); seguiAssembly();
   requestAnimationFrame(giro);
@@ -2679,7 +2682,7 @@ $("lgVera").addEventListener("click", () => {
   if (!t) { lega.testo = "Il browser ha bloccato la finestra della scheda: permetti i pop-up per questa pagina e riprova."; disegnaCollegamento(); return; }
   preparaCollegamento(); lega.collega(t);
 });
-function preparaCollegamento() { lgNota = ""; rilasciaTutti(); inPausa = false; $("pausa").textContent = "Pausa"; if ($("vel").value !== "1") $("vel").value = "1"; }
+function preparaCollegamento() { lgNota = ""; rilasciaTutti(); inPausa = false; $("pausa").textContent = "Pausa"; $("vel").value = "1"; notaVelocita(); }
 try { const v = localStorage.getItem("z80pt_prog"); if (v) $("lgInd").value = v; } catch {}
 $("lgStacca").addEventListener("click", () => lega.stacca("Scollegata. La scheda continua da sola."));
 function giroCollegamento(ora, dt) {
@@ -2708,51 +2711,51 @@ function disegnaDebug(classe, stato) {
 // per ogni guasto: che cos'e', i passi per scoprirlo [che cosa fai, comando, che cosa vedi e perche'], la conclusione, la scheda vera
 const GUASTI = {
   "": {t: "", passi: [], fine: ""},
-  cella: {t: "Nella memoria RAM c'è una casella rovinata, la 9002. Tutto il resto funziona, quindi a prima vista la scheda sembra sana.", passi: [
-    ["Scrivi un numero nella casella 9002 e rileggilo subito.", "prova 9002 3C", "Hai scritto 3C, ma la casella risponde 3D. Non ha tenuto il numero che le hai dato: qualcosa non va."],
-    ["Riprova nella stessa casella con un altro numero.", "prova 9002 55", "Stavolta è giusto. Sembra strano, ma dentro la casella c'è un piccolo interruttore bloccato su «acceso». Il numero 55 lo voleva proprio acceso, quindi l'errore non si nota. Per questo conviene sempre provare più di un numero."],
-    ["Adesso prova la casella accanto.", "prova 9003 3C", "Questa funziona bene. Allora il problema non è di tutta la memoria, ma di quella casella sola."],
-    ["Scrivi il numero e lascialo lì, come farebbe un programma.", "scrivi 9002 3C", "Il comando «prova» rimetteva a posto il numero di prima. «scrivi» invece lo lascia nella casella."],
-    ["Confronta quattro caselle della scheda con quelle dell'emulatore.", "confronta 9000 4", "Tre sono uguali. Nella 9002 l'emulatore ha 3C e la scheda ha 3D: è lo stesso errore che incontrerebbe un tuo programma."]],
-    fine: "Sbaglia una casella sola, e le altre vanno bene. Quindi le linee sono a posto e il difetto è dentro il chip della RAM, U3. Si cambia quello.",
-    vera: "Puoi rifarlo anche solo con i tasti. Premi ADDR e scrivi l'indirizzo, poi premi DATA e scrivi 3C. Se il display non mostra 3C, la casella è rovinata. Fai lo stesso con 55. Se non sai quale casella provare, premi prima «Diagnosi»: ti dice lei qual è."},
+  cella: {t: "Nella memoria RAM c'è una cella rovinata, la 9002. Tutto il resto funziona, quindi a prima vista la scheda sembra sana.", passi: [
+    ["Scrivi un numero nella cella 9002 e rileggilo subito.", "prova 9002 3C", "Hai scritto 3C, ma la cella risponde 3D. Non ha tenuto il numero che le hai dato: qualcosa non va."],
+    ["Riprova nella stessa cella con un altro numero.", "prova 9002 55", "Stavolta è giusto. Sembra strano, ma dentro la cella c'è un piccolo interruttore bloccato su «acceso». Il numero 55 lo voleva proprio acceso, quindi l'errore non si nota. Per questo conviene sempre provare più di un numero."],
+    ["Adesso prova la cella accanto.", "prova 9003 3C", "Questa funziona bene. Allora il problema non è di tutta la memoria, ma di quella cella sola."],
+    ["Scrivi il numero e lascialo lì, come farebbe un programma.", "scrivi 9002 3C", "Il comando «prova» rimetteva a posto il numero di prima. «scrivi» invece lo lascia nella cella."],
+    ["Confronta quattro celle della scheda con quelle dell'emulatore.", "confronta 9000 4", "Tre sono uguali. Nella 9002 l'emulatore ha 3C e la scheda ha 3D: è lo stesso errore che incontrerebbe un tuo programma."]],
+    fine: "Sbaglia una cella sola, e le altre vanno bene. Quindi le linee sono a posto e il difetto è dentro il chip della RAM, U3. Si cambia quello.",
+    vera: "Puoi rifarlo anche solo con i tasti. Premi ADDR e scrivi l'indirizzo, poi premi DATA e scrivi 3C. Se il display non mostra 3C, la cella è rovinata. Fai lo stesso con 55. Se non sai quale cella provare, premi prima «Diagnosi»: ti dice lei qual è."},
   dato: {t: "I numeri viaggiano tra lo Z80 e la RAM su otto linee, da D0 a D7. Qui la linea D3 è staccata: ogni numero letto dalla RAM può arrivare sbagliato.", passi: [
     ["Prima di tutto fai ripartire la scheda.", "reset", "Il monitor, cioè il programma che gestisce tasti e display, non parte. Anche lui tiene i suoi appunti nella RAM: se li rilegge sbagliati, si perde."],
-    ["Scrivi zero in una casella e rileggilo.", "prova 9000 00", "Hai scritto 00 e torna 08. La linea D3 vale proprio 8: visto che è staccata, lo Z80 la legge sempre accesa."],
-    ["Fai la stessa prova in una casella lontana.", "prova B000 00", "Torna ancora 08. Lo stesso errore in due posti così lontani fa pensare a una linea, non a una casella rovinata."],
+    ["Scrivi zero in una cella e rileggilo.", "prova 9000 00", "Hai scritto 00 e torna 08. La linea D3 vale proprio 8: visto che è staccata, lo Z80 la legge sempre accesa."],
+    ["Fai la stessa prova in una cella lontana.", "prova B000 00", "Torna ancora 08. Lo stesso errore in due posti così lontani fa pensare a una linea, non a una cella rovinata."],
     ["Ora scrivi FF, il numero in cui tutte le linee sono accese.", "prova 9000 FF", "Sembra tutto giusto. D3 doveva essere accesa comunque, quindi l'errore si nasconde."],
     ["Leggi l'inizio della EEPROM, l'altra memoria della scheda.", "leggi 0000 8", "I numeri cominciano con F3 C3 C6, come devono. La EEPROM usa le stesse otto linee, quindi fin lì la D3 arriva."],
     ["Controlla tutto il monitor scritto nella EEPROM.", "confronta eeprom", "È tutto uguale. Il programma è a posto: il problema riguarda solo la RAM."]],
     fine: "La RAM sbaglia sempre lo stesso valore, mentre la EEPROM si legge bene. Vuol dire che la linea D3 si interrompe vicino alla RAM. Controlla il piedino 15 di U3 e la sua saldatura.",
     vera: "Con questo guasto i tasti non rispondono, perché il monitor è fermo. Collega la scheda e manda gli stessi comandi dal Debug. Se invece di 08 torna un altro numero, la linea staccata è un'altra: 01 è D0, 02 è D1, 04 è D2, 08 è D3, 10 è D4, 20 è D5, 40 è D6 e 80 è D7."},
-  indirizzo: {t: "Lo Z80 sceglie la casella di memoria con le linee degli indirizzi. Qui manca la linea A4, e la RAM scambia certe caselle per altre: ne scrivi una e ne rovini un'altra.", passi: [
-    ["Scrivi un numero in una casella e rileggilo.", "prova 9000 55", "È giusto. Con una casella alla volta questo guasto non si vede: bisogna usarne più di una."],
-    ["Scrivi un numero diverso in 32 caselle di fila, poi rileggile tutte.", "prova 9000 fila", "Nella prima avevi scritto 00, ma ora c'è 10. Quel 10 era per la casella 9010, ed è finito sopra il primo numero. Per la RAM, 9000 e 9010 sono la stessa casella."],
+  indirizzo: {t: "Lo Z80 sceglie la cella di memoria con le linee degli indirizzi. Qui manca la linea A4, e la RAM scambia certe celle per altre: ne scrivi una e ne rovini un'altra.", passi: [
+    ["Scrivi un numero in una cella e rileggilo.", "prova 9000 55", "È giusto. Con una cella alla volta questo guasto non si vede: bisogna usarne più di una."],
+    ["Scrivi un numero diverso in 32 celle di fila, poi rileggile tutte.", "prova 9000 fila", "Nella prima avevi scritto 00, ma ora c'è 10. Quel 10 era per la cella 9010, ed è finito sopra il primo numero. Per la RAM, 9000 e 9010 sono la stessa cella."],
     ["Chiedi alla scheda di controllare le linee una per una.", "linee", "Dice che non funziona A4. È la linea che serve proprio a distinguere 9000 da 9010."],
     ["Guarda se la EEPROM riceve l'indirizzo giusto.", "leggi 0010 8", "Risponde come sempre, quindi lì non si nota niente di strano."],
     ["Per esserne sicuro, controlla tutto il monitor nella EEPROM.", "confronta eeprom", "È tutto uguale. La linea A4 arriva bene alla EEPROM, ma non alla RAM."]],
-    fine: "Due caselle diverse si comportano come se fossero una sola: manca una linea degli indirizzi, la A4. Controlla il piedino 6 di U3 e la sua saldatura.",
-    vera: "Puoi provare con i tasti: scrivi 00 nella casella 9000, poi 10 nella 9010, e torna alla 9000. Se ci trovi 10, le due caselle si confondono. Se la linea staccata è un'altra, il monitor potrebbe non partire: in quel caso usa «linee» dal Debug."},
+    fine: "Due celle diverse si comportano come se fossero una sola: manca una linea degli indirizzi, la A4. Controlla il piedino 6 di U3 e la sua saldatura.",
+    vera: "Puoi provare con i tasti: scrivi 00 nella cella 9000, poi 10 nella 9010, e torna alla 9000. Se ci trovi 10, le due celle si confondono. Se la linea staccata è un'altra, il monitor potrebbe non partire: in quel caso usa «linee» dal Debug."},
   ram: {t: "Il chip della RAM non risponde per niente. Succede, per esempio, se è infilato al contrario o se non gli arriva la corrente.", passi: [
-    ["Scrivi un numero in una casella e rileggilo.", "prova 9000 55", "Hai scritto 55 e torna FF. È quello che si legge quando nessun chip risponde."],
+    ["Scrivi un numero in una cella e rileggilo.", "prova 9000 55", "Hai scritto 55 e torna FF. È quello che si legge quando nessun chip risponde."],
     ["Prova con un altro numero.", "prova 9000 00", "Torna ancora FF. Qualunque cosa scrivi la risposta è sempre quella, quindi non è un numero letto male: la RAM non parla proprio."],
-    ["Leggi sedici caselle una dopo l'altra.", "leggi 8000 16", "Sono tutte FF. Una RAM che funziona, appena accesa, contiene numeri a caso, diversi tra loro."],
+    ["Leggi sedici celle una dopo l'altra.", "leggi 8000 16", "Sono tutte FF. Una RAM che funziona, appena accesa, contiene numeri a caso, diversi tra loro."],
     ["Controlla le linee degli indirizzi.", "linee", "Sembrano rotte tutte insieme. È molto improbabile: di solito vuol dire che è il chip a non lavorare."],
     ["Controlla la EEPROM.", "confronta eeprom", "È tutto uguale. Lo Z80 si fa da parte quando serve e l'altra memoria si legge bene: resta solo la RAM."]],
     fine: "La RAM risponde sempre FF, dappertutto: è come se non ci fosse. Guarda se U3 è infilato nel verso giusto, se al piedino 28 arrivano i 5 V e se il piedino 20, quello che accende il chip, è saldato bene.",
     vera: "Con questo guasto i tasti non rispondono, perché senza RAM il monitor non può lavorare. Manda gli stessi comandi dal Debug."},
-  lenta: {t: "La casella 9100 funziona se la usi con calma. Quando lo Z80 la rilegge subito, alla sua velocità normale, sbaglia.", passi: [
-    ["Scrivi un numero nella casella 9100 e rileggilo.", "prova 9100 55", "È giusto. Questo comando però lo esegue l'ESP32, che va molto più piano dello Z80."],
-    ["Prova con un altro numero.", "prova 9100 AA", "Ancora giusto. Andando piano la casella sembra perfetta."],
-    ["Ora fai fare la prova allo Z80, alla sua velocità.", "prova z80", "Trova un errore nella casella 9100. Il comando manda allo Z80 un piccolo programma, che scrive e rilegge la memoria a 4 MHz: così il guasto viene fuori."]],
+  lenta: {t: "La cella 9100 funziona se la usi con calma. Quando lo Z80 la rilegge subito, alla sua velocità normale, sbaglia.", passi: [
+    ["Scrivi un numero nella cella 9100 e rileggilo.", "prova 9100 55", "È giusto. Questo comando però lo esegue l'ESP32, che va molto più piano dello Z80."],
+    ["Prova con un altro numero.", "prova 9100 AA", "Ancora giusto. Andando piano la cella sembra perfetta."],
+    ["Ora fai fare la prova allo Z80, alla sua velocità.", "prova z80", "Trova un errore nella cella 9100. Il comando manda allo Z80 un piccolo programma, che scrive e rilegge la memoria a 4 MHz: così il guasto viene fuori."]],
     fine: "Con calma va bene, di corsa sbaglia: la RAM è troppo lenta o si sta guastando. Può dipendere anche dalla corrente, se vicino a U3 i 5 V non sono stabili.",
-    vera: "Con i tasti non puoi trovarlo: tra quando scrivi e quando guardi il display passa troppo tempo, e la casella fa in tempo a rispondere bene. Collega la scheda e usa «prova z80» dal Debug."},
+    vera: "Con i tasti non puoi trovarlo: tra quando scrivi e quando guardi il display passa troppo tempo, e la cella fa in tempo a rispondere bene. Collega la scheda e usa «prova z80» dal Debug."},
   byte: {t: "Nel programma della EEPROM c'è un solo numero sbagliato. La scheda parte e risponde ai tasti, ma disegna male la cifra 5.", passi: [
     ["Fai ripartire la scheda.", "reset", "Il monitor parte. Con un errore così piccolo la scheda può sembrare sana."],
     ["Premi il tasto 5 e guarda il display.", "tasto 5", "Compare un 6 al posto del 5. La scheda ha capito quale tasto hai premuto, ma disegna la cifra sbagliata."],
     ["Controlla se la colpa è della RAM.", "prova 9000 55", "Il terminale dice che il numero è giusto, quindi la RAM funziona. Sul display però leggi 66, perché ogni 5 viene disegnato come un 6."],
-    ["Confronta il programma della scheda con quello dell'emulatore.", "confronta eeprom", "C'è un solo numero diverso, nella casella {B}: doveva essere 5B e invece è 5F. Il terminale dice anche dove si trova: nella tabella con i disegni delle cifre."],
-    ["Leggi proprio quella casella.", "leggi {B}", "Il terminale conferma che c'è 5F. Quella piccola differenza accende un segmento in più, e il 5 diventa un 6."]],
+    ["Confronta il programma della scheda con quello dell'emulatore.", "confronta eeprom", "C'è un solo numero diverso, nella cella {B}: doveva essere 5B e invece è 5F. Il terminale dice anche dove si trova: nella tabella con i disegni delle cifre."],
+    ["Leggi proprio quella cella.", "leggi {B}", "Il terminale conferma che c'è 5F. Quella piccola differenza accende un segmento in più, e il 5 diventa un 6."]],
     fine: "La RAM funziona e nella EEPROM c'è un numero sbagliato: il problema è il firmware. Riscrivilo con «Invia alla scheda», nel tab Firmware.",
     vera: "Con i tasti premi ADDR e poi le cifre da 0 a F, una alla volta, guardando se sono disegnate bene. Per sapere qual è il numero sbagliato serve «confronta eeprom» dal Debug."},
   meta: {t: "Il programma è stato scritto nella EEPROM solo in parte. Può succedere se manca la corrente durante la scrittura.", passi: [
@@ -2977,7 +2980,7 @@ const ES_SEGNALI = {
 };
 const segnaliEsempio = e => ES_SEGNALI[e.id] || (/^[1-4]_/.test(e.id) ? ES_SEGNALI.aritm : ["~{MREQ}", "Guarda /MREQ, /RD e /WR e i cicli nell'analizzatore."]);
 function mostraEsempio(e) {
-  { const [, t] = segnaliEsempio(e); $("esSegTesto").innerHTML = `<p>${t}</p><p class="hint" style="margin:0">Lo schema si apre con le linee colorate: rosso = 1 (5 V), blu = 0, giallo che scorre = cambia di continuo. Quando l'esempio è fermo a un passo restano accese solo le linee usate dall'istruzione, un ciclo di bus alla volta. Sotto c'è l'analizzatore logico con gli ultimi cicli di bus.</p>`; }
+  { const [, t] = segnaliEsempio(e); $("esSegTesto").innerHTML = `<p>${t}</p><p class="hint" style="margin:0">Lo schema si apre con le linee colorate. Che cosa vuol dire ogni colore è scritto lì sotto. Quando l'esempio è fermo a un passo restano accese solo le linee che usa in quel momento.</p>`; }
   $("esCosa").innerHTML = testoElenco(e.cosa); $("esMate").innerHTML = testoElenco(e.mate); $("esPratica").innerHTML = testoElenco(e.pratica);
   const visti = new Set();
   $("esLst").innerHTML = e.righe.map(r => rigaEsempio(e, r, visti)).join(""); tutteAperte(false);
@@ -2997,7 +3000,11 @@ function rigaEsempio(e, r, visti) {
     (conto.length ? `<div class="conto"><b>${e.dati.length ? "Il conto, con i numeri dell'esempio" : "Il conto"}</b>${conto.map(c => `<div>${escL(c)}</div>`).join("")}</div>` : "") +
     `<div class="conto ass"><b>I numeri in memoria</b><div>${celle}</div>${dati ? `<div class="rbyte">${byte}</div>` : assembla(cod, a, bs).map(([k, t]) => `<div><i>${k}</i>${escL(t)}</div>`).join("")}</div></div></details></li>`;
 }
-function tutteAperte(si) { for (const d of $("esLst").querySelectorAll("details")) d.open = si; $("esTutte").textContent = si ? "Chiudi tutte le spiegazioni" : "Apri tutte le spiegazioni"; }
+function tutteAperte(si) { for (const d of $("esLst").querySelectorAll("details")) d.open = si; nomeTutte(); }
+// il tasto dice sempre quello che farà, anche se le righe le hai aperte o chiuse a mano
+const chiuse = () => [...$("esLst").querySelectorAll("details")].some(d => !d.open);
+function nomeTutte() { $("esTutte").textContent = chiuse() ? "Apri tutte le spiegazioni" : "Chiudi tutte le spiegazioni"; }
+$("esLst").addEventListener("toggle", nomeTutte, true);
 
 // il programma in Assembly mentre lo si scrive: celle = byte scritti con i tasti, meta = cella con una cifra sola
 const asm = {pronto: false, racconto: null, righe: [], celle: new Map(), meta: null, cella: -1, n: 0, visto: ""};
@@ -3105,29 +3112,23 @@ function passiScrittura(e) {
       ? `${primo ? "Premi ADDR e scrivi" : "Premi ADDR, scrivi"} ${cifre(hx(a,4))}, poi DATA e ${cifre(hx(bs[0]))}`
       : `Premi NEXT e scrivi ${cifre(hx(bs[0]))}`) + bs.slice(1).map(b => `, poi NEXT e ${cifre(hx(b))}`).join("") + ".";
   const N = x => x.filter(Boolean).map((y, k) => `${k + 1}. ${y}`).join("\n");
-  // come si scrive, in parole semplici
-  const come = (a, bs, nuovo) => N([
+  // come si scrive, in parole semplici: per intero solo la prima volta che si usa ADDR e la prima che si usa NEXT
+  const spiegati = new Set();
+  const come = (a, bs, nuovo) => spiegati.has(nuovo) ? (nuovo ? "Come hai già fatto: ADDR e l'indirizzo, poi DATA e le due cifre." : "Come prima: NEXT per passare alla cella dopo, poi le due cifre.") + (bs.length > 1 ? " Per ogni altro byte, ancora NEXT e due cifre." : "") : spiegati.add(nuovo) && N([
     nuovo && `ADDR vuol dire «adesso ti dico quale cella». Scrivi ${cifre(hx(a,4))}: le cifre entrano da destra e sul display compare l'indirizzo ${hx(a,4)}.`,
     nuovo ? `DATA vuol dire «adesso scrivo dentro questa cella». Il puntino sul display si sposta a destra: ora le cifre che premi vanno nel byte.`
           : `NEXT porta alla cella successiva, ${hx(a,4)}, e resti pronto a scrivere.`,
     `Premi ${hx(bs[0])[0]}: la cifra entra a destra. Premi ${hx(bs[0])[1]}: la prima scivola a sinistra e la nuova entra a destra. Ora la cella contiene ${hx(bs[0])}.`,
     bs.length > 1 && (bs.length === 2 ? "Per l'altro byte: NEXT (cella successiva) e poi le due cifre." : `Per gli altri ${bs.length - 1} byte: ogni volta NEXT (cella successiva) e poi le due cifre.`),
-    `Il monitor salva subito ogni cifra nella RAM: lo vedi nel riquadro «Memoria».`,
-    `Hai sbagliato una cifra? Non serve cancellare: riscrivi le due cifre giuste, contano sempre le ultime due.`]);
-  const pezzi = (bs, ist) => {
-    if (bs.length === 1) return "";
-    const op = hx(bs[0]), resto = bs.slice(1);
-    if (/^(jr|djnz)\b/i.test(ist)) return ` Il primo byte (${op}) dice allo Z80 che cosa fare, mentre il secondo (${hx(resto[0])}) dice di quanto saltare.`;
-    if (resto.length === 2) return ` Il primo byte (${op}) dice allo Z80 che cosa fare, mentre gli altri due sono il numero ${hx(resto[1])}${hx(resto[0])}, scritto «al contrario»: prima la metà bassa (${hx(resto[0])}), poi quella alta (${hx(resto[1])}). Lo Z80 vuole i numeri grandi così.`;
-    if (resto.length === 1) return ` Il primo byte (${op}) dice allo Z80 che cosa fare, mentre il secondo (${hx(resto[0])}) è il numero da usare.`;
-    return ` Il primo byte (${op}) dice allo Z80 che cosa fare, gli altri completano l'istruzione.`;
-  };
+    nuovo && `Il monitor salva subito ogni cifra nella RAM: lo vedi nel riquadro «Memoria».`,
+    nuovo && `Hai sbagliato una cifra? Non serve cancellare: riscrivi le due cifre giuste, contano sempre le ultime due.`]);
+  let datiDetti = false, rimando = " Da dove viene ogni numero, e perché questa riga serve, lo leggi nel riquadro dell'Assembly.";
   if (e.dati.length) {
     const gruppi = [];
     for (const [a, v] of e.dati) { const g = gruppi[gruppi.length - 1]; if (g && g[0] + g[1].length === a) g[1].push(v); else gruppi.push([a, [v]]); }
     for (const [a, bs] of gruppi) { P.push({tasti: [], mem: [[a, bs]], display: `${hx(a + bs.length - 1, 4)}${hx(bs[bs.length - 1])}.`,
       fai: (P.length ? "" : "Cominciamo dai numeri su cui lavorerà il programma. ") + blocco(a, bs, !P.length),
-      perche: `Il programma, quando partirà, andrà a prendere i suoi numeri ${bs.length > 1 ? "nelle celle " + bs.map((v, j) => hx(a + j, 4)).join(" e ") : "nella cella " + hx(a,4)}: qui metti ${bs.map(v => `${hx(v)} (${v} in decimale)`).join(" e ")}. Così sono già al loro posto quando servono. Programma e numeri stanno nella stessa memoria: per lo Z80 sono tutti byte, è il programma a decidere quali eseguire e quali usare come numeri.`,
+      perche: `Il programma, quando partirà, andrà a prendere i suoi numeri ${bs.length > 1 ? "nelle celle " + bs.map((v, j) => hx(a + j, 4)).join(" e ") : "nella cella " + hx(a,4)}: qui metti ${bs.map(v => `${hx(v)} (${v} in decimale)`).join(" e ")}. Così sono già al loro posto quando servono.`,
       dentro: come(a, bs, true)}); dopo = a + bs.length; }
   }
   const ordine = ordineScrittura(e), righe = ordine.flatMap(b => b.righe.filter(r => r[0] && r[1])), primaDi = new Map(ordine.map(b => [b.righe.find(r => r[0] && r[1]), b]));
@@ -3139,10 +3140,10 @@ function passiScrittura(e) {
     P.push({tasti: [], mem: [[a, bs]], display: `${hx(a + bs.length - 1, 4)}${hx(bs[bs.length - 1])}.`,
       fai: (b => !b ? "" : b.frase ? "Cominciamo dalla frase: una lettera per cella. " : b.dato ? "Ora i disegni delle lettere: il programma li userà per accendere il display. " : P.length ? "Ora scriviamo il programma. " : "Scriviamo il programma in memoria. ")(primaDi.get(r)) + blocco(a, bs, !P.length),
       perche: dato
-        ? `Stai scrivendo ${bs.map(b => hx(b)).join(" ")} ${dove}. ${bs.length === 1 ? "Questo byte non è un'istruzione" : "Questi byte non sono istruzioni"}: sono dati, cioè numeri che il programma userà.${cosa ? " Sono " + cosa : ""}`
-        : `Stai scrivendo ${bs.map(b => hx(b)).join(" ")} ${dove}. ${bs.length === 1 ? "Questo byte, da solo, è" : "Questi " + bs.length + " byte, insieme, formano"} un'istruzione per lo Z80: «${ist}».${pezzi(bs, r[3])}` +
-          ` ${racconta(e, r)}` + (r[2] ? ` «${r[2]}» è il nome di questo punto del programma: serve per arrivarci con un salto.` : ""),
+        ? `Stai scrivendo ${bs.map(b => hx(b)).join(" ")} ${dove}.${datiDetti ? "" : " Non sono ordini per lo Z80, ma dati, cioè numeri che il programma userà."}${cosa ? ` ${bs.length === 1 ? "È" : "Sono"} ${cosa}` : ""}`
+        : `${bs.map(b => hx(b)).join(" ")} è l'ordine «${ist}»: ${punto(parlaSemplice(r[3]) || racconta(e, r))}${rimando}`,
       dentro: come(a, bs, a !== dopo)});
+    if (dato) datiDetti = true; else rimando = "";
     dopo = a + bs.length;
   });
   return P;
@@ -3599,19 +3600,19 @@ function vaiComando(t, dove) {
   for (const r of $("tcTab").querySelectorAll("tr.scelta")) r.classList.remove("scelta");
   const r = [...$("tcTab").querySelectorAll("tbody tr")].find(x => x.dataset.com === t); if (!r) return;
   r.classList.add("scelta"); r.closest("details").open = true; $("tcTorna").hidden = dove !== "asm";
-  $("tcNota").textContent = registriIn(t).map(x => `Che cos'è ${x}? ${x} è ${CHI[x]}.`).join(" ");
+  $("tcNota").textContent = registriIn(t).map(x => `${chiE(x)} ${x.length > 1 ? "Sono" : "È"} ${CHI[x]}.`).join(" ");
   setTimeout(() => r.scrollIntoView({block: "center"}), 50);
 }
 // chi sono i registri: ognuno si presenta sulla prima riga del programma in cui compare
 const CHI = {A: "un registro, cioè un cassetto dentro lo Z80 che tiene un numero. È il più importante: i conti si fanno quasi tutti lì, e lì resta il risultato",
-  B: "un registro, un cassetto dentro lo Z80. Serve a tenere da parte un numero, e spesso a contare quante volte ripetere una cosa",
-  C: "un registro, un cassetto dentro lo Z80 per tenere da parte un numero. Attenzione: c'è anche una spia che si chiama C, ma è un'altra cosa",
-  D: "un registro, un cassetto dentro lo Z80. Lavora spesso in coppia con il registro E: il registro D tiene le prime due cifre, il registro E le ultime due",
-  E: "un registro, un cassetto dentro lo Z80. Lavora spesso in coppia con il registro D: il registro D tiene le prime due cifre, il registro E le ultime due",
+  B: "un altro cassetto dello Z80. Serve a tenere da parte un numero, e spesso a contare quante volte ripetere una cosa",
+  C: "un altro cassetto dello Z80, per tenere da parte un numero. Attenzione: c'è anche una spia che si chiama C, ma è un'altra cosa",
+  D: "un altro cassetto dello Z80. Lavora spesso in coppia con il registro E: il registro D tiene le prime due cifre, il registro E le ultime due",
+  E: "un altro cassetto dello Z80. Lavora spesso in coppia con il registro D: il registro D tiene le prime due cifre, il registro E le ultime due",
   H: "la prima metà dei registri HL: tiene le prime due cifre", L: "la seconda metà dei registri HL: tiene le ultime due cifre",
   BC: "due registri uniti, il registro B e il registro C. Da soli tengono due cifre, insieme quattro",
   DE: "due registri uniti, il registro D e il registro E. Da soli tengono due cifre, insieme quattro: per esempio il numero di una cella",
-  HL: "due registri uniti, il registro H e il registro L: due cassetti dentro lo Z80. Da soli tengono due cifre, insieme quattro: per esempio il numero di una cella"};
+  HL: "due registri uniti, il registro H e il registro L. Da soli tengono due cifre, insieme quattro: per esempio il numero di una cella"};
 const chiE = k => k.length > 1 ? `Che cosa sono i registri ${k}?` : `Che cos'è il registro ${k}?`;
 function registriIn(cod) {
   const [m, o] = parti(cod); if (/^(jr|jp|call|ret)$/.test(m) && o.length > 1 || m === "ret") return [];     // lì C e Z sono le spie
@@ -3800,7 +3801,6 @@ function rigaInVista() {
 // --- esempi con i tuoi valori: numeri in decimale e frase in testo normale
 const dh = (v, n = 2) => hx(v, n).replace(/B/g, "b").replace(/D/g, "d");      // come le mostra il display
 const CIFRA = "0123456789ABCDEF";
-const nomeCifra = c => c < 10 ? `${c}` : `${c} = ${CIFRA[c]}`;
 const elenco = x => { let n = 0; return x.filter(Boolean).map((y, k) => /^\s/.test(y) ? y : k === 0 && /:$/.test(y) ? y : `${++n}. ${y}`).join("\n"); };
 // da decimale a esadecimale, con le divisioni per 16
 function spiegaDecHex(n, cifre = 2) {
@@ -3996,9 +3996,7 @@ function cifraSvg(b) {
   const S = [["A", "M3 1h10l-2 2H5z"], ["B", "M14 2v10l-2-1V4z"], ["C", "M14 14v10l-2-2v-7z"], ["D", "M3 25h10l-2-2H5z"], ["E", "M2 14v10l2-2v-7z"], ["F", "M2 2v10l2-1V4z"], ["G", "M3 13l2-1h6l2 1-2 1H5z"]];
   return `<svg viewBox="0 0 17 26" width="17" height="26">${S.map(([n, d], i) => `<path d="${d}" fill="${b & (0x40 >> i) ? "#ff4b3e" : "#3a2020"}"/>`).join("")}${b & 0x80 ? '<circle cx="15.5" cy="24.5" r="1.2" fill="#ff4b3e"/>' : ""}</svg>`;
 }
-function caricaEsempio(manuale) {
-  if (typeof manuale !== "boolean") manuale = guida.manuale;
-  const e = personalizza(ESEMPI[$("esSel").value]);
+function caricaEsempio(manuale, e = personalizza(ESEMPI[$("esSel").value])) {
   progEeprom = "mon";
   carica(true);
   guida.manuale = manuale;
@@ -4014,6 +4012,7 @@ function caricaEsempio(manuale) {
   guida.passi = manuale ? [...scrivo, ...e.passi] : e.passi;
   guida.es = e; mostraEsempio(e); usoEsempio(e);
   impostaDidattica(true);
+  $("vel").value = "1"; notaVelocita();     // a velocità ridotta i tasti della scheda non risponderebbero, e la guida resterebbe ferma al primo passo
   $("gTitolo").textContent = `Guida: ${e.titolo}`;
   $("gVuoto").hidden = true; $("gPasso").hidden = false;
   $("tEs").open = false;   // chiudo la tendina degli esempi: resta spazio per leggere la guida
@@ -4021,7 +4020,7 @@ function caricaEsempio(manuale) {
   vaiPasso(0);
   if (matchMedia("(max-width:1180px)").matches) $("guida").scrollIntoView({behavior: "smooth", block: "nearest"});
 }
-$("esSel").addEventListener("change", () => { try { localStorage.setItem("z80pt-es", $("esSel").value); } catch {} aggiornaScelte(); });
+$("esSel").addEventListener("change", () => { try { localStorage.setItem("z80pt-es", $("esSel").value); } catch {} aggiornaScelte(); if (!guida.es) mostraEsempio(ESEMPI[$("esSel").value]); });
 for (const id of ["esN1", "esN2", "esTesto"]) $(id).addEventListener("input", aggiornaScelte);
 for (const id of ["esN1", "esN2"]) $(id).addEventListener("change", () => { $(id).value = numeroScelto(id, 0); aggiornaScelte(); });
 // --- piedini dello Z80 (DIP-40), con i collegamenti di questa scheda (stessi dati di sim/verifica_netlist.py):
@@ -4149,7 +4148,7 @@ for (const id of ["esN1", "esN2"]) $(id).addEventListener("change", () => { $(id
     scritta: {t: "Scritta che scorre", sub: "presenta", x: 400, y: 50, cosa: "Il display fa scorrere la scritta «Z80 MAIErOn», una lettera alla volta, per circa 3 secondi e mezzo. Intanto il monitor tiene d'occhio i tasti: se ne premi uno, la scritta si ferma subito e quel tasto conta già come primo comando.", cod: [["presenta", "max_init"]]},
     ind:     {t: "Memoria: indirizzo", sub: "MODO = 0", x: 120, y: 210, cosa: "Il monitor è fermo ad aspettare che premi un tasto. Sul display vedi un indirizzo (le prime 4 cifre) e quello che c'è dentro (le ultime 2). Il puntino sulla quarta cifra ti dice che i numeri che scrivi vanno nell'indirizzo: ogni cifra entra da destra e spinge le altre a sinistra.", cod: [["principale", "cifra"], ["cifra_ind", "t_addr"]]},
     dat:     {t: "Memoria: dato", sub: "MODO = 1", x: 400, y: 210, cosa: "Come prima, il monitor aspetta un tasto, ma il puntino adesso è sull'ultima cifra: quello che scrivi finisce dentro la cella di memoria, non nell'indirizzo. Il byte viene salvato subito. Con NEXT passi alla cella dopo e continui a scrivere.", cod: [["cifra", "cifra_ind"]]},
-    reg:     {t: "Registri", sub: "MODO = 2", x: 680, y: 210, cosa: "Qui il display mostra i registri, cioè le caselle interne dello Z80, così come erano quando il tuo programma si è fermato. Con NEXT li scorri uno alla volta: PC, AF, BC, DE, HL, SP, IX, IY e quelli di riserva. Con ADDR o DATA torni alla memoria.", cod: [["t_next", "t_run"], ["ag_reg", "tab_reg"]]},
+    reg:     {t: "Registri", sub: "MODO = 2", x: 680, y: 210, cosa: "Qui il display mostra i registri, cioè i cassetti dentro lo Z80, così come erano quando il tuo programma si è fermato. Con NEXT li scorri uno alla volta: PC, AF, BC, DE, HL, SP, IX, IY e quelli di riserva. Con ADDR o DATA torni alla memoria.", cod: [["t_next", "t_run"], ["ag_reg", "tab_reg"]]},
     passo:   {t: "Prepara il passo", sub: "t_passo", x: 120, y: 380, cosa: "Hai premuto RUN una volta sola: vuoi eseguire un'istruzione e basta. Il monitor guarda quanto è lunga quell'istruzione e subito dopo mette un byte FF, che fa da «trappola» per riprendere il controllo. Se l'istruzione è un salto, mette una trappola anche dove potrebbe saltare. Se al posto dell'istruzione c'è un HALT scrive «HALt», se il passo non si può fare scrive «Err».", cod: [["t_passo", "pc_da_memoria"]]},
     esec:    {t: "Programma in esecuzione", sub: "RAM 8000h e oltre", x: 400, y: 380, cosa: "Adesso comanda il tuo programma. Il monitor ha rimesso nei registri i valori giusti e ha passato la mano. Lo Z80 esegue le tue istruzioni una dopo l'altra, finché non incontra un byte FF (fine del programma o trappola del passo) oppure un HALT.", cod: [["riprendi", "analizza"]]},
     rientro: {t: "Rientro (RST 38h)", sub: "rientro · 0038h", x: 680, y: 380, cosa: "Lo Z80 ha trovato un byte FF. Per lo Z80 FF è l'istruzione RST 38h: «salta all'indirizzo 0038h», che è dentro il monitor. Il monitor si annota dove era arrivato il programma, copia tutti i registri nella sua memoria per mostrarteli, toglie le trappole FF e rimette i byte originali.", cod: [["rientro", "togli_trappole"], ["togli_trappole", "avvio"]]},
@@ -4211,7 +4210,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   const hx4 = v => v.toString(16).toUpperCase().padStart(4, "0");
 
   const M = {stato: null, sel: null, ultimo: -1, evento: null, storia: [], att: false};
-  const nomeArco = (da, a, ev) => { const i = AR.findIndex(([x, y, t]) => x === da && y === a && (!ev || t.includes(ev))); return i >= 0 ? i : AR.findIndex(([x, y]) => x === da && y === a); };
+  const nomeArco = (da, a) => AR.findIndex(([x, y]) => x === da && y === a);
   const GRUPPO = new Set(["ind", "dat", "reg"]);
   function vai(nuovo, ev) {
     const da = M.stato;
@@ -4221,7 +4220,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
       if (GRUPPO.has(da) && (nuovo === "passo" || nuovo === "esec")) i = nomeArco("G", nuovo);
       else if (da === "passo" && GRUPPO.has(nuovo)) i = nomeArco("passo", "G");
       else if (nuovo === "avvio" && da !== "fermo") i = -1;
-      else i = nomeArco(da, nuovo, da === nuovo ? null : null);
+      else i = nomeArco(da, nuovo);
     }
     M.stato = nuovo; M.ultimo = i;
     M.storia.unshift(`${da ? ST[da].t + " → " : ""}${ST[nuovo].t}${ev ? ` (${ev})` : ""}`); M.storia.length = Math.min(M.storia.length, 12);
@@ -4250,7 +4249,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
       else if (pc >= 0x8000 && pc < 0xFE00 && M.stato !== "esec") { vai("esec", M.stato === "passo" ? "salto al programma" : M.evento || "salto al programma"); M.evento = null; } }
     return passoOrig();
   };
-  const monitorCaricato = () => FIRMWARE_MONITOR.every((b, i) => i > 64 || s.eeprom[i] === b);
+  const monitorCaricato = () => { for (let i = 0; i <= 64; i++) if (s.eeprom[i] !== FIRMWARE_MONITOR[i]) return false; return true; };
 
   function scegli(k) {
     M.sel = k; const n = ST[k];
@@ -4273,10 +4272,9 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   window.statoInVista = statoInVista;
   function disegnaStati() {
     if (s.cpu.regs.halted && M.stato !== "fermo") vai("fermo", "76 HALT");
-    else if (!s.cpu.regs.halted && M.stato === "fermo" && s.cpu.regs.pc !== 0 && M.cambiato === false) {}
     const ok = monitorCaricato();
-    $("statiNota").hidden = ok;
-    if (!ok) $("statiNota").textContent = "In EEPROM adesso non c'è il monitor: il diagramma vale solo per lui. Per riaverlo premi «Rimetti il monitor» nel tab Emulatore.";
+    nascondi($("statiNota"), ok);
+    if (!ok) testoSe($("statiNota"), "In EEPROM adesso non c'è il monitor: il diagramma vale solo per lui. Per riaverlo premi «Rimetti il monitor» nel tab Emulatore.");
     // collegati a passi: tra un'istruzione e l'altra la scheda aspetta l'emulatore
     const ora = lega.passi && M.stato === "esec" ? "insieme" : M.stato;
     if (ora && ora !== M.mostrato) { M.mostrato = ora; M.cambiato = true; }
@@ -4535,7 +4533,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     if (!$("fwHex").hidden) infoCella(a, true); else { const i = US.di.get(a); if (i !== undefined) scorriA(i, true); }
   }
   function aggiornaUso() {
-    const box = $("fwUso"), si = uso.es && FW.quale; box.hidden = !si;
+    const box = $("fwUso"), si = uso.es && FW.quale; nascondi(box, !si);
     if (!si && US.chiave === "no") return;
     const hex = !$("fwHex").hidden, P = si ? usoPasso() : null, gira = did.servizio || fermoAlPasso();
     const qui = hex ? $("fwHex") : $("fwStudia"), prima = hex ? qui.querySelector(".hxwrap") : qui.querySelector(".conrig");
@@ -4903,8 +4901,8 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   const FLAGN = [["S",0x80],["Z",0x40],["H",0x10],["P/V",0x04],["N",0x02],["C",0x01]];
   function aggiornaFw() {
     const r = s.cpu.regs, pc = r.pc, M = FW.M;
-    $("fwPausa").textContent = inPausa ? "Riprendi" : "Pausa";
-    const ic = inPausa ? "play" : "pausa"; if ($("fwMobPausa").dataset.ic !== ic) { $("fwMobPausa").dataset.ic = ic; $("fwMobPausa").innerHTML = inPausa ? '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>' : '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1" fill="currentColor"/><rect x="9.5" y="2.5" width="3" height="11" rx="1" fill="currentColor"/></svg>'; } $("fwMobPausa").setAttribute("aria-label", inPausa ? "Riprendi" : "Pausa");
+    testoSe($("fwPausa"), inPausa ? "Riprendi" : "Pausa");
+    const ic = inPausa ? "play" : "pausa"; if ($("fwMobPausa").dataset.ic !== ic) { $("fwMobPausa").dataset.ic = ic; $("fwMobPausa").innerHTML = inPausa ? '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>' : '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1" fill="currentColor"/><rect x="9.5" y="2.5" width="3" height="11" rx="1" fill="currentColor"/></svg>'; $("fwMobPausa").setAttribute("aria-label", inPausa ? "Riprendi" : "Pausa"); }
     $("fwVel").value = $("vel").value;
     if (!inPausa) FW.motivo = "";
     // riga del PC
@@ -5073,7 +5071,6 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   for (const ev of ["keyup", "click", "select", "focus"]) txt.addEventListener(ev, barra);
   // passando col mouse su una riga con errore compare il messaggio
   txt.addEventListener("mousemove", e => {
-    const lh = parseFloat(getComputedStyle(txt).lineHeight) || 19.5, top = parseFloat(getComputedStyle(txt).paddingTop) || 8;
     const k = rigaDaY(e.offsetY + txt.scrollTop), m = errEd.get(k) ?? avvEd.get(k);
     const t = m ? `Riga ${k + 1}: ${m}` : ""; if (txt.title !== t) txt.title = t;
   });
@@ -5132,10 +5129,10 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     return {err, att};
   }
   function cambiateRoutine(M) {
-    const nomi = []; let ult = null;
+    const nomi = [];
     for (const k of Object.keys(M0.et)) { if (k in M0.equ) continue; const i0 = M0.et[k], j0 = Object.values(M0.et).filter(x => x > i0).sort((a, b) => a - b)[0];
       const nx = Object.keys(M0.et).find(x => M0.et[x] === j0); if (pezzo(M0, k, nx) !== pezzo(M, k, nx)) nomi.push(M0.routine[i0] || k); }
-    return [...new Set(nomi)].filter(x => x !== ult);
+    return [...new Set(nomi)];
   }
   // assembla, controlla e carica nell'emulatore
   function prova(testo, dove) {
@@ -5336,13 +5333,9 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     M.parti.forEach((p, i) => { const f = M.a.righe[i]; if (f && f.byte) for (let k = 0; k < f.byte.length; k++) if (f.ind + k < own.length) own[f.ind + k] = i; });
     let righeMod = 0, tolte = 0;
     if (M !== M0 && !altro) {
-      const A = M0.parti.map(p => p.cod.trim().replace(/\s+/g, " ")), B = M.parti.map(p => p.cod.trim().replace(/\s+/g, " "));
-      const n = A.length, m = B.length, L = new Uint16Array((n + 1) * (m + 1)), W = m + 1;
-      for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i * W + j] = A[i] === B[j] ? L[(i + 1) * W + j + 1] + 1 : Math.max(L[(i + 1) * W + j], L[i * W + j + 1]);
-      let i = 0, j = 0; const coppia = new Array(m).fill(-1);
-      while (i < n && j < m) { if (A[i] === B[j]) { coppia[j] = i; i++; j++; } else if (L[(i + 1) * W + j] >= L[i * W + j + 1]) { i++; tolte++; } else j++; }
-      tolte += n - i;
-      for (let j2 = 0; j2 < m; j2++) {
+      const A = normR(M0.parti.map(p => p.cod)), B = normR(M.parti.map(p => p.cod)), coppia = diffRighe(A, B);
+      tolte = A.length - coppia.filter(i => i >= 0).length;
+      for (let j2 = 0; j2 < B.length; j2++) {
         const f = M.a.righe[j2], b = f && f.byte ? f.byte : [];
         if (coppia[j2] < 0) { if (B[j2]) { cls[j2] = "mod"; righeMod++; } continue; }
         const f0 = M0.a.righe[coppia[j2]], b0 = f0 && f0.byte ? f0.byte : [];
@@ -5748,7 +5741,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
       return;
     }
     if (!c) {
-      box.innerHTML = `<p class="hint" style="margin-top:0">Qui sopra hai lo <b>schema elettrico</b> (il disegno dei collegamenti) e la <b>scheda vera</b> con tutti i pezzi montati. Tocca un componente in uno dei due, oppure sceglilo dall'elenco o cercalo per nome: si illumina in tutti e due i disegni e qui trovi cos'è e cosa fa.</p>
+      box.innerHTML = `<p class="hint" style="margin-top:0">Hai due disegni: lo <b>schema elettrico</b>, cioè i collegamenti, e la <b>scheda</b> con tutti i pezzi montati. Tocca un componente in uno dei due, oppure sceglilo dall'elenco o cercalo per nome: si illumina in tutti e due i disegni e qui trovi cos'è e cosa fa.</p>
         <h3 style="font:700 13px 'Red Hat Text',sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--acc);margin:14px 0 0">Le parole da sapere</h3>
         <div class="ciparole">
           <div><b>Volt (V)</b>La «spinta» della corrente. La scheda funziona a 5 volt, come un caricatore da telefono.</div>
@@ -5821,8 +5814,8 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     vScheda.riquadri(S.comp.map(c => ({r: c.r, rr: c.p ? [c.p] : []})));
     $("ciLato").textContent = S.scheda.sotto ? "· vista da sotto" : "· vista dall'alto";
     $("ciScheda").nextElementSibling.textContent = S.scheda.sotto
-      ? "La schedina vista da sotto, come la vedi aprendo lo sportellino del case: i chip guardano verso il basso. Tocca un pezzo per sapere cos'è."
-      : "La stessa scheda che vedi nel visualizzatore 3D di KiCad, vista dall'alto. Tocca un pezzo per sapere cos'è.";
+      ? "La schedina vista da sotto, come la vedi aprendo lo sportellino del case: i chip guardano verso il basso."
+      : "La stessa scheda che vedi nel visualizzatore 3D di KiCad, vista dall'alto.";
     $("ciCerca").value = ""; elenco();
     scelto = null; info(); passoVisto = ""; aggiornaSegnali();
   }
@@ -6093,6 +6086,12 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
     const tab = document.querySelector(".tabs [aria-selected=true]").id;
     gd.showModal(); vai(Math.max(0, cap.findIndex(c => c.dataset.tab === tab && tab !== "tabEmu")));
   });
+  // «Come si usa»: apre la guida su un capitolo, ed eventualmente su un suo titolo
+  addEventListener("click", e => {
+    const b = e.target.closest("[data-guida]"); if (!b) return;
+    const [nome, titolo] = b.dataset.guida.split("/"), i = cap.findIndex(c => c.dataset.nome === nome), h = titolo && [...cap[i].querySelectorAll("h4")].find(x => x.textContent === titolo);
+    gd.showModal(); vai(i); if (h) h.scrollIntoView({block: "start"});
+  });
   $("gdCap").addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (b) vai(+b.dataset.n); });
   $("gdPrima").addEventListener("click", () => vai(n - 1));
   $("gdDopo").addEventListener("click", () => vai(n + 1));
@@ -6135,8 +6134,8 @@ for (const x of ["asmLst", "asmMano"]) $(x).addEventListener("click", e => {    
   mostraVista("fw"); $("fwtLezioni").click();
   const l = $("fwLezioni").querySelectorAll(".lez")[b.dataset.lez - 1]; l.open = true; setTimeout(() => l.scrollIntoView({block: "start"}), 50);
 });
-$("esTutte").addEventListener("click", () => tutteAperte([...$("esLst").querySelectorAll("details")].some(d => !d.open)));
-$("gRic").addEventListener("click", caricaEsempio);
+$("esTutte").addEventListener("click", () => tutteAperte(chiuse()));
+$("gRic").addEventListener("click", () => caricaEsempio(guida.manuale, guida.es));   // proprio questo, anche se intanto nella lista ne hai scelto un altro
 $("gInd").addEventListener("click", () => vaiPasso(guida.n - 1));
 $("gTasti").addEventListener("click", () => $("disp").closest(".pcb").scrollIntoView({behavior: "smooth", block: "start"}));
 // telefono: se mentre usi i tasti il passo (o l'avviso di un errore) resta fuori dallo schermo, il passo da fare resta scritto in basso. Toccandolo si torna alla guida

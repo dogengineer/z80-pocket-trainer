@@ -4,6 +4,8 @@
  *   node sim/emulatore/prova_interfaccia.js            tutte le prove
  *   node sim/emulatore/prova_interfaccia.js tasto      solo quelle con «tasto» nel nome
  *
+ *   node sim/emulatore/prova_interfaccia.js 1/3        la prima di tre parti: si lanciano insieme e si fa prima
+ *
  * Serve Playwright con Chromium (npm install playwright && npx playwright install chromium):
  * e' uno strumento per le prove, la pagina pubblicata non lo usa.
  * Le prove di logica, che non hanno bisogno del browser, stanno in prova.js.
@@ -390,7 +392,7 @@ prova("firmware: le due colonne finiscono alla stessa altezza in ogni sotto-sche
     await p.evaluate(() => { for (const l of document.querySelectorAll("#fwLezioni .lez")) l.open = true; }); await pari("lezioni tutte aperte");
     ok(await p.evaluate(() => { const l = document.querySelector("#fwLezioni"); l.scrollTop = 1e6; return l.lastElementChild.getBoundingClientRect().bottom <= l.getBoundingClientRect().bottom + 1; }), `${larga} px: l'ultima lezione si raggiunge scorrendo`);
     await p.click("#fwtFacile"); await p.click("#fpApplica"); await p.waitForTimeout(400); await pari("impostazioni applicate");
-    await p.click("#fwtModifica"); ok(!await p.evaluate(() => document.querySelector("#fwCome").open), "«Come si usa, passo per passo» chiuso di serie"); await pari("editor, «Come si usa» chiuso"); await p.click("#fwCome summary"); await pari("editor, «Come si usa» aperto");
+    await p.click("#fwtModifica"); await pari("editor");
     const e = await p.evaluate(() => [fwTxt.clientHeight, document.querySelector("#fwModifica .fwedbox").clientHeight, fwTxt.scrollHeight]);
     ok(e[0] >= 300 && Math.abs(e[0] - e[1]) < 20 && e[2] > e[0], `${larga} px: l'editor riempie il suo spazio e scorre (${e[0]} px)`);
     await p.click("#edPiu"); await pari("editor, testo più grande");
@@ -744,6 +746,56 @@ prova("guida: ogni tab e ogni tasto sono spiegati, con il nome giusto", async ()
   ok(await p.getByText("Studia questo pezzo nella scheda Firmware").first().count() > 0, "tasto verso il Firmware nella mappa");
 });
 
+prova("Ricomincia, spiegazione completa e «Apri tutte» seguono l'esempio giusto", async () => {
+  const p = await pagina(), titolo = () => p.evaluate(() => guidaEmulata.es && guidaEmulata.es.titolo), testo = () => p.locator("#esLst").innerText();
+  const apri = () => p.evaluate(() => { document.querySelector("#tEs").open = true; }); await apri();
+  await p.click("#esCarica"); const primo = await titolo(), righe = await testo();
+  await apri(); await p.selectOption("#esSel", {index: 3}); ok(await testo() === righe, "scelgo un altro esempio nella lista: la spiegazione resta quella dell'esempio caricato");
+  await p.click("#gRic"); ok(await titolo() === primo, `«Ricomincia» riparte da «${primo}»`);
+  await p.evaluate(() => { for (let d = document.querySelector("#esLst"); d; d = d.parentElement) if (d.tagName === "DETAILS") d.open = true; });
+  await p.evaluate(() => { for (const d of document.querySelectorAll("#esLst details")) d.open = true; }); await p.waitForTimeout(80);
+  ok(/^Chiudi/.test(await p.textContent("#esTutte")), "righe aperte una per una: il tasto dice «Chiudi tutte»");
+  await p.evaluate(() => { document.querySelector("#esLst details").open = false; }); await p.waitForTimeout(80);
+  ok(/^Apri/.test(await p.textContent("#esTutte")), "una riga chiusa a mano: il tasto dice «Apri tutte»");
+});
+
+prova("velocità lentissime e pausa: l'esempio parte e «Prossima fase» risponde", async () => {
+  const p = await pagina(); await p.evaluate(() => { document.querySelector("#tEs").open = true; });
+  await p.selectOption("#vel", "i1"); ok(await p.isVisible("#velNota"), "a un'istruzione al secondo una scritta avvisa che i tasti quasi non rispondono");
+  await p.click("#esCarica"); ok(await p.inputValue("#vel") === "1" && !await p.isVisible("#velNota"), "caricando un esempio la velocità torna quella vera");
+  await p.waitForTimeout(400); await p.keyboard.down("r"); await p.waitForTimeout(1500); await p.keyboard.up("r"); await p.waitForTimeout(700);
+  const passo = () => p.textContent("#faseTesto"); await p.click("#didPasso2"); await p.waitForTimeout(150);
+  const prima = await passo(); await p.click("#pausa"); await p.click("#didPasso2"); await p.waitForTimeout(200);
+  ok(prima && await passo() !== prima, "in pausa «Prossima fase» riparte e va avanti");
+});
+
+prova("pagina ferma: niente ridisegni inutili, e il testo selezionato resta", async () => {
+  const p = await pagina(); await p.waitForTimeout(300); await p.click("#pausa"); await p.waitForTimeout(200);
+  const n = await p.evaluate(async () => { let n = 0; const o = new MutationObserver(l => { n += l.length; }); o.observe(document.body, {subtree: true, childList: true, characterData: true}); await new Promise(s => setTimeout(s, 1000)); o.disconnect(); return n; });
+  ok(n < 10, `in pausa la pagina non si riscrive (${n} cambi in un secondo)`);
+  for (const id of ["mem", "regs", "pc", "max"]) {
+    const l = await p.evaluate(async id => { getSelection().selectAllChildren(document.getElementById(id)); const a = getSelection().toString().length; await new Promise(s => setTimeout(s, 300)); return [a, getSelection().toString().length]; }, id);
+    ok(l[0] > 0 && l[0] === l[1], `#${id}: la selezione resta (${l.join(", ")})`);
+  }
+});
+
+prova("spiegazioni: nessuna frase ripetuta mentre si scrive un esempio", async () => {
+  const p = await pagina();
+  for (let i = 0; i < 7; i++) {
+    await p.evaluate(() => { document.querySelector("#tEs").open = true; }); await p.selectOption("#esSel", {index: i}); await p.click("#esMano");
+    const r = await p.evaluate(() => { const v = new Map(); for (const s of guidaEmulata.passi) for (const f of (s.perche + "\n" + s.dentro).split(/(?<=[.?!])\s+|\n/)) if (f.length > 70) v.set(f, (v.get(f) || 0) + 1); return [...v].filter(([, n]) => n > 2).map(([f, n]) => `${n} volte: ${f}`); });
+    ok(!r.length, `esempio ${i + 1}${r.length ? ": " + r.join(" | ") : ": nessuna frase lunga detta più di due volte"}`);
+  }
+});
+
+prova("«Come si usa» e «Come si collega» aprono la guida al punto giusto", async () => {
+  const p = await pagina(); const cap = () => p.evaluate(() => [document.querySelector("#gd").open, document.querySelector("#gdCap [aria-current]").textContent].join());
+  await p.click("#tabFw"); await p.click("#fwtModifica"); await p.click("#fwCome"); ok(await cap() === "true,Tab Firmware", "dal Firmware");
+  ok(await p.evaluate(() => { const t = document.querySelector(".gdtesto").getBoundingClientRect(), h = [...document.querySelectorAll("#gd h4")].find(x => x.textContent === "Modifica il codice").getBoundingClientRect(); return h.top >= t.top - 2 && h.bottom <= t.bottom; }), "si vede subito «Modifica il codice»");
+  await p.keyboard.press("Escape"); await p.click("#tabDebug"); await p.evaluate(() => { for (const d of document.querySelectorAll("#dbGuida,#dbGuida .lez")) d.open = true; });
+  await p.click('[data-guida="Scheda vera"]'); ok(await cap() === "true,Scheda vera", "dal Debug");
+});
+
 prova("guida: si apre, si sfoglia, si chiude e non preme i tasti della scheda", async () => {
   for (const [larga, alta] of [[1440, 900], [360, 740]]) {
     const p = await pagina({larga, alta}); console.log(`  finestra ${larga} x ${alta}`);
@@ -875,8 +927,8 @@ prova("modalità didattica con un programma scritto a mano", async () => {
   });
   await new Promise(si => srv.listen(0, "127.0.0.1", si)); indirizzo = `http://127.0.0.1:${srv.address().port}/`;
   browser = await chromium.launch();
-  const filtro = (process.argv[2] || "").toLowerCase(); let n = 0;
-  for (const [nome, f] of PROVE) if (nome.toLowerCase().includes(filtro)) {
+  const parte = /^(\d+)\/(\d+)$/.exec(process.argv[2] || ""), filtro = parte ? "" : (process.argv[2] || "").toLowerCase(); let n = 0;
+  for (const [i, [nome, f]] of PROVE.entries()) if (nome.toLowerCase().includes(filtro) && (!parte || i % parte[2] === parte[1] - 1)) {
     n++; console.log(`\nProva ${n}: ${nome}`);
     try { await f(); } catch (e) { ok(false, "prova interrotta: " + e.message.split("\n")[0]); }
     for (const c of browser.contexts()) await c.close();
