@@ -108,9 +108,9 @@ prova("telefono: il tab Emulatore parte pulito, e il resto compare quando serve"
   ok(!await p.isVisible("#regs2") && !/I'|A'|ombra/.test(await p.textContent("#regs")) && /PC/.test(await p.textContent("#regs")), "registri: in vista solo quelli principali");
   await p.click("#altriReg summary"); ok(await p.isVisible("#regs2") && await p.evaluate(() => document.querySelectorAll("#regs2 div").length) === 10, "«Altri registri» apre I, R e gli otto registri ombra");
   ok(!await p.isVisible("#bits"), "Porta di uscita chiusa"); await p.click("#portaApri"); ok(await p.isVisible("#bits") && await p.isVisible("#max"), "si apre toccandola"); await p.click("#portaApri"); ok(!await p.isVisible("#bits"), "e si richiude");
-  await p.click("#esCarica"); await p.waitForTimeout(500); const d = await ordine(); ok(d === "scheda tEs cVel guida cRegs didBox cMem cLega cPorta", "caricato un esempio compare la guida: " + d);
+  await p.click("#esCarica"); await p.waitForTimeout(500); const d = await ordine(); ok(d === "scheda tEs cVel guida cRegs cMem cLega cPorta", "caricato un esempio compare la guida: " + d);
   await p.evaluate(() => document.querySelector("#gTasti").click()); await p.waitForTimeout(700); await batti(p, "z8000"); await p.keyboard.down("r"); await p.waitForTimeout(1600); await p.keyboard.up("r"); await p.waitForTimeout(500);
-  await p.click("#didPasso"); await p.waitForTimeout(300); const b = await ordine(); ok(/^scheda tEs cVel guida cRegs faseBox.* cMem cLega cPorta$/.test(b), "con il programma in corso: " + b);
+  await p.click("#didPasso"); await p.waitForTimeout(300); const b = await ordine(); ok(/^scheda tEs cVel guida tAsm cRegs( busDet)? cMem cLega cPorta$/.test(b), "con il programma in corso: " + b);
   await p.click("#tEs summary"); await p.click("#esMano"); await p.waitForTimeout(500); ok(/ guida tAsm cRegs /.test(await ordine()), "con «Lo scrivo io» compare l'Assembly");
   await p.setViewportSize({width: 1440, height: 900}); await p.waitForTimeout(300);
   ok(await p.isVisible("#bits") && await p.isVisible("#portaTit") && !await p.isVisible("#portaApri") && !await p.isVisible("#altriReg") && /A'/.test(await p.textContent("#regs")), "allargando la finestra torna tutto com'è sul computer");
@@ -130,8 +130,8 @@ prova("telefono: mentre scrivi un byte la pagina non si muove", async () => {
     ok(await p.evaluate(() => { const r = document.querySelector("#gFai").getBoundingClientRect(); return r.top > 50 && r.bottom < innerHeight; }), "finito il passo, e fermi un momento, si va alla guida");
     await p.evaluate(() => { const e = guidaEmulata.es; e.bin.forEach((b, k) => { schedaEmulata.sram[k] = b; }); document.querySelector("#gTasti").click(); }); await p.waitForTimeout(900);
     await batti(p, "z8000"); await p.keyboard.down("r"); await p.waitForTimeout(1600); await p.keyboard.up("r"); await p.waitForTimeout(1200);
-    ok(await p.evaluate(() => { const r = document.querySelector("#didPasso").getBoundingClientRect(); return r.top > 50 && r.bottom < innerHeight; }), "partito il programma, si va a «Prossima fase»");
-    await p.click("#didPasso"); await p.waitForTimeout(1200); ok(await p.evaluate(() => { const r = document.querySelector("#faseBox").getBoundingClientRect(); return r.top > 40 && r.top < 200; }), "e poi al racconto di che cosa fa lo Z80");
+    ok(await p.evaluate(() => { const r = document.querySelector("#didPasso2").getBoundingClientRect(); return r.top > 50 && r.bottom < innerHeight; }), "partito il programma, si va a «Prossima fase»");
+    const y1 = await y(); await p.click("#didPasso2"); await p.waitForTimeout(900); ok(Math.abs(await y() - y1) < 3 && await p.evaluate(() => { const r = document.querySelector("#faseTit").getBoundingClientRect(); return r.top > 50 && r.bottom < innerHeight; }), "e il racconto compare lì sotto, senza che la pagina si muova");
   }
 });
 
@@ -343,7 +343,7 @@ prova("firmware: INI, OTIR e le altre istruzioni di blocco verso le porte", asyn
 async function batti(p, tasti) { for (const t of tasti) { await p.keyboard.down(t); await p.waitForTimeout(70); await p.keyboard.up(t); await p.waitForTimeout(110); } await p.waitForTimeout(150); }
 // solo le righe del programma, senza i numeri da 9000 in poi
 const righeProg = async p => (await righeAsm(p)).filter(r => r.a < "9000");
-const righeAsm = p => p.evaluate(() => [...document.querySelectorAll("#asmLst li:not(.com)")].map(li => ({cl: li.className, a: li.querySelector(".testa span").textContent, by: [...li.querySelectorAll(".by")].map(x => x.textContent).join(" "), cod: li.querySelector("code").textContent, testo: [...li.querySelectorAll("p")].map(x => x.textContent).join(" ")})));
+const righeAsm = p => p.evaluate(() => [...document.querySelectorAll("#asmLst>li:not(.com)")].map(li => ({cl: li.className, a: li.querySelector(".testa span").textContent, by: [...li.querySelectorAll(".by")].map(x => x.textContent).join(" "), cod: li.querySelector("code").textContent, testo: [...li.querySelectorAll("p")].map(x => x.textContent).join(" ")})));
 
 prova("«Lo scrivo io»: il programma in Assembly compare mentre lo scrivi", async () => {
   const p = await pagina(); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(400); await p.evaluate(() => document.activeElement.blur());
@@ -361,7 +361,7 @@ prova("«Lo scrivo io»: il programma in Assembly compare mentre lo scrivi", asy
   await batti(p, "n32n03n90"); await p.waitForTimeout(1300); await batti(p, "nff"); await p.waitForTimeout(1300);
   r = await righeAsm(p); ok(r.length === 11 && r[10].cod === "rst 38h" && /completo/.test(await p.textContent("#asmStato")), "scritto anche il programma: tutto completo");
   ok(/A \+ B = 17 \+ 25 = 3C/.test(await p.textContent("#asmLst")), "sotto la somma c'è il conto con i numeri scelti");
-  await p.click("#tEs summary"); await p.click("#esCarica"); ok(!await p.isVisible("#asmLst") && await p.isVisible("#asmVuoto"), "«Carica nella RAM»: il riquadro torna vuoto");
+  await p.click("#tEs summary"); await p.click("#esCarica"); await p.waitForTimeout(300); ok((await righeAsm(p)).length === 11 && !/male/.test((await righeAsm(p)).map(r => r.cl).join()) && !await p.isVisible("#asmMano"), "«Carica nella RAM»: le righe ci sono già tutte");
 });
 
 prova("computer: le tre colonne finiscono alla stessa altezza", async () => {
@@ -372,6 +372,8 @@ prova("computer: le tre colonne finiscono alla stessa altezza", async () => {
     await pari("all'inizio"); await p.click("#esCarica"); await p.waitForTimeout(200); await pari("esempio caricato");
     await p.click("#tEs summary"); await p.click("#esMano"); await p.waitForTimeout(300); await p.evaluate(() => document.activeElement.blur());
     await batti(p, "z8000x3an00"); await pari("mentre si scrive");
+    await p.evaluate(() => { const e = guidaEmulata.es; e.bin.forEach((b, k) => { schedaEmulata.sram[k] = b; }); }); await batti(p, "z8000"); await p.keyboard.down("r"); await p.waitForTimeout(1600); await p.keyboard.up("r"); await p.waitForTimeout(400);
+    await p.click("#didPasso2"); await p.waitForTimeout(200); await pari("mentre il programma lavora");
     const r = await p.evaluate(() => { const s = document.querySelector("main>.info").lastElementChild, m = document.querySelector("#mem"); return {vuoto: s.clientHeight - s.lastElementChild.offsetTop - s.lastElementChild.offsetHeight + s.offsetTop, righe: m.textContent.trim().split("\n").length, taglia: m.scrollHeight - m.clientHeight, lista: document.querySelector("#asmLst").clientHeight}; });
     ok(r.vuoto < 40 && r.taglia <= 21 && r.lista >= 350, `${larga} px: comanda la sinistra (vuoto ${r.vuoto} px), memoria ${r.righe} righe, riquadro Assembly alto ${r.lista} px`);
     await p.click("#tAsm summary"); await pari("riquadro Assembly chiuso");
@@ -611,11 +613,11 @@ prova("riquadro Assembly in grande: si legge, si scrive e si torna indietro", as
     await p.click("#asmPieno"); await p.click("#asmPieno"); ok(!await grande() && await p.evaluate(() => document.querySelector("#tAsm").open), `${nome}: ✕ lo rimpicciolisce e il riquadro resta aperto`);
   }
   // finito il programma: RUN e «Prossima fase» si premono da lì
-  const p = await pagina({larga: 1440}); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(300); await p.click("#asmPieno"); ok(!await p.isVisible("#gFase"), "«Prossima fase» non c'è finché si scrive");
+  const p = await pagina({larga: 1440}); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(300); await p.click("#asmPieno"); ok(!await p.isVisible("#didPasso2"), "«Prossima fase» non c'è finché si scrive");
   await p.evaluate(() => { const e = guidaEmulata.es; e.bin.forEach((b, k) => { schedaEmulata.sram[k] = b; }); for (const [a, v] of e.dati) schedaEmulata.poke(a, v); });
   await batti(p, "z8000"); await p.keyboard.down("r"); await p.waitForTimeout(1600); await p.keyboard.up("r"); await p.waitForTimeout(800);
-  ok(await p.isVisible("#gFase"), "premuto RUN compare «Prossima fase»"); const n = await p.evaluate(() => schedaEmulata.cpu.regs.pc);
-  for (let i = 0; i < 12; i++) await p.click("#gFase"); ok(await p.evaluate(() => schedaEmulata.cpu.regs.pc) !== n, "e fa andare avanti il programma");
+  ok(await p.isVisible("#didPasso2"), "premuto RUN compare «Prossima fase»"); const n = await p.evaluate(() => schedaEmulata.cpu.regs.pc);
+  for (let i = 0; i < 12; i++) await p.click("#didPasso2"); ok(await p.evaluate(() => schedaEmulata.cpu.regs.pc) !== n, "e fa andare avanti il programma");
 });
 
 prova("«Lo scrivo io»: ogni riga di ogni esempio ha codice e spiegazione", async () => {
@@ -630,6 +632,27 @@ prova("«Lo scrivo io»: ogni riga di ogni esempio ha codice e spiegazione", asy
     const senza = await p.evaluate(() => righeSenzaRacconto()); ok(!senza.length, `esempio ${i + 1}: ogni istruzione ha il suo racconto${senza.length ? ", tranne " + senza : ""}`);
     ok(!e.length, `esempio ${i + 1}: riga presente a ogni passo di scrittura${e.length ? ", tranne " + e : ""}`);
   }
+});
+
+prova("racconto dello Z80 dentro il riquadro Assembly", async () => {
+  const run = async p => { await batti(p, "z8000"); await p.keyboard.down("r"); await p.waitForTimeout(1600); await p.keyboard.up("r"); await p.waitForTimeout(500); };
+  const dove = p => p.evaluate(() => { const b = document.querySelector("#faseBox"), li = b.closest("#asmLst>li"); return {vede: !b.hidden && b.open, riga: li && li.id !== "asmFuori" ? li.querySelector(".testa span").textContent : li && li.id, num: document.querySelector("#faseNum").textContent}; });
+  await Promise.all([[1440, "#esCarica"], [390, "#esCarica"], [1440, "#esMano"]].map(async ([larga, modo]) => {
+    const p = await pagina({larga}), nome = `${larga} px, ${modo}`; await p.selectOption("#esSel", "0"); await p.click(modo); await p.waitForTimeout(300);
+    ok(!await p.isVisible("#faseBox") && !await p.isVisible("#didPasso2") && await p.locator("#diario").count() === 0, `${nome}: prima di partire niente racconto, e il diario non c'è più`);
+    if (modo === "#esMano") { await batti(p, "z9000x2"); await p.waitForTimeout(300); ok(await p.isVisible("#faseTit") && !(await dove(p)).vede && (await dove(p)).riga === "9000", `${nome}: mentre scrivi il racconto del monitor è chiuso, sotto la riga`);
+      await p.evaluate(() => { const e = guidaEmulata.es; e.bin.forEach((b, k) => { schedaEmulata.sram[k] = b; }); for (const [a, v] of e.dati) schedaEmulata.poke(a, v); }); }
+    await run(p); let male = "", n = 0, viste = new Set();
+    for (; n < 60 && await p.isVisible("#didPasso2"); n++) { await p.evaluate(() => document.querySelector("#didPasso2").click()); await p.waitForTimeout(60); const d = await dove(p); viste.add(d.riga); if (!d.vede || !d.num.includes(d.riga + " ")) male += JSON.stringify(d); }
+    ok(!male && viste.size === 9, `${nome}: ${n} fasi, sempre sotto la riga giusta (${viste.size} righe)${male}`);
+    ok((await dove(p)).riga === "8012" && !await p.isVisible("#didPasso2"), `${nome}: finito il programma resta l'ultimo racconto e il tasto sparisce`);
+    ok(await p.evaluate(() => !!document.querySelector("#cRegs #interni").offsetParent && document.querySelector("#regs").getBoundingClientRect().bottom <= document.querySelector("#intBox").getBoundingClientRect().top), `${nome}: «Dentro lo Z80» sta nel riquadro dei registri, sotto di essi`);
+    if (modo === "#esCarica") { await p.click("#didTend summary").catch(() => {}); await p.evaluate(() => { document.querySelector("#didFasi").click(); }); await run(p); await p.evaluate(() => document.querySelector("#didPasso2").click()); await p.waitForTimeout(200);
+      ok(/Fatto: ld a/.test(await p.textContent("#faseTit")) && /A: .* → 25/.test(await p.textContent("#faseTesto")) && !await p.isVisible("#intBox"), `${nome}: senza le fasi si racconta l'istruzione intera`); }
+    await p.evaluate(() => rimettiMonitor()); await p.waitForTimeout(200); ok(!await p.isVisible("#faseBox") && !await p.isVisible("#intBox") && !await p.locator("#asmLst>li.male").count(), `${nome}: rimesso il monitor non resta niente a metà`);
+  }));
+  const p = await pagina(); await p.click("#didTend summary"); await p.check("#didOn"); await p.evaluate(() => [0x3E, 0x42, 0xFF].forEach((b, i) => schedaEmulata.writeMemory(0x8000 + i, b))); await run(p); await p.click("#didPasso2"); await p.waitForTimeout(200);
+  const d = await dove(p); ok(d.vede && d.riga === "asmFuori" && !await p.isVisible("#asmVuoto"), "programma tuo, senza esempio: il racconto sta in cima al riquadro da solo");
 });
 
 prova("carica .bin o .asm dal computer con un tasto solo", async () => {

@@ -23,7 +23,7 @@ header{text-align:center}header p{margin-inline:auto}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr) minmax(0,1fr);grid-template-areas:"info centro side";gap:20px;padding-block:14px 40px;align-items:start}
 .info{grid-area:info;display:grid;gap:14px}.centro{grid-area:centro;display:grid;gap:14px}main>.side{grid-area:side}
 @media(max-width:1180px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"centro info" "side info"}}
-/* colonne che finiscono alla stessa altezza: comanda quella di sinistra, le altre riempiono lo spazio con il riquadro Assembly e con più memoria */
+/* colonne che finiscono alla stessa altezza: comanda la più alta (quando il programma lavora, quella di sinistra), le altre riempiono lo spazio con il riquadro Assembly e con più memoria */
 @media(min-width:861px){
 main{grid-template-rows:auto 1fr;align-items:stretch}
 main>section{display:flex!important;flex-direction:column}
@@ -31,16 +31,16 @@ main>.side:not(:has(#tAsm[open]))>#guida{flex:1 0 auto}
 @supports selector(::details-content){
 #tAsm[open]{flex:1 0 auto;display:flex;flex-direction:column}
 #tAsm[open]::details-content{flex:1 0 auto;display:flex;flex-direction:column}
-#tAsm .asmlst{flex:1 0 360px;height:0;min-height:360px;max-height:none}}}
+#tAsm .asmlst{flex:1 0 360px;height:0;min-height:360px;max-height:none}#tAsm.corre .asmlst{flex-basis:440px;min-height:440px}}}
 @media(min-width:1181px){
 main{grid-template-rows:auto}
 #cPorta{flex:1 0 auto}#cMem{flex:1 0 auto;display:flex;flex-direction:column}#mem{flex:1 0 179px;height:0;min-height:179px;overflow-y:hidden;box-sizing:border-box}}
 @media(max-width:860px){
 main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>section.info,main>section.centro,main>section.side{display:contents}
 /* telefono, in colonna: prima quello che si usa sempre, in fondo la scheda vera e la porta di uscita */
-.pcb{order:1}#tEs{order:2}#cVel{order:3}#guida{order:4}#tAsm{order:5}#cRegs{order:6}#faseBox{order:7}#busDet{order:8}#didBox{order:9}#cMem{order:10}#cLega{order:11}#cPorta{order:12}
-/* guida e Assembly sono vuoti finché non si carica un esempio: compaiono in quel momento */
-#guida:has(#gVuoto:not([hidden])),#tAsm:has(#asmVuoto:not([hidden])){display:none}}
+.pcb{order:1}#tEs{order:2}#cVel{order:3}#guida{order:4}#tAsm{order:5}#cRegs{order:6}#busDet{order:7}#cMem{order:8}#cLega{order:9}#cPorta{order:10}
+/* guida e Assembly sono vuoti finché non si carica un esempio: compaiono in quel momento. Se il programma è già scritto, l'Assembly compare quando parte */
+#guida:has(#gVuoto:not([hidden])),#tAsm:has(#asmVuoto:not([hidden])),body:not(.asmgrande) #tAsm.pronto:not(.corre){display:none}}
 .guida{border:2px solid var(--acc)}
 .altrofw{margin-top:12px}.altrofw p{margin:0 0 8px}
 /* collegamento con la scheda vera */
@@ -94,24 +94,20 @@ main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>sectio
 .legenda .letto{background:#9fd3ff}.legenda .cambio{background:#ffe27a}
 .card.cambio{box-shadow:0 0 0 3px #ffe27a}
 .regsnota{margin:0 0 6px;font-size:14px;color:var(--mut);min-height:2.6em}
-.fasebox{border:2px solid #ffe27a}.fasetesta{display:flex;align-items:center;justify-content:space-between;gap:10px}.fasetesta h2{margin:0}.fasetesta .b{min-height:40px;padding:0 18px}
-.fasetit{font:700 20px/1.3 "Red Hat Display",sans-serif;margin:6px 0 10px}
+/* che cosa sta facendo lo Z80: sta dentro il riquadro Assembly, sotto la riga che lavora */
+.fasebox{border:2px solid #ffe27a;border-radius:10px;background:var(--card);padding:0 12px;margin:8px 0 6px}.fasebox>summary{cursor:pointer;font:700 18px/1.3 "Red Hat Display",sans-serif;padding:9px 0}.fasenum{font:13px "Red Hat Mono",monospace;color:var(--mut);margin:0 0 6px}
+.fasebarra{display:flex;align-items:center;gap:10px;margin:0 0 10px}.fasebarra[hidden]{display:none}.fasebarra .didnext{flex:1;margin:0}.fasebarra .b{flex:none}
+#tAsm.corre :is(#asmStato,#asmGiro,#asmMano),body:not(.asmgrande) #tAsm.corre #asmParole{display:none}
 .interni{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;font:14px "Red Hat Mono",monospace}
 .interni div{background:var(--bg);border-radius:6px;padding:4px 8px;white-space:nowrap;overflow:hidden}
 .interni div.cambio{background:#ffe27a;color:#17201c}
 .interni b{display:block;color:var(--mut);font:600 11px "Red Hat Text",sans-serif;text-transform:uppercase}
 .interni div.cambio b{color:#5a4a00}
 .busdia svg{display:block;width:100%;height:auto;font:12px "Red Hat Mono",monospace;max-width:600px;background:var(--bg);border-radius:8px;padding:6px}.busdia ol{margin:8px 0 0;padding-left:1.5em;font-size:15px}.busdia li{padding:2px 0}.busdia p{margin:6px 0;font-size:14px;color:var(--mut)}
-.intdet{margin:0 0 4px}.intdet summary{cursor:pointer;font-size:14px;color:var(--mut)}.intdet[open] summary{margin-bottom:6px}
+.intdet{margin:12px 0 0}.intdet summary{cursor:pointer;font-size:14px;color:var(--mut)}.intdet[open] summary{margin-bottom:6px}
 .gperche ol{margin:4px 0;padding-left:1.6em}.gperche li{padding:3px 0}.gperche li::marker{font-weight:700;color:var(--acc)}.gperche p{margin:0 0 6px}.sotto{font:14px/1.5 "Red Hat Mono",monospace;padding:1px 0 1px 10px;border-left:3px solid var(--line);margin:2px 0}
 .fasetesto{margin:0 0 10px;font-size:17px;line-height:1.55}.fasetesto ol{margin:0;padding-left:1.7em}.fasetesto li{padding:4px 0;border-bottom:1px solid var(--line)}.fasetesto li:last-child{border-bottom:0}.fasetesto li::marker{font-weight:700;color:var(--acc)}.fasetesto p{margin:0 0 6px}
-.didnext{margin:10px 0 0;font:600 14px "Red Hat Mono",monospace}
-.diario{margin:4px 0 0;padding-left:2.4em;max-height:340px;overflow-y:auto;font-size:14px}
-.diario li{padding:6px 4px;border-top:1px solid var(--line)}
-.diario li:first-child{background:color-mix(in srgb,#ffe27a 30%,transparent);border-radius:6px}
-.diario .ist{font:600 14px "Red Hat Mono",monospace}
-.diario .com{color:var(--mut)}
-.diario .cam{font:13px/1.5 "Red Hat Mono",monospace;white-space:pre-line}
+.didnext{font:600 14px "Red Hat Mono",monospace}
 #mem i{font-style:normal;background:#ffe27a;color:#17201c;border-radius:3px}
 .tendina>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:32px;margin:0}
 .tendina>summary::-webkit-details-marker{display:none}
@@ -121,7 +117,6 @@ main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>sectio
 .tendina[open]>summary{margin-bottom:10px}
 /* il riquadro Assembly in grande: restano solo la scheda con i tasti, il passo della guida e il programma */
 #tAsm>summary{gap:10px}#tAsm>summary h2{flex:1}#asmPieno[hidden]{display:none}#asmTasti{display:none;align-items:center;min-height:44px;padding:0 10px;font-size:14px;white-space:nowrap}
-body:not(.asmgrande) #gFase,#gMano[hidden]+#gFase{display:none}
 body.asmgrande{overflow:hidden}
 body.asmgrande main{position:fixed;inset:0;z-index:900;max-width:none;margin:0;background:var(--bg);box-sizing:border-box;padding:12px 16px;gap:12px;display:grid;align-items:stretch;grid-template:"pcb asm" auto "guida asm" minmax(0,1fr)/minmax(290px,380px) minmax(0,1fr)}
 body.asmgrande main>.info,body.asmgrande main>.centro>:not(.pcb),body.asmgrande main>.side>:not(#guida,#tAsm){display:none!important}
@@ -134,16 +129,16 @@ body.asmgrande #tAsm .asmlst p{font-size:17px}body.asmgrande #tAsm .asmlst code{
 body.asmgrande #tAsm::details-content{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
 body.asmgrande #tAsm .asmlst{flex:1 1 0;min-height:0;height:auto}
 @media(min-width:1250px){
-body.asmgrande #tAsm::details-content{display:grid;column-gap:20px;grid-template:auto auto auto auto minmax(0,1fr)/minmax(0,1fr) 320px}
-body.asmgrande #asmStato{grid-area:1/1}body.asmgrande #tAsm .asmlst{grid-area:2/1/6/2;contain:size}
-body.asmgrande #asmGiro{grid-area:1/2/3/3}body.asmgrande #asmParole{grid-area:3/2}body.asmgrande #asmMano{grid-area:4/2}}}
+body.asmgrande #tAsm::details-content{display:grid;column-gap:20px;grid-template:auto auto auto auto auto minmax(0,1fr)/minmax(0,1fr) 320px}
+body.asmgrande #faseBarra{grid-area:1/1}body.asmgrande #asmStato{grid-area:2/1}body.asmgrande #tAsm .asmlst{grid-area:3/1/7/2;contain:size}
+body.asmgrande #asmGiro{grid-area:3/2}body.asmgrande #asmParole{grid-area:4/2}body.asmgrande #asmMano{grid-area:5/2}}}
 /* meno spazio: del giro completo resta solo il punto in cui sei */
 @media(max-width:1249px){body.asmgrande #asmParole,body.asmgrande #asmMano,body.asmgrande #asmGiro p,body.asmgrande #asmGiro li:not(.ora){display:none}body.asmgrande #asmGiro ol{list-style:none;padding:0;margin:0}}
 @media(max-width:860px),(max-height:500px) and (max-width:1000px){
 body.asmgrande main{padding:max(6px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));gap:6px;height:100dvh;bottom:auto;grid-template:"asm" minmax(0,1fr) "guida" auto "pcb" auto/minmax(0,1fr)}
 body.asmgrande main #tAsm,body.asmgrande main #guida{padding:6px 10px}
 body.asmgrande #guida :is(h2,h3,.gperche,.row,.gtesta){display:none}body.asmgrande #gFai{font-size:16px;margin:0}body.asmgrande .gvedi{margin:2px 0 0}
-body.asmgrande #asmGiro,body.asmgrande #gMano{display:none}body.asmgrande main #guida{max-height:38dvh}body.asmgrande .b.pfase{margin-top:6px}
+body.asmgrande #asmGiro,body.asmgrande #gMano{display:none}body.asmgrande main #guida{max-height:38dvh}body.asmgrande .fasebarra{margin-bottom:6px}
 /* titolo corto, conto delle righe e tasti ⌨ e ✕ stanno su una riga sola: il resto è per la spiegazione */
 body.asmgrande #tAsm>summary{margin-bottom:4px;min-height:44px;gap:8px}body.asmgrande #tAsm>summary::after,body.asmgrande #tAsm .lungo{display:none}
 body.asmgrande #tAsm>summary h2{font-size:17px;line-height:22px;align-self:flex-start}
@@ -160,7 +155,7 @@ body.asmgrande.senzatasti main{grid-template:"pcb guida" auto "asm asm" minmax(0
 .asmpar{margin:0 0 10px;font-size:15px;max-width:70ch}
 .asmst{margin:0 0 8px;font-weight:600;font-size:15px}
 .asmlst{list-style:none;margin:0;padding:0;max-height:min(70vh,640px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border:1px solid var(--line);border-radius:10px}
-.asmlst li{padding:9px 12px;border-top:1px solid var(--line);border-left:4px solid transparent}.asmlst li:first-child{border-top:0}
+.asmlst>li{padding:9px 12px;border-top:1px solid var(--line);border-left:4px solid transparent}.asmlst>li:first-child{border-top:0}
 .asmlst .testa{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font:13px "Red Hat Mono",monospace;color:var(--mut)}
 .asmlst .by{padding:0 4px;border-radius:4px;border:1px solid var(--line)}.asmlst .by.ora{background:#ffe27a;border-color:#ffe27a;color:#17201c;font-weight:700}.asmlst .by.no{background:#c62828;border-color:#c62828;color:#fff}
 .asmlst code{display:block;font:600 17px/1.5 "Red Hat Mono",monospace;overflow-wrap:anywhere}.asmlst .et{color:var(--acc)}
@@ -810,18 +805,12 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
     <div class="regs" id="regs"></div>
     <details class="didtend" id="altriReg"><summary><span>Altri registri</span><span class="pillola attesa" id="altriPill" hidden>cambiati</span></summary><div class="regs" id="regs2"></div></details>
     <pre id="pc"></pre>
+    <details class="intdet" id="intBox" open hidden><summary>Dentro lo Z80: PC, istruzione, bus</summary><div class="interni" id="interni"></div></details>
   </div>
-  <div class="card fasebox" id="faseBox" hidden>
-    <div class="fasetesta"><h2>Che cosa sta facendo lo Z80</h2><button class="b" id="didPasso2">Prossima fase ▶</button></div>
-    <div class="gtesta"><span id="faseNum"></span></div>
-    <p class="fasetit" id="faseTit"></p>
-    <div class="fasetesto" id="faseTesto"></div>
-    <details class="intdet"><summary>Dentro lo Z80: PC, istruzione, bus</summary><div class="interni" id="interni"></div></details>
-  </div>
-  <div class="card" id="didBox" hidden>
-    <p class="didnext" id="didNext"></p>
-    <h3 class="gh">Diario delle istruzioni (la più recente in alto)</h3>
-    <ol class="diario" id="diario" reversed></ol>
+  <div class="card busbox" id="busDet" hidden>
+    <h2>Segnali sulle linee del bus</h2>
+    <p class="hint">Diagramma dei tempi della fase che stai guardando, come nel datasheet dello Z80.</p>
+    <div class="busdia" id="busDia"></div>
   </div>
   <div class="card" id="cPorta">
     <h2 id="portaTit">Porta di uscita (74HCT273)</h2>
@@ -864,11 +853,6 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
     <div class="row" id="lgComandi" hidden><button class="b" id="lgDebug">Apri il Debug</button><button class="b" id="lgStacca">Scollega</button></div>
     <div class="legaconf" id="lgAllarme" role="alert" hidden></div>
   </details>
-  <div class="card busbox" id="busDet" hidden>
-    <h2>Segnali sulle linee del bus</h2>
-    <p class="hint">Diagramma dei tempi della fase che stai guardando, come nel datasheet dello Z80.</p>
-    <div class="busdia" id="busDia"></div>
-  </div>
   <div class="card" id="cMem">
     <h2>Memoria</h2>
     <label for="addr">Indirizzo (esadecimale)</label>
@@ -918,8 +902,7 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
       <p class="gvedi">Sul display vedrai: <code id="gVedi"></code><span id="gOk" hidden>Fatto ✓</span></p>
       <button class="b solomob" id="gTasti">⌨ Vai alla tastiera</button>
       <div class="gattento" id="gAttento" hidden></div>
-      <p class="gmano" id="gMano" hidden>Il tuo programma sta andando a mano: premi «Prossima fase ▶» (riquadro «Che cosa sta facendo lo Z80») finché arriva alla fine. Puoi cambiare velocità in «Registri dello Z80».</p>
-      <button class="b pfase" id="gFase">Prossima fase ▶</button>
+      <p class="gmano" id="gMano" hidden>Il tuo programma sta andando a mano: premi «Prossima fase ▶» nel riquadro del tuo programma in Assembly finché arriva alla fine. Puoi cambiare velocità in «Registri dello Z80».</p>
       <h3 class="gh">Che cosa significa</h3>
       <div class="gperche" id="gPerche"></div>
       <h3 class="gh">Cosa succede dentro la scheda</h3>
@@ -945,12 +928,14 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
   </div>
   <details class="card tendina" id="tAsm">
     <summary><h2>Il tuo programma<span class="lungo"> in Assembly step by step</span></h2><button class="b" id="asmTasti" aria-pressed="false">Nascondi tasti</button><button class="b espandi" id="asmPieno" hidden>⛶</button></summary>
-    <p class="hint" id="asmVuoto" style="margin:0">Scegli un esempio e premi «Lo scrivo io»: mentre scrivi i byte sulla tastiera, qui comparirà il programma in Assembly, una riga alla volta, con la spiegazione di ogni riga.</p>
+    <p class="hint" id="asmVuoto" style="margin:0">Qui comparirà il programma in Assembly, con la spiegazione di ogni riga. Scegli un esempio: con «Lo scrivo io» le righe arrivano mentre scrivi, con «Carica nella RAM» sono già tutte pronte. Quando il programma parte, sotto la riga leggerai che cosa sta facendo lo Z80.</p>
+    <div class="fasebarra" id="faseBarra" hidden><p class="didnext" id="didNext"></p><button class="b pfase" id="didPasso2">Prossima fase ▶</button></div>
     <div class="asmpar" id="asmGiro" hidden></div>
     <p class="asmpar" id="asmParole" hidden>Una <b>cella</b> è un cassetto della memoria, con un numero: 9000. Un <b>registro</b> è un cassetto dentro lo Z80, con una lettera: <b>A</b> è quello dove si fanno i conti. I numeri sono in <b>esadecimale</b>: dopo il 9 vengono A, B, C, D, E, F, e 25 vuol dire 2 × 16 + 5, cioè 37.</p>
     <p class="asmpar" id="asmMano" hidden>Lo Z80 non legge le parole, legge solo numeri. Tradurre ogni ordine in numeri si chiama <b>assemblare a mano</b>. Il primo numero è il <b>comando</b>: dice che cosa fare. Quelli dopo, se ci sono, dicono con quale cella o con quale numero. <button class="b" data-lez="11">Come si fa, dall'inizio</button></p>
     <p class="asmst" id="asmStato" aria-live="polite" hidden></p>
     <ol class="asmlst" id="asmLst" tabindex="0" aria-label="Programma in Assembly riga per riga" hidden></ol>
+    <div id="faseCasa" hidden><details class="fasebox" id="faseBox" hidden><summary id="faseTit"></summary><div class="fasenum" id="faseNum"></div><div class="fasetesto" id="faseTesto"></div></details></div>
   </details>
 </section>
 </main>
@@ -1525,13 +1510,16 @@ rst 38h        FF</pre>
   <h4>Gli esempi</h4>
   <p>In <b>Esempi spiegati</b> trovi sette programmi. In alcuni scegli tu i numeri o la frase. Poi hai due strade:</p>
   <ul>
-    <li><b>Carica nella RAM</b>: il programma è già scritto, tu lo fai partire.</li>
+    <li><b>Carica nella RAM</b>: il programma è già scritto, tu lo fai partire. Le sue righe sono in <b>Il tuo programma in Assembly step by step</b>. Sul telefono quel riquadro compare quando il programma parte.</li>
     <li><b>Lo scrivo io</b>: lo batti tu, un numero alla volta. In <b>Il tuo programma in Assembly step by step</b> compare ogni riga che scrivi, spiegata. Sotto la riga, <b>Come si assembla</b> dice da dove viene ogni numero che batti: il primo è il comando, gli altri sono la cella o il numero che gli serve. La prima volta che compare un registro, come A, trovi anche che cos'è. Con <b>Come si fa, dall'inizio</b> apri la lezione che lo spiega con calma. In cima c'è <b>Come funziona, dall'inizio alla fine</b>: prima scrivi i numeri da usare, o la frase, poi il programma, poi tieni premuto <kbd>RUN</kbd>. Solo allora lo Z80 esegue gli ordini. Il punto in cui sei è scritto in grassetto. I numeri vanno nella RAM, fuori dal programma: così per fare un altro conto cambi solo quelle celle, e il programma resta uguale. Per leggere meglio premi ⛶ accanto al titolo: il riquadro occupa tutta la finestra, con i tasti della scheda e il passo da fare lì accanto, così continui a scrivere. Sul telefono c'è anche <b>Nascondi tasti</b>: i tasti spariscono e la spiegazione ha più posto. Quando vuoi scrivere ancora premi <b>Mostra tasti</b>. Con ✕, o con <kbd>Esc</kbd>, torna piccolo.</li>
   </ul>
   <p>Puoi muoverti tra i passi con <b>Indietro</b> e <b>Avanti</b>, o ripartire con <b>Ricomincia l'esempio</b>. Per saperne di più apri <b>Spiegazione completa e programma riga per riga</b>. In fondo, <b>Guarda i segnali nello schema</b> e <b>Guarda il firmware usato</b> ti portano negli altri tab.</p>
   <h4>Guardarlo al rallentatore</h4>
   <p>In <b>Registri dello Z80</b> c'è una tendina, <b>Modalità didattica</b>. Di solito è chiusa. Quando carichi un esempio si apre e si accende da sola. Se invece il programma l'hai scritto tu nella memoria, da 8000 in poi, aprila e metti la spunta ad <b>Accesa</b>: solo allora compaiono gli altri comandi.</p>
-  <p>Quando è accesa, lo Z80 si ferma a ogni piccolo passo e ti racconta che cosa ha fatto: vai avanti con <b>Prossima fase ▶</b>. In giallo vedi quello che è appena cambiato, in azzurro quello che è stato letto. Dalla lista delle velocità lì accanto puoi farlo andare da solo, piano o a velocità vera. Se togli la spunta a <b>Mostra le fasi dentro ogni istruzione</b>, ogni passo è un'istruzione intera.</p>
+  <p>Quando è accesa, lo Z80 si ferma a ogni piccolo passo e ti racconta che cosa sta facendo. Il racconto è dentro <b>Il tuo programma in Assembly step by step</b>, nel riquadro giallo sotto la riga che lo Z80 sta eseguendo. Così vedi insieme la riga e quello che succede. Per andare avanti premi <b>Prossima fase ▶</b>, in cima allo stesso riquadro. Se il programma è tuo e non c'è un esempio, trovi solo il racconto, senza le righe.</p>
+  <p>Mentre scrivi un byte, il riquadro giallo resta chiuso: toccalo se vuoi sapere come il monitor salva il numero in memoria.</p>
+  <p>In <b>Registri dello Z80</b>, sotto i registri, c'è <b>Dentro lo Z80: PC, istruzione, bus</b>. Mostra cinque numeri: a che cella è arrivato lo Z80 (PC), il comando che sta eseguendo (IR), la cella che sta chiamando (bus indirizzi), il numero che sta passando (bus dati) e un foglietto dove tiene un indirizzo per un attimo (WZ). Due lineette vogliono dire che in quel momento non c'è niente. Se non ti serve, toccalo per chiuderlo.</p>
+  <p>In giallo vedi quello che è appena cambiato, in azzurro quello che è stato letto. Dalla lista delle velocità lì accanto puoi farlo andare da solo, piano o a velocità vera. Se togli la spunta a <b>Mostra le fasi dentro ogni istruzione</b>, ogni passo è un'istruzione intera.</p>
   <h4>Guardare la memoria</h4>
   <p>Nel riquadro <b>Memoria</b> scrivi un indirizzo, per esempio 9000, e vedi le celle da lì in poi. La prima riga comincia sempre da un indirizzo che finisce con 0: con 9005 vedi da 9000. <b>Registri dello Z80</b> mostra invece i cassetti interni. Sul telefono quelli meno usati stanno in <b>Altri registri</b>: toccalo per aprirlo. Se il programma ne cambia uno, compare la scritta «cambiati».</p>
   <h4>La porta di uscita</h4>
@@ -1779,10 +1767,10 @@ function carica(esempio) {
   if (lega.fase !== "no" && Array.from(p).some((b, i) => s.eeprom[i] !== b)) lega.stacca("Hai caricato un altro programma in EEPROM: l'emulatore non è più uguale alla scheda.");
   const ram = lega.attivo ? s.sram.slice() : null;     // collegati: la RAM resta quella della scheda
   scordaTasti(); s.caricaEeprom(p); s.accendi(Date.now() & 0xFFFF);
-  if (!ram) { asm.celle.clear(); asm.meta = null; asm.cella = -1; }
+  if (!ram) { asm.celle.clear(); asm.meta = null; asm.cella = -1; if (asm.pronto) vuotaAssembly(); }
   if (ram) { s.sram.set(ram); if (esempio !== true) lega.t.manda("R"); }
   usoPulisci();
-  impostaDidattica(false); $("diario").textContent = "";
+  impostaDidattica(false); 
   inPausa = false; $("pausa").textContent = "Pausa";
   try { localStorage.setItem("z80pt-prog", JSON.stringify({p: progEeprom})); } catch {}
   dopoCarica();
@@ -1866,17 +1854,22 @@ function disegna() {
   }
   $("portaTit").parentElement.classList.toggle("cambio", did.on && did.cambiati.has("porta"));
   // sul telefono porta dove si vede che cosa fa lo Z80, ma solo quando lavora il programma: se stai scrivendo un byte la pagina resta sui tasti
-  const alLavoro = !!fase && !fase.scrivi;
-  if (alLavoro && !did.eraAlLavoro) vaiA($("faseBox"));
+  const lento = did.on && !reale(), racconto = fase || (lento && !$("didFasi").checked ? did.fatto : null), alLavoro = !!racconto && !racconto.scrivi;
+  did.racconto = racconto;
+  // tocca al programma, o ha appena finito: il riquadro Assembly mostra «Prossima fase» e il racconto
+  const corre = lento && (alLavoro || puoAvanzare() || !!did.servizio);
+  if (corre && !$("tAsm").classList.contains("corre")) { $("tAsm").classList.add("corre"); $("tAsm").open = true; vaiA($("tAsm")); }
+  else if (!corre) $("tAsm").classList.remove("corre");
+  $("faseBarra").hidden = !corre && !(did.on && reale());
+  $("didPasso2").hidden = !(puoAvanzare() || lento && did.servizio);
   did.eraAlLavoro = alLavoro;
-  $("faseBox").hidden = !fase;
+  $("intBox").hidden = !(lento && $("didFasi").checked);
   $("busDet").hidden = !(fase && fase.ciclo);
-  if (fase) {
-    $("faseNum").textContent = fase.num || ""; $("faseTit").textContent = fase.titolo; $("faseTesto").innerHTML = testoElenco(fase.testo);
-    const I = fase.interni, v4 = x => x == null ? "----" : hx(x, 4), v2 = x => x == null ? "--" : hx(x);
+  {
+    const I = fase ? fase.interni : {}, mod = fase ? fase.mod : new Set(), v4 = x => x == null ? "----" : hx(x, 4), v2 = x => x == null ? "--" : hx(x);
     $("interni").innerHTML = [["PC","PC",v4(I.PC)],["IR","IR (istruzione)",v2(I.IR)],["BA","bus indirizzi",v4(I.BA)],["BD","bus dati",v2(I.BD)],["WZ","WZ (temporaneo)",v4(I.WZ)]]
-      .map(([k, n, x]) => `<div class="${fase.mod.has(k) ? "cambio" : ""}"><b>${n}</b>${x}</div>`).join("");
-    if (fase.ciclo) $("busDia").innerHTML = diagrammaBus(fase.ciclo);
+      .map(([k, n, x]) => `<div class="${mod.has(k) ? "cambio" : ""}"><b>${n}</b>${x}</div>`).join("");
+    if (fase && fase.ciclo) $("busDia").innerHTML = diagrammaBus(fase.ciclo);
   }
   for (const id of ["ciPassoAv", "ciAnalAv", "fwUsoAv"]) {   // lo stesso «Prossima fase» anche nei tab Circuito e Firmware
     const b = $(id), no = !puoAvanzare(); b.hidden = !did.on || reale();
@@ -1886,17 +1879,16 @@ function disegna() {
   if (did.on && reale()) { $("gMano").hidden = true; $("didNext").textContent = "Velocità reale, 4 MHz: il programma va a piena velocità, quindi le fasi e i segnali sul bus non si vedono. Per vederli scegli una velocità più lenta o «a mano»."; }
   else if (did.on) {
     const pcU = s.cpu.regs.pc;
-    const mano = $("didVel").value === "0", premi = mano ? " Premi «Prossima fase ▶»." : "";
+    const mano = $("didVel").value === "0";
     const manoOra = mano && (did.fasi.length || utente(pcU)) && !$("gPasso").hidden;
-    if (manoOra && $("gMano").hidden && (!did.fase || did.fase.scrivi)) vaiA($("didPasso").closest(".card"));   // telefono: porta a «Prossima fase» e ai registri
     $("gMano").hidden = !manoOra;
-    $("didNext").textContent = did.fasi.length || (fase && utente(pcU)) ? (did.fasi.length ? `Ancora ${did.fasi.length} fasi per questa istruzione.${premi}` : mano ? "Istruzione finita. Premi «Prossima fase ▶» per la prossima." : "Istruzione finita: tra poco parte la prossima.") : did.servizio ? `Il servizio del monitor chiamato da ${hx(did.servizio.pc,4)} è in esecuzione…`
-      : utente(pcU) ? `Prossima istruzione: ${hx(pcU,4)}  ${descrivi(pcU).ist}.${premi}` : "Ora sta lavorando il monitor (EEPROM), a velocità piena.";
+    $("didNext").textContent = did.fasi.length || (fase && utente(pcU)) ? (did.fasi.length ? `Ancora ${did.fasi.length} fasi per questa istruzione.` : mano ? "Istruzione finita." : "Istruzione finita: tra poco parte la prossima.") : did.servizio ? `Il servizio del monitor chiamato da ${hx(did.servizio.pc,4)} è in esecuzione…`
+      : utente(pcU) ? `Prossima istruzione: ${hx(pcU,4)}  ${descrivi(pcU).ist}` : "Ora sta lavorando il monitor (EEPROM), a velocità piena.";
   }
 }
 
-// --- modalità didattica: il programma in RAM al rallentatore, con diario
-const did = {pcIstr: -1, usa: null, cicli: [], nCiclo: 0, istr: "", daFare: null, ripete: [], on: false, vista: null, bus: null, fasi: [], fase: null, ultimo: 0, mano: 0, servizio: null, cambiati: new Set(), letti: new Set(), memEvid: new Set(), scritture: null, porte: null};
+// --- modalità didattica: il programma in RAM al rallentatore
+const did = {fatto: null, racconto: null, pcIstr: -1, usa: null, cicli: [], nCiclo: 0, istr: "", daFare: null, ripete: [], on: false, vista: null, bus: null, fasi: [], fase: null, ultimo: 0, mano: 0, servizio: null, cambiati: new Set(), letti: new Set(), memEvid: new Set(), scritture: null, porte: null};
 const utente = pc => pc >= 0x8000 && pc < 0xFE00;
 {
   const rm = s.readMemory.bind(s), wm = s.writeMemory.bind(s), wp = s.writePort.bind(s);
@@ -1970,11 +1962,8 @@ function annota(pc, prima, extra, d = descrivi(pc)) {
   if (extra.porte) righe.push(`porta 74HCT273: ${extra.porte} scritture (per il display o per controllare la tastiera)`);
   if (!righe.length) righe.push("nessun registro cambiato (a parte il PC)");
   did.cambiati = cambiati; if (extra.porte) did.cambiati.add("porta");
-  const li = document.createElement("li");
-  const t = document.createElement("div"); t.className = "ist"; t.textContent = `${hx(pc,4)}  ${d.byte.padEnd(9)} ${d.ist}`; li.append(t);
-  if (d.com) { const c = document.createElement("div"); c.className = "com"; c.textContent = d.com; li.append(c); }
-  const c2 = document.createElement("div"); c2.className = "cam"; c2.textContent = righe.join("\n"); li.append(c2);
-  const ol = $("diario"); ol.prepend(li); while (ol.children.length > 200) ol.lastChild.remove();
+  // con «Mostra le fasi» spento si racconta l'istruzione intera, in una volta sola
+  did.fatto = {num: `${hx(pc,4)}  ${d.byte}`, titolo: `Fatto: ${d.ist}`, testo: [d.com, ...righe].filter(Boolean).map((x, k) => `${k + 1}. ${x}`).join("\n")};
 }
 // --- le fasi dentro un'istruzione, ricostruite dagli accessi al bus
 const PILA = a => a >= 0xFD00 && a < 0xFE00;
@@ -2373,15 +2362,12 @@ function scritturaMonitor(a, v, vecchio) {
     interni: {PC: MON_SCRIVI_CIFRA + 1, IR: 0x77, BA: a, BD: v, WZ: null}, mod: new Set(["IR", "BA", "BD"]), ciclo: {t: "W", a, v},
     regs, cambiati: new Set(["A", "C", "H", "L", "F"]), letti: new Set(["A", "H", "L"])};
   did.memEvid = new Set([a]); $("addr").value = hx(a & 0xFFF0, 4);
-  const li = document.createElement("li");
-  const t = document.createElement("div"); t.className = "ist"; t.textContent = `monitor: ${hx(a,4)} ← ${hx(v)}  (ld (hl),a con HL = ${hx(a,4)}, A = ${hx(v)})`; li.append(t);
-  const ol = $("diario"); ol.prepend(li); while (ol.children.length > 200) ol.lastChild.remove();
 }
 
 function passoUtente() {
   const r = s.cpu.regs, pc = r.pc, op = s.readMemory(pc), prima = fotografia();
   const d = descrivi(pc);                          // prima di eseguirla: potrebbe riscrivere se stessa
-  did.scritture = []; did.porte = []; did.letti = registriLetti(pc); did.bus = [];   // bus per ultimo: registriLetti guarda l'istruzione in memoria e non deve finire tra i cicli
+  did.fatto = null; did.scritture = []; did.porte = []; did.letti = registriLetti(pc); did.bus = [];   // bus per ultimo: registriLetti guarda l'istruzione in memoria e non deve finire tra i cicli
   const tr = s.traccia, n0 = tr.n;
   s.cpu.step();
   const bus = did.bus; did.bus = null;
@@ -2486,16 +2472,16 @@ const reale = () => $("didVel").value === "reale";
 $("didVel").addEventListener("change", () => {
   if (lega.passi && !reale()) return;           // insieme alla scheda cambia solo il ritmo, non si butta niente
   did.daFare = null; did.ripete = [];
-  did.cicli = []; did.fasi = []; did.fase = null; did.bus = null; did.servizio = null; did.scritture = did.porte = null;
+  did.cicli = []; did.fasi = []; did.fase = did.fatto = null; did.bus = null; did.servizio = null; did.scritture = did.porte = null;
   did.vista = fotografia(); did.cambiati = new Set(); did.letti = new Set(); did.memEvid = new Set();
-  $("didPasso").disabled = $("didPasso2").disabled = reale();
+  $("didPasso").disabled = reale();
 });
 // col tasto RESET lo Z80 ricomincia dal monitor: si buttano le spiegazioni e il servizio rimasti a metà
 {
   const rs = s.reset.bind(s);
   s.reset = () => {
     rs(); did.daFare = null; did.ripete = []; did.mano = 0;
-    did.cicli = []; did.fasi = []; did.fase = null; did.bus = null; did.servizio = null; did.scritture = did.porte = null;
+    did.cicli = []; did.fasi = []; did.fase = did.fatto = null; did.bus = null; did.servizio = null; did.scritture = did.porte = null;
     did.vista = null; did.cambiati = new Set(); did.letti = new Set(); did.memEvid = new Set();
   };
 }
@@ -2560,16 +2546,15 @@ function impostaDidattica(on, aMano) {
   if (on !== !!did.on && !(aMano && !on)) $("didTend").open = on;
   $("didComandi").hidden = $("didPill").hidden = !on; $("didSpiega").hidden = on;
   did.on = on; $("didOn").checked = on;
-  $("didBox").hidden = !on;
   $("didVel").disabled = $("didPasso").disabled = !on;
   did.daFare = null; did.ripete = [];
-  did.cicli = []; did.fasi = []; did.fase = null; did.bus = null;
+  did.cicli = []; did.fasi = []; did.fase = did.fatto = null; did.bus = null;
   did.servizio = null; did.vista = null; did.scritture = did.porte = null; did.cambiati = new Set(); did.letti = new Set(); did.memEvid = new Set();
 }
 $("didOn").addEventListener("change", () => impostaDidattica($("didOn").checked, true));
 $("didPasso").addEventListener("click", () => { did.mano = 1; did.ultimo = 0; });
 $("didPasso2").addEventListener("click", () => $("didPasso").click());
-$("didFasi").addEventListener("change", () => { did.fasi = []; did.fase = null; });
+$("didFasi").addEventListener("change", () => { did.fasi = []; did.fase = did.fatto = null; });
 impostaDidattica(false);
 
 function giro(ora) {
@@ -3006,7 +2991,7 @@ function mostraEsempio(e) {
 }
 
 // il programma in Assembly mentre lo si scrive: celle = byte scritti con i tasti, meta = cella con una cifra sola
-const asm = {righe: [], celle: new Map(), meta: null, cella: -1, n: 0, visto: ""};
+const asm = {pronto: false, racconto: null, righe: [], celle: new Map(), meta: null, cella: -1, n: 0, visto: ""};
 const guida = {passi: [], manuale: false, es: null, n: 0, fatto: false, timer: 0, inizio: 0};
 window.guidaEmulata = guida;   // per le prove automatiche
 const schema = d => new RegExp("^" + d.replace(/[.*+?^${}()|[\]\\]/g, c => c === "*" ? "." : "\\" + c) + "$");
@@ -3633,11 +3618,11 @@ function daDove(e, a, cod) {
   const m = /^ld a,\(0x([0-9a-f]+)\)$/i.exec(cod), k = m ? e.dati.findIndex(d => d[0] === parseInt(m[1], 16)) : -1;
   if (k >= 0) return {cella: e.dati[k][0], v: e.dati[k][1], primo: "Da dove arriva questo numero?", testo: () => {
     const [c, v] = e.dati[k];
-    return (asm.celle.get(c) === v ? `È il ${hx(v)} che hai scritto tu nella cella ${hx(c, 4)}, all'inizio. ` : `Lo scrivi tu: prima di premere RUN, nella cella ${hx(c, 4)} deve esserci ${hx(v)}. `) +
+    return (asm.celle.get(c) === v ? `È il ${hx(v)} che ${asm.pronto ? "l'esempio ha già messo" : "hai scritto tu"} nella cella ${hx(c, 4)}, all'inizio. ` : `Lo scrivi tu: prima di premere RUN, nella cella ${hx(c, 4)} deve esserci ${hx(v)}. `) +
       "Perché non metterlo dentro il programma? Perché così il programma resta sempre uguale: per fare un altro conto cambi solo le celle con i numeri."; }};
   const f = e.id === "7_scritta" && a === 0x8006 && asm.frase;
   return f ? {primo: "Da dove arriva la frase?", testo: () => asm.righe.filter(r => r.frase).every(r => r.bs.every((v, i) => asm.celle.get(r.a + i) === v))
-    ? `L'hai scritta tu all'inizio, dalla cella ${hx(f.a, 4)}: una lettera per cella.` : `La scrivi tu: prima di premere RUN deve essere nella memoria, dalla cella ${hx(f.a, 4)}, una lettera per cella.`} : null;
+    ? `${asm.pronto ? "L'ha già messa in memoria l'esempio" : "L'hai scritta tu all'inizio"}, dalla cella ${hx(f.a, 4)}: una lettera per cella.` : `La scrivi tu: prima di premere RUN deve essere nella memoria, dalla cella ${hx(f.a, 4)}, una lettera per cella.`} : null;
 }
 // il giro completo, in cima al riquadro: numeri, programma, RUN, e solo allora lo Z80 lavora. In evidenza c'è il punto in cui si è
 function giroAssembly(e) {
@@ -3652,11 +3637,15 @@ function segnaGiro(fatta, esegue) {
   const ora = esegue ? "via" : righe.some(r => dato(r) && !fatta(r)) ? "dati" : righe.every(fatta) ? "run" : "prog";
   $("asmGiro").innerHTML = `<p><b>Come funziona, dall'inizio alla fine</b></p><ol>${giroAssembly(e).map(([k, t]) => `<li${k === ora ? ' class="ora" aria-current="step"' : ""}>${escL(t)}</li>`).join("")}</ol><p>È come in cucina: ${e.dati.length || asm.frase ? "prima prepari gli ingredienti, poi scrivi la ricetta" : "prima scrivi la ricetta"}, e solo alla fine cucini.</p>`;
 }
+function vuotaAssembly() {
+  asm.righe = []; asm.celle.clear(); asm.meta = null; asm.cella = -1; asm.visto = ""; asm.pronto = false;
+  $("tAsm").classList.remove("pronto"); $("faseCasa").append($("faseBox")); $("asmLst").innerHTML = "";
+  for (const id of ["asmPieno", "asmGiro", "asmParole", "asmMano", "asmStato"]) $(id).hidden = true;
+}
 function preparaAssembly(e, manuale) {
-  asm.righe = []; asm.celle.clear(); asm.meta = null; asm.cella = -1; asm.visto = "";
-  $("asmPieno").hidden = !manuale; if (!manuale) asmGrande(false);
-  $("asmVuoto").hidden = manuale; $("asmGiro").hidden = $("asmParole").hidden = $("asmMano").hidden = $("asmStato").hidden = $("asmLst").hidden = !manuale;
-  if (!manuale) return;
+  vuotaAssembly(); asm.pronto = !manuale;      // pronto = il programma è già in memoria, messo da «Carica nella RAM»
+  $("tAsm").classList.toggle("pronto", !manuale); $("asmPieno").hidden = $("asmParole").hidden = $("asmStato").hidden = false;
+  $("asmGiro").hidden = $("asmMano").hidden = !manuale;
   $("tAsm").open = true;
   const org = (a, com) => asm.righe.push({cod: `org ${hx(a, 4)}h`, com});
   let passo = 0; const visti = new Set(), nuovi = cod => registriIn(cod).filter(x => !visti.has(x) && visti.add(x));
@@ -3718,7 +3707,7 @@ function rigaAssembly(r) {
   x.cod = dati ? "defb " + b.map(v => v === undefined ? "__" : hx(v) + "h").join(",") : componi(b);
   if (sbaglio >= 0) {
     const a = hx(r.a + sbaglio, 4), senso = manca < 0 && !dati ? `Per lo Z80 adesso c'è scritto «${x.cod}», non «${conH(r.cod)}». ` : "";
-    x.spiega = `Nella cella ${a} hai scritto ${hx(b[sbaglio])}, ma nell'esempio c'è ${hx(r.bs[sbaglio])}. ${senso}Per correggere premi ADDR, scrivi ${cifre(a)}, poi DATA e ${cifre(hx(r.bs[sbaglio]))}.`;
+    x.spiega = `Nella cella ${a} ${asm.pronto ? "c'è" : "hai scritto"} ${hx(b[sbaglio])}, ma nell'esempio c'è ${hx(r.bs[sbaglio])}. ${senso}Per correggere premi ADDR, scrivi ${cifre(a)}, poi DATA e ${cifre(hx(r.bs[sbaglio]))}.`;
   } else if (dati) x.spiega = !manca && b.length === 1 ? `Qui va un numero per il programma: scrivi ${cifre(hx(r.bs[0]))}.` : `Qui vanno dei dati che il programma leggerà, non istruzioni. ${manca === b.length - 1 ? "Manca un byte" : `Mancano ${b.length - manca} byte`}: il prossimo è ${cifre(hx(r.bs[manca]))}.`;
   else if (!manca) x.spiega = b.length > 1 ? `Comincia una nuova istruzione, lunga ${b.length} byte. Il primo dice allo Z80 che cosa fare: scrivi ${cifre(hx(r.bs[0]))}.` : `Comincia una nuova istruzione, fatta di un solo byte. Scrivi ${cifre(hx(r.bs[0]))} e qui leggerai che cosa fa.`;
   else {
@@ -3738,15 +3727,39 @@ function cifraAssembly(a, v) {
 // la RAM è stata copiata dalla scheda vera: restano scritte solo le celle uguali
 function riallineaAssembly() { for (const [a, v] of asm.celle) if (s.peek(a) !== v) asm.celle.delete(a); asm.meta = null; asm.cella = -1; }
 function seguiAssembly() {
-  if (!guida.manuale || !asm.righe.length) return;
+  if (asm.righe.length) righeAssembly();
+  mettiRacconto();
+}
+// che cosa sta facendo lo Z80: il racconto va sotto la riga che lavora. Se quella riga non c'è (un programma tuo, senza esempio) sta in cima da solo
+function mettiRacconto() {
+  const f = did.racconto, L = $("asmLst"), box = $("faseBox"); let fuori = $("asmFuori");
+  L.hidden = !asm.righe.length && !f; $("asmVuoto").hidden = asm.righe.length > 0 || !$("faseBarra").hidden || !!f;
+  let li = f && L.querySelector(f.scrivi ? ":scope>.ora" : ":scope>.qui");
+  if (f && !li) { if (!fuori) { fuori = document.createElement("li"); fuori.id = "asmFuori"; fuori.className = "com"; L.prepend(fuori); } li = fuori; }
+  const casa = li || $("faseCasa"), spostato = box.parentElement !== casa;
+  if (spostato) { const c = !f || f.scrivi ? null : casa.querySelector(":scope>code"); if (c) c.after(box); else casa.append(box); }
+  if (fuori && li !== fuori) fuori.remove();
+  if (f === asm.racconto && !spostato) return;
+  if (f !== asm.racconto) {
+    box.hidden = !f;
+    // mentre scrivi resta chiuso: è il lavoro del monitor, non del tuo programma. Si apre con un tocco
+    if (f && (!asm.racconto || !!asm.racconto.scrivi !== !!f.scrivi)) box.open = !f.scrivi;
+    if (f) { $("faseNum").textContent = f.num || ""; $("faseTit").textContent = f.titolo; $("faseTesto").innerHTML = testoElenco(f.testo); }
+    asm.racconto = f;
+  }
+  if (f && !f.scrivi) { const y = li.offsetTop - L.offsetTop; if (li.offsetHeight > L.clientHeight || y < L.scrollTop || y + li.offsetHeight > L.scrollTop + L.clientHeight) L.scrollTop = y; }
+}
+function righeAssembly() {
+  if (asm.pronto) for (const r of asm.righe) if (r.bs) r.bs.forEach((v, i) => asm.celle.set(r.a + i, s.peek(r.a + i)));
   // cella lasciata (NEXT, ADDR, RESET): il conto delle cifre ricomincia; se ne erano state scritte più di una vale quello che c'è in memoria
   if (asm.cella >= 0 && (s.peek(0xFF0A) !== 1 || (s.peek(0xFF08) | s.peek(0xFF09) << 8) !== asm.cella)) {
     if (asm.meta && asm.n > 1) { asm.celle.set(asm.cella, s.peek(asm.cella)); asm.meta = null; }
     asm.cella = -1;
   }
   const conByte = asm.righe.filter(r => r.bs), fatta = r => r.bs.every((v, i) => asm.celle.get(r.a + i) === v);
-  const delPasso = conByte.filter(r => r.passo === guida.n), ora = delPasso.find(r => !fatta(r)) || delPasso[delPasso.length - 1] || null;
-  const esegue = ora ? null : rigaInCorso(), scritta = r => r === ora || r.bs.some((v, i) => asm.celle.has(r.a + i) || asm.meta && asm.meta[0] === r.a + i);
+  const esegue = rigaInCorso() || did.eraAlLavoro && rigaListato(did.pcIstr) || null, delPasso = asm.pronto || esegue ? [] : conByte.filter(r => r.passo === guida.n), ora = delPasso.find(r => !fatta(r)) || delPasso[delPasso.length - 1] || null;
+  const scritta = r => r === ora || r.bs.some((v, i) => asm.celle.has(r.a + i) || asm.meta && asm.meta[0] === r.a + i);
+  if (esegue) { const r = conByte.find(r => r.a === parseInt(esegue[0], 16)); if (r) r.bs.forEach((v, i) => asm.celle.set(r.a + i, s.peek(r.a + i))); }   // la riga che lavora è in memoria: si vede anche se non l'hai battuta qui
   const chiave = [...asm.celle].join() + "|" + asm.meta + "|" + guida.n + "|" + (esegue ? esegue[0] : "");
   if (chiave === asm.visto) return;
   asm.visto = chiave; segnaGiro(fatta, esegue);
@@ -3761,8 +3774,8 @@ function seguiAssembly() {
       `<code>${r.et ? `<span class="et">${escL(r.et)}:</span> ` : ""}${escL(x.cod) || "…"}</code><p>${x.ass.length ? "<b>Che cosa vogliamo fare.</b> " : ""}${escL(conRegistro(x.spiega))}</p>${x.b[0] !== undefined && x.sbaglio < 0 ? (r.chi || []).map(k => `<p class="chi"><b>Che ${k.length > 1 ? "cosa sono" : "cos'è"} ${k}?</b> ${k} ${k.length > 1 ? "sono" : "è"} ${escL(CHI[k])}.</p>`).join("") : ""}${x.ass.length && r.viene ? `<p class="chi viene"><b>${r.viene.primo}</b> ${escL(r.viene.testo())}</p>` : ""}${x.ass.length ? `<div class="conto ass"><b>Come si assembla</b>${x.ass.map(([k, t, c]) => `<div><i>${k}</i>${escL(t)}${c ? ` <button class="tcvai" data-com="${escL(c)}">Vedi ${k} nella tabella</button>` : ""}</div>`).join("")}</div>` : ""}${x.conto.length ? `<div class="conto"><b>${x.ass.length ? "Che cosa succede quando premi RUN" : "Il conto"}</b>${x.conto.map(c => `<div>${escL(c)}</div>`).join("")}</div>` : ""}${x.nel ? `<p class="nel">${escL(x.nel)}</p>` : ""}${x.sbaglio < 0 ? teoriaHtml(r.teo) : ""}</li>`;
     attesa = "";
   }
-  const L = $("asmLst"); L.innerHTML = h;
-  const nf = conByte.filter(fatta).length, stato = nf === conByte.length ? "Programma completo ✓ Segui la guida per farlo partire." : `Righe scritte: ${nf} di ${conByte.length}`;
+  const L = $("asmLst"); $("faseCasa").append($("faseBox")); L.innerHTML = h;
+  const nf = conByte.filter(fatta).length, stato = nf === conByte.length ? asm.pronto ? "Il programma è già scritto. Segui la guida per farlo partire." : "Programma completo ✓ Segui la guida per farlo partire." : `Righe scritte: ${nf} di ${conByte.length}`;
   if ($("asmStato").textContent !== stato) $("asmStato").textContent = stato;
   rigaInVista();
 }
@@ -6101,7 +6114,6 @@ $("asmTasti").addEventListener("click", e => { e.preventDefault(); tastiNascosti
 // il riquadro cambia altezza anche da solo, per esempio quando Safari mostra o nasconde la sua barra: la riga di adesso non deve restare tagliata
 new ResizeObserver(() => { if (document.body.classList.contains("asmgrande")) rigaInVista(); }).observe($("asmLst"));
 $("tAsm").addEventListener("toggle", () => { if (!$("tAsm").open && document.body.classList.contains("asmgrande")) asmGrande(false); });
-$("gFase").addEventListener("click", () => $("didPasso").click());
 addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("asmgrande") && !$("gd").open) { e.preventDefault(); e.stopImmediatePropagation(); asmGrande(false); } }, true);
 $("tcTorna").addEventListener("click", () => { mostraVista("emu"); if (asm.tornaGrande) { asmGrande(true); return; } setTimeout(() => $("tAsm").scrollIntoView({block: "start"}), 50); });
 $("asmLst").addEventListener("click", e => { const b = e.target.closest("[data-com]"); if (b) vaiComando(b.dataset.com, "asm"); });

@@ -148,8 +148,10 @@ Quando carichi un esempio si accende la **modalità didattica** (riquadro
 Registri, si può spegnere): il programma in RAM va al rallentatore, da 1
 passo ogni 3 secondi fino a 20 al secondo, oppure a mano con «Prossima fase» (scelta predefinita), oppure a 4 MHz reali: in quel caso fasi e diagramma del bus non si vedono. Il monitor e i
 suoi servizi vanno invece a velocità piena. A ogni istruzione si illuminano i
-registri, le celle di memoria e la porta che sono cambiati, e il diario scrive
-istruzione, commento, valori prima e dopo e flag.
+registri, le celle di memoria e la porta che sono cambiati. Che cosa sta
+facendo lo Z80 è scritto nel riquadro «Il tuo programma in Assembly step by
+step», sotto la riga che sta eseguendo; «Dentro lo Z80» (PC, IR, bus) sta nel
+riquadro dei registri, sotto di essi.
 Con «Mostra le fasi» ogni istruzione è divisa nelle sue fasi (prelievo
 dell'opcode, decodifica, byte successivi, letture e scritture in memoria,
 risultato), ricostruite dagli accessi al bus, con PC, IR, bus indirizzi, bus
