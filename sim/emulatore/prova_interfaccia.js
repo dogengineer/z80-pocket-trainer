@@ -84,16 +84,37 @@ prova("telefono: tab sempre in vista, scheda compatta, passo della guida in bass
     await p.evaluate(() => scrollTo(0, 900)); await p.waitForTimeout(100); ok(await p.evaluate(() => Math.abs(document.querySelector("nav.tabs").getBoundingClientRect().top) < 1), `${nome}: scorrendo, i tab restano in alto`);
     await p.click("#tabEmu"); ok(!await p.isVisible("#gMob"), `${nome}: senza esempio niente passo in basso`);
     await p.click("#esCarica"); await p.waitForTimeout(900); await p.click("#gTasti"); await p.waitForTimeout(900);
-    ok(await p.isVisible("#gMob") && await p.evaluate(() => document.querySelector("#gMobFai").textContent === document.querySelector("#gFai").textContent), `${nome}: ai tasti, il passo resta scritto in basso`);
-    await p.click("#gMob"); await p.waitForTimeout(900); ok(!await p.isVisible("#gMob") && await p.evaluate(() => { const r = document.querySelector("#gFai").getBoundingClientRect(); return r.top > 50 && r.bottom < innerHeight; }), `${nome}: toccandolo si torna alla guida`);
+    // il passo si legge sempre: nella guida se ci sta sotto i tasti, se no nella striscia in basso
+    const siLegge = id => p.evaluate(id => { const e = document.querySelector(id), r = e.getBoundingClientRect(), g = document.querySelector("#gMob"); return g.hidden ? r.top > 50 && r.bottom < innerHeight : document.querySelector("#gMobFai").textContent === e.textContent; }, id);
+    ok(await siLegge("#gFai"), `${nome}: ai tasti, il passo da fare si legge`);
+    await p.setViewportSize({width: larga, height: 560}); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector(".pcb").scrollIntoView()); await p.waitForTimeout(500);
+    ok(await p.isVisible("#gMob"), `${nome}: se lo schermo è basso, il passo compare in basso`);
+    await p.click("#gMob"); await p.waitForTimeout(900); ok(!await p.isVisible("#gMob") && await siLegge("#gFai"), `${nome}: toccandolo si torna alla guida`);
   }
 });
 
-prova("telefono: nel tab Emulatore la Porta di uscita è l'ultimo riquadro", async () => {
+prova("telefono: se scrivi un numero sbagliato, l'avviso si legge senza scorrere", async () => {
+  for (const alta of [730, 600]) {
+    const p = await pagina({larga: 375, alta, hasTouch: true, isMobile: true});
+    await p.click("#esMano"); await p.waitForTimeout(900); await p.evaluate(() => document.querySelector(".pcb").scrollIntoView()); await batti(p, "z9000x99"); await p.waitForTimeout(600);
+    const v = await p.evaluate(() => { const a = document.querySelector("#gAttento"), r = a.getBoundingClientRect(), g = document.querySelector("#gMob"); return {c: !a.hidden, tasti: document.querySelector("#kReset").getBoundingClientRect().top > 0, striscia: !g.hidden, legge: g.hidden ? r.top > 50 && r.bottom < innerHeight : document.querySelector("#gMobFai").textContent === a.textContent}; });
+    ok(v.c && v.tasti && v.legge, `alta ${alta}: avviso leggibile e tasti ancora in vista (${v.striscia ? "nella striscia in basso" : "nella guida"})`);
+  }
+});
+
+prova("telefono: il tab Emulatore parte pulito, e il resto compare quando serve", async () => {
   const p = await pagina({larga: 375, alta: 730, hasTouch: true, isMobile: true}), ordine = () => p.evaluate(() => [...document.querySelectorAll("#vistaEmu .pcb, #vistaEmu .card")].filter(e => e.offsetParent).map(e => [e.id || "scheda", e.getBoundingClientRect().top]).sort((a, b) => a[1] - b[1]).map(x => x[0]).join(" "));
-  const a = await ordine(); ok(/^scheda .* cMem cPorta$/.test(a), a);
-  await p.click("#esCarica"); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector("#gTasti").click()); await p.waitForTimeout(700); await batti(p, "z8000"); await p.keyboard.down("r"); await p.waitForTimeout(1600); await p.keyboard.up("r"); await p.waitForTimeout(500);
-  await p.click("#didPasso"); await p.waitForTimeout(300); const b = await ordine(); ok(/faseBox.* cMem cPorta$/.test(b), "anche con un esempio in corso: " + b);
+  const a = await ordine(); ok(a === "scheda tEs cVel cRegs cMem cLega cPorta", "all'apertura: " + a);
+  ok(!await p.isVisible("#regs2") && !/I'|A'|ombra/.test(await p.textContent("#regs")) && /PC/.test(await p.textContent("#regs")), "registri: in vista solo quelli principali");
+  await p.click("#altriReg summary"); ok(await p.isVisible("#regs2") && await p.evaluate(() => document.querySelectorAll("#regs2 div").length) === 10, "«Altri registri» apre I, R e gli otto registri ombra");
+  ok(!await p.isVisible("#bits"), "Porta di uscita chiusa"); await p.click("#portaApri"); ok(await p.isVisible("#bits") && await p.isVisible("#max"), "si apre toccandola"); await p.click("#portaApri"); ok(!await p.isVisible("#bits"), "e si richiude");
+  await p.click("#esCarica"); await p.waitForTimeout(500); const d = await ordine(); ok(d === "scheda tEs cVel guida cRegs didBox cMem cLega cPorta", "caricato un esempio compare la guida: " + d);
+  await p.evaluate(() => document.querySelector("#gTasti").click()); await p.waitForTimeout(700); await batti(p, "z8000"); await p.keyboard.down("r"); await p.waitForTimeout(1600); await p.keyboard.up("r"); await p.waitForTimeout(500);
+  await p.click("#didPasso"); await p.waitForTimeout(300); const b = await ordine(); ok(/^scheda tEs cVel guida cRegs faseBox.* cMem cLega cPorta$/.test(b), "con il programma in corso: " + b);
+  await p.click("#tEs summary"); await p.click("#esMano"); await p.waitForTimeout(500); ok(/ guida tAsm cRegs /.test(await ordine()), "con «Lo scrivo io» compare l'Assembly");
+  await p.setViewportSize({width: 1440, height: 900}); await p.waitForTimeout(300);
+  ok(await p.isVisible("#bits") && await p.isVisible("#portaTit") && !await p.isVisible("#portaApri") && !await p.isVisible("#altriReg") && /A'/.test(await p.textContent("#regs")), "allargando la finestra torna tutto com'è sul computer");
+  const c = await pagina({larga: 1440}); ok(await c.isVisible("#guida") && await c.isVisible("#tAsm") && await c.isVisible("#bits") && !await c.isVisible("#portaApri") && !await c.isVisible("#altriReg"), "sul computer si vede tutto come prima");
 });
 
 prova("telefono: mentre scrivi un byte la pagina non si muove", async () => {

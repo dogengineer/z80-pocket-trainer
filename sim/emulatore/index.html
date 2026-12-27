@@ -37,8 +37,10 @@ main{grid-template-rows:auto}
 #cPorta{flex:1 0 auto}#cMem{flex:1 0 auto;display:flex;flex-direction:column}#mem{flex:1 0 179px;height:0;min-height:179px;overflow-y:hidden;box-sizing:border-box}}
 @media(max-width:860px){
 main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>section.info,main>section.centro,main>section.side{display:contents}
-/* telefono, in colonna: scheda, esempi, guida, registri e fasi, memoria, e per ultima la porta di uscita; la velocità sta subito sotto la scheda */
-.pcb{order:1}#cLega{order:1}#tEs{order:2}#guida{order:3}#cRegs{order:4}#faseBox{order:5}#busDet{order:6}#didBox{order:7}#cMem{order:8}#cPorta{order:9}#cVel{order:1}#tAsm{order:3}}
+/* telefono, in colonna: prima quello che si usa sempre, in fondo la scheda vera e la porta di uscita */
+.pcb{order:1}#tEs{order:2}#cVel{order:3}#guida{order:4}#tAsm{order:5}#cRegs{order:6}#faseBox{order:7}#busDet{order:8}#didBox{order:9}#cMem{order:10}#cLega{order:11}#cPorta{order:12}
+/* guida e Assembly sono vuoti finché non si carica un esempio: compaiono in quel momento */
+#guida:has(#gVuoto:not([hidden])),#tAsm:has(#asmVuoto:not([hidden])){display:none}}
 .guida{border:2px solid var(--acc)}
 .altrofw{margin-top:12px}.altrofw p{margin:0 0 8px}
 /* collegamento con la scheda vera */
@@ -710,7 +712,7 @@ header{position:relative}
 /* ===== telefono: tutto quello che cambia sotto 860 px e non sta già accanto alla sua regola ===== */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button,summary,select,label{touch-action:manipulation}.key{touch-action:none}
-.gmob{display:none}
+.gmob,#altriReg,#portaApri{display:none}
 @media(max-width:860px){
 html{scroll-padding-top:58px}
 header{padding-block:9px 7px}header h1{font-size:23px;margin:0}header p{font-size:13px;line-height:1.3}.gdapri{top:6px}
@@ -728,6 +730,11 @@ input:not([type=checkbox],[type=radio],[type=range],[type=file]),select{min-heig
 /* Macchina a stati, Firmware e Debug: la scheda per prima, poi quello di cui parla il tab */
 #stati>.statidx{display:contents}#stati .pcb{order:1}#stati .card{order:2}#statiScheda>.card{order:3}
 #dbScheda>.pcb{order:-1}#dbScheda{order:-1}
+/* Emulatore: chiusi di serie i riquadri che servono di rado */
+#altriReg{display:block;margin:10px 0 0}#altriReg .regs{padding-bottom:12px}
+#portaTit{display:none}#portaApri{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:32px;padding:0;border:0;background:none;color:inherit;font:700 18px "Red Hat Display",sans-serif;text-align:left;cursor:pointer}
+#portaApri::after{content:"▾";font-size:20px;color:var(--mut);transition:transform .2s}#portaApri[aria-expanded=false]::after{transform:rotate(-90deg)}
+#portaApri[aria-expanded=false]~*{display:none}#portaApri[aria-expanded=true]{margin-bottom:10px}
 /* sotto-schede del Firmware: tutte in vista, su più righe */
 #firmware .card:has(>.fwsub){display:flex;flex-direction:column}#firmware .card>h2{order:-2}.fwsub{order:-1;flex-wrap:wrap;overflow:visible}.fwsub button{flex:1 1 auto;min-height:40px}
 .fwpan:not(.pieno) .fwbarra select{flex:1 1 0;min-width:0;min-height:44px;order:-2}.fwpan:not(.pieno) .fwbarra .espandi{order:-1;margin:0;min-height:44px}
@@ -801,6 +808,7 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
     </details>
     <p class="legenda" id="legenda" hidden>I registri sono piccole caselle dentro lo Z80, dove tiene i numeri su cui lavora. <span class="letto">letto</span> <span class="cambio">scritto</span></p>
     <div class="regs" id="regs"></div>
+    <details class="didtend" id="altriReg"><summary><span>Altri registri</span><span class="pillola attesa" id="altriPill" hidden>cambiati</span></summary><div class="regs" id="regs2"></div></details>
     <pre id="pc"></pre>
   </div>
   <div class="card fasebox" id="faseBox" hidden>
@@ -817,6 +825,7 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
   </div>
   <div class="card" id="cPorta">
     <h2 id="portaTit">Porta di uscita (74HCT273)</h2>
+    <button id="portaApri" aria-expanded="false" aria-controls="bits max">Porta di uscita (74HCT273)</button>
     <div class="bits" id="bits"></div>
     <p class="hint" id="max"></p>
   </div>
@@ -1511,7 +1520,8 @@ rst 38h        FF</pre>
 <section data-nome="Tab Emulatore">
   <h3 tabindex="-1">Tab Emulatore</h3>
   <p>È il tab dove si lavora: al centro c'è la scheda, a destra scegli che cosa farle fare, a sinistra guardi dentro lo Z80. Sul telefono i riquadri sono uno sotto l'altro.</p>
-  <p>Sempre sul telefono, quando segui un esempio e vai ai tasti della scheda, il passo da fare resta scritto in basso, con quello che vedrai sul display. Se sbagli un numero, lì leggi come rimediare. Toccalo per tornare alla spiegazione completa. Mentre scrivi la pagina non si muove: va alla guida da sola solo quando hai finito il passo e ti fermi un momento.</p>
+  <p>Sul telefono, appena apri la pagina, vedi solo quello che serve per cominciare: la scheda, gli esempi, la velocità, i registri e la memoria. La guida passo passo compare quando carichi un esempio, e il riquadro dell'Assembly quando premi <b>Lo scrivo io</b>. In fondo trovi due riquadri chiusi, <b>Collega la scheda vera</b> e <b>Porta di uscita (74HCT273)</b>: toccali per aprirli.</p>
+  <p>Sempre sul telefono, quando segui un esempio e vai ai tasti della scheda, il passo da fare resta sempre in vista: subito sotto i tasti se c'è posto, oppure in una striscia in basso, con quello che vedrai sul display. Se sbagli un numero, lì leggi come rimediare. Tocca la striscia per tornare alla spiegazione completa. Mentre scrivi la pagina non si muove: va alla guida da sola solo quando hai finito il passo e ti fermi un momento.</p>
   <h4>Gli esempi</h4>
   <p>In <b>Esempi spiegati</b> trovi sette programmi. In alcuni scegli tu i numeri o la frase. Poi hai due strade:</p>
   <ul>
@@ -1523,9 +1533,9 @@ rst 38h        FF</pre>
   <p>In <b>Registri dello Z80</b> c'è una tendina, <b>Modalità didattica</b>. Di solito è chiusa. Quando carichi un esempio si apre e si accende da sola. Se invece il programma l'hai scritto tu nella memoria, da 8000 in poi, aprila e metti la spunta ad <b>Accesa</b>: solo allora compaiono gli altri comandi.</p>
   <p>Quando è accesa, lo Z80 si ferma a ogni piccolo passo e ti racconta che cosa ha fatto: vai avanti con <b>Prossima fase ▶</b>. In giallo vedi quello che è appena cambiato, in azzurro quello che è stato letto. Dalla lista delle velocità lì accanto puoi farlo andare da solo, piano o a velocità vera. Se togli la spunta a <b>Mostra le fasi dentro ogni istruzione</b>, ogni passo è un'istruzione intera.</p>
   <h4>Guardare la memoria</h4>
-  <p>Nel riquadro <b>Memoria</b> scrivi un indirizzo, per esempio 9000, e vedi le celle da lì in poi. La prima riga comincia sempre da un indirizzo che finisce con 0: con 9005 vedi da 9000. <b>Registri dello Z80</b> mostra invece i cassetti interni.</p>
+  <p>Nel riquadro <b>Memoria</b> scrivi un indirizzo, per esempio 9000, e vedi le celle da lì in poi. La prima riga comincia sempre da un indirizzo che finisce con 0: con 9005 vedi da 9000. <b>Registri dello Z80</b> mostra invece i cassetti interni. Sul telefono quelli meno usati stanno in <b>Altri registri</b>: toccalo per aprirlo. Se il programma ne cambia uno, compare la scritta «cambiati».</p>
   <h4>La porta di uscita</h4>
-  <p>Il riquadro <b>Porta di uscita (74HCT273)</b> mostra gli otto segnali con cui lo Z80 comanda i tasti e il display. Un segnale colorato vale 1, uno grigio vale 0. Per scrivere programmi non ti serve: è lì per chi è curioso. Sul telefono è l'ultimo riquadro in fondo.</p>
+  <p>Il riquadro <b>Porta di uscita (74HCT273)</b> mostra gli otto segnali con cui lo Z80 comanda i tasti e il display. Un segnale colorato vale 1, uno grigio vale 0. Per scrivere programmi non ti serve: è lì per chi è curioso. Sul telefono è l'ultimo riquadro in fondo, chiuso: toccalo per aprirlo.</p>
   <h4>Fermarlo o rallentarlo</h4>
   <p>Con la tendina <b>Velocità</b> decidi quanto va veloce lo Z80: da quella vera fino a un'istruzione al secondo, per seguirlo a occhio. <b>Pausa</b> lo ferma, <b>Riprendi</b> lo fa ripartire. Per andare avanti un'istruzione alla volta usa <kbd>RUN</kbd> per i tuoi programmi, oppure il tab <b>Firmware</b> per seguire il programma che sta nella EEPROM.</p>
   <h4>Se nella EEPROM c'è un altro programma</h4>
@@ -1823,7 +1833,12 @@ function disegna() {
     (insieme.has(n) || (n === "flag" && insieme.has("F")) ? " cambio" : "");
   $("legenda").hidden = !did.on;
   const NOMI = {IX: "registro indice IX", IY: "registro indice IY", SP: "stack pointer: la cima dello stack", PC: "contatore di programma: la prossima istruzione", I: "registro delle interruzioni", R: "registro di rinfresco (refresh)"};
-  $("regs").innerHTML = R.map(([n,v,w]) => (n === "A'" ? `<h3>Registri ombra: una seconda serie di registri, si scambia con quella normale usando EX AF,AF' ed EXX</h3>` : "") + `<div class="${cm(n)}${n.endsWith("'") ? " ombra" : ""}${w === 4 ? " r16" : ""}"${NOMI[n] ? ` title="${NOMI[n]}"` : ""}><b>${n}</b>${hx(v,w)}</div>`).join("") +
+  const casella = ([n,v,w]) => (n === "A'" ? `<h3>Registri ombra: una seconda serie di registri, si scambia con quella normale usando EX AF,AF' ed EXX</h3>` : "") + `<div class="${cm(n)}${n.endsWith("'") ? " ombra" : ""}${w === 4 ? " r16" : ""}"${NOMI[n] ? ` title="${NOMI[n]}"` : ""}><b>${n}</b>${hx(v,w)}</div>`;
+  // sul telefono I, R e i registri ombra stanno nella tendina «Altri registri»
+  const raro = x => /^[IR]$|'$/.test(x[0]), tel = telefono();
+  $("altriPill").hidden = !(tel && R.some(x => x[0].endsWith("'") && / cambio/.test(cm(x[0]))));
+  $("regs2").innerHTML = tel ? R.filter(raro).map(casella).join("") : "";
+  $("regs").innerHTML = R.filter(x => !tel || !raro(x)).map(casella).join("") +
     `<div class="fl${cm("flag")}"><b>flag</b>${["S","Z","-","H","-","P","N","C"].map((f,i)=> (r.f>>(7-i))&1 ? f : "·").join("")}</div>`;
   const pc = r.pc;
   $("pc").textContent = `PC ${hx(pc,4)}: ` + Array.from({length:8}, (_, i) => hx(s.readMemory(pc+i))).join(" ");
@@ -6069,6 +6084,7 @@ const GRP = {avvio: "on", scritta: "on", ind: "att", dat: "att", reg: "att", pas
   // con la guida aperta i tasti del computer non devono premere quelli della scheda (Esc chiude la guida, non fa RESET)
   addEventListener("keydown", e => { if (gd.open) e.stopImmediatePropagation(); }, true);
 }
+$("portaApri").addEventListener("click", e => { const b = e.currentTarget; b.setAttribute("aria-expanded", b.getAttribute("aria-expanded") !== "true"); });
 $("esCarica").addEventListener("click", () => caricaEsempio(false));
 $("esSegnali").addEventListener("click", () => {
   const e = guida.es || ESEMPI[$("esSel").value];
@@ -6097,11 +6113,11 @@ for (const x of ["asmLst", "asmMano"]) $(x).addEventListener("click", e => {    
 $("gRic").addEventListener("click", caricaEsempio);
 $("gInd").addEventListener("click", () => vaiPasso(guida.n - 1));
 $("gTasti").addEventListener("click", () => $("disp").closest(".pcb").scrollIntoView({behavior: "smooth", block: "start"}));
-// telefono: mentre usi i tasti la guida è fuori dallo schermo, quindi il passo da fare resta scritto in basso. Toccandolo si torna alla guida
+// telefono: se mentre usi i tasti il passo (o l'avviso di un errore) resta fuori dallo schermo, il passo da fare resta scritto in basso. Toccandolo si torna alla guida
 {
-  const vede = new Map(), aggiorna = () => { $("gMob").hidden = !(telefono() && !$("vistaEmu").hidden && !$("gPasso").hidden && vede.get($("keys")) && !vede.get($("gFai")) && !document.body.classList.contains("asmgrande")); };
-  const io = new IntersectionObserver(v => { for (const x of v) vede.set(x.target, x.isIntersecting); aggiorna(); }, {rootMargin: "-52px 0px -70px"});
-  io.observe($("keys")); io.observe($("gFai"));
+  const vede = new Map(), leggi = () => ["gFai", "gOk", "gAttento"].every(id => $(id).hidden || vede.get($(id))), aggiorna = () => { $("gMob").hidden = !(telefono() && !$("vistaEmu").hidden && !$("gPasso").hidden && vede.get($("keys")) && !leggi() && !document.body.classList.contains("asmgrande")); };
+  const io = new IntersectionObserver(v => { for (const x of v) vede.set(x.target, x.isIntersecting && (x.target === $("keys") || x.intersectionRatio > .9)); aggiorna(); }, {rootMargin: "-52px 0px -70px", threshold: [0, .95]});
+  for (const id of ["keys", "gFai", "gOk", "gAttento"]) io.observe($(id));
   const copia = () => { $("gMobNum").textContent = $("gNum").textContent; const fai = !$("gOk").hidden ? "Fatto ✓" : !$("gAttento").hidden ? $("gAttento").textContent : $("gFai").textContent; if ($("gMobFai").textContent !== fai) $("gMobFai").textContent = fai; $("gMobVedi").textContent = $("gVedi").textContent; aggiorna(); };
   new MutationObserver(copia).observe($("gPasso"), {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden"]});
   new MutationObserver(aggiorna).observe(document.body, {attributes: true, attributeFilter: ["class"]});
