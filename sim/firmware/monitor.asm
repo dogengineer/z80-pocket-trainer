@@ -417,23 +417,24 @@ passo_4: ld hl,(BP1)             ; almeno un breakpoint, altrimenti errore
          or d
          or e
          jr z,passo_no
-         ld hl,(BP1)             ; piazza gli FF salvando i byte originali
+         ld hl,(BP2)             ; prima mette al sicuro i byte originali e segna il passo,
+         ld a,(hl)               ; poi piazza gli FF: cosi' un RESET a meta' li rimette sempre
+         ld (BP2V),a
+         ld hl,(BP1)
+         ld a,(hl)
+         ld (BP1V),a
+         ld a,1
+         ld (PASSO),a
          ld a,h
          or l
          jr z,passo_5
-         ld a,(hl)
-         ld (BP1V),a
          ld (hl),0xFF
 passo_5: ld hl,(BP2)
          ld a,h
          or l
          jr z,passo_6
-         ld a,(hl)
-         ld (BP2V),a
          ld (hl),0xFF
-passo_6: ld a,1
-         ld (PASSO),a
-         or a                    ; CY=0: tutto pronto
+passo_6: or a                    ; CY=0: tutto pronto
          ret
 passo_no:
          scf

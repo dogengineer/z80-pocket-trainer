@@ -422,9 +422,22 @@ console.log("\nProva 15: RESET a meta' di un passo, e passo su HALT");
   }
   { // due trappole insieme: JP NZ mai finito perche' il RESET arriva subito dopo averle messe
     const c = [0xC2, 0x10, 0x80, 0x3E, 0x55], s = avvia(null, c); s.writeMemory(0x8010, 0x77); s.premuti.add("RUN"); s.esegui(0.02); s.premuti.delete("RUN");
-    for (let i = 0; i < 4e6 && s.peek(0xFF0C) !== 1; i++) s.cpu.step();
+    for (let i = 0; i < 4e6 && !(s.peek(0x8003) === 0xFF && s.peek(0x8010) === 0xFF); i++) s.cpu.step();
     const due = s.peek(0x8003) === 0xFF && s.peek(0x8010) === 0xFF; s.reset(); s.esegui(4.5);
     verifica(due && vedi(s, 5) === "C2 10 80 3E 55" && s.peek(0x8010) === 0x77, "JP NZ con due trappole: RESET le toglie tutte e due");
+  }
+  { // RESET dopo ognuna delle istruzioni con cui il monitor prepara il passo, le esegue e toglie le trappole
+    const E = require("./assembler.js").assembla(fs.readFileSync(path.join(QUI, "..", "firmware", "monitor.asm"), "utf8")).etichette;
+    for (const [nome, c] of [["LD A,n", [0x3E, 0x42, 0x06, 0x07]], ["JP NZ", [0xC2, 0x10, 0x80, 0x3E, 0x55]], ["LD A,n prima di un FF", [0x3E, 0x42, 0xFF]]]) {
+      const s = avvia(null, c); s.writeMemory(0x8010, 0x77); const ram = Uint8Array.from(s.sram), regs = {...s.cpu.regs}, male = [];
+      const riparti = () => { s.sram.set(ram); Object.assign(s.cpu.regs, regs, {pc: E.t_passo, sp: 0xFF00}); };
+      let n = 0; for (riparti(); s.cpu.regs.pc !== E.principale && n < 5000; n++) s.cpu.step();
+      for (let k = 0; k <= n; k++) {
+        riparti(); for (let i = 0; i < k; i++) s.cpu.step(); const pc = s.cpu.regs.pc; s.reset(); for (let i = 0; i < 5000 && s.cpu.regs.pc !== E.max_init; i++) s.cpu.step();
+        if (c.some((b, i) => s.peek(0x8000 + i) !== b) || s.peek(0x8010) !== 0x77) male.push(hex(pc, 4));
+      }
+      verifica(n < 5000 && !male.length, `${nome}: RESET in ognuno dei ${n} punti del passo, il programma resta intatto${male.length ? ": rovinato in " + male.join(" ") : ""}`);
+    }
   }
   { // il programma riscrive la cella con la trappola: il suo valore non va perso
     const c = [0x32, 0x03, 0x80, 0x00, 0x00, 0x00], s = avvia(null, c); s.writeMemory(0xFF23, 0x21); premi(s, "RUN"); s.reset(); s.esegui(4.5);
