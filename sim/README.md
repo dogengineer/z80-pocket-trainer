@@ -57,7 +57,7 @@ byte di z80asm, poi il nuovo monitor si prova nell'emulatore e si scarica come
 programma dal computer, già tradotto o in Assembly: per provarlo ci sono
 `dante.bin` e `dante.asm` in [firmware_di_esempi](../firmware_di_esempi/).
 
-Il riquadro **Collega la scheda vera** fa andare insieme emulatore e scheda e li confronta a ogni passo
+Il tasto rotondo con l'ingranaggio apre le impostazioni: velocità, pausa e **Collega la scheda vera**, che fa andare insieme emulatore e scheda e li confronta a ogni passo
 (`emulatore/ponte.js`). Il tab **Debug** cerca la causa di
 un guasto e ne simula alcuni. Si prova anche senza hardware, con la scheda simulata: vedi
 [programmatore/COLLEGAMENTO.md](../programmatore/COLLEGAMENTO.md).

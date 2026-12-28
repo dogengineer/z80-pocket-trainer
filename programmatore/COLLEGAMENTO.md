@@ -16,7 +16,7 @@ non ancora su una scheda vera.
 
 ## Come si usa
 
-1. Nell'emulatore apri il riquadro **«Collega la scheda vera»**, scrivi l'indirizzo della schedina e premi
+1. Nell'emulatore premi il tasto con l'ingranaggio e, in **«Collega la scheda vera»**, scrivi l'indirizzo della schedina e premi
    «Collega la scheda vera (Wi-Fi)». Si apre una finestrella: lasciala aperta, fa da tramite.
 2. L'emulatore copia **dalla scheda** la RAM da 8000 a FDFF: i programmi scritti sulla scheda restano, e da lì
    in poi le due RAM partono uguali. Quando carichi un esempio, invece, le sue celle vengono scritte anche
@@ -27,7 +27,7 @@ non ancora su una scheda vera.
 5. Se qualcosa non torna, apri il tab **Debug** (vedi sotto).
 
 Senza scheda si può provare tutto con **«Prova con una scheda simulata»**. La spia SCHEDA accanto a HALT è verde
-quando scheda ed emulatore sono uguali, rossa se c'è una differenza (e il riquadro si apre da solo). Toccandola si
+quando scheda ed emulatore sono uguali, rossa se c'è una differenza (e le impostazioni si aprono da sole). Toccandola si
 va al tab Debug.
 
 ## Il tab Debug

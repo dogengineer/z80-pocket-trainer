@@ -38,11 +38,11 @@ main{grid-template-rows:auto}
 @media(max-width:860px){
 main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>section.info,main>section.centro,main>section.side{display:contents}
 /* telefono, in colonna: prima quello che si usa sempre, in fondo la scheda vera e la porta di uscita */
-.pcb{order:1}#tEs{order:2}#cVel{order:3}#guida{order:4}#tAsm{order:5}#cRegs{order:6}#busDet{order:7}#cMem{order:8}#cLega{order:9}#cPorta{order:10}
+.pcb{order:1}#cMon{order:2}#tEs{order:3}#guida{order:4}#tAsm{order:5}#cRegs{order:6}#busDet{order:7}#cMem{order:8}#cPorta{order:9}
 /* guida e Assembly sono vuoti finché non si carica un esempio: compaiono in quel momento. Se il programma è già scritto, l'Assembly compare quando parte */
 #guida:has(#gVuoto:not([hidden])),#tAsm:has(#asmVuoto:not([hidden])),body:not(.asmgrande) #tAsm.pronto:not(.corre){display:none}}
 .guida{border:2px solid var(--acc)}
-.altrofw{margin-top:12px}.altrofw p{margin:0 0 8px}
+#cMon p{margin:0 0 8px}
 /* collegamento con la scheda vera */
 .pillola{font:600 14px "Red Hat Text",sans-serif;padding:3px 12px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--mut)}
 .pillola.ok{background:#1f7a4d;border-color:#1f7a4d;color:#fff}.pillola.attesa{background:#ffe27a;border-color:#ffe27a;color:#17201c}.pillola.male{background:#c62828;border-color:#c62828;color:#fff}
@@ -50,7 +50,7 @@ main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>sectio
 .legaconf h3{margin:0 0 6px;font:700 17px "Red Hat Display",sans-serif}.legaconf table{border-collapse:collapse;font:14px "Red Hat Mono",monospace;width:100%}
 .legaconf td,.legaconf th{text-align:left;padding:4px 8px 4px 0;border-bottom:1px solid var(--line)}.legaconf th{font:600 13px "Red Hat Text",sans-serif;color:var(--mut)}
 .legaconf td mark{background:#c62828;color:#fff;border-radius:3px;padding:0 1px}.legaconf p{margin:8px 0 0;font-size:15px}
-#cLega>summary{gap:10px}#cLega>summary h2{flex:1}#ledScheda{background:none;border:0;padding:0;color:inherit;cursor:pointer}#ledScheda[hidden]{display:none}
+#cLega>summary{gap:10px}#cLega>summary h3{flex:1}#ledScheda{background:none;border:0;padding:0;color:inherit;cursor:pointer}#ledScheda[hidden]{display:none}
 .dbtesta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dbtesta h2{margin:0}.dbcom{margin:10px 0}.dbcom .b:disabled{opacity:.45;cursor:default}
 @media(max-width:860px){.dbtesta h2{flex:1}.dbtesta .pillola{order:3}.dbcom{gap:8px}.dbcom .b{padding:0 12px;font-size:14px}#dbGuida .b.vedi{display:block;margin:6px 0 2px}}
 .dbterm{background:#101613;color:#d7e4dc;border-radius:10px;padding:12px 14px;height:min(56vh,560px);overflow:auto;font:15px/1.55 "Red Hat Mono",monospace;overflow-wrap:anywhere;white-space:pre-wrap}
@@ -685,6 +685,13 @@ header{position:relative}
 .gdapri{position:absolute;top:18px;right:max(16px,3vw);width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
 .gdapri svg{width:26px;height:26px}.gdapri:hover{border-color:var(--acc);color:var(--acc)}
 .gdapri:focus-visible,#gd :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* impostazioni: tasto con l'ingranaggio. Il pannello non copre la scheda, così si vede subito l'effetto */
+#impApri{right:calc(max(16px,3vw) + 58px)}#impApri[aria-expanded=true]{border-color:var(--acc);color:var(--acc)}
+#impSpia{position:absolute;top:1px;right:1px;width:13px;height:13px;border-radius:50%;background:var(--acc);border:2px solid var(--bg)}#impSpia[hidden]{display:none}
+#imp{position:fixed;z-index:50;top:76px;right:max(16px,3vw);width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 92px);box-sizing:border-box;display:flex;flex-direction:column;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px #0006;overflow:hidden}#imp[hidden],#imp [hidden]{display:none!important}
+#imp .gdtesta{flex:none}#impTit{outline:0}#imp :focus-visible:not(#impTit){outline:3px solid var(--acc);outline-offset:2px}
+.imptesto{overflow-y:auto;overscroll-behavior:contain;padding:16px 18px 20px}.imptesto h3{margin:0;font:700 18px "Red Hat Display",sans-serif}
+#cVel .row{flex-wrap:nowrap;margin-top:8px}#cVel select{flex:1}#cLega{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 #gd{width:min(1080px,94vw);height:min(820px,90dvh);max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);overflow:hidden}
 .gdqui{scroll-margin-top:12px}
 #gd::backdrop{background:#000a}
@@ -703,7 +710,11 @@ header{position:relative}
 .gdpie{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;padding:10px 18px;border-top:1px solid var(--line)}.gdpie .b:disabled{visibility:hidden}
 .gdqui{outline:4px solid var(--acc);outline-offset:3px;border-radius:12px}
 @media(max-width:860px){
-.gdapri{top:12px;right:8px;width:44px;height:44px}header h1{padding-inline:40px}
+.gdapri{top:12px;right:8px;width:44px;height:44px}#impApri{right:auto;left:8px}header h1{padding-inline:40px}
+/* impostazioni sul telefono: salgono dal basso, a portata di pollice, e il display resta in vista */
+#imp{top:auto;bottom:0;left:0;right:0;width:auto;max-height:min(66dvh,560px);border-width:1px 0 0;border-radius:18px 18px 0 0;box-shadow:0 -8px 30px #0006}
+#imp .gdtesta{padding:8px 14px}#imp .gdtesta h2{font-size:19px}#imp .b,#imp select,#imp input{min-height:44px}
+.imptesto{padding:14px 14px max(18px,env(safe-area-inset-bottom))}#cLega .row .b{flex:1 1 100%}#cLega .legaind{display:block}#cLega .legaind input{display:block;width:100%;box-sizing:border-box;margin-top:4px}
 #gd{width:100vw;height:100dvh;border:0;border-radius:0}#gd[open]{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr)}
 .gdcap{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px 12px}.gdcap button{white-space:nowrap;border:1px solid var(--line)}
 .gdtesto{padding:16px 16px 28px}.gdpie{padding-bottom:max(10px,env(safe-area-inset-bottom))}}
@@ -721,7 +732,6 @@ main,.statiwrap{padding-inline:12px;padding-top:10px}
 #gd h3:focus,#gd h3:focus-visible{outline:0}
 .solomob{align-items:center}.chk input{flex:none}.b.pfase{min-height:44px}
 input:not([type=checkbox],[type=radio],[type=range],[type=file]),select{min-height:44px}
-#cVel .row{flex-wrap:nowrap;margin-top:0}#cVel select{flex:1}
 .fwregs{font-size:14px}.fwregs b{font-size:12px}.fr .fa,.fr .fb{font-size:12px}
 /* il pallino del breakpoint resta piccolo, ma si prende anche toccando lì intorno */
 .fr .bp{position:relative}.fr .bp::after{content:"";position:absolute;inset:-9px -6px -9px -8px}
@@ -760,6 +770,7 @@ body.asmgrande main .pcb .leds{display:none!important}
 @media(max-width:860px) and (max-height:500px){
 nav.tabs{position:static}nav.tabs button{font-size:13px;min-height:36px}html{scroll-padding-top:6px}header p{display:none}
 .gdapri{top:1px;width:40px;height:40px}
+#imp{top:0;left:auto;width:min(380px,54vw);max-height:none;border-width:0 0 0 1px;border-radius:0}
 body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb{box-sizing:border-box;width:min(100%,620px);margin-inline:auto;padding:10px;display:grid;gap:8px 14px;grid-template:"top keys" auto "rst keys" 1fr/200px minmax(0,1fr)}
 body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.top{grid-area:top}body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.rst{grid-area:rst;margin:0;align-items:end}body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb .disp{padding:8px;gap:5px}
 body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area:keys;gap:8px;grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -770,9 +781,39 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
 <body>
 <header>
 <button class="gdapri" id="gdApri" aria-label="Guida: come si usa" title="Guida: come si usa" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8.6a4 4 0 1 1 6.2 3.4c-1.5 1-2.2 1.7-2.2 3.4"/><path d="M12 19.6v.01"/></svg></button>
+<button class="gdapri" id="impApri" aria-label="Impostazioni dell'emulatore" title="Impostazioni dell'emulatore" aria-haspopup="dialog" aria-expanded="false" aria-controls="imp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 2.5h3.6l.6 2.8 1.9 1.1 2.7-.9 1.8 3.1-2.1 1.9v2.2l2.1 1.9-1.8 3.1-2.7-.9-1.9 1.1-.6 2.8h-3.6l-.6-2.8-1.9-1.1-2.7.9-1.8-3.1 2.1-1.9v-2.2L3.2 8.6 5 5.5l2.7.9 1.9-1.1z"/><circle cx="12" cy="11.6" r="3.2"/></svg><i id="impSpia" hidden></i></button>
 <h1>Z80 Pocket Trainer</h1>
 <p>Davide Maieron</p>
 </header>
+<div id="imp" role="dialog" aria-labelledby="impTit" hidden>
+  <div class="gdtesta"><h2 id="impTit" tabindex="-1">Impostazioni dell'emulatore</h2><button class="b" id="impChiudi" aria-label="Chiudi le impostazioni">✕</button></div>
+  <div class="imptesto">
+    <section id="cVel">
+      <h3>Velocità dello Z80</h3>
+      <div class="row">
+        <select id="vel" aria-label="Velocità dello Z80" autocomplete="off">
+          <option value="1">reale (4 MHz)</option>
+          <option value="0.1">1/10</option>
+          <option value="0.001">1/1000</option>
+          <option value="i10">10 istruzioni al secondo</option>
+          <option value="i1">1 istruzione al secondo</option>
+        </select>
+        <button class="b" id="pausa">Pausa</button>
+      </div>
+      <p class="hint" id="velNota" hidden>Così piano i tasti della scheda quasi non rispondono. Per usarli torna a «reale (4 MHz)».</p>
+    </section>
+    <details class="tendina" id="cLega" open>
+      <summary><h3>Collega la scheda vera</h3><span class="pillola" id="lgStato" aria-live="polite">non collegata</span></summary>
+      <p class="legatesto" id="lgTesto"></p>
+      <div id="lgScelta">
+        <div class="row"><button class="b p" id="lgSimula">Prova con una scheda simulata</button><button class="b" id="lgVera">Collega la scheda vera (Wi-Fi)</button></div>
+        <label class="legaind">Indirizzo della schedina ESP32 <input id="lgInd" value="192.168.4.1" spellcheck="false" autocomplete="off"></label>
+      </div>
+      <div class="row" id="lgComandi" hidden><button class="b" id="lgDebug">Apri il Debug</button><button class="b" id="lgStacca">Scollega</button></div>
+      <div class="legaconf" id="lgAllarme" role="alert" hidden></div>
+    </details>
+  </div>
+</div>
 <nav class="tabs" role="tablist" aria-label="Viste">
   <button role="tab" id="tabEmu" aria-selected="true" aria-controls="vistaEmu">Emulatore</button>
   <button role="tab" id="tabStati" aria-selected="false" aria-controls="stati">Macchina a stati</button>
@@ -850,16 +891,6 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
       <div class="row" id="dcGuida" hidden><button class="b" id="dcTorna">Torna alla guida</button></div>
     </div>
   </div>
-  <details class="card tendina" id="cLega">
-    <summary><h2>Collega la scheda vera</h2><span class="pillola" id="lgStato" aria-live="polite">non collegata</span></summary>
-    <p class="legatesto" id="lgTesto"></p>
-    <div id="lgScelta">
-      <div class="row"><button class="b p" id="lgSimula">Prova con una scheda simulata</button><button class="b" id="lgVera">Collega la scheda vera (Wi-Fi)</button></div>
-      <label class="legaind">Indirizzo della schedina ESP32 <input id="lgInd" value="192.168.4.1" spellcheck="false" autocomplete="off"></label>
-    </div>
-    <div class="row" id="lgComandi" hidden><button class="b" id="lgDebug">Apri il Debug</button><button class="b" id="lgStacca">Scollega</button></div>
-    <div class="legaconf" id="lgAllarme" role="alert" hidden></div>
-  </details>
   <div class="card" id="cMem">
     <h2>Memoria</h2>
     <label for="addr">Indirizzo (esadecimale)</label>
@@ -868,21 +899,7 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
   </div>
 </section>
 <section class="side">
-  <div class="card" id="cVel">
-    <div class="row" style="align-items:center">
-      <label for="vel" style="margin:0">Velocità</label>
-      <select id="vel" style="width:auto" autocomplete="off">
-        <option value="1">reale (4 MHz)</option>
-        <option value="0.1">1/10</option>
-        <option value="0.001">1/1000</option>
-        <option value="i10">10 istruzioni al secondo</option>
-        <option value="i1">1 istruzione al secondo</option>
-      </select>
-      <button class="b" id="pausa">Pausa</button>
-    </div>
-    <p class="hint" id="velNota" hidden>Così piano i tasti della scheda quasi non rispondono. Per usarli torna a «reale (4 MHz)».</p>
-    <div class="altrofw" id="monRiga" hidden><p>Nella EEPROM adesso c'è un altro programma, non il monitor originale.</p><button class="b" data-monitor>Rimetti il monitor</button></div>
-  </div>
+  <div class="card" id="cMon" hidden><p>Nella EEPROM adesso c'è un altro programma, non il monitor originale.</p><button class="b" data-monitor>Rimetti il monitor</button></div>
   <details class="card tendina" id="tEs" open>
     <summary><h2>Esempi spiegati</h2></summary>
     <label for="esSel">Scegli un esempio: con «Carica nella RAM» il programma va in memoria a partire dall'indirizzo 8000</label>
@@ -1468,7 +1485,20 @@ rst 38h        FF</pre>
     <li><b>Debug</b>: cerchi i guasti, veri o finti.</li>
     <li><b>Circuito scheda</b>: tocchi i componenti e scopri a che cosa servono.</li>
   </ul>
-  <p>Questa guida si apre sul capitolo del tab in cui ti trovi.</p>
+  <p>In alto ci sono anche due tasti rotondi:</p>
+  <ul>
+    <li>Il punto interrogativo apre questa guida, sul capitolo del tab in cui ti trovi.</li>
+    <li>L'ingranaggio apre le <b>Impostazioni dell'emulatore</b>.</li>
+  </ul>
+  <h4>Le impostazioni</h4>
+  <p>Dentro trovi due cose:</p>
+  <ul>
+    <li><b>Velocità dello Z80</b>: scegli se farlo andare a velocità vera o piano, per seguirlo a occhio. Accanto c'è <b>Pausa</b>, che ferma tutto. Per ripartire premi lo stesso tasto, che intanto si chiama <b>Riprendi</b>.</li>
+    <li><b>Collega la scheda vera</b>: fai lavorare insieme la tua scheda e questa pagina. Come si fa è nel capitolo «Scheda vera».</li>
+  </ul>
+  <p>Sul computer le impostazioni si aprono di lato: puoi continuare a guardare la scheda e a premere i suoi tasti. Sul telefono salgono dal basso, e il display resta in vista. Per chiuderle premi ✕, oppure tocca un altro punto della pagina.</p>
+  <p>Un puntino colorato sull'ingranaggio ti ricorda che qualcosa non è come al solito: sei in pausa, lo Z80 va piano, oppure la scheda è collegata.</p>
+  <p><button class="b" data-va="imp cVel">Fammi vedere le impostazioni</button></p>
   <h4>Se usi il telefono</h4>
   <p>I cinque tab restano fermi in alto anche quando scorri la pagina. La scheda è più piccola che sul computer, per lasciare posto al resto: <kbd>ADDR</kbd>, <kbd>DATA</kbd>, <kbd>NEXT</kbd> e <kbd>RUN</kbd> stanno in una colonna a destra dei numeri. Fanno le stesse cose di sempre. Se giri il telefono di lato, vedi il display accanto ai tasti.</p>
 </section>
@@ -1513,7 +1543,7 @@ rst 38h        FF</pre>
 <section data-nome="Tab Emulatore">
   <h3 tabindex="-1">Tab Emulatore</h3>
   <p>È il tab dove si lavora: al centro c'è la scheda, a destra scegli che cosa farle fare, a sinistra guardi dentro lo Z80. </p>
-  <p>Sul telefono i riquadri sono uno sotto l'altro. Appena apri la pagina vedi solo quello che serve per cominciare: la scheda, gli esempi, la velocità, i registri e la memoria. La guida passo passo compare quando carichi un esempio, e il riquadro dell'Assembly quando premi <b>Lo scrivo io</b> o quando il programma parte. In fondo trovi due riquadri chiusi, <b>Collega la scheda vera</b> e <b>Porta di uscita (74HCT273)</b>: toccali per aprirli.</p>
+  <p>Sul telefono i riquadri sono uno sotto l'altro. Appena apri la pagina vedi solo quello che serve per cominciare: la scheda, gli esempi, i registri e la memoria. La guida passo passo compare quando carichi un esempio, e il riquadro dell'Assembly quando premi <b>Lo scrivo io</b> o quando il programma parte. In fondo trovi un riquadro chiuso, <b>Porta di uscita (74HCT273)</b>: toccalo per aprirlo. Le impostazioni sono nel tasto con l'ingranaggio, in alto a sinistra.</p>
   <p>Sempre sul telefono, quando segui un esempio e vai ai tasti della scheda, il passo da fare resta sempre in vista: subito sotto i tasti se c'è posto, oppure in una striscia in basso, con quello che vedrai sul display. Se sbagli un numero, lì leggi come rimediare. Tocca la striscia per tornare alla spiegazione completa. Mentre scrivi la pagina non si muove: va alla guida da sola solo quando hai finito il passo e ti fermi un momento.</p>
   <h4>Gli esempi</h4>
   <p>In <b>Esempi spiegati</b> trovi sette programmi. In alcuni scegli tu i numeri o la frase. Poi hai due strade:</p>
@@ -1548,11 +1578,11 @@ rst 38h        FF</pre>
   <h4>La porta di uscita</h4>
   <p>Il riquadro <b>Porta di uscita (74HCT273)</b> mostra gli otto segnali con cui lo Z80 comanda i tasti e il display. Un segnale colorato vale 1, uno grigio vale 0. Per scrivere programmi non ti serve: è lì per chi è curioso.</p>
   <h4>Fermarlo o rallentarlo</h4>
-  <p>Con la tendina <b>Velocità</b> decidi quanto va veloce lo Z80: da quella vera fino a un'istruzione al secondo, per seguirlo a occhio. Alle velocità più lente anche il monitor va piano, e i tasti della scheda quasi non rispondono: una scritta te lo ricorda. Quando carichi un esempio la velocità torna quella vera. <b>Pausa</b> lo ferma, <b>Riprendi</b> lo fa ripartire. Per andare avanti un'istruzione alla volta usa <kbd>RUN</kbd> per i tuoi programmi, oppure il tab <b>Firmware</b> per seguire il programma che sta nella EEPROM.</p>
+  <p>Premi il tasto con l'ingranaggio e cerca <b>Velocità dello Z80</b>: dalla lista decidi quanto va veloce, da quella vera fino a un'istruzione al secondo, per seguirlo a occhio. Alle velocità più lente anche il monitor va piano, e i tasti della scheda quasi non rispondono: una scritta te lo ricorda. Quando carichi un esempio la velocità torna quella vera. <b>Pausa</b> lo ferma, <b>Riprendi</b> lo fa ripartire. Per andare avanti un'istruzione alla volta usa <kbd>RUN</kbd> per i tuoi programmi, oppure il tab <b>Firmware</b> per seguire il programma che sta nella EEPROM.</p>
   <h4>Se nella EEPROM c'è un altro programma</h4>
-  <p>La EEPROM è la memoria che non si cancella. Di solito contiene il monitor, cioè il programma che legge i tasti e accende il display. Puoi metterne un altro dal tab <b>Firmware</b>. Quando succede, sotto la velocità compare <b>Rimetti il monitor</b>: lo premi e torna tutto come prima. Il codice che hai nell'editor resta lì. Attenzione: è come spegnere e riaccendere, quindi quello che avevi scritto in memoria si perde.</p>
+  <p>La EEPROM è la memoria che non si cancella. Di solito contiene il monitor, cioè il programma che legge i tasti e accende il display. Puoi metterne un altro dal tab <b>Firmware</b>. Quando succede, sopra gli esempi compare <b>Rimetti il monitor</b>: lo premi e torna tutto come prima. Il codice che hai nell'editor resta lì. Attenzione: è come spegnere e riaccendere, quindi quello che avevi scritto in memoria si perde.</p>
   <h4>La scheda vera</h4>
-  <p>In <b>Collega la scheda vera</b> fai lavorare insieme la scheda e questa pagina. Come si fa è nel capitolo «Scheda vera».</p>
+  <p>Nel tasto con l'ingranaggio, in <b>Collega la scheda vera</b>, fai lavorare insieme la scheda e questa pagina. Come si fa è nel capitolo «Scheda vera».</p>
   <p><button class="b" data-va="emu tEs">Fammi vedere gli esempi</button></p>
 </section>
 <section data-nome="Tab Macchina a stati" data-tab="tabStati">
@@ -1640,21 +1670,21 @@ rst 38h        FF</pre>
   <h3 tabindex="-1">Usarlo con la scheda vera</h3>
   <p>La scheda e questa pagina possono lavorare insieme: premi un tasto da una parte e succede anche dall'altra. A ogni passo la pagina le confronta e ti avvisa se qualcosa è diverso.</p>
   <h4>Senza scheda, per vedere com'è</h4>
-  <p>Nel tab <b>Emulatore</b> apri <b>Collega la scheda vera</b> e premi <b>Prova con una scheda simulata</b>.</p>
+  <p>Premi il tasto con l'ingranaggio, in alto. In <b>Collega la scheda vera</b> premi <b>Prova con una scheda simulata</b>.</p>
   <h4>Con la scheda</h4>
   <ol>
     <li>Accendi la scheda, con la schedina ESP32 montata e il monitor nella EEPROM.</li>
     <li>Collega il computer alla rete Wi-Fi Z80-Trainer, oppure a quella di casa se l'hai impostata nella schedina. La password di fabbrica è z80trainer.</li>
-    <li>Premi <b>Collega la scheda vera (Wi-Fi)</b>. Si apre una finestrella: lasciala aperta, è lei che fa passare i messaggi.</li>
+    <li>Premi il tasto con l'ingranaggio, poi <b>Collega la scheda vera (Wi-Fi)</b>. Si apre una finestrella: lasciala aperta, è lei che fa passare i messaggi.</li>
     <li>Guarda la spia SCHEDA vicino al display. Verde: vanno d'accordo. Rossa: c'è una differenza, premi <b>Diagnosi</b> nel tab <b>Debug</b>.</li>
   </ol>
   <p>Quando hai finito premi <b>Scollega</b>.</p>
-  <p><button class="b" data-va="emu cLega">Fammi vedere il collegamento</button></p>
+  <p><button class="b" data-va="imp cLega">Fammi vedere il collegamento</button></p>
 </section>
 <section data-nome="Se qualcosa non va">
   <h3 tabindex="-1">Se qualcosa non va</h3>
   <dl>
-    <dt>Il programma sembra fermo.</dt><dd>Forse aspetta te: con la <b>Modalità didattica</b> accesa devi premere <b>Prossima fase ▶</b>. Se non ti serve, apri la tendina e togli la spunta ad <b>Accesa</b>. Controlla anche di non essere in pausa.</dd>
+    <dt>Il programma sembra fermo.</dt><dd>Forse aspetta te: con la <b>Modalità didattica</b> accesa devi premere <b>Prossima fase ▶</b>. Se non ti serve, apri la tendina e togli la spunta ad <b>Accesa</b>. Controlla anche di non essere in pausa: se lo sei, sul tasto con l'ingranaggio c'è un puntino colorato. Premilo, poi premi <b>Riprendi</b>.</dd>
     <dt>La spia HALT è accesa e i tasti non rispondono.</dt><dd>Lo Z80 si è fermato perché ha trovato l'istruzione 76. Premi <kbd>RESET</kbd>. La prossima volta chiudi il programma con FF.</dd>
     <dt>Il display mostra <code>Err</code>.</dt><dd>Quell'istruzione non si può eseguire da sola. Succede per esempio quando un programma salta su se stesso. Tieni premuto <kbd>RUN</kbd> per farlo andare tutto insieme.</dd>
     <dt>Il PC sul display è diverso da quello nel riquadro.</dt><dd>È normale. Il display mostra il PC del tuo programma, che è fermo. In <b>Registri in uso adesso</b> c'è quello del monitor, che sta lavorando. Lo trovi spiegato con calma nel capitolo «Tab Emulatore». Il numero da confrontare con il display è in <b>Registri del tuo programma</b>.</dd>
@@ -1789,7 +1819,7 @@ $("kReset").addEventListener("contextmenu", e => e.preventDefault());
 // --- programma
 function carica(esempio) {
   const p = progEeprom === "bin" ? binFile : progEeprom === "mio" && fwMio || FIRMWARE_MONITOR;   // già controllati dal tab Firmware
-  $("monRiga").hidden = progEeprom === "mon";
+  $("cMon").hidden = progEeprom === "mon";
   if (lega.fase !== "no" && Array.from(p).some((b, i) => s.eeprom[i] !== b)) lega.stacca("Hai caricato un altro programma in EEPROM: l'emulatore non è più uguale alla scheda.");
   const ram = lega.attivo ? s.sram.slice() : null;     // collegati: la RAM resta quella della scheda
   scordaTasti(); s.caricaEeprom(p); s.accendi(Date.now() & 0xFFFF);
@@ -1868,7 +1898,9 @@ function disegna() {
   }
   accendi($("ledHalt"), "on", s.haltAcceso);
   nascondi($("buio"), !s.max.shutdown);
-  testoSe($("stato"), vetrinaAperta() ? "dal comando" : suSimulata() ? "scheda simulata" : inPausa ? "in pausa" : "");
+  testoSe($("stato"), vetrinaAperta() ? "dal comando" : suSimulata() ? "scheda simulata" : inPausa ? "in pausa" : $("vel").value !== "1" ? "rallentato" : "");
+  // il puntino sull'ingranaggio ricorda che lì dentro c'è qualcosa di diverso dal solito
+  nascondi($("impSpia"), !inPausa && $("vel").value === "1" && !lega.attivo);
   // in modalità didattica si vedono i registri del programma dell'esempio, non quelli del monitor
   const fase = did.on && $("didFasi").checked && !reale() ? did.fase : null;
   const live = did.on && (reale() || !fase && utente(s.cpu.regs.pc) && !did.servizio);
@@ -2690,10 +2722,10 @@ function disegnaCollegamento() {
   if (chiave === lgDisegno) return; lgDisegno = chiave;
   $("lgStato").className = "pillola " + classe; $("lgStato").textContent = stato; $("lgTesto").textContent = testo;
   $("lgScelta").hidden = f !== "no"; $("lgComandi").hidden = f === "no"; 
-  // anche con la tendina chiusa si vede come va: spia sulla scheda, e se c'è una differenza la tendina si apre
+  // anche con la tendina chiusa si vede come va: spia sulla scheda, e se c'è una differenza si aprono le impostazioni
   $("ledScheda").hidden = f === "no"; $("ledScheda").className = "led silk " + classe;
   $("lgAllarme").hidden = !a;
-  if (a && a !== lgVisto) $("cLega").open = true;
+  if (a && a !== lgVisto) mostraCollegamento();
   lgVisto = a;
   if (a) {
     const n4 = v => hx(v, 4), righe = [...a.registri.map(x => [x.nome, n4(x.emu), n4(x.scheda)]),
@@ -2703,7 +2735,6 @@ function disegnaCollegamento() {
       (a.celle.length > 8 ? `<p>…e altre ${a.celle.length - 8} celle.</p>` : "") + `<p>${escL(a.indizio)}</p><div class="row"><button class="b" id="lgContinua">${a.limite ? "Ho capito" : "Continua con i valori della scheda"}</button>${a.limite ? "" : `<button class="b p" id="lgCerca">Fai la diagnosi</button>`}</div>`;
     $("lgContinua").addEventListener("click", () => lega.continua());
     if (!a.limite) $("lgCerca").addEventListener("click", () => { mostraVista("debug"); lega.diagnosi(); });
-    if (telefono()) vaiA($("cLega"));
   }
 }
 // la scheda simulata: un secondo Trainer completo, con la sua RAM casuale, collegato con lo stesso protocollo
@@ -3006,7 +3037,7 @@ $("dbGuida").addEventListener("click", e => {
   $("dbGuasto").value = x; $("dbGuasto").dispatchEvent(new Event("change"));
 });
 $("dbRam").addEventListener("click", () => { scriviDebug("info", "Confronto la RAM della scheda con quella dell'emulatore…"); lega.controllaRam(); });
-$("dbCollega").addEventListener("click", () => { mostraVista("emu"); $("cLega").open = true; $("cLega").scrollIntoView({behavior: "smooth", block: "center"}); });
+$("dbCollega").addEventListener("click", () => mostraCollegamento());
 // se il terminale cambia altezza (guida aperta, guasto scelto) resta in vista l'ultima riga
 new ResizeObserver(() => { $("dbTerm").scrollTop = $("dbTerm").scrollHeight; }).observe($("dbTerm"));
 $("dbPulisci").addEventListener("click", () => { $("dbTerm").textContent = ""; });
@@ -7115,6 +7146,14 @@ defb 0x00,0x00,0x00,0x00,0x00,0x00 :: Sei cifre spente dopo la scritta: così es
   for (const k in V) $(V[k][0]).addEventListener("click", () => mostraVista(k));
   try { const v = localStorage.getItem("z80pt-vista"); if (V[v] && v !== "emu") mostraVista(v); } catch {}
 }
+// impostazioni dell'emulatore (tasto con l'ingranaggio): pannello che lascia vedere e usare la scheda. Si chiude con ✕, con Esc o toccando fuori
+function apriImpostazioni() { $("imp").hidden = false; $("impApri").setAttribute("aria-expanded", "true"); }
+function chiudiImpostazioni() { if ($("imp").contains(document.activeElement)) $("impApri").focus({preventScroll: true}); $("imp").hidden = true; $("impApri").setAttribute("aria-expanded", "false"); }
+function mostraCollegamento() { apriImpostazioni(); $("cLega").open = true; $("cLega").scrollIntoView({block: "nearest"}); }
+$("impApri").addEventListener("click", () => { if ($("imp").hidden) { apriImpostazioni(); $("impTit").focus({preventScroll: true}); } else chiudiImpostazioni(); });
+$("impChiudi").addEventListener("click", chiudiImpostazioni);
+addEventListener("pointerdown", e => { if (!$("imp").hidden && !e.target.closest("#imp,#impApri,#keys,#kReset,dialog")) chiudiImpostazioni(); }, true);   // i tasti della scheda si possono usare col pannello aperto
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("imp").hidden && !document.querySelector("dialog[open]")) { e.preventDefault(); e.stopImmediatePropagation(); chiudiImpostazioni(); } }, true);   // Esc qui non fa RESET
 // guida all'uso (tasto col punto interrogativo): un capitolo alla volta, si apre su quello del tab in cui sei.
 // REGOLA: chi cambia l'emulatore aggiorna anche la guida. Lo controlla prova_interfaccia.js («guida»)
 {
@@ -7149,7 +7188,7 @@ defb 0x00,0x00,0x00,0x00,0x00,0x00 :: Sei cifre spente dopo la scritta: così es
     if (e.target === gd) { if (giuFuori) gd.close(); return; }       // tocco fuori dalla finestra
     const b = e.target.closest("[data-va]"); if (!b) return;
     const [v, id, sotto] = b.dataset.va.split(" "), el = $(id);      // «Fammi vedere»: tab, riquadro, sotto-scheda del Firmware
-    gd.close(); mostraVista(v); if (sotto) $(sotto).click(); if (el.tagName === "DETAILS") el.open = true;
+    gd.close(); if (v === "imp") { apriImpostazioni(); if (el.tagName === "DETAILS") el.open = true; } else mostraVista(v); if (sotto) $(sotto).click(); if (el.tagName === "DETAILS") el.open = true;
     for (const x of document.querySelectorAll(".gdqui")) x.classList.remove("gdqui");
     clearTimeout(spegni); setTimeout(() => { el.scrollIntoView({block: el.offsetHeight > innerHeight - 40 ? "start" : "center"}); el.classList.add("gdqui"); spegni = setTimeout(() => el.classList.remove("gdqui"), 2500); }, 60);
   });
