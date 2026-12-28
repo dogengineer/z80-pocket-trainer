@@ -374,6 +374,19 @@ Controllato senza trovare altri problemi (in simulazione): circa 2,3 milioni di 
 
 Prove: 15 e 20 in `prova.js`, una in `prova_interfaccia.js`. Non verificato: scheda vera, iPhone vero.
 
+## 16. Sei migliorie al monitor e all'emulatore
+
+Il monitor passa da 2314 a 2437 byte: la EEPROM della scheda va riscritta.
+
+- **NEXT tenuto premuto** torna alla cella prima, e nei registri al registro prima (codice tasto 24).
+- **Tasti da 1 a 9 nei registri**: velocità del tempo reale, da un passo ogni 2,5 secondi a 20 al secondo; 0 rimette quella di partenza. Si azzera con RESET.
+- **Velocità dello Z80**: quando il tempo reale finisce torna quella scelta prima.
+- **Un passo indietro**: annulla l'ultima istruzione, fino a 200. Non c'è con la scheda vera collegata, perché lì non si può.
+- **I tuoi programmi**: salva nel browser, riprende l'ultimo programma scritto con i tasti, scarica e apre file.
+- **Programmi in Assembly**: si scrivono nella pagina, che li traduce e li mette in memoria da 8000.
+
+Prove: 21 e 22 in `prova.js`, sei in `prova_interfaccia.js`. Non verificato: scheda vera, iPhone vero.
+
 ## Rilanciare le prove
 
 ```

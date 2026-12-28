@@ -110,14 +110,14 @@ prova("telefono: se scrivi un numero sbagliato, l'avviso si legge senza scorrere
 
 prova("telefono: il tab Emulatore parte pulito, e il resto compare quando serve", async () => {
   const p = await pagina({larga: 375, alta: 730, hasTouch: true, isMobile: true}), ordine = () => p.evaluate(() => [...document.querySelectorAll("#vistaEmu .pcb, #vistaEmu .card")].filter(e => e.offsetParent).map(e => [e.id || "scheda", e.getBoundingClientRect().top]).sort((a, b) => a[1] - b[1]).map(x => x[0]).join(" "));
-  const a = await ordine(); ok(a === "scheda guida cRegs cMem cPorta" && await p.isVisible("#gVuoto .b"), "all'apertura: " + a);
+  const a = await ordine(); ok(a === "scheda guida cMiei cRegs cMem cPorta" && await p.isVisible("#gVuoto .b"), "all'apertura: " + a);
   ok(!await p.isVisible("#regs2") && !/I'|A'|ombra/.test(await p.textContent("#regs")) && /PC/.test(await p.textContent("#regs")), "registri: in vista solo quelli principali");
   await p.click("#altriReg summary"); ok(await p.isVisible("#regs2") && await p.evaluate(() => document.querySelectorAll("#regs2 div").length) === 10, "«Altri registri» apre I, R e gli otto registri ombra");
   ok(!await p.isVisible("#bits"), "Porta di uscita chiusa"); await p.click("#portaApri"); ok(await p.isVisible("#bits") && await p.isVisible("#max"), "si apre toccandola"); await p.click("#portaApri"); ok(!await p.isVisible("#bits"), "e si richiude");
-  await p.click("#esCarica"); await p.waitForTimeout(500); const d = await ordine(); ok(d === "scheda guida cRegs cMem cPorta" && await p.isVisible("#gFai"), "caricato un esempio compare la guida: " + d);
+  await p.click("#esCarica"); await p.waitForTimeout(500); const d = await ordine(); ok(d === "scheda guida cMiei cRegs cMem cPorta" && await p.isVisible("#gFai"), "caricato un esempio compare la guida: " + d);
   await p.evaluate(() => document.querySelector("#gTasti").click()); await p.waitForTimeout(700); await batti(p, "z8000"); await p.keyboard.down("r"); await p.waitForTimeout(1600); await p.keyboard.up("r"); await p.waitForTimeout(500);
-  await p.click("#didPasso"); await p.waitForTimeout(300); const b = await ordine(); ok(/^scheda guida tAsm cRegs( busDet)? cMem cPorta$/.test(b), "con il programma in corso: " + b);
-  await p.click("#esMano"); await p.waitForTimeout(500); ok(/ guida tAsm cRegs /.test(await ordine()), "con «Lo scrivo io» compare l'Assembly");
+  await p.click("#didPasso"); await p.waitForTimeout(300); const b = await ordine(); ok(/^scheda guida cMiei tAsm cRegs( busDet)? cMem cPorta$/.test(b), "con il programma in corso: " + b);
+  await p.click("#esMano"); await p.waitForTimeout(500); ok(/ guida cMiei tAsm cRegs /.test(await ordine()), "con «Lo scrivo io» compare l'Assembly");
   await p.setViewportSize({width: 1440, height: 900}); await p.waitForTimeout(300);
   ok(await p.isVisible("#bits") && await p.isVisible("#portaTit") && !await p.isVisible("#portaApri") && !await p.isVisible("#altriReg") && /A'/.test(await p.textContent("#regs")), "allargando la finestra torna tutto com'è sul computer");
   const c = await pagina({larga: 1440}); ok(await c.isVisible("#guida") && await c.isVisible("#tAsm") && await c.isVisible("#bits") && !await c.isVisible("#portaApri") && !await c.isVisible("#altriReg"), "sul computer si vede tutto come prima");
@@ -371,6 +371,7 @@ prova("registri in tempo reale: velocità vera, modalità didattica da parte e l
     ok(await vivo(p) && await p.inputValue("#vel") === "1" && await p.isDisabled("#vel") && await p.evaluate(() => !document.querySelector("#vivoNota").hidden), "DATA: parte e si passa a 4 MHz, anche con la modalità didattica accesa");
     const prima = await p.evaluate(() => schedaEmulata.peek(0xFF20)); await p.waitForTimeout(1300); ok(await p.evaluate(() => schedaEmulata.peek(0xFF20)) !== prima && await p.isVisible("#regProg"), "va avanti da solo, senza «Prossima fase»");
     await p.waitForFunction(() => !document.querySelector("#gSalto").hidden, null, {timeout: 40000}).catch(() => {}); const q = await passo(p);
+    await p.waitForFunction(() => document.querySelector("#vel").value === "0.1", null, {timeout: 5000}).catch(() => {}); ok(await p.inputValue("#vel") === "0.1", "finito il tempo reale la velocità torna quella di prima, 1/10"); await p.evaluate(() => { document.querySelector("#vel").value = "1"; document.querySelector("#vel").dispatchEvent(new Event("change")); });
     ok(q[0] === arrivo && !q[1] && /9 0 0 0/.test(q[2]) && !await p.isDisabled("#vel") && await p.isChecked("#didOn"), `alla fine la guida è al passo ${q[0] + 1}: ${q[2]}`);
     for (const c of "z9000nn") await chiave(p, c); ok(await p.evaluate(() => schedaEmulata.testoDisplay()) === visto, `seguendola si legge ${visto}`); await p.context().close();
   }));
@@ -440,6 +441,8 @@ prova("scheda collegata: ADDR tenuto apre i registri su tutte e due, e chi scriv
   await accavalla("z", "9"); for (const c of "000") { await p.keyboard.press(c, {delay: 60}); await calmo(); }
   ok(/^9000/.test(await d()), "Z e 9 accavallati, poi 000: " + await d());
   await accavalla("x", "5"); ok(/^9000.5\. \/ 1/.test(await d()), "X e 5 accavallati: " + await d());
+  await p.keyboard.down("n"); await p.waitForTimeout(1300); await p.keyboard.up("n"); await calmo(); ok(/^8FFF.*\/ 1/.test(await d()) && await p.evaluate(() => collegamento.st.indir) === 0x8FFF, "NEXT tenuto torna alla cella prima su tutte e due: " + await d());
+  ok(!await p.isVisible("#indietro"), "collegati, «Un passo indietro» non c'è");
   ok(await p.evaluate(() => !collegamento.allarme), "scheda ed emulatore restano uguali");
   await p.context().close();
 });
@@ -928,6 +931,96 @@ prova("carica .bin o .asm dal computer con un tasto solo", async () => {
   await p.click("#fwOriginale"); await p.click("#fwOriginale"); ok(await p.evaluate(() => FIRMWARE_MONITOR.every((b, i) => schedaEmulata.eeprom[i] === b)), "«Torna all'originale» rimette il monitor");
 });
 
+const riparti = p => p.waitForFunction(() => schedaEmulata.peek(0xFF56) === 1, null, {timeout: 15000});
+const tasto = async (p, t, ms = 110) => { await p.keyboard.down(t); await p.waitForTimeout(ms); await p.keyboard.up(t); await p.waitForTimeout(280); };
+const mostra = p => p.evaluate(() => schedaEmulata.testoDisplay()), celle = (p, a, n) => p.evaluate(([a, n]) => Array.from({length: n}, (_, i) => schedaEmulata.peek(a + i).toString(16).toUpperCase().padStart(2, "0")).join(" "), [a, n]);
+const apriMiei = async p => { if (!await p.evaluate(() => document.querySelector("#cMiei").open)) await p.click("#cMiei summary"); };
+const traduci = async (p, testo) => { await apriMiei(p); if (!await p.isVisible("#mpTxt")) await p.click("#mpScrivi"); await p.fill("#mpTxt", testo); await p.click("#mpProva"); await p.waitForTimeout(100); await p.evaluate(() => document.activeElement.blur()); };
+
+prova("velocità: torna quella di prima anche fermando, con RUN tenuto e con RESET", async () => {
+  await Promise.all(["DATA", "ADDR", "RUN tenuto", "RESET", "luce"].map(async come => {
+    const p = await pagina(); await traduci(p, "giro: inc a\n jr giro"); await riparti(p); await tasto(p, "z", 1300);
+    const metti = v => p.evaluate(v => { document.querySelector("#vel").value = v; document.querySelector("#vel").dispatchEvent(new Event("change")); }, v); await metti("0.1");
+    if (come === "luce") await tasto(p, "x", 1700);
+    else { await tasto(p, "x", 160); await p.waitForFunction(() => schedaEmulata.peek(0xFF15) === 1, null, {timeout: 6000}); await p.waitForTimeout(300); if (come === "RESET") await p.click("#kReset"); else await tasto(p, {DATA: "x", ADDR: "z"}[come] || "r", come === "RUN tenuto" ? 1400 : 110); }
+    await p.waitForFunction(() => document.querySelector("#vel").value === "0.1", null, {timeout: 9000}).catch(() => {});
+    ok(await p.inputValue("#vel") === "0.1" && await p.evaluate(() => schedaEmulata.peek(0xFF15)) === 0 && !await p.isDisabled("#vel"), come + ": di nuovo a 1/10"); await p.context().close();
+  }));
+});
+
+prova("un passo indietro: display, registri e memoria tornano com'erano", async () => {
+  const p = await pagina(); ok(await p.isDisabled("#indietro"), "appena accesa non c'è niente da annullare");
+  await traduci(p, " ld a,5\n ld (0x9000),a\n inc a\n halt"); await riparti(p); await p.evaluate(() => schedaEmulata.poke(0x9000, 0xEE));
+  const foto = () => p.evaluate(() => { const s = schedaEmulata; return [s.testoDisplay(), ...Array.from({length: 0x7F50}, (_, i) => i + 0x8000).filter(a => !(a >= 0xFDF0 && a < 0xFF20) || a < 0xFE00).map(a => s.peek(a))].join(); }), viste = [await foto()], d = [await mostra(p)];
+  for (let i = 0; i < 3; i++) { await tasto(p, "r"); viste.push(await foto()); d.push(await mostra(p)); }
+  ok(await celle(p, 0x9000, 1) === "05", "tre passi: " + d.join(" "));
+  await tasto(p, "r"); ok(/^HALt/i.test(await mostra(p)), "il quarto è HALT: non viene eseguito"); let uguali = 0;
+  for (let i = 2; i >= 0; i--) { await p.click("#indietro"); await p.waitForTimeout(150); if (await foto() === viste[i]) uguali++; }
+  ok(uguali === 3 && await p.isDisabled("#indietro") && await celle(p, 0x9000, 1) === "EE", `tre volte indietro: tutto com'era (${uguali} su 3), poi il tasto si spegne`);
+  await tasto(p, "r"); await tasto(p, "r"); for (const c of "z8001x7") await tasto(p, c); await p.click("#indietro"); await p.waitForTimeout(150);
+  ok(await celle(p, 0x8001, 1) === "57" && await celle(p, 0x9000, 1) === "EE", "un numero scritto dopo il passo resta, quello scritto dal programma no");
+  await p.click("#kReset"); await p.waitForTimeout(100); ok(await p.isDisabled("#indietro"), "dopo RESET non c'è niente da annullare");
+  await traduci(p, "giro: inc a\n jr giro"); await riparti(p); await tasto(p, "r", 1400); ok(await p.evaluate(() => { const c = schedaEmulata.cpu.regs.pc; return c >= 0x8000 && c < 0x8003; }), "un programma senza fine corre");
+  await p.click("#indietro"); await p.waitForTimeout(200); ok(/^8000/.test(await mostra(p)), "e si torna a prima di RUN: " + await mostra(p));
+  await tasto(p, "z", 1300); await tasto(p, "9"); await tasto(p, "x"); await p.waitForTimeout(500); await p.click("#indietro"); await p.waitForTimeout(200); const pc = await celle(p, 0xFF20, 2); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => schedaEmulata.peek(0xFF15)) === 0 && await celle(p, 0xFF20, 2) === pc, "dal tempo reale: si ferma e torna indietro"); await p.context().close();
+});
+
+prova("un passo indietro con la modalità didattica", async () => {
+  const p = await pagina(); await p.selectOption("#esSel", "0"); await p.click("#esCarica"); await riparti(p); for (const c of "z8000") await tasto(p, c); await tasto(p, "r", 1500);
+  await p.evaluate(() => document.querySelector("#didFasi").click()); const pc = () => p.evaluate(() => schedaEmulata.cpu.regs.pc.toString(16)), via = [await pc()];
+  for (let i = 0; i < 4; i++) { await p.click("#didPasso2"); await p.waitForTimeout(120); via.push(await pc()); } const a = await p.evaluate(() => schedaEmulata.cpu.regs.a);
+  const torna = []; for (let i = 0; i < 4; i++) { await p.click("#indietro"); await p.waitForTimeout(120); torna.push(await pc()); }
+  ok(via.join() === "8000,8003,8004,8007,8008" && torna.join() === "8007,8004,8003,8000", `avanti ${via.join(" ")}, indietro ${torna.join(" ")}`);
+  for (let i = 0; i < 4; i++) { await p.click("#didPasso2"); await p.waitForTimeout(120); } ok(await p.evaluate(() => schedaEmulata.cpu.regs.a) === a, "rifacendoli il risultato è lo stesso");
+  await p.selectOption("#didVel", "500"); await p.waitForTimeout(700); await p.click("#indietro"); const fermo = await pc(); await p.waitForTimeout(1200); ok(await p.inputValue("#didVel") === "0" && await pc() === fermo, "se andava da solo si ferma, e si continua a mano");
+  for (let i = 0; i < 9; i++) await p.evaluate(() => document.querySelector("#indietro").click()); await p.waitForTimeout(200); ok(/^8000/.test(await mostra(p)), "in fondo si torna al monitor, prima di RUN"); await p.context().close();
+});
+
+prova("i tuoi programmi: salvati, ritrovati, sostituiti e cancellati", async () => {
+  for (const tel of [false, true]) {
+    const p = await pagina(tel ? {larga: 390, alta: 760, hasTouch: true, isMobile: true} : {}); await riparti(p); for (const c of "z8000x3en42nff") await tasto(p, c); for (const c of "z9000x7") await tasto(p, c); await tasto(p, "7"); await p.waitForTimeout(1000);
+    await apriMiei(p); ok(/scritto con i tasti/.test(await p.textContent("#mpLista")) && /4 byte, 8000-8002, 9000/.test(await p.textContent("#mpLista")), `${tel ? "telefono" : "computer"}: l'ultimo si è salvato da solo`);
+    await p.click("#mpSalva"); ok(await p.inputValue("#mpCelle") === "8000-8002, 9000", "propone le celle scritte"); await p.click("#mpOk"); ok(/Manca il nome/.test(await p.textContent("#mpEsito")), "senza nome non salva");
+    await p.fill("#mpNome", "prova <b>mia</b>"); for (const [x, m] of [["80", /quattro cifre/], ["8005-8001", /scambiale/], ["7FFF", /da 8000 a FDFF/], ["8000-FE00", /da 8000 a FDFF/], ["", /quali celle/]]) { await p.fill("#mpCelle", x); await p.click("#mpOk"); ok(m.test(await p.textContent("#mpEsito")), `celle «${x}»: ${(await p.textContent("#mpEsito")).slice(0, 60)}`); }
+    await p.fill("#mpCelle", "8000-8002,9000"); await p.click("#mpOk"); ok(/Salvato «prova <b>mia<\/b>»/.test(await p.textContent("#mpEsito")), "salvato, e un nome con < resta testo");
+    await p.reload(); await p.waitForFunction(() => window.schedaEmulata && schedaEmulata.tStateCount > 0); await riparti(p); await apriMiei(p); const v = p.locator("#mpLista li").nth(1);
+    await v.locator('[data-fa="carica"]').click(); await riparti(p); ok(await celle(p, 0x8000, 3) === "3E 42 FF" && await celle(p, 0x9000, 1) === "77" && await mostra(p) === "8000.3E", "ricaricata la pagina: Carica lo rimette in memoria");
+    await p.evaluate(() => document.activeElement.blur()); await tasto(p, "r"); await tasto(p, "n"); ok(await mostra(p) === "AF.4200", "e funziona: " + await mostra(p));
+    await p.click("#mpSalva"); await p.fill("#mpNome", "prova <b>mia</b>"); await p.click("#mpOk"); ok(await p.textContent("#mpOk") === "Sostituisci" && await p.locator("#mpLista li").count() === 2, "stesso nome: prima chiede"); await p.click("#mpOk"); ok(await p.locator("#mpLista li").count() === 2, "poi lo sostituisce");
+    const c = v.locator('[data-fa="togli"]'); await c.click(); ok(await p.locator("#mpLista li").count() === 2 && /Sicuro/.test(await c.textContent()), "Cancella: al primo tocco chiede"); await c.click(); ok(await p.locator("#mpLista li").count() === 1, "al secondo cancella");
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "niente esce di lato"); await p.context().close();
+  }
+  const p = await pagina({salvati: {"z80pt-miei": "{rotto", "z80pt-ultimo": "7", "z80pt-mio-testo": "[]"}}); await apriMiei(p); ok(await p.locator("#mpLista li").count() === 0 && await p.isEnabled("#mpSalva"), "dati salvati rovinati: la pagina parte lo stesso");
+  await p.evaluate(() => { Storage.prototype.setItem = () => { throw new Error("pieno"); }; }); await p.click("#mpSalva"); await p.fill("#mpNome", "x"); await p.click("#mpOk"); ok(/non mi lascia salvare/.test(await p.textContent("#mpEsito")), "browser che non salva: lo dice"); await p.context().close();
+});
+
+prova("programmi in Assembly: tradotti, spiegati riga per riga, errori con la riga", async () => {
+  const p = await pagina(); await riparti(p); await apriMiei(p); await p.click("#mpScrivi"); await p.click("#mpProva"); await riparti(p); ok(await celle(p, 0x8000, 4) === "3E 42 3C FF", "il programma già pronto funziona: " + await celle(p, 0x8000, 4));
+  await traduci(p, "N: equ 3\ninizio: LD B,N ; quanti giri\n ld a,0\ngiro: add a,10h\n djnz giro\n ld (dati),a\n ld ix,dati\n ld (ix+1),7\n rst 0x38\ndati: defb \"ciao\",0"); await riparti(p);
+  const r = await righeAsm(p), cod = r.map(x => x.cod).join(" | "); ok(r.length === 9 && /djnz giro/.test(cod) && /ld \(dati\),a/.test(cod) && !/male/.test(r.map(x => x.cl).join()), "righe spiegate: " + cod);
+  ok(!/undefined|NaN|null/.test(await p.textContent("#asmLst")) && /Il tuo appunto: «quanti giri»/.test(await p.textContent("#asmLst")), "spiegazioni senza buchi, con l'appunto");
+  await tasto(p, "r", 1500); ok(await celle(p, 0x8014, 2) === "30 07" && !/male/.test((await righeAsm(p)).map(x => x.cl).join()), "eseguito: il risultato è nei dati, e nessuna riga risulta sbagliata");
+  await p.evaluate(() => document.querySelector("#impDid").click()); for (const c of "z8000") await tasto(p, c); await tasto(p, "r", 1500); await p.click("#didPasso2"); await p.waitForTimeout(150); ok(await p.evaluate(() => { const f = document.querySelector("#faseBox"); return !f.hidden && f.parentElement.classList.contains("qui"); }), "modalità didattica: il racconto è sotto la riga che lavora");
+  await p.evaluate(() => document.querySelector("#impDid").click()); const prima = await celle(p, 0x8000, 16);
+  for (const [t, m, riga] of [["\n ld a,300", /Riga 2: Il numero 300/, 2], [" foo", /Riga 1: «foo»/, 1], [" nop\n org 0x100\n nop", /Riga 3:.*EEPROM/, 3], [" org 0xFDFF\n ld a,1", /Riga 2:.*monitor/, 2], [" jp via", /«via» non esiste/, 1], ["; niente", /nessuna istruzione/, 0]]) {
+    await traduci(p, t); const e = await p.textContent("#mpEsito"); ok(m.test(e) && await celle(p, 0x8000, 16) === prima, e.slice(0, 160)); if (riga) { await p.click("#mpEsito .riga"); ok(await p.evaluate(() => mpTxt.value.slice(0, mpTxt.selectionStart).split("\n").length) === riga, "toccato, porta alla riga " + riga); } }
+  await traduci(p, " org 0x9000\n nop"); ok(/ADDR e scrivi 9 0 0 0/.test(await p.textContent("#mpEsito")) && /non c'è rst 0x38/.test(await p.textContent("#mpEsito")), "da 9000 e senza fine: lo dice");
+  await p.fill("#mpTxt", " ld a,9\n rst 0x38"); await p.click("#mpSalvaTesto"); await p.fill("#mpNome", "nove"); await p.click("#mpOk"); await p.reload(); await p.waitForFunction(() => window.schedaEmulata && schedaEmulata.tStateCount > 0); await riparti(p); await apriMiei(p); await p.click('#mpLista [data-fa="carica"]'); await riparti(p); ok(await celle(p, 0x8000, 3) === "3E 09 FF" && await p.inputValue("#mpTxt") === " ld a,9\n rst 0x38", "testo salvato e ritrovato");
+  const [d] = await Promise.all([p.waitForEvent("download"), p.click('#mpLista [data-fa="scarica"]')]); ok(d.suggestedFilename() === "nove.asm", "Scarica: " + d.suggestedFilename());
+  await p.setInputFiles("#mpFile", {name: "x.asm", mimeType: "text/plain", buffer: Buffer.from(" inc b\n rst 0x38\n")}); await p.waitForTimeout(200); ok(/inc b/.test(await p.inputValue("#mpTxt")), "Apri un file"); await p.setInputFiles("#mpFile", {name: "x.bin", mimeType: "x/y", buffer: Buffer.from([0, 255, 1])}); await p.waitForTimeout(200); ok(/non sembra un testo/.test(await p.textContent("#mpEsito")) && /inc b/.test(await p.inputValue("#mpTxt")), "un .bin viene rifiutato");
+  await p.selectOption("#esSel", "0"); await p.click("#esCarica"); ok(await p.isVisible("#gFai"), "poi un esempio si carica come sempre"); await traduci(p, " rst 0x38"); ok(!await p.isVisible("#gFai") && await p.isVisible("#gVuoto") && !await p.isVisible("#didTend"), "e caricando un tuo programma la guida dell'esempio si chiude"); await p.context().close();
+});
+
+prova("da numeri ad Assembly e ritorno: gli stessi byte per ogni comando", async () => {
+  const p = await pagina(); const r = await p.evaluate(() => { const male = []; let n = 0;
+    for (const c of Object.values(Z80Asm.TAB)) { const b = c.flatMap(x => x === "nn" ? [0x34, 0x92] : x === "n" ? [0x5A] : x === "d" ? [0x85] : x === "e" ? [0xF0] : [x]), h = [...b, 0xFF].map(v => v.toString(16).toUpperCase().padStart(2, "0")).join("");
+      const T = traduciMio(testoDa([[0x8000, h], [0x9000, "0076FFCB"]])); n++; if (T.err.length || JSON.stringify(T.P) !== JSON.stringify([[0x8000, h], [0x9000, "0076FFCB"]])) male.push(h); const R = righeMie(T); if (/undefined|NaN/.test(JSON.stringify(R))) male.push("righe " + h); }
+    const caso = []; for (let k = 0; k < 40; k++) { const h = Array.from({length: 60}, () => Math.floor(Math.random() * 256).toString(16).toUpperCase().padStart(2, "0")).join(""), T = traduciMio(testoDa([[0x8000, h]])); if (T.err.length || T.P[0][1] !== h) caso.push(h); }
+    return {n, male, caso}; });
+  ok(!r.male.length, `${r.n} comandi${r.male.length ? ", sbagliati: " + r.male.slice(0, 8) : ""}`); ok(!r.caso.length, "40 pezzi di memoria a caso" + (r.caso[0] || "")); await p.context().close();
+});
+
 // La guida (tasto col punto interrogativo) deve restare al passo con la pagina: se questa prova fallisce dopo una modifica
 // all'emulatore, va aggiornato il testo nel <dialog id="gd"> di index.html
 prova("carica .bin o .asm: un programma di un byte solo, frase al singolare", async () => {
@@ -944,6 +1037,7 @@ prova("guida: ogni tab e ogni tasto sono spiegati, con il nome giusto", async ()
     const nomi = new Set([...document.querySelectorAll("button,summary,label,option,h2,h3,#imp b")].filter(e => !gd.contains(e)).map(e => piatto(e).replace(/^\d+\. /, "")));
     nomi.add("Studia questo pezzo nella scheda Firmware"); nomi.add("Mostra tasti");      // compare toccando un riquadro della mappa: controllato sotto
     nomi.add("Come si assembla").add("Vedi il comando nella tabella").add("Come funziona, dall'inizio alla fine");      // compare sotto ogni riga scritta a mano: controllato nella sua prova
+    nomi.add("Carica").add("Modifica").add("Scarica").add("Cancella");      // accanto a ogni programma salvato: controllati nella loro prova
     const detti = new Set([...gd.querySelectorAll("section b")].map(e => pul(e.textContent)));
     // tasti che la guida non nomina apposta: copie di altri tasti, o che compaiono solo nel momento in cui servono
     const NO = new Set(["Riprendi", "Passo", "CALL", "Riprendi l'immagine", "Comando dopo ▶", "Torna alla guida", "◀ Torna al firmware", "⌨ Vai alla tastiera", "◀ Indietro", "Fai girare l'emulatore", "Vai al passo", "Apri il Debug"]);
