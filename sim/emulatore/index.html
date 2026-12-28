@@ -1736,7 +1736,7 @@ rst 38h        FF</pre>
   <h3 tabindex="-1">Tab Emulatore</h3>
   <p>È il tab dove si lavora: al centro c'è la scheda, a destra scegli che cosa farle fare, a sinistra guardi dentro lo Z80. </p>
   <p>Sul telefono i riquadri sono uno sotto l'altro. Appena apri la pagina vedi solo quello che serve per cominciare: la scheda, un tasto per scegliere un esempio, i registri e la memoria. Quando carichi un esempio, al posto di quel tasto compaiono i passi da seguire. Il riquadro dell'Assembly compare quando premi <b>Lo scrivo io</b> o quando il programma parte. In fondo trovi un riquadro chiuso, <b>Porta di uscita (74HCT273)</b>: toccalo per aprirlo. Le impostazioni sono nel tasto con l'ingranaggio, in alto a sinistra.</p>
-  <p>Sempre sul telefono, quando segui un esempio e vai ai tasti della scheda, il passo da fare resta sempre in vista: subito sotto i tasti se c'è posto, oppure in una striscia in basso, con quello che vedrai sul display. Se sbagli un numero, lì leggi come rimediare. Tocca la striscia per tornare alla spiegazione completa. Mentre scrivi la pagina non si muove: va alla guida da sola solo quando hai finito il passo e ti fermi un momento.</p>
+  <p>Sempre sul telefono, quando segui un esempio e vai ai tasti della scheda, il passo da fare resta sempre scritto in un riquadro in basso, sotto il tastierino, con quello che vedrai sul display. Se tieni il telefono di lato, compare solo quando la guida non si vede. Se sbagli un numero, lì leggi come rimediare. Tocca il riquadro per tornare alla spiegazione completa. Mentre scrivi la pagina non si muove: va alla guida da sola solo quando hai finito il passo e ti fermi un momento.</p>
   <h4>Gli esempi</h4>
   <p>Nel tasto con l'ingranaggio, in <b>Esempi spiegati</b>, trovi sette programmi. In alcuni scegli tu i numeri o la frase. Poi hai due strade:</p>
   <ul>
@@ -7911,10 +7911,11 @@ $("esTutte").addEventListener("click", () => tutteAperte(chiuse()));
 $("gRic").addEventListener("click", () => caricaEsempio(guida.manuale, guida.es));   // proprio questo, anche se intanto nella lista ne hai scelto un altro
 $("gInd").addEventListener("click", () => vaiPasso(guida.n - 1));
 $("gTasti").addEventListener("click", () => $("disp").closest(".pcb").scrollIntoView({behavior: "smooth", block: "start"}));
-// telefono: se mentre usi i tasti il passo (o l'avviso di un errore) resta fuori dallo schermo, il passo da fare resta scritto in basso. Toccandolo si torna alla guida
+// telefono: mentre usi i tasti il passo da fare (o l'avviso di un errore) resta scritto in basso, sotto il tastierino, anche se la guida si vede già: Davide lo vuole sempre lì.
+// Col telefono di lato c'è poco posto: compare solo se il passo è fuori dallo schermo. Toccandolo si torna alla guida
 {
-  const vede = new Map(), leggi = () => ["gFai", "gOk", "gAttento"].every(id => $(id).hidden || vede.get($(id))), aggiorna = () => { $("gMob").hidden = !(telefono() && !$("vistaEmu").hidden && !$("gPasso").hidden && vede.get($("keys")) && !leggi() && !document.body.classList.contains("asmgrande")); };
-  const io = new IntersectionObserver(v => { for (const x of v) vede.set(x.target, x.isIntersecting && (x.target === $("keys") || x.intersectionRatio > .9)); aggiorna(); }, {rootMargin: "-52px 0px -70px", threshold: [0, .95]});
+  const vede = new Map(), leggi = () => ["gFai", "gOk", "gAttento"].every(id => $(id).hidden || vede.get($(id))), aggiorna = () => { $("gMob").hidden = !(telefono() && !$("vistaEmu").hidden && !$("gPasso").hidden && vede.get($("keys")) && (innerHeight > 500 || !leggi()) && !document.body.classList.contains("asmgrande")); };
+  const io = new IntersectionObserver(v => { for (const x of v) vede.set(x.target, x.isIntersecting && x.intersectionRatio > (x.target === $("keys") ? .5 : .9)); aggiorna(); }, {rootMargin: "-52px 0px -70px", threshold: [0, .5, .55, .95]});
   for (const id of ["keys", "gFai", "gOk", "gAttento"]) io.observe($(id));
   const copia = () => { $("gMobNum").textContent = $("gNum").textContent; const fai = !$("gOk").hidden ? "Fatto ✓" : !$("gAttento").hidden ? $("gAttento").textContent : $("gFai").textContent; if ($("gMobFai").textContent !== fai) $("gMobFai").textContent = fai; $("gMobVedi").textContent = $("gVedi").textContent; aggiorna(); };
   new MutationObserver(copia).observe($("gPasso"), {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden"]});

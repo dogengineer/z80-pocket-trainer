@@ -419,6 +419,13 @@ prova("memoria come testo: si legge una parola intera, e ci sta a ogni larghezza
   const male = []; for (const l of [320, 375, 390, 740, 861, 1000, 1181, 1280, 1366, 1440, 1920]) { await p.setViewportSize({width: l, height: 800}); await p.waitForTimeout(80); if (await p.evaluate(() => mem.scrollWidth > mem.clientWidth)) male.push(l); }
   ok(!male.length, "la riga ci sta tutta" + (male.length ? ", tranne a " + male.join(", ") + " px" : "")); await p.context().close();
 });
+prova("telefono: seguendo un esempio il passo da fare è sempre sotto il tastierino", async () => {
+  for (const [larga, alta] of [[320, 568], [375, 730], [390, 844]]) for (const tasto of ["#esCarica", "#esMano"]) {
+    const p = await pagina({larga, alta, hasTouch: true, isMobile: true}); await p.click(tasto); await p.waitForTimeout(900); await p.click("#gTasti"); await p.waitForTimeout(1000);
+    const r = await p.evaluate(() => { const q = x => document.querySelector(x).getBoundingClientRect(); return {sotto: q("#gMob").top >= q("#keys").bottom, dentro: q("#gMob").bottom <= innerHeight, uguale: gMobFai.textContent === gFai.textContent}; });
+    ok(await p.isVisible("#gMob") && r.sotto && r.dentro && r.uguale, `${larga} x ${alta}, ${tasto}: ${JSON.stringify(r)}`); await p.context().close();
+  }
+});
 prova("registri: i flag si vedono interi a ogni larghezza", async () => {
   const p = await pagina(), male = []; for (const l of [280, 320, 375, 520, 740, 861, 1000, 1181, 1280, 1366, 1440, 1920]) { await p.setViewportSize({width: l, height: 800}); await p.waitForTimeout(80); if (await p.evaluate(() => { const f = document.querySelector("#regs .fl"), r = f.getBoundingClientRect(); return f.scrollWidth > f.clientWidth || [...f.querySelectorAll("i")].some(i => i.getBoundingClientRect().right > r.right - 2 || i.scrollWidth > i.clientWidth + 1); })) male.push(l); }
   ok(!male.length, "otto flag dentro il riquadro" + (male.length ? ", tranne a " + male.join(", ") + " px" : "")); await p.context().close();
