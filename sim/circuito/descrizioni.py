@@ -8,7 +8,8 @@
 TASTI = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F', 'ADDR', 'DATA', 'NEXT', 'RUN']
 FUNZIONE_TASTO = {
     'ADDR': ("Premi ADDR quando vuoi dire alla scheda «adesso ti scrivo un indirizzo», cioè il numero della casella di memoria che vuoi "
-             "guardare o cambiare. Le cifre che premi dopo compaiono sui quattro display di sinistra."),
+             "guardare o cambiare. Le cifre che premi dopo compaiono sui quattro display di sinistra."
+            " Tenuto premuto per un secondo apre invece i registri, i cassetti dentro lo Z80, senza eseguire niente."),
     'DATA': ("Premi DATA quando vuoi scrivere il contenuto di quella casella. Le cifre che premi dopo vanno nei due display di destra e "
              "vengono scritte subito nella memoria, nella casella mostrata a sinistra."),
     'NEXT': ("NEXT vuol dire «avanti»: conferma quello che hai scritto e passa alla casella successiva. È il tasto che usi di più quando "

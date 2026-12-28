@@ -15,6 +15,8 @@
 ;     RUN tenuto premuto 1 secondo -> "run": esegue il programma a piena velocita'
 ;     DATA tenuto premuto 1 secondo -> luminosita' del display: "Lu  n" con
 ;                    n = 1-4 (ogni volta il livello dopo; resta anche dopo RESET)
+;     ADDR tenuto premuto 1 secondo -> apre i registri, senza eseguire niente:
+;                    PC e' il punto in cui si e' fermato il programma
 ;
 ;   Display in modo REGISTRI:  nome + valore, es.  PC.8002   AF.4200
 ;     NEXT        -> registro successivo: PC AF bC dE HL SP IH(=IX) IY
@@ -22,6 +24,7 @@
 ;     RUN         -> un altro passo dal PC
 ;     RUN tenuto  -> continua a piena velocita' dal PC
 ;     ADDR o DATA -> torna alla memoria, all'indirizzo del PC
+;     ADDR tenuto -> resta nei registri e torna al primo, PC
 ;
 ;   Fine di un programma: invece di 76 (HALT) scrivere FF (RST 38h).
 ;   Il monitor riprende il controllo, salva tutti i registri e li mostra.
@@ -44,7 +47,9 @@
 ;   - funziona solo con programmi in RAM (da 8000h);
 ;   - le CALL a routine in EEPROM vengono eseguite tutte in un passo;
 ;   - JP o JR verso se stessi (JR $) e i RST diversi da FF non si possono
-;     eseguire passo-passo: il display mostra "Err".
+;     eseguire passo-passo: il display mostra "Err";
+;   - lo stack del programma (SP) deve stare in RAM: a ogni passo il monitor
+;     scrive 4 byte subito sotto SP.
 ; ===========================================================================
 
 PORTA:   equ 0x00
@@ -158,11 +163,16 @@ rientro:
          dec a
          jp z,pp_fatto
 rientro_mostra:
+         call apri_registri
+         jp principale
+
+; apri_registri: passa a mostrare i registri salvati, a partire dal PC
+apri_registri:
          ld a,2
          ld (MODO),a
          xor a
          ld (REGN),a
-         jp principale
+         ret
 
 ; ---------------------------------------------------------------------------
 ; togli_trappole: rimette nel programma i byte che il passo ha sostituito con FF
@@ -227,8 +237,8 @@ pr_tasto:
          jr z,t_next
          cp 19
          jp z,t_passo
-         cp 21
-         jr z,principale         ; DATA lungo: luce gia' cambiata
+         cp 21                   ; 21 = DATA lungo, 22 = ADDR lungo:
+         jr nc,principale        ; attendi_tasto ha gia' fatto tutto
          jp t_run
 
 ; --- tasti 0-F
@@ -393,10 +403,15 @@ pc_da_memoria:
          ld (S_PC),hl
          ret
 
-; ammesso: CY=1 se HL e' in RAM (>= 8000h) e fuori dall'istruzione corrente
-ammesso: bit 7,h
+; ammesso: CY=1 se HL e' nella RAM dei programmi (8000-FDFF) e fuori
+; dall'istruzione corrente. Da FE00 in su c'e' la memoria del monitor: un FF
+; li' rovinerebbe lo stack o i registri salvati.
+ammesso: ld a,h
+         cp 0xFE
+         jr nc,amm_mon
+         bit 7,h
          jr nz,amm_ram
-         or a                    ; in EEPROM: CY=0
+amm_mon: or a                    ; EEPROM o monitor: CY=0
          ret
 amm_ram: push de
          ld de,(S_PC)
@@ -669,7 +684,8 @@ tab_reg: defb 0x67,0x4E
 ; ---------------------------------------------------------------------------
 ; attendi_tasto: aspetta un tasto e il suo rilascio. A = codice (0-19),
 ; oppure 20 se RUN e' stato tenuto premuto almeno 1 secondo,
-; oppure 21 se DATA e' stato tenuto premuto 1 secondo (luminosita' cambiata).
+; oppure 21 se DATA e' stato tenuto premuto 1 secondo (luminosita' cambiata),
+; oppure 22 se ADDR e' stato tenuto premuto 1 secondo (registri aperti).
 ; ---------------------------------------------------------------------------
 attendi_tasto:
          ld a,0xFF
@@ -694,6 +710,8 @@ at_tieni:
          call pausa10
          djnz at_tieni
          ld a,(TASTO)            ; tenuto 1 s
+         cp 16
+         jr z,at_registri
          cp 17
          jr z,at_luce
          cp 19
@@ -701,6 +719,12 @@ at_tieni:
          ld hl,txt_run           ; RUN lungo: scrive "run" e aspetta il rilascio
          call testo
          ld a,20
+         ld (TASTO),a
+         jr at_rilascio
+at_registri:                     ; ADDR lungo: i registri compaiono subito
+         call apri_registri
+         call aggiorna
+         ld a,22
          ld (TASTO),a
          jr at_rilascio
 at_luce:                         ; DATA lungo: livello di luce successivo
@@ -721,11 +745,16 @@ at_remoto:                       ; tasto dell'emulatore: stessi effetti di quell
          ld (TASTO),a
          cp 20
          jr z,at_rem_run
+         cp 22
+         jr z,at_rem_registri
          cp 21
          jr nz,at_rem_fine
          call luce_su            ; DATA lungo
          ld a,80
          call s_pausa            ; "Lu  n" resta visibile 0,8 s
+         jr at_rem_fine
+at_rem_registri:
+         call apri_registri      ; ADDR lungo: il display lo aggiorna "principale"
          jr at_rem_fine
 at_rem_run:
          ld hl,txt_run           ; RUN lungo

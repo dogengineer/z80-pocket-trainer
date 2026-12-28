@@ -106,6 +106,12 @@ approssimata, r e n sono minuscole.
 | NEXT | cella successiva | registro successivo: PC AF bC dE HL SP, `IH` = IX, `IY`, poi i registri ombra con due punti `A.F.` `b.C.` `d.E.` `H.L.` |
 | RUN | esegue **una** istruzione dall'indirizzo mostrato e mostra i registri | un altro passo |
 | RUN tenuto 1 s | esegue il programma a piena velocità | continua a piena velocità |
+| ADDR tenuto 1 s | apre i registri, senza eseguire niente | torna al primo registro, PC |
+| DATA tenuto 1 s | cambia la luminosità del display | cambia la luminosità del display |
+
+Con ADDR tenuto premuto i registri si rivedono quando vuoi, purché nessun programma stia correndo. PC è il punto in
+cui il programma si è fermato, non la cella che stavi guardando: RUN riprende da lì, e ADDR o DATA tornano alla
+memoria in quella cella.
 
 Esempio: `DATA 3E NEXT 42 NEXT 32 NEXT 00 NEXT 90 NEXT FF`, poi `ADDR 8000` e
 `RUN` tre volte. I programmi vanno in RAM (da 8000h) e finiscono con `FF`

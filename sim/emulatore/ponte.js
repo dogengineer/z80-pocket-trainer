@@ -431,7 +431,7 @@
       if (a.celle.length > 8) this.nota("male", `  …e altre ${a.celle.length - 8} celle`);
       this.nota("info", a.indizio); this.o.cambiato();
     }
-    nomeTasto(c) { return c < 16 ? c.toString(16).toUpperCase() : ["ADDR", "DATA", "NEXT", "RUN", "RUN tenuto", "DATA tenuto"][c - 16] || "?"; }
+    nomeTasto(c) { return c < 16 ? c.toString(16).toUpperCase() : ["ADDR", "DATA", "NEXT", "RUN", "RUN tenuto", "DATA tenuto", "ADDR tenuto"][c - 16] || "?"; }
 
     // --- terminale di debug: cercare la causa. Prova EEPROM, linee e RAM senza rovinare niente.
     // Lavora l'ESP32, quindi funziona anche se il monitor non parte. Risponde con l'elenco delle cause.

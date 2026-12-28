@@ -320,6 +320,25 @@ Lavoro della pagina: da circa 4150 a circa 620 modifiche al secondo nel tab Emul
 
 Prove: cinque nuove. Non verificato: iPhone vero, Safari, scheda vera.
 
+## 12. Firmware: ADDR tenuto premuto e controllo del monitor
+
+Partenza: `8a430a9`. Novità: ADDR tenuto premuto per un secondo apre i registri, senza eseguire niente. Il monitor passa da 2166 a 2201 byte.
+
+| ID | Gravità | Che cosa succedeva | Correzione |
+|---|---|---|---|
+| I01 | Media | Passo singolo su un salto o un RET con condizione: se l'indirizzo di arrivo cadeva nella memoria del monitor, la trappola FF ci finiva dentro. Il display mostrava registri sbagliati o il programma restava rovinato. Capita per esempio con `RET Z` a stack vuoto, dove c'è un numero a caso: 5 indirizzi su 512 facevano danni | Da FE00 in su le trappole non si mettono più |
+| I02 | Media | Scheda collegata: premendo una cifra prima di aver lasciato DATA o RUN, la cifra si perdeva. Con la scorciatoia nuova sarebbe successo anche con ADDR | Il tasto precedente parte subito, poi la cifra |
+
+Controllato senza trovare altri problemi (tutto in simulazione):
+
+- ogni codice dello Z80, prefissi compresi, eseguito con un passo del monitor e poi da solo: registri e memoria uguali; HALT, RST e prefissi doppi rifiutati come previsto;
+- migliaia di tasti a caso, brevi e lunghi, veri o mandati dalla schedina, confrontati con un modello del monitor;
+- 1500 chiamate ai cinque servizi con registri a caso; 400 RESET in un momento qualsiasi di un passo; 400 pressioni con rimbalzi del tasto.
+
+Limiti che restano: un salto con condizione su se stesso (`JR NZ,$`) nel passo singolo può non finire, e serve RESET; lo stack del programma deve stare in RAM, perché a ogni passo il monitor scrive 4 byte sotto SP.
+
+Prove: 17, 18 e 19 in `prova.js`, due in `prova_interfaccia.js`. Non verificato: scheda vera.
+
 ## Rilanciare le prove
 
 ```

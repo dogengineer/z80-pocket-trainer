@@ -16,6 +16,9 @@
  * Prova 10: prefissi DD e FD che non servono, ED 70
  * Prova 11: collegamento con la scheda: passo e cambio di modo insieme
  * Prova 16: il firmware di prova firmware_di_esempi/dante (.asm e .bin)
+ * Prova 17: ADDR tenuto premuto apre i registri
+ * Prova 18: il passo non mette trappole nella memoria del monitor
+ * Prova 19: un passo del monitor contro la stessa istruzione eseguita da sola, per tutti i codici
  * Prova 15: RESET a meta' di un passo (il programma in RAM resta com'era) e passo su HALT
  */
 "use strict";
@@ -457,6 +460,87 @@ console.log("\nProva 16: firmware di prova dante.asm e dante.bin");
   verifica(viste.length === frase.length + 20 && viste.every((v, k) => v === attesa(k)), `${viste.length} finestre giuste: tutto il testo, poi si ricomincia`);
   verifica(prima > 0.24 && prima < 0.27, `una lettera ogni ${prima.toFixed(3)} secondi, un giro in ${Math.round(giro * prima)} secondi`);
   verifica(!s.max.avvisi.length && /Amor, ch'al cor gentil/.test(String.fromCharCode(...frase)), "comandi al MAX7219 sempre di 16 bit");
+}
+
+console.log("\nProva 17: ADDR tenuto premuto 1 s apre i registri, senza eseguire niente");
+{
+  const rom = fs.readFileSync(path.join(QUI, "..", "firmware", "monitor.bin")), s = new Scheda(Z80Lib); s.caricaEeprom(rom); s.accendi(3); s.esegui(4.5);
+  const d = () => s.testoDisplay(), premi = (t, n = 0.06) => { s.premuti.add(t); s.esegui(n); const visto = d(); s.premuti.delete(t); s.esegui(0.06); return visto; };
+  const scrivi = x => { for (const c of x) premi(c); }, salvati = () => Array.from({length: 24}, (_, i) => hex(s.readMemory(0xFF20 + i))).join("");
+  premi("ADDR", 1.3); verifica(d() === "PC.8000", `appena accesa: "${d()}"`);
+  [0x3E, 0x42, 0x06, 0x07, 0xFF].forEach((b, i) => s.writeMemory(0x8000 + i, b));
+  premi("ADDR"); scrivi("8000"); premi("RUN"); verifica(d() === "PC.8002", `un passo: "${d()}"`);
+  premi("ADDR"); scrivi("9000"); verifica(/^9000\./.test(d()), `si guarda un'altra cella: "${d()}"`);
+  const prima = salvati(), ram = Buffer.from(s.sram.slice(0, 0x7E00)), giu = premi("ADDR", 1.3);
+  verifica(giu === "PC.8002" && d() === "PC.8002", `ADDR tenuto: i registri compaiono col tasto ancora premuto ("${giu}") e restano ("${d()}")`);
+  verifica(salvati() === prima && ram.equals(Buffer.from(s.sram.slice(0, 0x7E00))), "registri salvati e programma non cambiano");
+  premi("NEXT"); verifica(d().startsWith("AF.42"), `NEXT: "${d()}"`);
+  premi("ADDR", 1.3); verifica(d() === "PC.8002", `ADDR tenuto dai registri torna al PC: "${d()}"`);
+  premi("RUN"); verifica(d() === "PC.8004" && s.readMemory(0xFF25) === 7, `RUN riprende dal PC: "${d()}"`);
+  premi("ADDR"); verifica(d() === "8004.FF", `ADDR breve torna alla memoria: "${d()}"`);
+  premi("DATA"); premi("ADDR", 0.8); verifica(d() === "8004.FF", `ADDR per 0,8 s è ancora una pressione breve: "${d()}"`);
+  premi("DATA"); premi("ADDR", 1.3); verifica(d() === "PC.8004", `anche dal modo dato: "${d()}"`);
+  premi("ADDR"); scrivi("0000"); premi("RUN"); const err = d(); premi("ADDR", 1.3); verifica(/^Err/.test(err) && d().startsWith("PC."), `anche dopo «Err»: "${d()}"`);
+  // lo stesso tasto mandato dalla schedina ESP32
+  premi("ADDR"); const seq = s.peek(0xFF57); s.writeMemory(0xFF55, 22); s.writeMemory(0xFF54, 1); s.esegui(0.1);
+  verifica(d().startsWith("PC.") && s.peek(0xFF57) === ((seq + 1) & 255) && s.peek(0xFF60 + (seq & 15)) === 22, `dalla schedina (codice 22): "${d()}"`);
+}
+
+console.log("\nProva 18: il passo non mette trappole nella memoria del monitor");
+{
+  // RET Z che non torna: sullo stack, ancora vuoto, può esserci qualunque numero, anche l'indirizzo di una variabile del monitor
+  const rom = fs.readFileSync(path.join(QUI, "..", "firmware", "monitor.bin")), s = new Scheda(Z80Lib); s.caricaEeprom(rom); s.accendi(3); s.esegui(4.5);
+  const ram = Uint8Array.from(s.sram), regs = {...s.cpu.regs}, male = [];
+  for (let a = 0xFE00; a <= 0xFFFF; a++) {
+    s.sram.set(ram); Object.assign(s.cpu.regs, regs); [0xC8, 0x3E, 0x55, 0xFF].forEach((b, i) => s.writeMemory(0x8000 + i, b));
+    s.writeMemory(0xFE00, a & 255); s.writeMemory(0xFE01, a >> 8);
+    s.premuti.add("RUN"); s.esegui(0.05); s.premuti.delete("RUN"); s.esegui(0.04);
+    if (s.testoDisplay() !== "PC.8001" || [0xC8, 0x3E, 0x55, 0xFF].some((b, i) => s.sram[i] !== b)) male.push(hex(a, 4));
+  }
+  verifica(!male.length, `RET Z con ognuno dei 512 indirizzi da FE00 a FFFF sullo stack${male.length ? ": sbagliati " + male.join(" ") : ""}`);
+}
+
+console.log("\nProva 19: un passo del monitor fa le stesse cose dell'istruzione eseguita da sola");
+{
+  const { assembla } = require("./assembler.js"), rom = fs.readFileSync(path.join(QUI, "..", "firmware", "monitor.bin"));
+  const a = assembla(fs.readFileSync(path.join(QUI, "..", "firmware", "monitor.asm"), "utf8")), E = a.etichette;
+  verifica(Buffer.from(a.bin).equals(rom), "monitor.asm e monitor.bin sono lo stesso programma");
+  const REG = ["pc", "af", "bc", "de", "hl", "sp", "ix", "iy", "afPrime", "bcPrime", "dePrime", "hlPrime"];
+  let seme = 2024; const caso = n => { seme = (Math.imul(seme, 1103515245) + 12345) >>> 0; return (seme >>> 8) % n; };
+  const s = new Scheda(Z80Lib), r = new Scheda(Z80Lib); for (const x of [s, r]) { x.caricaEeprom(rom); x.accendi(1); } s.esegui(4.6);
+  const base = Uint8Array.from(s.sram), male = []; let fatti = 0, rifiutati = 0;
+  const metti = (a, v) => { s.writeMemory(a, v & 255); s.writeMemory(a + 1, v >> 8); };
+  const prova = (cod, volte) => { for (let k = 0; k < volte; k++) {
+    const PC = 0x9000 + caso(256), j = cod[0] === 0xDD || cod[0] === 0xFD ? 1 : 0, o = cod[j], v = {}; s.sram.set(base);
+    for (let i = 0; i < 6; i++) s.writeMemory(PC + i, cod[i] ?? caso(256));
+    for (const x of REG) v[x] = 0x8100 + caso(0x5C00); v.pc = PC; v.sp = 0xE000 + caso(0x1000); v.af = caso(65536);
+    if (cod[0] === 0xED && cod[1] >= 0xB0) { v.bc = cod[1] & 2 ? caso(20) + 1 << 8 : caso(20) + 1; v.hl = 0xA000; v.de = 0xB000; }
+    metti(v.sp, 0x8000 + caso(0x7D00));                                   // indirizzo di ritorno per RET
+    if (o === 0x31) metti(PC + j + 1, 0xC000 + caso(0x1000));             // LD SP: lo stack resta in RAM
+    if (cod[0] === 0xED && cod[1] === 0x7B) { metti(PC + 2, 0xB000); metti(0xB000, 0xC000 + caso(0x1000)); }
+    if (o === 0xC3 || o === 0xCD || (o & 0xC7) === 0xC2 || (o & 0xC7) === 0xC4) metti(PC + j + 1, 0xA000 + caso(0x4000));
+    if (o === 0x18 || o === 0x10 || (o & 0xE7) === 0x20) s.writeMemory(PC + j + 1, 5 + caso(110));   // JR in avanti: su se stessa non finirebbe
+    REG.forEach((x, i) => metti(0xFF20 + 2 * i, v[x])); s.writeMemory(0xFF0A, 2); s.writeMemory(0xFF0C, 0);
+    r.sram.set(s.sram); r.latch = 0x1F; for (const x of REG) r.cpu.regs[x] = v[x]; r.cpu.regs.halted = 0;
+    const prima = Uint8Array.from(s.sram), nome = cod.map(x => x === undefined ? "d" : hex(x)).join(" ");
+    let n = 0; do r.cpu.step(); while (r.cpu.regs.pc === PC && ++n < 300);
+    s.cpu.regs.pc = E.t_passo; s.cpu.regs.sp = 0xFF00; s.cpu.regs.halted = 0;
+    for (n = 0; n < 60000 && s.cpu.regs.pc !== E.principale && s.cpu.regs.pc !== E.pr_tasto; n++) s.cpu.step();
+    if (s.cpu.regs.pc === E.pr_tasto) {                                   // «Err» o «HALt»: solo per HALT, RST e prefissi doppi
+      rifiutati++; if (!(o === 0x76 || (o & 0xC7) === 0xC7 && o !== 0xFF || j && (o === 0xDD || o === 0xFD)) || prima.some((b, i) => i < 0x7E00 && b !== s.sram[i])) male.push(nome + " rifiutata"); continue; }
+    fatti++; const w = a => s.peek(a) | s.peek(a + 1) << 8, sp = [v.sp, r.cpu.regs.sp], bit = cod[0] === 0xCB && (cod[1] & 0xC7) === 0x46 ? 0xFFD7 : 0xFFFF,
+      dif = REG.filter((x, i) => (w(0xFF20 + 2 * i) ^ r.cpu.regs[x]) & (x === "af" ? bit : 0xFFFF));   // BIT n,(HL): i bit 3 e 5 dei flag, non documentati, dipendono da un registro nascosto
+    for (let i = 0; i < 0x7E00; i++) if (s.sram[i] !== r.sram[i] && !sp.some(p => 0x8000 + i >= p - 6 && 0x8000 + i < p)) dif.push(hex(0x8000 + i, 4));
+    if (dif.length || s.cpu.regs.pc !== E.principale) male.push(`${nome}: ${dif.slice(0, 4).join(" ")}`);
+  } };
+  const log = console.log; console.log = t => { if (!String(t).startsWith("Unhandled")) log(t); };
+  for (let o = 0; o < 256; o++) {
+    if (![0xCB, 0xDD, 0xED, 0xFD, 0xFF].includes(o)) prova([o], 6);       // FF è la fine del programma: vedi Prova 8
+    prova([0xCB, o], 2); if (o !== 0x4F && o !== 0x5F) prova([0xED, o], 3);  // il registro R conta i cicli: non può essere uguale
+    for (const p of [0xDD, 0xFD]) { if (o !== 0xCB && o !== 0xED && o !== 0xFF) prova([p, o], 3); prova([p, 0xCB, undefined, o], 1); }
+  }
+  console.log = log;
+  verifica(!male.length, `${fatti} passi uguali, ${rifiutati} rifiutati come si deve${male.length ? "; diversi: " + male.slice(0, 8).join(" | ") : ""}`);
 }
 
 console.log(falliti ? `\n${falliti} verifiche NON riuscite` : "\nTutte le verifiche riuscite.");

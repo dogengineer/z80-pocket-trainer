@@ -250,6 +250,33 @@ async function spiega(p, testo) {
     const d = document.querySelector(".fwdet"); return el.querySelector(".ft")?.textContent + "\n" + d.innerText + "\n" + d.innerHTML; }, testo);
 }
 
+prova("ADDR tenuto premuto: apre i registri, e la mappa degli stati lo mostra", async () => {
+  const p = await pagina(), tieni = async (t, ms) => { await p.locator(`#keys [data-k="${t}"]`).hover(); await p.mouse.down(); await p.waitForTimeout(ms); await p.mouse.up(); await p.waitForTimeout(250); };
+  const d = () => p.evaluate(() => schedaEmulata.testoDisplay()), stato = () => p.evaluate(() => macchinaStati.storia[0]);
+  await p.waitForFunction(() => macchinaStati.stato === "ind", null, {timeout: 15000});
+  await tieni("ADDR", 1500); ok(await d() === "PC.8000" && /Memoria: indirizzo → Registri \(ADDR tenuto\)/.test(await stato()), `dal modo indirizzo: ${await d()}, ${await stato()}`);
+  ok(await p.evaluate(() => { const g = document.querySelector("#statiSvg .arco.ultimo text"); return g && g.textContent; }) === "ADDR tenuto 1 s", "la mappa accende la freccia «ADDR tenuto 1 s»");
+  await tieni("DATA", 100); ok(/^8000/.test(await d()), "DATA breve torna alla memoria: " + await d());
+  await p.keyboard.down("z"); await p.waitForTimeout(1500); await p.keyboard.up("z"); await p.waitForTimeout(250); ok(await d() === "PC.8000", "anche col tasto Z del computer: " + await d());
+  // un passo passa dallo stesso sottoprogramma, ma non è ADDR tenuto
+  await p.evaluate(() => { schedaEmulata.writeMemory(0x8000, 0); schedaEmulata.writeMemory(0x8001, 0); }); await tieni("RUN", 100);
+  ok(await d() === "PC.8001" && !/ADDR/.test(await stato()), `un passo non viene scambiato per ADDR: ${await stato()}`);
+  await p.context().close();
+});
+prova("scheda collegata: ADDR tenuto apre i registri su tutte e due, e chi scrive in fretta non perde cifre", async () => {
+  const p = await pagina(); await p.click("#cLega summary"); await p.click("#lgSimula"); await p.waitForFunction(() => collegamento.attivo, null, {timeout: 20000});
+  const calmo = async () => { await p.waitForTimeout(700); }, d = () => p.evaluate(() => schedaEmulata.testoDisplay() + " / " + collegamento.st.modoMon + " " + collegamento.st.regn);
+  await p.waitForFunction(() => collegamento.st.stato === 1, null, {timeout: 15000}); await calmo();
+  await p.keyboard.down("z"); await p.waitForTimeout(1300); await p.keyboard.up("z"); await calmo();
+  ok(await d() === "PC.8000 / 2 0", "emulatore e scheda mostrano il PC: " + await d());
+  // Z e poi 9 premuto prima di lasciare Z; lo stesso con X (DATA) e 5
+  const accavalla = async (a, b) => { await p.keyboard.down(a); await p.waitForTimeout(60); await p.keyboard.down(b); await p.waitForTimeout(60); await p.keyboard.up(a); await p.waitForTimeout(60); await p.keyboard.up(b); await calmo(); };
+  await accavalla("z", "9"); for (const c of "000") { await p.keyboard.press(c, {delay: 60}); await calmo(); }
+  ok(/^9000/.test(await d()), "Z e 9 accavallati, poi 000: " + await d());
+  await accavalla("x", "5"); ok(/^9000.5\. \/ 1/.test(await d()), "X e 5 accavallati: " + await d());
+  ok(await p.evaluate(() => !collegamento.allarme), "scheda ed emulatore restano uguali");
+  await p.context().close();
+});
 prova("macchina a stati: un monitor senza qualche etichetta non la blocca", async () => {
   const p = await pagina();
   await firmware(p, ["  nop", "inizio: nop", "  jr inizio"]); await p.waitForTimeout(200);
