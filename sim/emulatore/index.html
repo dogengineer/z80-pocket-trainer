@@ -1580,6 +1580,7 @@ rst 38h        FF</pre>
   <p>Quando il programma arriva alla fine il display scrive <code>FinE</code> per un secondo. Poi ricompare il registro, con il suo ultimo valore. Se vedi <code>HALt</code>, il programma è arrivato all'istruzione HALT. Se vedi <code>Err</code>, quell'istruzione non si può fare un passo alla volta: capita con un salto che torna su sé stesso.</p>
   <p>Se hai caricato un esempio, prima apri <b>Modalità didattica</b> e togli la spunta ad <b>Accesa</b>. Altrimenti il programma si ferma ad aspettare te a ogni istruzione, e non va avanti da solo.</p>
   <p>Due cose da sapere. Se il programma scrive sul display, la scritta passa in un attimo, perché subito dopo tornano i registri. Se invece il programma aspetta un tasto, il primo che premi va a lui e non al monitor: solo dopo puoi fermarlo con <kbd>DATA</kbd>.</p>
+  <p>Prima di premere <kbd>DATA</kbd> ci deve essere un programma nella memoria. Se la scheda è appena accesa ci sono solo numeri a caso: lo Z80 li esegue lo stesso, e di solito vedi <code>HALt</code>, <code>Err</code> o valori senza senso. Se non hai un programma pronto, più sotto ce n'è uno corto che conta.</p>
   <h4>Prova: il tuo primo programma</h4>
   <p>Mette il numero 42 nel registro A, che è un cassetto dentro lo Z80. Se prima hai caricato un esempio, premi <kbd>RESET</kbd>, apri <b>Modalità didattica</b> e togli la spunta ad <b>Accesa</b>: altrimenti lo Z80 si ferma ad aspettarti a ogni passo.</p>
   <ol>
@@ -1591,6 +1592,17 @@ rst 38h        FF</pre>
     <li>Premi <kbd>NEXT</kbd>. Vedi <code>AF 4200</code>: le prime due cifre sono il registro A, e c'è 42.</li>
   </ol>
   <p>Per tornare alla memoria premi <kbd>ADDR</kbd>.</p>
+  <h4>Prova: un programma che conta</h4>
+  <p>È fatto per guardare i registri in tempo reale: aggiunge 1 al registro A, poi ricomincia, e non finisce mai. Anche qui la <b>Modalità didattica</b> deve essere spenta.</p>
+  <ol>
+    <li>Premi <kbd>ADDR</kbd> e scrivi <kbd>8</kbd> <kbd>0</kbd> <kbd>0</kbd> <kbd>0</kbd>.</li>
+    <li>Premi <kbd>DATA</kbd> e scrivi <kbd>3</kbd> <kbd>E</kbd>, poi <kbd>NEXT</kbd> e <kbd>0</kbd> <kbd>0</kbd>. Vuol dire «metti 0 nel registro A».</li>
+    <li>Premi <kbd>NEXT</kbd> e scrivi <kbd>3</kbd> <kbd>C</kbd>. Vuol dire «aggiungi 1 al registro A».</li>
+    <li>Premi <kbd>NEXT</kbd> e scrivi <kbd>C</kbd> <kbd>3</kbd>, poi <kbd>NEXT</kbd> e <kbd>0</kbd> <kbd>2</kbd>, poi <kbd>NEXT</kbd> e <kbd>8</kbd> <kbd>0</kbd>. Vuol dire «torna alla cella 8002», quella che aggiunge 1. L'indirizzo si scrive al contrario: prima 02, poi 80.</li>
+    <li>Torna all'inizio con <kbd>ADDR</kbd> <kbd>8</kbd> <kbd>0</kbd> <kbd>0</kbd> <kbd>0</kbd> e dai un colpo breve a <kbd>RUN</kbd>. Vedi <code>PC 8002</code>.</li>
+    <li>Premi <kbd>NEXT</kbd> per vedere <code>AF</code>, poi <kbd>DATA</kbd>.</li>
+  </ol>
+  <p>Le prime due cifre dopo <code>AF</code> sono il registro A: salgono di 1 circa ogni secondo, 01, 02, 03. Un giro dura un secondo perché le istruzioni sono due, «aggiungi 1» e «torna indietro», e ognuna prende mezzo secondo. Le ultime due cifre sono i flag, piccoli segnali che dicono com'è andato l'ultimo conto: possono cambiare anche loro. Si conta in esadecimale, quindi dopo 09 viene 0A. Per fermarlo premi di nuovo <kbd>DATA</kbd>.</p>
   <h4>Dalla tastiera del computer</h4>
   <p>I numeri e le lettere da A a F sono gli stessi. Poi: Z è <kbd>ADDR</kbd>, X è <kbd>DATA</kbd>, N è <kbd>NEXT</kbd>, R è <kbd>RUN</kbd>, Esc è <kbd>RESET</kbd>. Finché questa guida è aperta non premono niente.</p>
   <p><button class="b" data-va="emu keys">Fammi vedere i tasti</button></p>
@@ -1744,6 +1756,7 @@ rst 38h        FF</pre>
     <dt>Il programma sembra fermo.</dt><dd>Forse aspetta te: con la <b>Modalità didattica</b> accesa devi premere <b>Prossima fase ▶</b>. Se non ti serve, apri la tendina e togli la spunta ad <b>Accesa</b>. Controlla anche di non essere in pausa: se lo sei, sul tasto con l'ingranaggio c'è un puntino colorato. Premilo, scegli <b>Emulatore</b> in alto, poi premi <b>Riprendi</b>.</dd>
     <dt>La spia HALT è accesa e i tasti non rispondono.</dt><dd>Lo Z80 si è fermato perché ha trovato l'istruzione 76. Premi <kbd>RESET</kbd>. La prossima volta chiudi il programma con FF.</dd>
     <dt>Il display mostra <code>Err</code>.</dt><dd>Quell'istruzione non si può eseguire da sola. Succede per esempio quando un programma salta su se stesso. Tieni premuto <kbd>RUN</kbd> per farlo andare tutto insieme.</dd>
+    <dt>Guardo i registri, premo <kbd>DATA</kbd> e vedo <code>HALt</code>, <code>Err</code> o numeri strani.</dt><dd>Probabilmente nella memoria non c'è ancora un programma. Appena accesa, la scheda contiene numeri a caso, e lo Z80 prova a eseguirli lo stesso. Se trova 76, che per lui vuol dire «fermati», il display scrive <code>HALt</code>. Se trova un'istruzione che non si può fare un passo alla volta, scrive <code>Err</code>. Non si è rotto niente: carica un esempio, oppure scrivi il programmino che conta. È nel capitolo «Display e tasti», in «Prova: un programma che conta».</dd>
     <dt>Il PC sul display è diverso da quello nel riquadro.</dt><dd>È normale. Il display mostra il PC del tuo programma, che è fermo. In <b>Registri in uso adesso</b> c'è quello del monitor, che sta lavorando. Lo trovi spiegato con calma nel capitolo «Tab Emulatore». Il numero da confrontare con il display è in <b>Registri del tuo programma</b>.</dd>
     <dt>Tengo premuto <kbd>ADDR</kbd> ma i registri non compaiono.</dt><dd>Forse un programma sta ancora correndo: i tasti li comanda lui. Aspetta che finisca oppure premi <kbd>RESET</kbd>, che però azzera i registri salvati. Se succede sulla scheda vera, nella EEPROM c'è forse il monitor vecchio, che non conosce questa scorciatoia: va scritto quello nuovo.</dd>
     <dt>Scrivo un numero ma la cella non cambia.</dt><dd>Sotto 8000 c'è la EEPROM, che si può solo leggere. Scrivi da 8000 in poi, e lascia stare da FE00 in su: quelle celle le usa il monitor.</dd>

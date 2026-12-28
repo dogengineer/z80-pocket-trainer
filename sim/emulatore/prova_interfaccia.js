@@ -976,6 +976,16 @@ prova("guida: «il tuo primo programma» funziona come c'è scritto", async () =
   ok(await cifre() === scritto("PC8002"), "dopo RUN il display mostra PC 8002"); await batti("n"); ok(await cifre() === scritto("AF4200"), "dopo NEXT mostra AF 4200");
 });
 
+prova("guida: «un programma che conta» funziona come c'è scritto", async () => {
+  const p = await pagina(), d = () => p.evaluate(() => schedaEmulata.testoDisplay()), batti = async t => { for (const x of t) { await p.keyboard.down(x); await p.waitForTimeout(130); await p.keyboard.up(x); await p.waitForTimeout(330); } };
+  // i tasti si leggono dalla guida: se il testo cambia, la prova batte quello nuovo
+  const tasti = await p.evaluate(() => { const h = [...document.querySelectorAll("#gd h4")].find(x => /un programma che conta/.test(x.textContent)); return [...h.nextElementSibling.nextElementSibling.querySelectorAll("kbd")].map(k => k.textContent); });
+  const M = {ADDR: "z", DATA: "x", NEXT: "n", RUN: "r"}, t = tasti.map(k => M[k] || k.toLowerCase()).join("");
+  await batti(t.slice(0, -2)); ok(await d() === "PC.8002", `${t.slice(0, -2)}: ${await d()}`);
+  await batti(t.slice(-2)); const visti = new Set(); for (let i = 0; i < 45; i++) { await p.waitForTimeout(100); visti.add((await d()).slice(0, 5)); }
+  ok(["AF.01", "AF.02", "AF.03"].every(x => visti.has(x)), `il registro A sale: ${[...visti].join(" ")}`);
+  await batti("x"); const f = await d(); await p.waitForTimeout(1200); ok(await d() === f, `DATA lo ferma: ${f}`); await p.context().close();
+});
 prova("guida: «il tuo primo programma» funziona anche dopo un esempio", async () => {
   const p = await pagina(); await p.click("#esCarica"); await p.waitForTimeout(200);
   await p.click("#kReset"); await p.uncheck("#didOn"); await p.waitForTimeout(500);      // come dice la guida
