@@ -387,6 +387,16 @@ Il monitor passa da 2314 a 2437 byte: la EEPROM della scheda va riscritta.
 
 Prove: 21 e 22 in `prova.js`, sei in `prova_interfaccia.js`. Non verificato: scheda vera, iPhone vero.
 
+## 17. Aiuti per scrivere in Assembly
+
+In «Scrivi in Assembly», sotto il foglio:
+
+- **La riga a parole**: che cosa fa, che cosa manca o che cosa non va, mentre si scrive.
+- **Suggerimenti**: ricavati dalla tabella dell'assemblatore, quindi solo operandi che esistono. Si trovano anche con parole italiane («somma», «ripeti»).
+- **Pezzi pronti**: 14 gruppi di righe con i numeri da scegliere. I nomi dei punti non si ripetono, e un pezzo non finisce mai dopo la fine del programma.
+
+Prove: tre in `prova_interfaccia.js`. Non verificato: iPhone vero.
+
 ## Rilanciare le prove
 
 ```
