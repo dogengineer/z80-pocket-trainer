@@ -579,7 +579,7 @@ body.conpieno{overflow:hidden}
 .fwed.acapo textarea,.fwed.acapo #fwSotto{white-space:pre-wrap;overflow-wrap:anywhere}
 .fwnum>div{overflow:hidden}
 .edopz{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 0 8px;font-size:14px}
-.edopz .dim{display:inline-flex;align-items:center;gap:4px}.edopz .dim button{min-width:40px;min-height:34px;padding:0 8px;font-size:14px}.edopz .dim span{min-width:3.2em;text-align:center;font-family:"Red Hat Mono",monospace;font-size:13px;color:var(--mut)}
+
 .fwarea textarea{position:relative;background:transparent}
 .fwnum .mk{color:#f2711c;font-weight:700}
 .fwnum .av{color:#c89b00;font-weight:700}.fwnum .er{color:#fff;background:#e5484d;border-radius:3px;font-weight:700;padding:0 2px}
@@ -691,6 +691,11 @@ header{position:relative}
 #imp{position:fixed;z-index:50;top:76px;right:max(16px,3vw);width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 92px);box-sizing:border-box;display:flex;flex-direction:column;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px #0006;overflow:hidden}#imp[hidden],#imp [hidden]{display:none!important}
 #imp .gdtesta{flex:none}#impTit{outline:0}#imp :focus-visible:not(#impTit){outline:3px solid var(--acc);outline-offset:2px}
 .imptesto{overflow-y:auto;overscroll-behavior:contain;padding:16px 18px 20px}.imptesto h3{margin:0;font:700 18px "Red Hat Display",sans-serif}
+#imp .impgr{order:0;flex:none;flex-wrap:nowrap;margin:12px 18px 0}#imp .impgr button{flex:1;min-height:44px;font-size:15px}
+#impFw section+section{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}#impInd .hint{margin:6px 0 0}
+.imptxt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;font:600 15px "Red Hat Text",sans-serif;margin-top:6px}.imptxt b,#imp .hxsel b{font-weight:600}.imptxt>span{display:inline-flex;align-items:center;gap:6px}.imptxt .b{min-width:48px;padding:0 10px}#edDim{min-width:3.4em;text-align:center;font-family:"Red Hat Mono",monospace;font-size:14px}
+#imp .hxsel{flex-wrap:wrap;margin-top:8px;font:600 15px "Red Hat Text",sans-serif;color:var(--ink)}#imp .hxsel select{flex:1 1 220px;font-size:16px}
+.conpieno #imp{z-index:960}.impqui{flex:none;display:inline-grid;place-items:center;min-width:44px;padding:0!important}.impqui svg{width:22px;height:22px}#fwInviaRiga code{font:600 15px "Red Hat Mono",monospace}#fwInviaRiga .b{min-height:38px;padding:0 12px;margin-left:6px;font-size:14px}
 #cVel .row{flex-wrap:nowrap;margin-top:8px}#cVel select{flex:1}#cLega{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 #gd{width:min(1080px,94vw);height:min(820px,90dvh);max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);overflow:hidden}
 .gdqui{scroll-margin-top:12px}
@@ -714,6 +719,7 @@ header{position:relative}
 /* impostazioni sul telefono: salgono dal basso, a portata di pollice, e il display resta in vista */
 #imp{top:auto;bottom:0;left:0;right:0;width:auto;max-height:min(66dvh,560px);border-width:1px 0 0;border-radius:18px 18px 0 0;box-shadow:0 -8px 30px #0006}
 #imp .gdtesta{padding:8px 14px}#imp .gdtesta h2{font-size:19px}#imp .b,#imp select,#imp input{min-height:44px}
+#imp .impgr{margin:10px 14px 0}.fwpan.pieno .impqui,.fwpan:not(.pieno) .impqui{order:-1;min-height:44px}#fwInviaRiga .b{min-height:44px}
 .imptesto{padding:14px 14px max(18px,env(safe-area-inset-bottom))}#cLega .row .b{flex:1 1 100%}#cLega .legaind{display:block}#cLega .legaind input{display:block;width:100%;box-sizing:border-box;margin-top:4px}
 #gd{width:100vw;height:100dvh;border:0;border-radius:0}#gd[open]{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr)}
 .gdcap{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px 12px}.gdcap button{white-space:nowrap;border:1px solid var(--line)}
@@ -781,13 +787,18 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
 <body>
 <header>
 <button class="gdapri" id="gdApri" aria-label="Guida: come si usa" title="Guida: come si usa" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8.6a4 4 0 1 1 6.2 3.4c-1.5 1-2.2 1.7-2.2 3.4"/><path d="M12 19.6v.01"/></svg></button>
-<button class="gdapri" id="impApri" aria-label="Impostazioni dell'emulatore" title="Impostazioni dell'emulatore" aria-haspopup="dialog" aria-expanded="false" aria-controls="imp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 2.5h3.6l.6 2.8 1.9 1.1 2.7-.9 1.8 3.1-2.1 1.9v2.2l2.1 1.9-1.8 3.1-2.7-.9-1.9 1.1-.6 2.8h-3.6l-.6-2.8-1.9-1.1-2.7.9-1.8-3.1 2.1-1.9v-2.2L3.2 8.6 5 5.5l2.7.9 1.9-1.1z"/><circle cx="12" cy="11.6" r="3.2"/></svg><i id="impSpia" hidden></i></button>
+<button class="gdapri" id="impApri" aria-label="Impostazioni dell'emulatore" title="Impostazioni dell'emulatore" aria-haspopup="dialog" aria-expanded="false" aria-controls="imp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><g id="ingr" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10.2 2.5h3.6l.6 2.8 1.9 1.1 2.7-.9 1.8 3.1-2.1 1.9v2.2l2.1 1.9-1.8 3.1-2.7-.9-1.9 1.1-.6 2.8h-3.6l-.6-2.8-1.9-1.1-2.7.9-1.8-3.1 2.1-1.9v-2.2L3.2 8.6 5 5.5l2.7.9 1.9-1.1z"/><circle cx="12" cy="11.6" r="3.2"/></g></svg><i id="impSpia" hidden></i></button>
 <h1>Z80 Pocket Trainer</h1>
 <p>Davide Maieron</p>
 </header>
 <div id="imp" role="dialog" aria-labelledby="impTit" hidden>
   <div class="gdtesta"><h2 id="impTit" tabindex="-1">Impostazioni dell'emulatore</h2><button class="b" id="impChiudi" aria-label="Chiudi le impostazioni">✕</button></div>
+  <div class="impgr fwsub" role="tablist" aria-label="Impostazioni, divise per tab">
+    <button role="tab" id="impTabEmu" aria-selected="true" aria-controls="impEmu">Emulatore</button>
+    <button role="tab" id="impTabFw" aria-selected="false" aria-controls="impFw">Firmware</button>
+  </div>
   <div class="imptesto">
+    <div id="impEmu" role="tabpanel" aria-labelledby="impTabEmu">
     <section id="cVel">
       <h3>Velocità dello Z80</h3>
       <div class="row">
@@ -807,11 +818,32 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
       <p class="legatesto" id="lgTesto"></p>
       <div id="lgScelta">
         <div class="row"><button class="b p" id="lgSimula">Prova con una scheda simulata</button><button class="b" id="lgVera">Collega la scheda vera (Wi-Fi)</button></div>
-        <label class="legaind">Indirizzo della schedina ESP32 <input id="lgInd" value="192.168.4.1" spellcheck="false" autocomplete="off"></label>
       </div>
       <div class="row" id="lgComandi" hidden><button class="b" id="lgDebug">Apri il Debug</button><button class="b" id="lgStacca">Scollega</button></div>
       <div class="legaconf" id="lgAllarme" role="alert" hidden></div>
+      <div id="impInd">
+        <label class="legaind">Indirizzo della schedina ESP32 <input id="lgInd" value="192.168.4.1" spellcheck="false" autocomplete="off" autocapitalize="off" inputmode="url"></label>
+        <p class="hint">Di solito è 192.168.4.1, sulla rete Wi-Fi Z80-Trainer. Se la schedina è sulla rete di casa, prova z80.local. Lo stesso indirizzo serve anche a «Invia alla scheda», nel tab Firmware.</p>
+      </div>
     </details>
+    </div>
+    <div id="impFw" role="tabpanel" aria-labelledby="impTabFw" hidden>
+    <section id="impStudia">
+      <h3>Studia</h3>
+      <label class="chk"><input type="checkbox" id="fwTrad" checked> Traduzione in italiano</label>
+      <label class="chk"><input type="checkbox" id="fwSegui" checked> Segui nel listato la riga che lo Z80 sta eseguendo</label>
+    </section>
+    <section id="impEditor">
+      <h3>Modifica il codice</h3>
+      <div class="imptxt"><b>Grandezza del testo</b> <span><button class="b" id="edMeno" aria-label="Testo più piccolo">A−</button><span id="edDim">100%</span><button class="b" id="edPiu" aria-label="Testo più grande">A+</button></span></div>
+      <label class="chk"><input type="checkbox" id="edAcapo"> Righe lunghe a capo</label>
+    </section>
+    <section id="impHex">
+      <h3>Il .bin in esadecimale</h3>
+      <label class="hxsel"><b>Testo accanto ai numeri</b>
+        <select id="hxCod" autocomplete="off"><option value="seg">come sul display (7 segmenti)</option><option value="ascii">ASCII (come VS Code)</option></select></label>
+    </section>
+    </div>
   </div>
 </div>
 <nav class="tabs" role="tablist" aria-label="Viste">
@@ -1003,7 +1035,6 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
         <label for="fwVel" style="margin:0">Velocità</label>
         <select id="fwVel" style="width:auto" autocomplete="off"></select>
       </div>
-      <label class="chk"><input type="checkbox" id="fwSegui" checked> Segui nel listato la riga che lo Z80 sta eseguendo</label>
       <div class="fwregs" id="fwRegs"></div>
       <h3 class="fwh3">Breakpoint</h3>
       <p class="hint" id="fwBpVuoto">Un breakpoint è un «fermati qui». Nel listato tocca il pallino grigio a sinistra di una riga: quando lo Z80 arriva a quella riga, l'emulatore si mette in pausa e puoi guardare i registri con calma.</p>
@@ -1028,9 +1059,9 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
           <label for="fwVai" class="sr">Vai a</label>
           <select id="fwVai" aria-label="Vai a un'etichetta"></select>
           <button class="b" id="fwIndietro" disabled title="Torna dov'eri prima dell'ultimo salto">◀ Indietro</button>
-          <label class="chk"><input type="checkbox" id="fwTrad" checked> Traduzione in italiano</label>
           <span class="solopieno"><button class="b" data-clic="fwPausa" id="fwPienoPausa">Pausa</button><button class="b" data-clic="fwPasso">Un'istruzione</button><button class="b" data-clic="fwSopra">CALL tutta insieme</button><span class="pcst" id="fwPienoPc"></span></span>
           <button class="b espandi" data-pieno="fwStudia" aria-label="Espandi a tutta la finestra" title="Allarga il listato a tutta la finestra (Esc per tornare)">⛶</button>
+          <button class="b impqui" data-imp="impStudia" aria-label="Impostazioni del listato" title="Impostazioni del listato"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ingr"/></svg></button>
         </div>
         <p class="hint fwleg">Tocca una riga per la spiegazione completa. Le <span class="lab">parole sottolineate</span> sono etichette: toccale per andare dove sono definite. A sinistra: pallino = breakpoint, poi indirizzo e byte che finiscono nella EEPROM.</p>
         <p class="hint fwlegmod" id="fwLegSt" hidden><i class="mk"></i> righe che hai cambiato o aggiunto <i class="mk rif"></i> righe uguali all'originale ma con byte diversi (l'indirizzo a cui puntano si è spostato)</p>
@@ -1077,9 +1108,8 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
         <p class="fwcome"><button class="b" id="fwCome" data-guida="Tab Firmware/Modifica il codice">Come si usa, passo per passo</button></p>
         <p class="hint fwlegmod" id="fwLegEd" hidden><i class="mk"></i> righe diverse dal monitor originale: <span id="fwLegEdN"></span></p>
         <div class="edopz">
-          <label class="chk"><input type="checkbox" id="edAcapo"> Righe lunghe a capo</label>
-          <span class="dim">Testo <button class="b" id="edMeno" aria-label="Testo più piccolo">A−</button><span id="edDim">100%</span><button class="b" id="edPiu" aria-label="Testo più grande">A+</button></span>
           <button class="b espandi" data-pieno="fwModifica" aria-label="Espandi a tutta la finestra" title="Allarga l'editor a tutta la finestra (Esc per tornare)">⛶</button>
+          <button class="b impqui" data-imp="impEditor" aria-label="Impostazioni dell'editor" title="Impostazioni dell'editor"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ingr"/></svg></button>
         </div>
         <div class="fwedbox"><div class="fwed">
           <pre class="fwnum" id="fwNum" aria-hidden="true"></pre>
@@ -1095,7 +1125,7 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
           <button class="b" id="fwCarica" title="Scegli un file dal computer: un .bin parte subito, un .asm va nell'editor, viene tradotto e parte">Carica .bin o .asm</button>
           <input type="file" id="fwFile" aria-label="File .bin o .asm da caricare" hidden>
         </div>
-        <p class="hint" id="fwInviaRiga">Indirizzo della schedina programmatore: <input id="fwProg" value="192.168.4.1" size="16" aria-label="Indirizzo della schedina programmatore" spellcheck="false"> <span class="dim">(192.168.4.1 sulla rete Z80-Trainer, oppure z80.local)</span></p>
+        <p class="hint" id="fwInviaRiga">«Invia alla scheda» usa la schedina ESP32 all'indirizzo <code id="fwInd">192.168.4.1</code>. <button class="b" id="fwCambiaInd" data-imp="impInd">Cambia indirizzo</button></p>
         <div id="fwEsito" class="fwesito" aria-live="polite"></div>
       </div>
 
@@ -1105,9 +1135,8 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
         <div id="hxRias" class="fwesito"></div>
         <div class="hxopz">
           <label class="chk"><input type="checkbox" id="hxSolo"> Mostra solo le righe con celle cambiate</label>
-          <label class="hxsel">Testo decodificato:
-            <select id="hxCod" autocomplete="off"><option value="seg">come sul display (7 segmenti)</option><option value="ascii">ASCII (come VS Code)</option></select></label>
           <button class="b espandi" data-pieno="fwHex" aria-label="Espandi a tutta la finestra" title="Allarga l'esadecimale a tutta la finestra (Esc per tornare)">⛶</button>
+          <button class="b impqui" data-imp="impHex" aria-label="Impostazioni dell'esadecimale" title="Impostazioni dell'esadecimale"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ingr"/></svg></button>
         </div>
         <p class="hint" id="hxCodNota"></p>
         <div class="hxwrap">
@@ -1491,13 +1520,20 @@ rst 38h        FF</pre>
     <li>L'ingranaggio apre le <b>Impostazioni dell'emulatore</b>.</li>
   </ul>
   <h4>Le impostazioni</h4>
-  <p>Dentro trovi due cose:</p>
+  <p>Sono divise per tab: in alto scegli <b>Emulatore</b> o <b>Firmware</b>. Si aprono già sulla parte giusta, quella del tab in cui ti trovi.</p>
+  <p>In <b>Emulatore</b> ci sono due cose:</p>
   <ul>
     <li><b>Velocità dello Z80</b>: scegli se farlo andare a velocità vera o piano, per seguirlo a occhio. Accanto c'è <b>Pausa</b>, che ferma tutto. Per ripartire premi lo stesso tasto, che intanto si chiama <b>Riprendi</b>.</li>
-    <li><b>Collega la scheda vera</b>: fai lavorare insieme la tua scheda e questa pagina. Come si fa è nel capitolo «Scheda vera».</li>
+    <li><b>Collega la scheda vera</b>: fai lavorare insieme la tua scheda e questa pagina. Come si fa è nel capitolo «Scheda vera». Qui c'è anche l'<b>Indirizzo della schedina ESP32</b>, che di solito non devi toccare.</li>
+  </ul>
+  <p>In <b>Firmware</b> scegli come vuoi leggere il programma che sta nella EEPROM. Ogni scelta vale per una scheda di quel tab:</p>
+  <ul>
+    <li><b>Studia</b>: con <b>Traduzione in italiano</b> vedi sotto ogni riga che cosa vuol dire. Se togli la spunta resta solo il codice. Con <b>Segui nel listato la riga che lo Z80 sta eseguendo</b> l'elenco scorre da solo dietro allo Z80. Togli la spunta se vuoi leggere con calma un altro punto.</li>
+    <li><b>Modifica il codice</b>: in <b>Grandezza del testo</b> premi A− per scrivere più piccolo e A+ per scrivere più grande. Con <b>Righe lunghe a capo</b> le righe che non ci stanno continuano sotto, e non devi scorrere di lato.</li>
+    <li><b>Il .bin in esadecimale</b>: in <b>Testo accanto ai numeri</b> scegli come leggere ogni byte. «Come sul display» fa vedere i segmenti che si accenderebbero. «ASCII» fa vedere la lettera che quel numero ha nel codice dei computer.</li>
   </ul>
   <p>Sul computer le impostazioni si aprono di lato: puoi continuare a guardare la scheda e a premere i suoi tasti. Sul telefono salgono dal basso, e il display resta in vista. Per chiuderle premi ✕, oppure tocca un altro punto della pagina.</p>
-  <p>Un puntino colorato sull'ingranaggio ti ricorda che qualcosa non è come al solito: sei in pausa, lo Z80 va piano, oppure la scheda è collegata.</p>
+  <p>Un puntino colorato sull'ingranaggio ti ricorda che qualcosa non è come al solito: sei in pausa, lo Z80 va piano, oppure la scheda è collegata. Queste cose le trovi in <b>Emulatore</b>.</p>
   <p><button class="b" data-va="imp cVel">Fammi vedere le impostazioni</button></p>
   <h4>Se usi il telefono</h4>
   <p>I cinque tab restano fermi in alto anche quando scorri la pagina. La scheda è più piccola che sul computer, per lasciare posto al resto: <kbd>ADDR</kbd>, <kbd>DATA</kbd>, <kbd>NEXT</kbd> e <kbd>RUN</kbd> stanno in una colonna a destra dei numeri. Fanno le stesse cose di sempre. Se giri il telefono di lato, vedi il display accanto ai tasti.</p>
@@ -1610,7 +1646,7 @@ rst 38h        FF</pre>
   <ol>
     <li>Cambia quello che vuoi.</li>
     <li>Premi <b>Assembla e prova</b>. Se c'è un errore ti dice in quale riga; se va bene, il nuovo programma parte subito. Prova i tasti, la scritta e il passo-passo.</li>
-    <li>Quando sei contento, mettilo nella scheda vera. Se hai la schedina ESP32 (scheda rev. B), collega il computer alla rete Wi-Fi Z80-Trainer e premi <b>Invia alla scheda</b>: il programma viene scritto e ricontrollato, senza togliere la EEPROM. Se non ce l'hai, <b>Scarica .bin</b> salva il file, e lo scrivi nella EEPROM con il tuo programmatore.</li>
+    <li>Quando sei contento, mettilo nella scheda vera. Se hai la schedina ESP32 (scheda rev. B), collega il computer alla rete Wi-Fi Z80-Trainer e premi <b>Invia alla scheda</b>: il programma viene scritto e ricontrollato, senza togliere la EEPROM. Sotto i tasti leggi l'indirizzo della schedina: è lo stesso che usa il collegamento con la scheda vera. Se non è giusto, <b>Cambia indirizzo</b> ti porta dove si cambia. Se non ce l'hai, <b>Scarica .bin</b> salva il file, e lo scrivi nella EEPROM con il tuo programmatore.</li>
   </ol>
   <p>Le modifiche restano salvate in questo browser. Se hai fatto un pasticcio, <b>Torna all'originale</b> rimette tutto com'era (ti chiede conferma: toccalo due volte).</p>
   <h4>Caricare un programma da un file</h4>
@@ -1627,7 +1663,9 @@ rst 38h        FF</pre>
   <p>Se parti da zero, comincia da <b>Come funziona l'Assembly</b>: sono undici lezioni brevi. L'ultima spiega come si trasforma un ordine nei numeri da scrivere con i tasti.</p>
   <p>In fondo c'è <b>La tabella dei comandi dello Z80</b>. Per ogni comando dice il numero, come si scrive in Assembly e che cosa fa. Sopra c'è scritto anche che cos'è un registro. Sono divisi per lavoro: tocca un gruppo per aprirlo. Oppure scrivi nella casella quello che cerchi: un numero come 3A, l'inizio di un ordine come ld a, o una parola come salta. Anche <b>Apri la tabella dei comandi</b>, nella lezione 11, porta qui.</p>
   <p>Nel tab <b>Emulatore</b>, sotto ogni riga che scrivi a mano, un pulsante apre la tabella già sul comando giusto, colorato. Per tornare a scrivere premi <b>◀ Torna al mio programma</b>: trovi tutto come l'avevi lasciato. Anche in <b>Studia</b>, toccando una riga, c'è <b>Vedi il comando nella tabella</b>.</p>
-  <p>Il tasto ⛶ allarga il riquadro a tutta la finestra. Con ✕, o con Esc, torna normale.</p>
+  <h4>I tasti ⛶ e ingranaggio</h4>
+  <p>Il tasto ⛶ allarga il riquadro a tutta la finestra. Con ✕, o con Esc, torna normale. Il piccolo ingranaggio lì accanto apre le impostazioni proprio di quel riquadro: la traduzione, la grandezza del testo, il modo di leggere i numeri. Funziona anche a tutta finestra.</p>
+  <p><button class="b" data-va="imp impStudia">Fammi vedere queste impostazioni</button></p>
   <p><button class="b" data-va="fw fwLezioni fwtLezioni">Fammi vedere le lezioni</button></p>
 </section>
 <section data-nome="Tab Debug" data-tab="tabDebug">
@@ -1675,7 +1713,7 @@ rst 38h        FF</pre>
   <ol>
     <li>Accendi la scheda, con la schedina ESP32 montata e il monitor nella EEPROM.</li>
     <li>Collega il computer alla rete Wi-Fi Z80-Trainer, oppure a quella di casa se l'hai impostata nella schedina. La password di fabbrica è z80trainer.</li>
-    <li>Premi il tasto con l'ingranaggio, poi <b>Collega la scheda vera (Wi-Fi)</b>. Si apre una finestrella: lasciala aperta, è lei che fa passare i messaggi.</li>
+    <li>Premi il tasto con l'ingranaggio, poi <b>Collega la scheda vera (Wi-Fi)</b>. Si apre una finestrella: lasciala aperta, è lei che fa passare i messaggi. Se non trova la schedina, controlla l'<b>Indirizzo della schedina ESP32</b>, scritto poco più sotto: è 192.168.4.1 sulla rete Z80-Trainer, mentre sulla rete di casa puoi provare z80.local. Lo scrivi una volta sola: vale anche per <b>Invia alla scheda</b>.</li>
     <li>Guarda la spia SCHEDA vicino al display. Verde: vanno d'accordo. Rossa: c'è una differenza, premi <b>Diagnosi</b> nel tab <b>Debug</b>.</li>
   </ol>
   <p>Quando hai finito premi <b>Scollega</b>.</p>
@@ -1684,7 +1722,7 @@ rst 38h        FF</pre>
 <section data-nome="Se qualcosa non va">
   <h3 tabindex="-1">Se qualcosa non va</h3>
   <dl>
-    <dt>Il programma sembra fermo.</dt><dd>Forse aspetta te: con la <b>Modalità didattica</b> accesa devi premere <b>Prossima fase ▶</b>. Se non ti serve, apri la tendina e togli la spunta ad <b>Accesa</b>. Controlla anche di non essere in pausa: se lo sei, sul tasto con l'ingranaggio c'è un puntino colorato. Premilo, poi premi <b>Riprendi</b>.</dd>
+    <dt>Il programma sembra fermo.</dt><dd>Forse aspetta te: con la <b>Modalità didattica</b> accesa devi premere <b>Prossima fase ▶</b>. Se non ti serve, apri la tendina e togli la spunta ad <b>Accesa</b>. Controlla anche di non essere in pausa: se lo sei, sul tasto con l'ingranaggio c'è un puntino colorato. Premilo, scegli <b>Emulatore</b> in alto, poi premi <b>Riprendi</b>.</dd>
     <dt>La spia HALT è accesa e i tasti non rispondono.</dt><dd>Lo Z80 si è fermato perché ha trovato l'istruzione 76. Premi <kbd>RESET</kbd>. La prossima volta chiudi il programma con FF.</dd>
     <dt>Il display mostra <code>Err</code>.</dt><dd>Quell'istruzione non si può eseguire da sola. Succede per esempio quando un programma salta su se stesso. Tieni premuto <kbd>RUN</kbd> per farlo andare tutto insieme.</dd>
     <dt>Il PC sul display è diverso da quello nel riquadro.</dt><dd>È normale. Il display mostra il PC del tuo programma, che è fermo. In <b>Registri in uso adesso</b> c'è quello del monitor, che sta lavorando. Lo trovi spiegato con calma nel capitolo «Tab Emulatore». Il numero da confrontare con il display è in <b>Registri del tuo programma</b>.</dd>
@@ -2764,14 +2802,18 @@ function schedaVera(indirizzo) {
 }
 $("lgSimula").addEventListener("click", () => { const t = schedaSimulata(); t.apri(); preparaCollegamento(); lega.collega(t); });
 $("lgVera").addEventListener("click", () => {
-  const ind = ($("lgInd").value.trim() || "192.168.4.1").replace(/^https?:\/\//, "").replace(/\/.*$/, "");
-  try { localStorage.setItem("z80pt_prog", ind); } catch {}
+  const ind = indirizzoEsp();
   const t = schedaVera(ind);
   if (!t) { lega.testo = "Il browser ha bloccato la finestra della scheda: permetti i pop-up per questa pagina e riprova."; disegnaCollegamento(); return; }
   preparaCollegamento(); lega.collega(t);
 });
 function preparaCollegamento() { lgNota = ""; rilasciaTutti(); inPausa = false; $("pausa").textContent = "Pausa"; $("vel").value = "1"; notaVelocita(); }
+// indirizzo della schedina ESP32: ce n'è uno solo, nelle impostazioni, per il collegamento e per «Invia alla scheda»
+function indirizzoEsp() { return $("lgInd").value.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "") || "192.168.4.1"; }
+function mostraIndirizzo() { $("fwInd").textContent = indirizzoEsp(); }
 try { const v = localStorage.getItem("z80pt_prog"); if (v) $("lgInd").value = v; } catch {}
+mostraIndirizzo();
+$("lgInd").addEventListener("input", () => { mostraIndirizzo(); try { localStorage.setItem("z80pt_prog", indirizzoEsp()); } catch {} });
 $("lgStacca").addEventListener("click", () => lega.stacca("Scollegata. La scheda continua da sola."));
 function giroCollegamento(ora, dt) {
   if (lgSim) { lgSim.vera.esegui(dt); lgSim.sch.tick(ora); }
@@ -3052,7 +3094,7 @@ function dbPieno(on) {
   document.body.classList.toggle("conpieno", on); T.scrollTop = T.scrollHeight;
 }
 $("dbPieno").addEventListener("click", () => dbPieno(!$("dbCard").classList.contains("dbpieno")));
-addEventListener("keydown", e => { if (e.key === "Escape" && $("dbCard").classList.contains("dbpieno")) { e.preventDefault(); e.stopImmediatePropagation(); dbPieno(false); } }, true);
+addEventListener("keydown", e => { if (e.key === "Escape" && $("dbCard").classList.contains("dbpieno") && $("imp").hidden) { e.preventDefault(); e.stopImmediatePropagation(); dbPieno(false); } }, true);
 dbPieno(false);
 scriviDebug("info", "Qui leggi quello che succede tra la scheda e l'emulatore: tasti, passi, differenze e guasti.");
 scriviDebug("info", "Collega la scheda dal tab Emulatore, oppure scegli un guasto finto.");
@@ -6293,12 +6335,10 @@ defb 0x00,0x00,0x00,0x00,0x00,0x00 :: Sei cifre spente dopo la scritta: così es
   });
   // rev. B: invio del .bin alla schedina programmatore ESP32. La pagina della schedina e' http (rete locale)
   // e questa e' https: niente fetch diretto, si apre la sua pagina e le si passa il file con postMessage.
-  try { const v = localStorage.getItem("z80pt_prog"); if (v) $("fwProg").value = v; } catch {}
   let finestraProg = null, binDaInviare = null, nomeDaInviare = "";
   $("fwInvia").addEventListener("click", () => {
     if (FW.provato !== txt.value || !FW.binProvato) return;
-    const ind = ($("fwProg").value.trim() || "192.168.4.1").replace(/^https?:\/\//, "").replace(/\/.*$/, "");
-    try { localStorage.setItem("z80pt_prog", ind); } catch {}
+    const ind = indirizzoEsp();
     binDaInviare = new Uint8Array(FW.binProvato); nomeDaInviare = nomeBin();
     finestraProg = window.open("http://" + ind + "/", "z80prog");
     $("fwEsito").insertAdjacentHTML("beforeend", finestraProg
@@ -6539,7 +6579,7 @@ defb 0x00,0x00,0x00,0x00,0x00,0x00 :: Sei cifre spente dopo la scritta: così es
     const b = e.target.closest("[data-pieno]"); if (b) { pieno(pienoAperto() === b.dataset.pieno ? null : b.dataset.pieno); return; }
     const c = e.target.closest(".solopieno [data-clic]"); if (c) $(c.dataset.clic).click();
   });
-  addEventListener("keydown", e => { if (e.key === "Escape" && pienoAperto()) { e.preventDefault(); e.stopImmediatePropagation(); pieno(null); } }, true);
+  addEventListener("keydown", e => { if (e.key === "Escape" && pienoAperto() && $("imp").hidden) { e.preventDefault(); e.stopImmediatePropagation(); pieno(null); } }, true);
   setInterval(() => { if (pienoAperto() !== "fwStudia") return; $("fwPienoPausa").textContent = $("fwPausa").textContent; const t = `PC ${hx(s.cpu.regs.pc, 4)}`; if ($("fwPienoPc").textContent !== t) $("fwPienoPc").textContent = t; }, 200);
   function mostraSotto(v) {
     const pa = pienoAperto(); if (pa) pieno(v === "studia" ? "fwStudia" : v === "modifica" ? "fwModifica" : v === "hex" ? "fwHex" : null);
@@ -6759,7 +6799,7 @@ defb 0x00,0x00,0x00,0x00,0x00,0x00 :: Sei cifre spente dopo la scritta: così es
   }
   let ciAperto = null;
   document.addEventListener("click", e => { const b = e.target.closest("[data-cipieno]"); if (b) ciPieno(ciAperto === b.dataset.cipieno ? null : b.dataset.cipieno); });
-  addEventListener("keydown", e => { if (e.key === "Escape" && ciAperto) { e.preventDefault(); e.stopImmediatePropagation(); ciPieno(null); } }, true);
+  addEventListener("keydown", e => { if (e.key === "Escape" && ciAperto && $("imp").hidden) { e.preventDefault(); e.stopImmediatePropagation(); ciPieno(null); } }, true);
   const nomeRete = n => n.startsWith("bus:") ? esc(n.slice(4).replace(/^\{.*\}$/, "SEG_A…SEG_DP")) : esc(n).replace(/~\{([^}]*)\}/g, '<span class="ol">$1</span>');
   const filoBox = ss => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const q of ss) { x0 = Math.min(x0, q[0], q[2]); y0 = Math.min(y0, q[1], q[3]); x1 = Math.max(x1, q[0], q[2]); y1 = Math.max(y1, q[1], q[3]); } return [x0 - 4, y0 - 4, x1 - x0 + 8, y1 - y0 + 8]; };
   // scheda del PINout dello Z80 per i segnali che escono dalla CPU
@@ -7147,9 +7187,18 @@ defb 0x00,0x00,0x00,0x00,0x00,0x00 :: Sei cifre spente dopo la scritta: così es
   try { const v = localStorage.getItem("z80pt-vista"); if (V[v] && v !== "emu") mostraVista(v); } catch {}
 }
 // impostazioni dell'emulatore (tasto con l'ingranaggio): pannello che lascia vedere e usare la scheda. Si chiude con ✕, con Esc o toccando fuori
-function apriImpostazioni() { $("imp").hidden = false; $("impApri").setAttribute("aria-expanded", "true"); }
+// Le impostazioni sono divise per tab: si apre sul gruppo del tab in cui sei, oppure su quello che contiene «id»
+function gruppoImpostazioni(fw) { $("impEmu").hidden = fw; $("impFw").hidden = !fw; $("impTabEmu").setAttribute("aria-selected", !fw); $("impTabFw").setAttribute("aria-selected", fw); document.querySelector(".imptesto").scrollTop = 0; }
+function apriImpostazioni(id) {
+  gruppoImpostazioni(id ? $("impFw").contains($(id)) : !$("firmware").hidden);
+  $("imp").hidden = false; $("impApri").setAttribute("aria-expanded", "true");
+  if (id) { if ($("cLega").contains($(id))) $("cLega").open = true; $(id).scrollIntoView({block: "nearest"}); }
+}
 function chiudiImpostazioni() { if ($("imp").contains(document.activeElement)) $("impApri").focus({preventScroll: true}); $("imp").hidden = true; $("impApri").setAttribute("aria-expanded", "false"); }
-function mostraCollegamento() { apriImpostazioni(); $("cLega").open = true; $("cLega").scrollIntoView({block: "nearest"}); }
+function mostraCollegamento() { apriImpostazioni("cLega"); }
+$("impTabEmu").addEventListener("click", () => gruppoImpostazioni(false));
+$("impTabFw").addEventListener("click", () => gruppoImpostazioni(true));
+document.addEventListener("click", e => { const b = e.target.closest("[data-imp]"); if (b) { apriImpostazioni(b.dataset.imp); $("impTit").focus({preventScroll: true}); } });
 $("impApri").addEventListener("click", () => { if ($("imp").hidden) { apriImpostazioni(); $("impTit").focus({preventScroll: true}); } else chiudiImpostazioni(); });
 $("impChiudi").addEventListener("click", chiudiImpostazioni);
 addEventListener("pointerdown", e => { if (!$("imp").hidden && !e.target.closest("#imp,#impApri,#keys,#kReset,dialog")) chiudiImpostazioni(); }, true);   // i tasti della scheda si possono usare col pannello aperto
@@ -7188,7 +7237,7 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("imp").hidden &&
     if (e.target === gd) { if (giuFuori) gd.close(); return; }       // tocco fuori dalla finestra
     const b = e.target.closest("[data-va]"); if (!b) return;
     const [v, id, sotto] = b.dataset.va.split(" "), el = $(id);      // «Fammi vedere»: tab, riquadro, sotto-scheda del Firmware
-    gd.close(); if (v === "imp") { apriImpostazioni(); if (el.tagName === "DETAILS") el.open = true; } else mostraVista(v); if (sotto) $(sotto).click(); if (el.tagName === "DETAILS") el.open = true;
+    gd.close(); if (v === "imp") apriImpostazioni(id); else mostraVista(v); if (sotto) $(sotto).click(); if (el.tagName === "DETAILS") el.open = true;
     for (const x of document.querySelectorAll(".gdqui")) x.classList.remove("gdqui");
     clearTimeout(spegni); setTimeout(() => { el.scrollIntoView({block: el.offsetHeight > innerHeight - 40 ? "start" : "center"}); el.classList.add("gdqui"); spegni = setTimeout(() => el.classList.remove("gdqui"), 2500); }, 60);
   });

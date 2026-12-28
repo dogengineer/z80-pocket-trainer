@@ -288,6 +288,30 @@ prova("impostazioni: ingranaggio, velocità, pausa e collegamento, su computer e
     ok(await aperto() && await p.isVisible("#lgAllarme"), "se la scheda è diversa si aprono da sole sull'avviso"); await p.context().close();
   }
 });
+prova("impostazioni: divise per tab, un solo indirizzo, raggiungibili anche a tutta finestra", async () => {
+  for (const [larga, alta, tel] of [[1440, 900], [390, 760, 1], [320, 568, 1], [740, 360, 1]]) {
+    const p = await pagina({larga, alta, ...(tel ? {hasTouch: true, isMobile: true} : {})}), nome = `${larga} x ${alta}`, vedi = q => p.isVisible(q), tocca = q => tel ? p.tap(q) : p.click(q);
+    await tocca("#impApri"); ok(await vedi("#vel") && !await vedi("#impFw"), `${nome}: dal tab Emulatore si apre il gruppo Emulatore`);
+    await tocca("#impTabFw"); ok(await vedi("#fwTrad") && await vedi("#edPiu") && !await vedi("#vel"), "si passa al gruppo Firmware"); await tocca("#impChiudi");
+    await tocca("#tabFw"); await tocca("#impApri"); ok(await vedi("#impFw") && !await vedi("#impEmu"), "dal tab Firmware si apre il gruppo Firmware");
+    ok(await p.evaluate(() => { const t = document.querySelector(".imptesto"), i = imp.getBoundingClientRect(); return t.scrollWidth <= t.clientWidth && i.left >= 0 && i.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth; }), "niente esce di lato");
+    if (tel) ok(await p.evaluate(() => [...document.querySelectorAll("#imp button,#imp select,#imp label.chk")].filter(e => e.offsetParent).every(e => e.offsetHeight >= 44)), "tasti e caselle alti almeno 44 px");
+    await tocca("#impChiudi");
+    const trad = () => p.evaluate(() => document.querySelector("#fwStudia .fwlst").scrollHeight), prima = await trad();
+    await tocca("#fwStudia .impqui"); await p.uncheck("#fwTrad"); ok(await trad() < prima * .8, "senza traduzione il listato si accorcia"); await p.check("#fwTrad"); await tocca("#impChiudi");
+    for (const [sotto, pan, dentro] of [["#fwtModifica", "#fwModifica", "#edAcapo"], ["#fwtHex", "#fwHex", "#hxCod"], ["#fwtStudia", "#fwStudia", "#fwSegui"]]) {
+      await tocca(sotto); await tocca(pan + " .espandi"); await tocca(pan + " .impqui"); await p.waitForTimeout(60);
+      ok(await p.evaluate(q => { const r = document.querySelector(q).getBoundingClientRect(), t = document.querySelector(".imptesto").getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!e && imp.contains(e) && r.top >= t.top - 1 && r.bottom <= t.bottom + 1; }, dentro), `${pan} a tutta finestra: ${dentro} si vede e si tocca`);
+      await p.keyboard.press("Escape"); ok(!await vedi("#imp") && await p.evaluate(q => document.querySelector(q).classList.contains("pieno"), pan), "il primo Esc chiude solo le impostazioni"); await p.keyboard.press("Escape");
+    }
+    await tocca("#fwtHex"); await tocca("#fwHex .impqui"); await p.selectOption("#hxCod", "ascii"); ok(/ASCII/.test(await p.textContent("#hxCodNota")), "esadecimale in ASCII"); await tocca("#impChiudi");
+    await tocca("#fwtModifica"); await tocca("#fwCambiaInd"); await p.waitForTimeout(60); ok(await vedi("#lgInd"), "«Cambia indirizzo» porta alla casella");
+    await p.fill("#lgInd", "http://z80.local/"); ok(await p.textContent("#fwInd") === "z80.local", "l'indirizzo cambia subito anche sotto l'editor"); await tocca("#impChiudi");
+    await p.evaluate(() => { window.aperte = []; window.open = u => { aperte.push(u); return null; }; }); await p.click("#fwAssembla"); await p.waitForTimeout(400); await p.click("#fwInvia");
+    await p.evaluate(() => document.querySelector("#lgVera").click()); ok(await p.evaluate(() => aperte.length === 2 && aperte.every(u => u.startsWith("http://z80.local/"))), `stesso indirizzo per invio e collegamento: ${await p.evaluate(() => aperte.join(" "))}`);
+    await p.reload(); await p.waitForTimeout(300); ok(await p.inputValue("#lgInd") === "z80.local" && await p.textContent("#fwInd") === "z80.local", "l'indirizzo resta salvato"); await p.context().close();
+  }
+});
 prova("registri: quelli del programma sono uguali al display, e c'è scritto di chi sono", async () => {
   for (const larga of [1440, 360]) {
     const p = await pagina({larga}), n = (id, r) => p.evaluate(([id, r]) => { const x = [...document.querySelectorAll(`#${id} div`)].find(d => d.querySelector("b").textContent === r); return x.textContent.slice(r.length); }, [id, r]);
@@ -491,7 +515,7 @@ prova("firmware: le due colonne finiscono alla stessa altezza in ogni sotto-sche
     await p.click("#fwtModifica"); await pari("editor");
     const e = await p.evaluate(() => [fwTxt.clientHeight, document.querySelector("#fwModifica .fwedbox").clientHeight, fwTxt.scrollHeight]);
     ok(e[0] >= 300 && Math.abs(e[0] - e[1]) < 20 && e[2] > e[0], `${larga} px: l'editor riempie il suo spazio e scorre (${e[0]} px)`);
-    await p.click("#edPiu"); await pari("editor, testo più grande");
+    await p.click("#fwModifica .impqui"); await p.click("#edPiu"); await p.click("#impChiudi"); await pari("editor, testo più grande");
   }
 });
 
@@ -823,7 +847,7 @@ prova("guida: ogni tab e ogni tasto sono spiegati, con il nome giusto", async ()
   await p.click("#tabCirc"); await p.waitForSelector("#ciSchede button"); await p.click("#tabFw"); await p.click("#fwPausa"); await p.waitForTimeout(200);
   const r = await p.evaluate(() => {
     const pul = t => t.replace(/\s+/g, " ").trim(), gd = document.querySelector("#gd"), piatto = e => { const c = e.cloneNode(true); c.querySelectorAll("small,.pillola,.lnum,[aria-hidden]").forEach(x => x.remove()); return pul(c.textContent); };
-    const nomi = new Set([...document.querySelectorAll("button,summary,label,option,h2,h3")].filter(e => !gd.contains(e)).map(e => piatto(e).replace(/^\d+\. /, "")));
+    const nomi = new Set([...document.querySelectorAll("button,summary,label,option,h2,h3,#imp b")].filter(e => !gd.contains(e)).map(e => piatto(e).replace(/^\d+\. /, "")));
     nomi.add("Studia questo pezzo nella scheda Firmware"); nomi.add("Mostra tasti");      // compare toccando un riquadro della mappa: controllato sotto
     nomi.add("Come si assembla").add("Vedi il comando nella tabella").add("Come funziona, dall'inizio alla fine");      // compare sotto ogni riga scritta a mano: controllato nella sua prova
     const detti = new Set([...gd.querySelectorAll("section b")].map(e => pul(e.textContent)));
