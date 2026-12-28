@@ -263,6 +263,29 @@ prova("ADDR tenuto premuto: apre i registri, e la mappa degli stati lo mostra", 
   ok(await d() === "PC.8001" && !/ADDR/.test(await stato()), `un passo non viene scambiato per ADDR: ${await stato()}`);
   await p.context().close();
 });
+prova("registri: quelli del programma sono uguali al display, e c'è scritto di chi sono", async () => {
+  for (const larga of [1440, 360]) {
+    const p = await pagina({larga}), n = (id, r) => p.evaluate(([id, r]) => { const x = [...document.querySelectorAll(`#${id} div`)].find(d => d.querySelector("b").textContent === r); return x.textContent.slice(r.length); }, [id, r]);
+    const testo = id => p.textContent("#" + id), premi = async (t, ms = 100) => { await p.evaluate(t => schedaEmulata.premuti.add(t), t); await p.waitForTimeout(ms); await p.evaluate(t => schedaEmulata.premuti.delete(t), t); await p.waitForTimeout(250); };
+    await p.waitForFunction(() => macchinaStati.stato === "ind", null, {timeout: 15000});
+    // 8000: LD A,42 / LD B,7 / NOP / JP 8004   (il ciclo tiene occupato lo Z80)
+    await p.evaluate(() => [0x3E, 0x42, 0x06, 0x07, 0x00, 0xC3, 0x04, 0x80].forEach((b, i) => schedaEmulata.writeMemory(0x8000 + i, b)));
+    await premi("RUN"); await premi("RUN");
+    const NOMI = [["PC", "PC"], ["AF", "AF"], ["BC", "bC"], ["DE", "dE"], ["HL", "HL"], ["SP", "5P"], ["IX", "IH"], ["IY", "IY"], ["AF'", "A.F"], ["BC'", "b.C"], ["DE'", "d.E"], ["HL'", "H.L"]], male = [];
+    for (const [r, d] of NOMI) { const x = (await p.evaluate(() => schedaEmulata.testoDisplay())).toUpperCase(), segno = await p.evaluate(() => document.querySelector("#regsProg .sulDisplay b").textContent);
+      if (x !== (d + "." + await n("regsProg", r)).toUpperCase() || segno !== r) male.push(`${r}: display ${x}, riquadro ${await n("regsProg", r)}, segnato ${segno}`); await premi("NEXT"); }
+    ok(!male.length && await n("regsProg", "PC") === "8004" && await n("regsProg", "BC") === "0700", `${larga} px: tutti e 12 i registri uguali al display, con il bordo su quello mostrato ${male.join(" | ")}`);
+    ok(/monitor/.test(await testo("regOraNota")) && /È fermo/.test(await testo("regProgNota")) && parseInt(await n("regs", "PC"), 16) < 0x8000, "a programma fermo: lavora il monitor, " + await n("regs", "PC"));
+    await premi("RUN", 1400);
+    ok(/tuo programma/.test(await testo("regOraNota")) && /Sta correndo/.test(await testo("regProgNota")) && /^800[4-7]$/.test(await n("regs", "PC")) && await n("regs", "B") === "07", "mentre corre: li usa il programma, " + await n("regs", "PC"));
+    ok(await p.evaluate(() => document.querySelector("#regsProg").classList.contains("vecchi")), "e quelli di prima sono sbiaditi");
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll("#regsProg div")].every(d => d.scrollWidth <= d.clientWidth)), "niente testo tagliato");
+    // HALT: lo Z80 resta fermo sui registri del programma
+    await p.evaluate(() => { schedaEmulata.writeMemory(0x8004, 0x76); }); await p.waitForTimeout(300); ok(/fermo/.test(await testo("regOraNota")) && /HALT/.test(await testo("regProgNota")), "HALT: " + await testo("regOraNota"));
+    await p.evaluate(() => { document.querySelector("#didTend").open = true; document.querySelector("#didOn").click(); }); await p.waitForTimeout(200);
+    ok(!await p.isVisible("#regProg") && !await p.isVisible("#regOra"), "modalità didattica a passi: un gruppo solo"); await p.context().close();
+  }
+});
 prova("scheda collegata: ADDR tenuto apre i registri su tutte e due, e chi scrive in fretta non perde cifre", async () => {
   const p = await pagina(); await p.click("#cLega summary"); await p.click("#lgSimula"); await p.waitForFunction(() => collegamento.attivo, null, {timeout: 20000});
   const calmo = async () => { await p.waitForTimeout(700); }, d = () => p.evaluate(() => schedaEmulata.testoDisplay() + " / " + collegamento.st.modoMon + " " + collegamento.st.regn);
@@ -762,7 +785,7 @@ prova("carica .bin o .asm dal computer con un tasto solo", async () => {
   await p.click("#fwOriginale"); await p.click("#fwOriginale"); ok(await p.evaluate(() => FIRMWARE_MONITOR.every((b, i) => schedaEmulata.eeprom[i] === b)), "«Torna all'originale» rimette il monitor");
 });
 
-// La guida (tasto con l'ingranaggio) deve restare al passo con la pagina: se questa prova fallisce dopo una modifica
+// La guida (tasto col punto interrogativo) deve restare al passo con la pagina: se questa prova fallisce dopo una modifica
 // all'emulatore, va aggiornato il testo nel <dialog id="gd"> di index.html
 prova("carica .bin o .asm: un programma di un byte solo, frase al singolare", async () => {
   const p = await pagina({larga: 1440}); await p.click("#tabFw"); await p.click("#fwtModifica");

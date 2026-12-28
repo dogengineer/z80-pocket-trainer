@@ -403,6 +403,11 @@ button.p{background:var(--acc);border-color:var(--acc);color:#fff}
 .regs b{color:var(--mut);font:600 13px/16px "Red Hat Text",sans-serif}
 .regs div>b{flex:none}
 @media(max-width:520px){.regs div{gap:4px;padding:5px 6px;font-size:16px}.regs div.ombra{padding:3px 4px;font-size:14px}}
+/* di chi sono i registri: quelli del programma, messi da parte dal monitor, e quelli che lo Z80 usa adesso */
+.chi{margin:12px 0 6px}.chi h3{margin:0;font:700 15px/1.3 "Red Hat Text",sans-serif}.chi p{margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--mut)}
+.regs.salvati{grid-template-columns:repeat(4,minmax(0,1fr))}.regs.salvati div{grid-column:auto}.regs.salvati.vecchi{opacity:.45}
+.regs.salvati div.sulDisplay{box-shadow:inset 0 0 0 2px var(--acc)}
+@media(max-width:520px){.regs.salvati{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:380px){.regs div.r16{grid-column:span 4}}
 pre{font:13px/1.45 "Red Hat Mono",monospace;margin:8px 0 0;overflow-x:auto;background:var(--bg);border-radius:8px;padding:8px}
 .hint{font-size:14px;color:var(--mut);margin:8px 0 0}
@@ -675,10 +680,10 @@ body.conpieno{overflow:hidden}
 .hc.g.mod .on{fill:#fff}.hc.g.selz .on{fill:#fff}
 .hxgl{display:inline-block;width:22px;height:30px;background:#150707;border-radius:4px;padding:2px;vertical-align:middle}.hxgl svg{width:100%;height:100%}.hxgl .on{fill:#ff2a2a}.hxgl path,.hxgl circle{fill:#3a1414;opacity:1}
 @media(max-width:860px){.hxsel select{font-size:16px}.hxr .hc.g{width:10px}}
-/* guida all'uso: tasto rotondo con l'ingranaggio e finestra a capitoli */
+/* guida all'uso: tasto rotondo col punto interrogativo e finestra a capitoli */
 header{position:relative}
 .gdapri{position:absolute;top:18px;right:max(16px,3vw);width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
-.gdapri svg{width:26px;height:26px;transition:transform .4s}.gdapri:hover{border-color:var(--acc);color:var(--acc)}.gdapri:hover svg{transform:rotate(60deg)}
+.gdapri svg{width:26px;height:26px}.gdapri:hover{border-color:var(--acc);color:var(--acc)}
 .gdapri:focus-visible,#gd :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #gd{width:min(1080px,94vw);height:min(820px,90dvh);max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);overflow:hidden}
 .gdqui{scroll-margin-top:12px}
@@ -760,12 +765,11 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.top{grid-area:
 body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area:keys;gap:8px;grid-template-columns:repeat(5,minmax(0,1fr))}
 .key[data-k=ADDR]{grid-area:1/5}.key[data-k=DATA]{grid-area:2/5}.key[data-k=NEXT]{grid-area:3/5}.key[data-k=RUN]{grid-area:4/5}
 }
-@media(prefers-reduced-motion:reduce){.gdapri svg{transition:none}}
 </style>
 </head>
 <body>
 <header>
-<button class="gdapri" id="gdApri" aria-label="Guida: come si usa" title="Guida: come si usa" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 2.5h3.6l.6 2.8 1.9 1.1 2.7-.9 1.8 3.1-2.1 1.9v2.2l2.1 1.9-1.8 3.1-2.7-.9-1.9 1.1-.6 2.8h-3.6l-.6-2.8-1.9-1.1-2.7.9-1.8-3.1 2.1-1.9v-2.2L3.2 8.6 5 5.5l2.7.9 1.9-1.1z"/><circle cx="12" cy="11.6" r="3.2"/></svg></button>
+<button class="gdapri" id="gdApri" aria-label="Guida: come si usa" title="Guida: come si usa" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8.6a4 4 0 1 1 6.2 3.4c-1.5 1-2.2 1.7-2.2 3.4"/><path d="M12 19.6v.01"/></svg></button>
 <h1>Z80 Pocket Trainer</h1>
 <p>Davide Maieron</p>
 </header>
@@ -800,6 +804,11 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
     </div>
     </details>
     <p class="legenda" id="legenda" hidden>I registri sono i cassetti dove lo Z80 tiene i numeri su cui lavora. <span class="letto">letto</span> <span class="cambio">scritto</span></p>
+    <div id="regProg" hidden>
+      <div class="chi"><h3>Registri del tuo programma</h3><p id="regProgNota"></p></div>
+      <div class="regs salvati" id="regsProg"></div>
+    </div>
+    <div class="chi" id="regOra" hidden><h3>Registri in uso adesso</h3><p id="regOraNota"></p></div>
     <div class="regs" id="regs"></div>
     <details class="didtend" id="altriReg"><summary><span>Altri registri</span><span class="pillola attesa" id="altriPill" hidden>cambiati</span></summary><div class="regs" id="regs2"></div></details>
     <pre id="pc"></pre>
@@ -1485,7 +1494,7 @@ rst 38h        FF</pre>
   </ol>
   <p>Il registro <code>PC</code> dice qual è la prossima istruzione del programma, cioè il punto in cui si è fermato. Non è la cella che stavi guardando: quella può essere un'altra. Da qui un colpo breve a <kbd>RUN</kbd> riprende proprio dal <code>PC</code>, e anche quando torni alla memoria ti ritrovi in quella cella.</p>
   <p>Se hai appena acceso la scheda e non hai ancora eseguito niente, vedi <code>PC 8000</code> e quasi tutti gli altri registri a zero.</p>
-  <p>Mentre un programma sta correndo la scorciatoia non funziona, perché in quel momento i tasti li comanda lui. Aspetta che finisca, oppure metti <code>FF</code> nel punto in cui vuoi fermarlo. In questa pagina, però, il riquadro <b>Registri dello Z80</b> li mostra sempre, anche mentre il programma corre.</p>
+  <p>Mentre un programma sta correndo la scorciatoia non funziona, perché in quel momento i tasti li comanda lui. Aspetta che finisca, oppure metti <code>FF</code> nel punto in cui vuoi fermarlo. In questa pagina puoi comunque guardarli mentre corre: sono nel riquadro <b>Registri dello Z80</b>, sotto <b>Registri in uso adesso</b>.</p>
   <h4>Prova: il tuo primo programma</h4>
   <p>Mette il numero 42 nel registro A, che è un cassetto dentro lo Z80. Se prima hai caricato un esempio, premi <kbd>RESET</kbd>, apri <b>Modalità didattica</b> e togli la spunta ad <b>Accesa</b>: altrimenti lo Z80 si ferma ad aspettarti a ogni passo.</p>
   <ol>
@@ -1521,6 +1530,21 @@ rst 38h        FF</pre>
   <p>In giallo vedi quello che è appena cambiato, in azzurro quello che è stato letto. Dalla lista delle velocità lì accanto puoi farlo andare da solo, piano o a velocità vera. Se togli la spunta a <b>Mostra le fasi dentro ogni istruzione</b>, ogni passo è un'istruzione intera.</p>
   <h4>Guardare la memoria</h4>
   <p>Nel riquadro <b>Memoria</b> scrivi un indirizzo, per esempio 9000, e vedi le celle da lì in poi. La prima riga comincia sempre da un indirizzo che finisce con 0: con 9005 vedi da 9000. <b>Registri dello Z80</b> mostra invece i cassetti interni. Sul telefono quelli meno usati stanno in <b>Altri registri</b>: toccalo per aprirlo. Se il programma ne cambia uno, compare la scritta «cambiati».</p>
+  <h4>Perché il PC sul display è diverso da quello nel riquadro</h4>
+  <p>Lo Z80 ha una sola serie di registri, ma i programmi che la usano sono due. Lavorano a turno, mai insieme:</p>
+  <ul>
+    <li>Il tuo programma, quello che scrivi tu nella memoria da 8000 in su.</li>
+    <li>Il monitor, che sta nella EEPROM. È il programma della scheda: legge i tasti e accende il display.</li>
+  </ul>
+  <p>È come una scrivania sola per due persone. Quando il tuo programma si ferma, il monitor deve usare la scrivania. Prima però copia su un foglietto tutto quello che c'era sopra, cioè i numeri nei tuoi registri. Quando premi <kbd>RUN</kbd> li rimette al loro posto, e il tuo programma riprende come se niente fosse.</p>
+  <p>Per questo in <b>Registri dello Z80</b> vedi due gruppi:</p>
+  <ul>
+    <li><b>Registri del tuo programma</b> è il foglietto. Sono gli stessi numeri che leggi sul display quando apri i registri. Quello con il bordo colorato è il registro che il display sta mostrando in quel momento.</li>
+    <li><b>Registri in uso adesso</b> è la scrivania, cioè quello che c'è dentro lo Z80 in questo istante. La scritta sotto il titolo ti dice chi la sta usando.</li>
+  </ul>
+  <p>Un esempio: accendi la scheda e tieni premuto <kbd>ADDR</kbd>. Il display mostra <code>PC 8000</code>, perché il tuo programma partirà da lì. In <b>Registri in uso adesso</b>, invece, il PC è un numero piccolo, come 0400, e continua a cambiare: è il monitor che aspetta un tasto. Sono giusti tutti e due.</p>
+  <p>Rallentare lo Z80 non li rende uguali: il monitor va più piano, ma è sempre lui a lavorare. Quando invece corre il tuo programma, sulla scrivania ci sono i suoi registri, e il foglietto diventa sbiadito perché contiene i numeri di prima.</p>
+  <p>Con la <b>Modalità didattica</b> accesa e il programma che va a passi vedi un gruppo solo: sono sempre i registri del tuo programma.</p>
   <h4>La porta di uscita</h4>
   <p>Il riquadro <b>Porta di uscita (74HCT273)</b> mostra gli otto segnali con cui lo Z80 comanda i tasti e il display. Un segnale colorato vale 1, uno grigio vale 0. Per scrivere programmi non ti serve: è lì per chi è curioso.</p>
   <h4>Fermarlo o rallentarlo</h4>
@@ -1550,7 +1574,7 @@ rst 38h        FF</pre>
   <p>In <b>Studia</b> c'è il programma riga per riga, con la traduzione in italiano sotto ogni riga. Tocca una riga per la spiegazione completa: prima leggi perché il programma fa quella cosa, poi in quale parte del programma ti trovi. Se nella spiegazione c'è una parola difficile, come «flag» o «stack», in fondo trovi che cosa vuol dire. Più in basso puoi aprire «Che cosa fa … in generale», con un esempio. Se cambi una riga del programma, al posto della sua spiegazione ne vedi una più generale, che vale per qualsiasi programma.</p>
   <p>Per fermare lo Z80 in un punto preciso tocca il pallino a sinistra della riga: si chiama breakpoint, cioè «fermati qui». Poi vai avanti con <b>Un'istruzione</b>, oppure con <b>CALL tutta insieme</b> se non vuoi entrare in un sottoprogramma. Per ripartire premi <b>Riprendi</b>.</p>
   <h4>Impostazioni facili</h4>
-  <p>Per cambiare qualcosa senza scrivere codice apri <b>Impostazioni facili</b>: la scritta all'accensione, la sua velocità, il tempo di <kbd>RUN</kbd> e la luminosità. Poi premi <b>Applica e prova nell'emulatore</b>. Se cambi idea c'è <b>Valori originali</b>.</p>
+  <p>Per cambiare qualcosa senza scrivere codice apri <b>Impostazioni facili</b>: la scritta all'accensione, la sua velocità, il tempo di <kbd>RUN</kbd> (vale anche per <kbd>ADDR</kbd> e <kbd>DATA</kbd> tenuti premuti) e la luminosità. Poi premi <b>Applica e prova nell'emulatore</b>. Se cambi idea c'è <b>Valori originali</b>.</p>
   <h4>Modifica il codice</h4>
   <p>In <b>Modifica il codice</b> hai tutto il programma in Assembly, come in un editor di testo. Il tasto <b>Come si usa, passo per passo</b>, sopra l'editor, ti riporta qui.</p>
   <ol>
@@ -1633,6 +1657,7 @@ rst 38h        FF</pre>
     <dt>Il programma sembra fermo.</dt><dd>Forse aspetta te: con la <b>Modalità didattica</b> accesa devi premere <b>Prossima fase ▶</b>. Se non ti serve, apri la tendina e togli la spunta ad <b>Accesa</b>. Controlla anche di non essere in pausa.</dd>
     <dt>La spia HALT è accesa e i tasti non rispondono.</dt><dd>Lo Z80 si è fermato perché ha trovato l'istruzione 76. Premi <kbd>RESET</kbd>. La prossima volta chiudi il programma con FF.</dd>
     <dt>Il display mostra <code>Err</code>.</dt><dd>Quell'istruzione non si può eseguire da sola. Succede per esempio quando un programma salta su se stesso. Tieni premuto <kbd>RUN</kbd> per farlo andare tutto insieme.</dd>
+    <dt>Il PC sul display è diverso da quello nel riquadro.</dt><dd>È normale. Il display mostra il PC del tuo programma, che è fermo. In <b>Registri in uso adesso</b> c'è quello del monitor, che sta lavorando. Lo trovi spiegato con calma nel capitolo «Tab Emulatore». Il numero da confrontare con il display è in <b>Registri del tuo programma</b>.</dd>
     <dt>Tengo premuto <kbd>ADDR</kbd> ma i registri non compaiono.</dt><dd>Forse un programma sta ancora correndo: i tasti li comanda lui. Aspetta che finisca oppure premi <kbd>RESET</kbd>, che però azzera i registri salvati. Se succede sulla scheda vera, nella EEPROM c'è forse il monitor vecchio, che non conosce questa scorciatoia: va scritto quello nuovo.</dd>
     <dt>Scrivo un numero ma la cella non cambia.</dt><dd>Sotto 8000 c'è la EEPROM, che si può solo leggere. Scrivi da 8000 in poi, e lascia stare da FE00 in su: quelle celle le usa il monitor.</dd>
     <dt>I tasti del computer non fanno niente.</dt><dd>Probabilmente il cursore è dentro una casella di testo. Tocca un punto vuoto della pagina e riprova.</dd>
@@ -1810,6 +1835,25 @@ function pezziSe(el, pezzi) {
 }
 const cifreViste = [];
 let cicloDisegnato = null, luceDisegnata = -1;
+// Lo Z80 ha una sola serie di registri, e la usano a turno il monitor e il programma dell'utente. Quando il programma
+// si ferma il monitor ne mette i valori in RAM (FF20-FF37): sono quelli che si leggono sul display.
+const SALVATI = ["PC", "AF", "BC", "DE", "HL", "SP", "IX", "IY", "AF'", "BC'", "DE'", "HL'"];
+function disegnaDiChi() {
+  // con la modalità didattica a passi il riquadro mostra già i registri del programma; con un altro firmware non c'è niente di salvato
+  const monitor = s.peek(0xFF50) === 0x5A && s.peek(0xFF51) === 0xC1, si = monitor && !(did.on && !reale());
+  nascondi($("regProg"), !si); nascondi($("regOra"), !si);
+  if (!si) return;
+  const stato = window.macchinaStati ? macchinaStati.stato : null, corre = stato === "esec", halt = s.haltAcceso;
+  const w = a => s.peek(a) | s.peek(a + 1) << 8, mostrato = !corre && !halt && s.peek(0xFF0A) === 2 ? s.peek(0xFF0B) : -1;
+  accendi($("regsProg"), "vecchi", corre || halt);
+  pezziSe($("regsProg"), SALVATI.map((n, i) => `<div class="r16${i === mostrato ? " sulDisplay" : ""}"><b>${n}</b>${hx(w(0xFF20 + 2 * i), 4)}</div>`));
+  testoSe($("regProgNota"), halt ? "Si è fermato con HALT: i suoi registri sono qui sotto, in quelli in uso adesso. Questi sono i valori di prima."
+    : corre ? "Sta correndo: i suoi registri sono qui sotto, in quelli in uso adesso. Questi sono i valori di prima, e si aggiornano quando si ferma."
+    : "È fermo. Il monitor ha messo da parte questi valori: sono gli stessi che leggi sul display quando apri i registri.");
+  testoSe($("regOraNota"), halt ? "Lo Z80 è fermo. Questi sono i registri del tuo programma."
+    : corre ? "Li sta usando il tuo programma."
+    : "Li sta usando il monitor, il programma che legge i tasti e accende il display. Per questo qui il PC è diverso.");
+}
 function disegna() {
   if (s.max.intensita !== luceDisegnata) {   // luminosita' del MAX7219 (registro 0A)
     luceDisegnata = s.max.intensita;
@@ -1848,6 +1892,7 @@ function disegna() {
   pezziSe($("regs2"), tel ? R.filter(raro).flatMap(casella) : []);
   pezziSe($("regs"), [...R.filter(x => !tel || !raro(x)).flatMap(casella),
     `<div class="fl${cm("flag")}"><b>flag</b>${["S","Z","-","H","-","P","N","C"].map((f,i)=> (r.f>>(7-i))&1 ? f : "·").join("")}</div>`]);
+  disegnaDiChi();
   const pc = r.pc;
   testoSe($("pc"), `PC ${hx(pc,4)}: ` + Array.from({length:8}, (_, i) => hx(s.readMemory(pc+i))).join(" "));
   }
@@ -7070,7 +7115,7 @@ defb 0x00,0x00,0x00,0x00,0x00,0x00 :: Sei cifre spente dopo la scritta: così es
   for (const k in V) $(V[k][0]).addEventListener("click", () => mostraVista(k));
   try { const v = localStorage.getItem("z80pt-vista"); if (V[v] && v !== "emu") mostraVista(v); } catch {}
 }
-// guida all'uso (tasto con l'ingranaggio): un capitolo alla volta, si apre su quello del tab in cui sei.
+// guida all'uso (tasto col punto interrogativo): un capitolo alla volta, si apre su quello del tab in cui sei.
 // REGOLA: chi cambia l'emulatore aggiorna anche la guida. Lo controlla prova_interfaccia.js («guida»)
 {
   const gd = $("gd"), cap = [...gd.querySelectorAll(".gdtesto section")], testo = gd.querySelector(".gdtesto");

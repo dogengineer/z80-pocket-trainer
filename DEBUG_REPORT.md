@@ -327,6 +327,7 @@ Partenza: `8a430a9`. Novità: ADDR tenuto premuto per un secondo apre i registri
 | ID | Gravità | Che cosa succedeva | Correzione |
 |---|---|---|---|
 | I01 | Media | Passo singolo su un salto o un RET con condizione: se l'indirizzo di arrivo cadeva nella memoria del monitor, la trappola FF ci finiva dentro. Il display mostrava registri sbagliati o il programma restava rovinato. Capita per esempio con `RET Z` a stack vuoto, dove c'è un numero a caso: 5 indirizzi su 512 facevano danni | Da FE00 in su le trappole non si mettono più |
+| I03 | Media | A programma fermo il display mostrava il PC del programma e il riquadro «Registri dello Z80» quello del monitor, senza dirlo (trovato da Davide) | Due gruppi con scritto di chi sono: «Registri del tuo programma», uguali al display, e «Registri in uso adesso» |
 | I02 | Media | Scheda collegata: premendo una cifra prima di aver lasciato DATA o RUN, la cifra si perdeva. Con la scorciatoia nuova sarebbe successo anche con ADDR | Il tasto precedente parte subito, poi la cifra |
 
 Controllato senza trovare altri problemi (tutto in simulazione):
@@ -337,7 +338,7 @@ Controllato senza trovare altri problemi (tutto in simulazione):
 
 Limiti che restano: un salto con condizione su se stesso (`JR NZ,$`) nel passo singolo può non finire, e serve RESET; lo stack del programma deve stare in RAM, perché a ogni passo il monitor scrive 4 byte sotto SP.
 
-Prove: 17, 18 e 19 in `prova.js`, due in `prova_interfaccia.js`. Non verificato: scheda vera.
+Prove: 17, 18 e 19 in `prova.js`, tre in `prova_interfaccia.js`. Non verificato: scheda vera.
 
 ## Rilanciare le prove
 

@@ -62,7 +62,7 @@ Il riquadro **Collega la scheda vera** fa andare insieme emulatore e scheda e li
 un guasto e ne simula alcuni. Si prova anche senza hardware, con la scheda simulata: vedi
 [programmatore/COLLEGAMENTO.md](../programmatore/COLLEGAMENTO.md).
 
-Il tasto rotondo con l'ingranaggio, in alto a destra, apre la **guida** all'uso,
+Il tasto rotondo col punto interrogativo, in alto a destra, apre la **guida** all'uso,
 un capitolo per tab. Il testo sta nel `<dialog id="gd">` di `index.html`: chi
 cambia l'emulatore aggiorna anche quello, con spiegazioni complete, semplici e
 naturali (a che cosa serve, che cosa premere, che cosa si vede). In grassetto
@@ -109,7 +109,9 @@ approssimata, r e n sono minuscole.
 | ADDR tenuto 1 s | apre i registri, senza eseguire niente | torna al primo registro, PC |
 | DATA tenuto 1 s | cambia la luminosità del display | cambia la luminosità del display |
 
-Con ADDR tenuto premuto i registri si rivedono quando vuoi, purché nessun programma stia correndo. PC è il punto in
+Con ADDR tenuto premuto i registri si rivedono quando vuoi, purché nessun programma stia correndo. Nella pagina
+il riquadro «Registri dello Z80» mostra sia quelli del programma, gli stessi del display, sia quelli in uso adesso, che
+a programma fermo sono del monitor. PC è il punto in
 cui il programma si è fermato, non la cella che stavi guardando: RUN riprende da lì, e ADDR o DATA tornano alla
 memoria in quella cella.
 
