@@ -10,13 +10,20 @@ for nome, file in (("FIRMWARE_COLLAUDO", "test_scheda.bin"), ("FIRMWARE_MONITOR"
     righe.append(f"var {nome} = [" + ",".join(str(x) for x in b) + "];")
     print(f"{file}: {len(b)} byte")
 # indirizzo dell'istruzione LD (HL),A con cui il monitor salva le cifre scritte (per la modalita' didattica)
-import subprocess
-lst = subprocess.run(["z80asm", "-l", "-o", "/dev/null", os.path.join(qui, "monitor.asm")], capture_output=True, text=True).stderr
+import subprocess, sys, tempfile
+def z80asm(opzione):
+    """Quello che z80asm scrive con -l o -L. Il file va in una cartella provvisoria: se il sorgente ha un errore
+    z80asm cancella il file di uscita, e con /dev/null (da amministratore) cancellava proprio /dev/null."""
+    with tempfile.TemporaryDirectory() as d:
+        r = subprocess.run(["z80asm", opzione, "-o", os.path.join(d, "m.bin"), os.path.join(qui, "monitor.asm")], capture_output=True, text=True)
+        if r.returncode: sys.exit("monitor.asm non si traduce, la pagina resta com'era:\n" + r.stderr[-2000:])
+        return r.stderr
+lst = z80asm("-l")
 riga = [l for l in lst.splitlines() if "ld (hl),a" in l and "EEPROM la scrittura" in l]
 righe.append(f"var MON_SCRIVI_CIFRA = 0x{riga[0].split()[0]};")
 # etichette e sorgente del monitor, per la scheda "Macchina a stati"
 import json
-lab = subprocess.run(["z80asm", "-L", "-o", os.devnull, os.path.join(qui, "monitor.asm")], capture_output=True, text=True).stderr
+lab = z80asm("-L")
 etichette = {}
 for l in lab.splitlines():
     m = re.match(r"(\w+):\s+equ \$([0-9a-f]+)", l)
