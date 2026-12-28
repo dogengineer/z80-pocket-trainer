@@ -38,9 +38,9 @@ main{grid-template-rows:auto}
 @media(max-width:860px){
 main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>section.info,main>section.centro,main>section.side{display:contents}
 /* telefono, in colonna: prima quello che si usa sempre, in fondo la scheda vera e la porta di uscita */
-.pcb{order:1}#cMon{order:2}#tEs{order:3}#guida{order:4}#tAsm{order:5}#cRegs{order:6}#busDet{order:7}#cMem{order:8}#cPorta{order:9}
+.pcb{order:1}#cMon{order:2}#guida{order:4}#tAsm{order:5}#cRegs{order:6}#busDet{order:7}#cMem{order:8}#cPorta{order:9}
 /* guida e Assembly sono vuoti finché non si carica un esempio: compaiono in quel momento. Se il programma è già scritto, l'Assembly compare quando parte */
-#guida:has(#gVuoto:not([hidden])),#tAsm:has(#asmVuoto:not([hidden])),body:not(.asmgrande) #tAsm.pronto:not(.corre){display:none}}
+#tAsm:has(#asmVuoto:not([hidden])),body:not(.asmgrande) #tAsm.pronto:not(.corre){display:none}}
 .guida{border:2px solid var(--acc)}
 #cMon p{margin:0 0 8px}
 /* collegamento con la scheda vera */
@@ -108,6 +108,10 @@ main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>sectio
 .fasetesto{margin:0 0 10px;font-size:17px;line-height:1.55}.fasetesto ol{margin:0;padding-left:1.7em}.fasetesto li{padding:4px 0;border-bottom:1px solid var(--line)}.fasetesto li:last-child{border-bottom:0}.fasetesto li::marker{font-weight:700;color:var(--acc)}.fasetesto p{margin:0 0 6px}
 .didnext{font:600 14px "Red Hat Mono",monospace}
 #mem i{font-style:normal;background:#ffe27a;color:#17201c;border-radius:3px}
+#cMem{position:relative}#mem span{cursor:pointer;border-radius:3px}#mem span.scelta{background:var(--acc);color:#fff}@media(hover:hover){#mem span:not(.scelta):hover{box-shadow:0 0 0 2px var(--mut)}}
+.cella{position:absolute;z-index:5;box-sizing:border-box;width:236px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--acc);box-shadow:0 8px 24px #0006;font-size:15px}.cella[hidden]{display:none}
+.cella h3{margin:0 36px 6px 0;font:700 15px/28px "Red Hat Display",sans-serif}.cella dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;align-items:baseline}.cella dt{color:var(--mut)}.cella dd{margin:0;text-align:right;white-space:nowrap;font:600 17px "Red Hat Mono",monospace}
+.cella .chiudi{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:none;color:var(--mut);font:600 22px/1 "Red Hat Text",sans-serif;cursor:pointer}
 .tendina>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:32px;margin:0}
 .tendina>summary::-webkit-details-marker{display:none}
 .tendina>summary h2{margin:0}
@@ -407,8 +411,8 @@ button.p{background:var(--acc);border-color:var(--acc);color:#fff}
 .chi{margin:12px 0 6px}.chi h3{margin:0;font:700 15px/1.3 "Red Hat Text",sans-serif}.chi p{margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--mut)}
 .regs.salvati{grid-template-columns:repeat(4,minmax(0,1fr))}.regs.salvati div{grid-column:auto}.regs.salvati.vecchi{opacity:.45}
 .regs.salvati div.sulDisplay{box-shadow:inset 0 0 0 2px var(--acc)}
-@media(max-width:520px){.regs.salvati{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:380px){.regs div.r16{grid-column:span 4}}
+@media(max-width:520px){.regs.salvati{grid-template-columns:repeat(auto-fill,minmax(max(92px,22%),1fr))}}
+@media(max-width:380px){.regs div.r16{grid-column:span 4}.regs.salvati div.r16{grid-column:auto}}
 pre{font:13px/1.45 "Red Hat Mono",monospace;margin:8px 0 0;overflow-x:auto;background:var(--bg);border-radius:8px;padding:8px}
 .hint{font-size:14px;color:var(--mut);margin:8px 0 0}
 .bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;font:13px "Red Hat Mono",monospace;text-align:center}
@@ -695,8 +699,8 @@ header{position:relative}
 #impFw section+section{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}#impInd .hint{margin:6px 0 0}
 .imptxt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;font:600 15px "Red Hat Text",sans-serif;margin-top:6px}.imptxt b,#imp .hxsel b{font-weight:600}.imptxt>span{display:inline-flex;align-items:center;gap:6px}.imptxt .b{min-width:48px;padding:0 10px}#edDim{min-width:3.4em;text-align:center;font-family:"Red Hat Mono",monospace;font-size:14px}
 #imp .hxsel{flex-wrap:wrap;margin-top:8px;font:600 15px "Red Hat Text",sans-serif;color:var(--ink)}#imp .hxsel select{flex:1 1 220px;font-size:16px}
-.conpieno #imp{z-index:960}.impqui{flex:none;display:inline-grid;place-items:center;min-width:44px;padding:0!important}.impqui svg{width:22px;height:22px}#fwInviaRiga code{font:600 15px "Red Hat Mono",monospace}#fwInviaRiga .b{min-height:38px;padding:0 12px;margin-left:6px;font-size:14px}
-#cVel .row{flex-wrap:nowrap;margin-top:8px}#cVel select{flex:1}#cLega{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.conpieno #imp,.asmgrande #imp{z-index:960}#tEs>summary h3{flex:1}#tEs label{font-size:14px}.gsalto{margin:0 0 8px;padding:8px 12px;border-radius:10px;background:var(--bg);border-left:4px solid var(--led,#16804f);font-size:15px}#gVuoto .hint{margin-top:0}.impqui{flex:none;display:inline-grid;place-items:center;min-width:44px;padding:0!important}.impqui svg{width:22px;height:22px}#fwInviaRiga code{font:600 15px "Red Hat Mono",monospace}#fwInviaRiga .b{min-height:38px;padding:0 12px;margin-left:6px;font-size:14px}
+#cVel .row{flex-wrap:nowrap;margin-top:8px}#cVel select{flex:1}#cLega,#tEs{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 #gd{width:min(1080px,94vw);height:min(820px,90dvh);max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);overflow:hidden}
 .gdqui{scroll-margin-top:12px}
 #gd::backdrop{background:#000a}
@@ -812,7 +816,26 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
         <button class="b" id="pausa">Pausa</button>
       </div>
       <p class="hint" id="velNota" hidden>Così piano i tasti della scheda quasi non rispondono. Per usarli torna a «reale (4 MHz)».</p>
+      <p class="hint" id="vivoNota" hidden>Stai guardando i registri in tempo reale: lo Z80 va per forza a velocità vera, se no il monitor non riesce a starci dietro. La velocità si può cambiare di nuovo quando il programma si ferma.</p>
     </section>
+    <details class="tendina" id="tEs" open>
+      <summary><h3>Esempi spiegati</h3></summary>
+      <label for="esSel">Scegli un esempio: con «Carica nella RAM» il programma va in memoria a partire dall'indirizzo 8000</label>
+      <select id="esSel"></select>
+      <div id="esNumeri" class="scelte" hidden>
+        <p class="hint">I tuoi numeri, in decimale (da 0 a 255):</p>
+        <div class="row"><input id="esN1" type="number" min="0" max="255" inputmode="numeric" aria-label="Primo numero"><span id="esOp" class="op">+</span><input id="esN2" type="number" min="0" max="255" inputmode="numeric" aria-label="Secondo numero"></div>
+        <p class="hint" id="esNNota"></p>
+      </div>
+      <div id="esFrase" class="scelte" hidden>
+        <label for="esTesto">La tua frase (fino a 100 caratteri):</label>
+        <input id="esTesto" type="text" maxlength="100" autocomplete="off">
+        <div class="anteprima" id="esAnteprima" aria-label="Come la vedrai sul display"></div>
+        <p class="hint" id="esFNota"></p>
+      </div>
+      <div class="row"><button class="b p" id="esCarica">Carica nella RAM</button><button class="b" id="esMano">Lo scrivo io</button></div>
+      <p class="hint" id="esStato" aria-live="polite"></p>
+    </details>
     <details class="tendina" id="cLega" open>
       <summary><h3>Collega la scheda vera</h3><span class="pillola" id="lgStato" aria-live="polite">non collegata</span></summary>
       <p class="legatesto" id="lgTesto"></p>
@@ -928,33 +951,20 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
     <label for="addr">Indirizzo (esadecimale)</label>
     <input id="addr" value="9000" maxlength="4">
     <pre id="mem"></pre>
+    <p class="hint" id="memNota">Tocca un numero per leggerlo in decimale e in binario.</p>
+    <div class="cella" id="cella" role="group" aria-labelledby="cellaT" hidden><h3 id="cellaT"></h3><button class="chiudi" id="cellaX" aria-label="Chiudi la finestrella">×</button>
+      <dl><dt>Esadecimale</dt><dd id="cellaH"></dd><dt>Decimale</dt><dd id="cellaD"></dd><dt>Binario</dt><dd id="cellaB"></dd></dl></div>
   </div>
 </section>
 <section class="side">
   <div class="card" id="cMon" hidden><p>Nella EEPROM adesso c'è un altro programma, non il monitor originale.</p><button class="b" data-monitor>Rimetti il monitor</button></div>
-  <details class="card tendina" id="tEs" open>
-    <summary><h2>Esempi spiegati</h2></summary>
-    <label for="esSel">Scegli un esempio: con «Carica nella RAM» il programma va in memoria a partire dall'indirizzo 8000</label>
-    <select id="esSel"></select>
-    <div id="esNumeri" class="scelte" hidden>
-      <p class="hint">I tuoi numeri, in decimale (da 0 a 255):</p>
-      <div class="row"><input id="esN1" type="number" min="0" max="255" inputmode="numeric" aria-label="Primo numero"><span id="esOp" class="op">+</span><input id="esN2" type="number" min="0" max="255" inputmode="numeric" aria-label="Secondo numero"></div>
-      <p class="hint" id="esNNota"></p>
-    </div>
-    <div id="esFrase" class="scelte" hidden>
-      <label for="esTesto">La tua frase (fino a 100 caratteri):</label>
-      <input id="esTesto" type="text" maxlength="100" autocomplete="off">
-      <div class="anteprima" id="esAnteprima" aria-label="Come la vedrai sul display"></div>
-      <p class="hint" id="esFNota"></p>
-    </div>
-    <div class="row"><button class="b p" id="esCarica">Carica nella RAM</button><button class="b" id="esMano">Lo scrivo io</button></div>
-    <p class="hint" id="esStato" aria-live="polite"></p>
-  </details>
   <div class="card guida" id="guida">
     <h2 id="gTitolo">Guida passo passo</h2>
-    <p class="hint" id="gVuoto">Apri «Esempi spiegati» qui sopra, scegli un esempio e premi «Carica nella RAM»: qui comparirà, un passo alla volta, cosa premere e che cosa significa. La guida va avanti da sola quando fai il passo giusto.</p>
+    <div id="gVuoto"><p class="hint">Scegli un esempio e premi «Carica nella RAM»: qui comparirà, un passo alla volta, cosa premere e che cosa significa. La guida va avanti da sola quando fai il passo giusto.</p>
+      <button class="b p" data-imp="tEs">Scegli un esempio</button></div>
     <div id="gPasso" hidden>
       <div class="gtesta"><span id="gNum"></span><span class="gbar"><i id="gBar"></i></span></div>
+      <p class="gsalto" id="gSalto" hidden></p>
       <p class="gfai" id="gFai" aria-live="polite"></p>
       <p class="gvedi">Sul display vedrai: <code id="gVedi"></code><span id="gOk" hidden>Fatto ✓</span></p>
       <button class="b solomob" id="gTasti">⌨ Vai alla tastiera</button>
@@ -968,6 +978,7 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
         <button class="b" id="gInd">Indietro</button>
         <button class="b" id="gAv">Avanti</button>
         <button class="b" id="gRic">Ricomincia l'esempio</button>
+        <button class="b" data-imp="tEs">Cambia esempio</button>
       </div>
     </div>
     <details id="esDet"><summary>Spiegazione completa e programma riga per riga</summary>
@@ -1391,7 +1402,7 @@ rst 38h        FF</pre>
     <details class="lez"><summary><span class="lnum">3</span>Passo passo: un guasto nascosto</summary>
       <ol class="dbpassi">
         <li><b>Rovina una sola cella della RAM, la 9002.</b> <button class="b vedi" data-db="cella">Rovina la cella 9002</button><p>La scheda si collega e sembra sana.</p><p class="hint">Il monitor non usa quella cella, quindi non se ne accorge nessuno. Succede anche nella realtà: un guasto può restare nascosto finché un programma non passa di lì.</p></li>
-        <li><b>Vai nel tab Emulatore e, in «Esempi spiegati», carica «Somma di due numeri».</b> <button class="b vedi" data-db="emu">Vai all'Emulatore</button><p>La somma scrive il suo risultato proprio nella cella 9002.</p></li>
+        <li><b>Vai nel tab Emulatore, premi «Scegli un esempio» e carica «Somma di due numeri».</b> <button class="b vedi" data-db="emu">Vai all'Emulatore</button><p>La somma scrive il suo risultato proprio nella cella 9002.</p></li>
         <li><b>Premi ADDR, scrivi 8000, poi tieni premuto RUN finché leggi «run».</b><p>Il programma parte e si ferma a ogni istruzione.</p></li>
         <li><b>Premi «Prossima fase» finché la spia SCHEDA diventa rossa.</b><p>Si fermano tutti e due e compare l'avviso, con il valore giusto e quello trovato.</p><p class="hint">L'emulatore ha appena scoperto che nella cella c'è un numero diverso da quello scritto.</p></li>
         <li><b>Nell'avviso premi «Diagnosi».</b><p>Torni qui e il terminale indica la cella 9002 e il bit rovinato.</p><p class="hint">Le linee sono a posto e sbaglia una cella sola: allora è il chip della RAM.</p></li>
@@ -1506,11 +1517,11 @@ rst 38h        FF</pre>
   <p>Questo è un piccolo computer da programmare a mano, un numero alla volta. È la copia della scheda vera: stesso display, stessi tasti, stesso programma dentro. Puoi provare tutto senza paura, perché qui non si rompe niente.</p>
   <h4>Fallo funzionare in un minuto</h4>
   <ol>
-    <li>Nel tab <b>Emulatore</b> cerca il riquadro <b>Esempi spiegati</b>.</li>
-    <li>Scegli <b>Somma di due numeri</b> e premi <b>Carica nella RAM</b>.</li>
+    <li>Premi il tasto con l'ingranaggio, in alto, e cerca <b>Esempi spiegati</b>. Ci arrivi anche con <b>Scegli un esempio</b>, nel riquadro <b>Guida passo passo</b>.</li>
+    <li>Scegli <b>Somma di due numeri</b> e premi <b>Carica nella RAM</b>. Le impostazioni si chiudono da sole.</li>
     <li>Segui il riquadro con il bordo colorato: ti dice quale tasto premere e che cosa vedrai. Quando fai la cosa giusta va avanti da solo.</li>
   </ol>
-  <p><button class="b" data-va="emu tEs">Fammi vedere gli esempi</button></p>
+  <p><button class="b" data-va="imp tEs">Fammi vedere gli esempi</button></p>
   <h4>A che cosa servono i tab in alto</h4>
   <ul>
     <li><b>Emulatore</b>: usi la scheda e scrivi i programmi. Si parte da qui.</li>
@@ -1526,9 +1537,10 @@ rst 38h        FF</pre>
   </ul>
   <h4>Le impostazioni</h4>
   <p>Sono divise per tab: in alto scegli <b>Emulatore</b> o <b>Firmware</b>. Si aprono già sulla parte giusta, quella del tab in cui ti trovi.</p>
-  <p>In <b>Emulatore</b> ci sono due cose:</p>
+  <p>In <b>Emulatore</b> ci sono tre cose:</p>
   <ul>
     <li><b>Velocità dello Z80</b>: scegli se farlo andare a velocità vera o piano, per seguirlo a occhio. Accanto c'è <b>Pausa</b>, che ferma tutto. Per ripartire premi lo stesso tasto, che intanto si chiama <b>Riprendi</b>.</li>
+    <li><b>Esempi spiegati</b>: scegli un programma già pronto e lo carichi. La spiegazione, un passo alla volta, compare accanto alla scheda in <b>Guida passo passo</b>. Sul telefono è subito sotto.</li>
     <li><b>Collega la scheda vera</b>: fai lavorare insieme la tua scheda e questa pagina. Come si fa è nel capitolo «Scheda vera». Qui c'è anche l'<b>Indirizzo della schedina ESP32</b>, che di solito non devi toccare.</li>
   </ul>
   <p>In <b>Firmware</b> scegli come vuoi leggere il programma che sta nella EEPROM. Ogni scelta vale per una scheda di quel tab:</p>
@@ -1578,7 +1590,8 @@ rst 38h        FF</pre>
   </ol>
   <p>Se sei già nei registri, perché li hai aperti tenendo premuto <kbd>ADDR</kbd>, basta premere <kbd>DATA</kbd>: parte dal punto scritto in <code>PC</code>.</p>
   <p>Quando il programma arriva alla fine il display scrive <code>FinE</code> per un secondo. Poi ricompare il registro, con il suo ultimo valore. Se vedi <code>HALt</code>, il programma è arrivato all'istruzione HALT. Se vedi <code>Err</code>, quell'istruzione non si può fare un passo alla volta: capita con un salto che torna su sé stesso.</p>
-  <p>Se hai caricato un esempio, prima apri <b>Modalità didattica</b> e togli la spunta ad <b>Accesa</b>. Altrimenti il programma si ferma ad aspettare te a ogni istruzione, e non va avanti da solo.</p>
+  <p>Funziona bene anche con gli esempi. Appena caricato uno, fai così: tieni premuto <kbd>ADDR</kbd> finché vedi <code>PC 8000</code>, scegli il registro con <kbd>NEXT</kbd> e premi <kbd>DATA</kbd>. Quando il programma arriva alla fine, <b>Guida passo passo</b> salta da sola al punto in cui guardi il risultato, per esempio nella cella 9002.</p>
+  <p>Finché i registri sono in tempo reale, la pagina mette da sola lo Z80 a velocità vera, 4 MHz: al rallentatore il monitor non ce la farebbe. Mette anche da parte la <b>Modalità didattica</b>, se è accesa, e la riprende quando ti fermi. La velocità resta a 4 MHz anche dopo.</p>
   <p>Due cose da sapere. Se il programma scrive sul display, la scritta passa in un attimo, perché subito dopo tornano i registri. Se invece il programma aspetta un tasto, il primo che premi va a lui e non al monitor: solo dopo puoi fermarlo con <kbd>DATA</kbd>.</p>
   <p>Prima di premere <kbd>DATA</kbd> ci deve essere un programma nella memoria. Se la scheda è appena accesa ci sono solo numeri a caso: lo Z80 li esegue lo stesso, e di solito vedi <code>HALt</code>, <code>Err</code> o valori senza senso. Se non hai un programma pronto, più sotto ce n'è uno corto che conta.</p>
   <h4>Prova: il tuo primo programma</h4>
@@ -1610,15 +1623,15 @@ rst 38h        FF</pre>
 <section data-nome="Tab Emulatore">
   <h3 tabindex="-1">Tab Emulatore</h3>
   <p>È il tab dove si lavora: al centro c'è la scheda, a destra scegli che cosa farle fare, a sinistra guardi dentro lo Z80. </p>
-  <p>Sul telefono i riquadri sono uno sotto l'altro. Appena apri la pagina vedi solo quello che serve per cominciare: la scheda, gli esempi, i registri e la memoria. La guida passo passo compare quando carichi un esempio, e il riquadro dell'Assembly quando premi <b>Lo scrivo io</b> o quando il programma parte. In fondo trovi un riquadro chiuso, <b>Porta di uscita (74HCT273)</b>: toccalo per aprirlo. Le impostazioni sono nel tasto con l'ingranaggio, in alto a sinistra.</p>
+  <p>Sul telefono i riquadri sono uno sotto l'altro. Appena apri la pagina vedi solo quello che serve per cominciare: la scheda, un tasto per scegliere un esempio, i registri e la memoria. Quando carichi un esempio, al posto di quel tasto compaiono i passi da seguire. Il riquadro dell'Assembly compare quando premi <b>Lo scrivo io</b> o quando il programma parte. In fondo trovi un riquadro chiuso, <b>Porta di uscita (74HCT273)</b>: toccalo per aprirlo. Le impostazioni sono nel tasto con l'ingranaggio, in alto a sinistra.</p>
   <p>Sempre sul telefono, quando segui un esempio e vai ai tasti della scheda, il passo da fare resta sempre in vista: subito sotto i tasti se c'è posto, oppure in una striscia in basso, con quello che vedrai sul display. Se sbagli un numero, lì leggi come rimediare. Tocca la striscia per tornare alla spiegazione completa. Mentre scrivi la pagina non si muove: va alla guida da sola solo quando hai finito il passo e ti fermi un momento.</p>
   <h4>Gli esempi</h4>
-  <p>In <b>Esempi spiegati</b> trovi sette programmi. In alcuni scegli tu i numeri o la frase. Poi hai due strade:</p>
+  <p>Nel tasto con l'ingranaggio, in <b>Esempi spiegati</b>, trovi sette programmi. In alcuni scegli tu i numeri o la frase. Poi hai due strade:</p>
   <ul>
     <li><b>Carica nella RAM</b>: il programma è già scritto, tu lo fai partire. Le sue righe sono in <b>Il tuo programma in Assembly step by step</b>.</li>
     <li><b>Lo scrivo io</b>: lo batti tu, un numero alla volta. In <b>Il tuo programma in Assembly step by step</b> compare ogni riga che scrivi, spiegata. Sotto la riga, <b>Come si assembla</b> dice da dove viene ogni numero che batti: il primo è il comando, gli altri sono la cella o il numero che gli serve. La prima volta che compare un registro trovi anche che cos'è. Con <b>Come si fa, dall'inizio</b> apri la lezione che lo spiega con calma. In cima c'è <b>Come funziona, dall'inizio alla fine</b>: prima scrivi i numeri da usare, o la frase, poi il programma, poi tieni premuto <kbd>RUN</kbd>. Solo allora lo Z80 esegue gli ordini. Il punto in cui sei è scritto in grassetto. I numeri vanno nella RAM, fuori dal programma: così per fare un altro conto cambi solo quelle celle, e il programma resta uguale. Per leggere meglio premi ⛶ accanto al titolo: il riquadro occupa tutta la finestra, con i tasti della scheda e il passo da fare lì accanto, così continui a scrivere. Sul telefono c'è anche <b>Nascondi tasti</b>: i tasti spariscono e la spiegazione ha più posto. Quando vuoi scrivere ancora premi <b>Mostra tasti</b>. Con ✕, o con <kbd>Esc</kbd>, torna piccolo.</li>
   </ul>
-  <p>Puoi muoverti tra i passi con <b>Indietro</b> e <b>Avanti</b>, o ripartire con <b>Ricomincia l'esempio</b>: riparte quello che stai seguendo, con gli stessi numeri. Per saperne di più apri <b>Spiegazione completa e programma riga per riga</b>. Lì trovi il programma intero: ogni riga dice in una frase che cosa fa. Toccala e si apre: leggi perché serve, il conto con i numeri dell'esempio e che cosa finisce in memoria. <b>Apri tutte le spiegazioni</b> le apre insieme. In fondo, <b>Guarda i segnali nello schema</b> e <b>Guarda il firmware usato</b> ti portano negli altri tab.</p>
+  <p>Puoi muoverti tra i passi con <b>Indietro</b> e <b>Avanti</b>, o ripartire con <b>Ricomincia l'esempio</b>: riparte quello che stai seguendo, con gli stessi numeri. <b>Cambia esempio</b> riapre la lista. Per saperne di più apri <b>Spiegazione completa e programma riga per riga</b>. Lì trovi il programma intero: ogni riga dice in una frase che cosa fa. Toccala e si apre: leggi perché serve, il conto con i numeri dell'esempio e che cosa finisce in memoria. <b>Apri tutte le spiegazioni</b> le apre insieme. In fondo, <b>Guarda i segnali nello schema</b> e <b>Guarda il firmware usato</b> ti portano negli altri tab.</p>
   <h4>Guardarlo al rallentatore</h4>
   <p>In <b>Registri dello Z80</b> c'è una tendina, <b>Modalità didattica</b>. Di solito è chiusa. Quando carichi un esempio si apre e si accende da sola. Se invece il programma l'hai scritto tu nella memoria, da 8000 in poi, aprila e metti la spunta ad <b>Accesa</b>: solo allora compaiono gli altri comandi.</p>
   <p>Quando è accesa, lo Z80 si ferma a ogni piccolo passo e ti racconta che cosa sta facendo. Il racconto è dentro <b>Il tuo programma in Assembly step by step</b>, nel riquadro giallo sotto la riga che lo Z80 sta eseguendo. Così vedi insieme la riga e quello che succede. Per andare avanti premi <b>Prossima fase ▶</b>, in cima allo stesso riquadro. Funziona anche se avevi messo in pausa. Se il programma è tuo e non c'è un esempio, trovi solo il racconto, senza le righe.</p>
@@ -1626,7 +1639,7 @@ rst 38h        FF</pre>
   <p>In <b>Registri dello Z80</b>, sotto i registri, c'è <b>Dentro lo Z80: PC, istruzione, bus</b>. Mostra cinque numeri: a che cella è arrivato lo Z80 (PC), il comando che sta eseguendo (IR), la cella che sta chiamando (bus indirizzi), il numero che sta passando (bus dati) e un foglietto dove tiene un indirizzo per un attimo (WZ). Due lineette vogliono dire che in quel momento non c'è niente. Se non ti serve, toccalo per chiuderlo.</p>
   <p>In giallo vedi quello che è appena cambiato, in azzurro quello che è stato letto. Dalla lista delle velocità lì accanto puoi farlo andare da solo, piano o a velocità vera. Se togli la spunta a <b>Mostra le fasi dentro ogni istruzione</b>, ogni passo è un'istruzione intera.</p>
   <h4>Guardare la memoria</h4>
-  <p>Nel riquadro <b>Memoria</b> scrivi un indirizzo, per esempio 9000, e vedi le celle da lì in poi. La prima riga comincia sempre da un indirizzo che finisce con 0: con 9005 vedi da 9000. <b>Registri dello Z80</b> mostra invece i cassetti interni. Sul telefono quelli meno usati stanno in <b>Altri registri</b>: toccalo per aprirlo. Se il programma ne cambia uno, compare la scritta «cambiati».</p>
+  <p>Nel riquadro <b>Memoria</b> scrivi un indirizzo, per esempio 9000, e vedi le celle da lì in poi. La prima riga comincia sempre da un indirizzo che finisce con 0: con 9005 vedi da 9000. I numeri sono in esadecimale: tocca una cella e si apre una finestrella con lo stesso valore anche in decimale, cioè come contiamo noi, e in binario, cioè gli otto uno e zero che ci sono davvero nella memoria. Per esempio 3C vuol dire 60 e in binario è 0011 1100. Se il programma cambia quella cella, la finestrella si aggiorna da sola. Per chiuderla tocca la ×, di nuovo la cella o un altro punto della pagina. <b>Registri dello Z80</b> mostra invece i cassetti interni. Sul telefono quelli meno usati stanno in <b>Altri registri</b>: toccalo per aprirlo. Se il programma ne cambia uno, compare la scritta «cambiati».</p>
   <h4>Perché il PC sul display è diverso da quello nel riquadro</h4>
   <p>Lo Z80 ha una sola serie di registri, ma i programmi che la usano sono due. Lavorano a turno, mai insieme:</p>
   <ul>
@@ -1650,7 +1663,7 @@ rst 38h        FF</pre>
   <p>La EEPROM è la memoria che non si cancella. Di solito contiene il monitor, cioè il programma che legge i tasti e accende il display. Puoi metterne un altro dal tab <b>Firmware</b>. Quando succede, sopra gli esempi compare <b>Rimetti il monitor</b>: lo premi e torna tutto come prima. Il codice che hai nell'editor resta lì. Attenzione: è come spegnere e riaccendere, quindi quello che avevi scritto in memoria si perde.</p>
   <h4>La scheda vera</h4>
   <p>Nel tasto con l'ingranaggio, in <b>Collega la scheda vera</b>, fai lavorare insieme la scheda e questa pagina. Come si fa è nel capitolo «Scheda vera».</p>
-  <p><button class="b" data-va="emu tEs">Fammi vedere gli esempi</button></p>
+  <p><button class="b" data-va="imp tEs">Fammi vedere gli esempi</button></p>
 </section>
 <section data-nome="Tab Macchina a stati" data-tab="tabStati">
   <h3 tabindex="-1">Tab Macchina a stati</h3>
@@ -1762,7 +1775,7 @@ rst 38h        FF</pre>
     <dt>Scrivo un numero ma la cella non cambia.</dt><dd>Sotto 8000 c'è la EEPROM, che si può solo leggere. Scrivi da 8000 in poi, e lascia stare da FE00 in su: quelle celle le usa il monitor.</dd>
     <dt>I tasti del computer non fanno niente.</dt><dd>Probabilmente il cursore è dentro una casella di testo. Tocca un punto vuoto della pagina e riprova.</dd>
     <dt>Ho caricato un file e i tasti non fanno più le stesse cose.</dt><dd>È normale: adesso comanda il programma del file, non il monitor. Per tornare indietro premi <b>Rimetti il monitor</b> nel tab <b>Emulatore</b>.</dd>
-    <dt>«Carica .bin o .asm» rifiuta il mio file.</dt><dd>Se è uno degli esempi della scheda, va caricato da <b>Esempi spiegati</b>. Se è un testo in Assembly, il nome deve finire con .asm; se è già tradotto in numeri, con .bin.</dd>
+    <dt>«Carica .bin o .asm» rifiuta il mio file.</dt><dd>Se è uno degli esempi della scheda, va caricato da <b>Esempi spiegati</b>, nel tasto con l'ingranaggio. Se è un testo in Assembly, il nome deve finire con .asm; se è già tradotto in numeri, con .bin.</dd>
     <dt>Carico un .asm e mi dice che il codice va oltre 7FFF.</dt><dd>Il programma è scritto per la memoria, che comincia da 8000. Un firmware deve invece partire da 0000.</dd>
     <dt>Ho perso il mio programma.</dt><dd>La memoria si svuota quando ricarichi la pagina, carichi un esempio o cambi il programma nella EEPROM, come quando togli la corrente. Se ricarichi la pagina, un file .bin preso con <b>Carica .bin o .asm</b> va scelto di nuovo. <kbd>RESET</kbd> invece non cancella niente.</dd>
     <dt>Ho cambiato il firmware e non parte più.</dt><dd>Nel tab <b>Firmware</b>, in <b>Modifica il codice</b>, tocca due volte <b>Torna all'originale</b>.</dd>
@@ -1917,6 +1930,33 @@ function unaIstruzione() { inPausa = true; $("pausa").textContent = "Riprendi"; 
 // --- disegno
 // la memoria mostra tante righe quante ne stanno nella colonna (almeno 8)
 let righeMemoria = 8;
+// la finestrella del riquadro Memoria: la cella toccata, scritta in esadecimale, decimale e binario
+let cella = null;
+function aggiornaCella() {
+  if (cella === null) return;
+  const el = document.querySelector(`#mem [data-c="${cella}"]`); if (!el) { apriCella(null); return; }   // si guarda un'altra zona: quella cella non si vede più
+  const v = s.readMemory(cella), bit = v.toString(2).padStart(8, "0");
+  testoSe($("cellaT"), "Cella " + hx(cella, 4)); testoSe($("cellaH"), hx(v)); testoSe($("cellaD"), String(v)); testoSe($("cellaB"), bit.slice(0, 4) + " " + bit.slice(4));
+}
+function apriCella(c) {
+  cella = c; for (const x of document.querySelectorAll("#mem .scelta")) x.classList.remove("scelta");
+  $("cella").hidden = c === null; if (c === null) return;
+  const el = document.querySelector(`#mem [data-c="${c}"]`); el.classList.add("scelta"); aggiornaCella();
+  // sotto la cella se ci sta, se no sopra; mai fuori dal riquadro
+  const q = $("cMem").getBoundingClientRect(), r = el.getBoundingClientRect(), f = $("cella"), h = f.offsetHeight, l = f.offsetWidth;
+  const sotto = r.bottom + 8 + h <= Math.min(q.bottom, innerHeight);
+  f.style.top = (sotto ? r.bottom + 8 : r.top - 8 - h) - q.top - $("cMem").clientTop + "px";
+  f.style.left = Math.max(8, Math.min(r.left + r.width / 2 - l / 2 - q.left, q.width - l - 10)) + "px";
+}
+// si guarda che cosa c'è sotto il dito: mentre il programma corre le celle vengono riscritte tra quando tocchi e quando lasci
+addEventListener("click", e => {
+  if (e.target.closest("#cella")) { if (e.target.closest("#cellaX")) apriCella(null); return; }
+  const m = e.target.closest("#mem"), el = m && (document.elementFromPoint(e.clientX, e.clientY) || m).closest("#mem [data-c]");
+  if (el) apriCella(Number(el.dataset.c) === cella ? null : Number(el.dataset.c));
+  else if (cella !== null && !e.target.closest(".pcb")) apriCella(null);          // premendo i tasti della scheda resta aperta: si vede il numero che cambia
+});
+addEventListener("resize", () => { if (cella !== null) apriCella(cella); });
+addEventListener("keydown", e => { if (e.key === "Escape" && cella !== null && $("imp").hidden && !document.querySelector("dialog[open]") && !$("vistaEmu").hidden) { e.preventDefault(); e.stopImmediatePropagation(); apriCella(null); } }, true);   // Esc qui non fa RESET
 new ResizeObserver(() => { righeMemoria = matchMedia("(min-width:1181px)").matches ? Math.max(8, Math.floor(($("mem").clientHeight - 16) / parseFloat(getComputedStyle($("mem")).lineHeight))) : 8; }).observe($("mem"));
 // disegna() lavora 60 volte al secondo: si tocca la pagina solo dove qualcosa è cambiato. Così si consuma meno
 // batteria, e il testo dei riquadri si può selezionare e copiare
@@ -2010,16 +2050,14 @@ function disegna() {
     let t = "";
     for (let l = 0; l < righeMemoria; l++) {
       const b = a + l*8;
-      t += hx(b & 0xFFFF, 4) + "  " + Array.from({length:8}, (_, i) => hx(s.readMemory(b+i))).join(" ") + "\n";
+      t += hx(b & 0xFFFF, 4) + "  " + Array.from({length:8}, (_, i) => {
+        const c = (b + i) & 0xFFFF, v = hx(s.readMemory(c));
+        return `<span data-c="${c}"${c === cella ? ' class="scelta"' : ""}>${did.on && did.memEvid.has(c) ? `<i>${v}</i>` : v}</span>`;
+      }).join(" ") + "\n";
     }
-    if (did.on && did.memEvid.size) {
-      htmlSe($("mem"), t.split("\n").map(riga => {
-        if (!riga) return riga;
-        const base = parseInt(riga.slice(0, 4), 16);
-        return riga.slice(0, 6) + riga.slice(6).split(" ").map((x, i) => did.memEvid.has((base + i) & 0xFFFF) ? `<i>${x}</i>` : x).join(" ");
-      }).join("\n"));
-    } else htmlSe($("mem"), t);
+    htmlSe($("mem"), t);
   }
+  aggiornaCella();
   accendi($("cPorta"), "cambio", did.on && did.cambiati.has("porta"));
   // sul telefono porta dove si vede che cosa fa lo Z80, ma solo quando lavora il programma: se stai scrivendo un byte la pagina resta sui tasti
   const lento = did.on && !reale(), racconto = fase || (lento && !$("didFasi").checked ? did.fatto : null), alLavoro = !!racconto && !racconto.scrivi;
@@ -2608,6 +2646,8 @@ function avanzaFasi(ora) {
 }
 function eseguiDidattico(secondi) {
   const fine = s.tStateCount + secondi * CLOCK_HZ - s.avanzo, ora = performance.now();
+  // un passo solo con RUN, e intanto si preme un altro tasto della scheda: chi va avanti non deve aspettare le fasi rimaste
+  if (did.fasi.length && s.peek(0xFF0C) === 1 && (attivo || coda.length || lega.daIniettare.length)) did.fasi = [];
   s.avanzo = 0;                                   // se si esce prima, fermi ad aspettare, non resta niente da togliere
   while (s.tStateCount < fine) {
     if (did.fasi.length || inPausa) return;       // si aspetta che tutte le fasi siano state mostrate
@@ -2633,7 +2673,27 @@ function eseguiDidattico(secondi) {
   }
   s.avanzo = Math.max(0, s.tStateCount - fine);
 }
-const reale = () => $("didVel").value === "reale";
+// registri in tempo reale (DATA nei registri): finché vanno, lo Z80 corre a 4 MHz e la modalità didattica non lo ferma a ogni istruzione
+let vivoOn = false, vivoFine = false;
+function velocitaVera() { if ($("vel").value === "1") return; $("vel").value = "1"; notaVelocita(); }
+// i registri del programma così come li ha messi da parte il monitor (FF20-FF37)
+function salvatiDalMonitor() {
+  const w = a => s.peek(a) | s.peek(a + 1) << 8, o = fotografia();
+  ["pc", "af", "bc", "de", "hl", "sp", "ix", "iy", "afPrime", "bcPrime", "dePrime", "hlPrime"].forEach((k, i) => { o[k] = w(0xFF20 + 2 * i); });
+  for (const k of ["af", "bc", "de", "hl"]) { o[k[0]] = o[k] >> 8; o[k[1]] = o[k] & 0xFF; }
+  return o;
+}
+function guardaVivo() {
+  const monitor = s.peek(0xFF50) === 0x5A && s.peek(0xFF51) === 0xC1 && s.peek(0xFF0A) === 2, on = monitor && s.peek(0xFF15) === 1;
+  if (monitor && s.premuti.has("DATA") && s.peek(0xFF56) === 1) velocitaVera();   // già quando si preme DATA: al rallentatore il monitor non se ne accorgerebbe
+  if (on === vivoOn) return;
+  const w = a => s.peek(a) | s.peek(a + 1) << 8;
+  vivoOn = on; vivoFine = !on && monitor && s.peek(w(0xFF20)) === 0xFF;
+  scordaPassi(); did.vista = salvatiDalMonitor();
+  if (on) velocitaVera();
+  $("vel").disabled = $("fwVel").disabled = on; nascondi($("vivoNota"), !on);
+}
+const reale = () => vivoOn || $("didVel").value === "reale";
 // si buttano le spiegazioni e il servizio rimasti a metà
 function scordaPassi() {
   did.daFare = did.fase = did.fatto = did.bus = did.servizio = did.scritture = did.porte = did.vista = null;
@@ -2724,8 +2784,8 @@ impostaDidattica(false);
 
 function giro(ora) {
   const dt = Math.min(ora - ultimo, 50) / 1000; ultimo = ora;
+  rilasci(ora); giroCollegamento(ora, dt); guardaVivo();
   const v = $("vel").value;
-  rilasci(ora); giroCollegamento(ora, dt);
   if (lega.occupato) {}                    // ci si sta allineando con la scheda: lo Z80 emulato aspetta
   else if (!inPausa && v[0] === "i" && !(did.on && !reale() && (did.fasi.length || did.servizio || utente(s.cpu.regs.pc)))) {   // modalità lenta: istruzioni intere. Il programma in modalità didattica ha già i suoi passi
     credito += dt * Number(v.slice(1));
@@ -2735,7 +2795,7 @@ function giro(ora) {
     }
   } else if (!inPausa && did.on && !reale()) { avanzaFasi(ora); eseguiDidattico(dt * (Number(v) || 1)); }
   else if (!inPausa) s.esegui(dt * Number(v));
-  disegna(); controllaGuida(); seguiAssembly();
+  disegna(); controllaGuida(); if (vivoFine && s.peek(0xFF56) === 1) { vivoFine = false; saltaAlRisultato(); } seguiAssembly();
   requestAnimationFrame(giro);
 }
 // --- collegamento con la scheda vera (ponte.js): tasti nei due sensi, passi insieme, confronto a ogni passo
@@ -3177,7 +3237,7 @@ const schema = d => new RegExp("^" + d.replace(/[.*+?^${}()|[\]\\]/g, c => c ===
 function vaiPasso(n, auto = false) {
   const e = guida.es; clearTimeout(guida.timer);
   if (!auto) guida.inizio = tastiPremuti.length;   // contano solo i tasti premuti da adesso
-  guida.n = Math.max(0, Math.min(n, guida.passi.length - 1)); guida.fatto = false; $("gAttento").hidden = true;
+  guida.n = Math.max(0, Math.min(n, guida.passi.length - 1)); guida.fatto = false; $("gAttento").hidden = $("gSalto").hidden = true;
   const p = guida.passi[guida.n];
   $("gNum").textContent = `Passo ${guida.n + 1} di ${guida.passi.length}`;
   $("gBar").style.width = `${100 * guida.n / guida.passi.length}%`;
@@ -3209,9 +3269,22 @@ function controllaGuida() {
     const tastiOk = t.length <= dopo.length && t.every((k, i) => dopo[dopo.length - t.length + i] === k);
     if (!tastiOk || !schema(p.display).test(s.testoDisplay())) return;
   }
+  passoFatto();
+}
+function passoFatto() {
   guida.fatto = true; guida.inizio = tastiPremuti.length; $("gOk").hidden = false; $("guida").classList.add("fatto");
   if (guida.n < guida.passi.length - 1) guida.timer = setTimeout(() => { const fermo = tastiPremuti.length === guida.inizio; vaiPasso(guida.n + 1, true); if (fermo) vaiA($("guida")); }, 1200);   // chi ha già ripreso a scrivere non viene spostato
   else { $("gBar").style.width = "100%"; $("gNum").textContent = `Esempio finito: ${guida.passi.length} passi su ${guida.passi.length}`; vaiA($("guida")); }
+}
+// l'esempio è arrivato in fondo con i registri in tempo reale: la guida salta ai passi che fanno vedere il risultato.
+// Solo se il risultato è davvero quello: chi ha saltato i passi che cambiano i numeri resta dov'era
+function saltaAlRisultato() {
+  const e = guida.es; if (!e || !e.bin.every((b, i) => s.peek(0x8000 + i) === b)) return;
+  const pc = "PC." + hx(s.peek(0xFF20) | s.peek(0xFF21) << 8, 4), P = guida.passi;
+  const giusto = p => { const m = p && /^([0-9A-F]{4})\.([0-9A-F]{2})$/.exec(p.display); return !m || s.peek(parseInt(m[1], 16)) === parseInt(m[2], 16); };
+  const k = P.findIndex((p, i) => i >= guida.n && p.display === pc && giusto(P[i + 1])); if (k < 0) return;
+  if (k === P.length - 1) { vaiPasso(k); passoFatto(); return; }
+  vaiPasso(k + 1); $("gSalto").textContent = "Il programma è arrivato alla fine. Adesso guarda il risultato:"; $("gSalto").hidden = false; vaiA($("guida"));
 }
 // passi per scrivere a mano il programma e i dati, ricavati dal listato
 const cifre = x => x.split("").join(" ");
@@ -4171,14 +4244,14 @@ function caricaEsempio(manuale, e = personalizza(ESEMPI[$("esSel").value])) {
   const scrivo = manuale ? passiScrittura(e) : [];
   $("addr").value = manuale ? hx(scrivo[0].mem[0][0], 4) : e.dati.length ? hx(e.dati[0][0], 4) : "8000";
   $("esStato").textContent = manuale ? ""
-    : `Caricato: ${e.bin.length} byte da 8000` + (e.dati.length ? ", dati " + e.dati.map(([a, v]) => `${hx(a,4)}=${hx(v)}`).join(" ") : "") + ". Segui la guida qui sotto.";
+    : `Caricato: ${e.bin.length} byte da 8000` + (e.dati.length ? ", dati " + e.dati.map(([a, v]) => `${hx(a,4)}=${hx(v)}`).join(" ") : "") + ". Segui la guida passo passo.";
   guida.passi = manuale ? [...scrivo, ...e.passi] : e.passi;
   guida.es = e; mostraEsempio(e); usoEsempio(e);
   impostaDidattica(true);
   $("vel").value = "1"; notaVelocita();     // a velocità ridotta i tasti della scheda non risponderebbero, e la guida resterebbe ferma al primo passo
   $("gTitolo").textContent = `Guida: ${e.titolo}`;
   $("gVuoto").hidden = true; $("gPasso").hidden = false;
-  $("tEs").open = false;   // chiudo la tendina degli esempi: resta spazio per leggere la guida
+  chiudiImpostazioni(); if ($("vistaEmu").hidden) mostraVista("emu");   // si torna alla scheda, con la guida dell'esempio
   preparaAssembly(e, manuale);
   vaiPasso(0);
   if (matchMedia("(max-width:1180px)").matches) $("guida").scrollIntoView({behavior: "smooth", block: "nearest"});
@@ -6323,7 +6396,7 @@ defb 0x00,0x00,0x00,0x00,0x00,0x00 :: Sei cifre spente dopo la scritta: così es
   function controlli(M) {
     const err = [], att = [], b = M.a.bin, E = M.a.etichette, w = k => b[k + 1] | b[k + 2] << 8;
     const fuori = M.parti.findIndex((p, i) => { const f = M.a.righe[i]; return f && f.byte && f.byte.length && f.ind + f.byte.length > 0x8000; });
-    if (fuori >= 0) err.push([fuori + 1, "il codice va oltre l'indirizzo 7FFF, dove finisce la EEPROM: da 8000 in poi c'è la RAM, che si cancella quando spegni. Un firmware deve cominciare da 0000 (org 0). I programmi per la RAM si provano nel tab Emulatore, con «Esempi spiegati» o scrivendoli con i tasti"]);
+    if (fuori >= 0) err.push([fuori + 1, "il codice va oltre l'indirizzo 7FFF, dove finisce la EEPROM: da 8000 in poi c'è la RAM, che si cancella quando spegni. Un firmware deve cominciare da 0000 (org 0). I programmi per la RAM si provano nel tab Emulatore, con «Esempi spiegati» nell'ingranaggio, o scrivendoli con i tasti"]);
     if (!b.length) err.push([0, "non c'è nemmeno un byte da scrivere"]);
     if (nonMonitor(M.righe)) return {err, att};     // un altro firmware: i servizi del monitor non c'entrano
     if (b.length > 0x3A && !(b[0x38] === 0xC3 && E.rientro !== undefined && w(0x38) === E.rientro)) att.push("All'indirizzo 0038 non c'è più «jp rientro». Lo Z80 salta lì ogni volta che trova il byte FF: senza, i programmi non tornano più al monitor.");
@@ -6387,7 +6460,7 @@ defb 0x00,0x00,0x00,0x00,0x00,0x00 :: Sei cifre spente dopo la scritta: così es
     if (!n) return no("Il file è vuoto.");
     if (n > 0x8000) return no(`È di ${n} byte, ma nella EEPROM ce ne stanno 32768.`);
     const es = ESEMPI.find(e => e.bin.length === n && e.bin.every((b, i) => b === f.byte[i]));
-    if (es) return no(`È l'esempio «${escF(es.titolo)}», fatto per la RAM (da 8000) e per girare insieme al monitor: caricalo dal tab Emulatore, in «Esempi spiegati».`);
+    if (es) return no(`È l'esempio «${escF(es.titolo)}», fatto per la RAM (da 8000) e per girare insieme al monitor: caricalo dal tasto con l'ingranaggio, in «Esempi spiegati».`);
     binFile = f.byte;
     progEeprom = "bin"; carica();
     esitoFile("ok", `<b>Fatto: ${escF(f.nome)} è partito nell'emulatore.</b> ${quantiByte(n)}. Guarda la scheda. Il codice nell'editor non è cambiato: un .bin contiene solo i byte, non l'Assembly. <div class="row"><button class="b" data-monitor>Rimetti il monitor</button></div>`);
@@ -7284,7 +7357,7 @@ function gruppoImpostazioni(fw) { $("impEmu").hidden = fw; $("impFw").hidden = !
 function apriImpostazioni(id) {
   gruppoImpostazioni(id ? $("impFw").contains($(id)) : !$("firmware").hidden);
   $("imp").hidden = false; $("impApri").setAttribute("aria-expanded", "true");
-  if (id) { if ($("cLega").contains($(id))) $("cLega").open = true; $(id).scrollIntoView({block: "nearest"}); }
+  if (id) { const d = $(id).closest("details"); if (d) d.open = true; $(id).scrollIntoView({block: "nearest"}); }
 }
 function chiudiImpostazioni() { if ($("imp").contains(document.activeElement)) $("impApri").focus({preventScroll: true}); $("imp").hidden = true; $("impApri").setAttribute("aria-expanded", "false"); }
 function mostraCollegamento() { apriImpostazioni("cLega"); }

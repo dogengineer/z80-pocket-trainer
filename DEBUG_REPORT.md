@@ -350,6 +350,14 @@ Le impostazioni dei riquadri del tab Firmware stanno nel pannello dell'ingranagg
 
 Prove: 20 in `prova.js`, tre in `prova_interfaccia.js`. Non verificato: scheda vera.
 
+## 14. Tempo reale più comodo e memoria leggibile
+
+Quando partono i registri in tempo reale l'emulatore passa da solo a 4 MHz e mette da parte la modalità didattica. Alla fine di un esempio la guida salta ai passi che mostrano il risultato, ma solo se in memoria c'è davvero quello atteso. «Esempi spiegati» sta nelle impostazioni. Nel riquadro Memoria, toccando una cella si legge il valore in esadecimale, decimale e binario.
+
+Difetti corretti: dopo un passo singolo in modalità didattica, il tasto premuto subito dopo restava in attesa finché non si finivano le fasi a mano; sui telefoni stretti i registri del programma stavano uno sotto l'altro, ora le colonne sono 4, 3 o 2 secondo la larghezza.
+
+Prove: quattro in `prova_interfaccia.js`. Non verificato: scheda vera, iPhone vero.
+
 ## Rilanciare le prove
 
 ```
