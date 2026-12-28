@@ -382,7 +382,7 @@ Il monitor passa da 2314 a 2437 byte: la EEPROM della scheda va riscritta.
 - **Tasti da 1 a 9 nei registri**: velocità del tempo reale, da un passo ogni 2,5 secondi a 20 al secondo; 0 rimette quella di partenza. Si azzera con RESET.
 - **Velocità dello Z80**: quando il tempo reale finisce torna quella scelta prima.
 - **Un passo indietro**: annulla l'ultima istruzione, fino a 200. Non c'è con la scheda vera collegata, perché lì non si può.
-- **I tuoi programmi**: salva nel browser, riprende l'ultimo programma scritto con i tasti, scarica e apre file.
+- **I tuoi programmi**, nelle impostazioni: salva nel browser, riprende l'ultimo programma scritto con i tasti, scarica e apre file.
 - **Programmi in Assembly**: si scrivono nella pagina, che li traduce e li mette in memoria da 8000.
 
 Prove: 21 e 22 in `prova.js`, sei in `prova_interfaccia.js`. Non verificato: scheda vera, iPhone vero.

@@ -38,7 +38,7 @@ main{grid-template-rows:auto}
 @media(max-width:860px){
 main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>section.info,main>section.centro,main>section.side{display:contents}
 /* telefono, in colonna: prima quello che si usa sempre, in fondo la scheda vera e la porta di uscita */
-.pcb{order:1}#cMon{order:2}#guida{order:4}#cMiei{order:4}#tAsm{order:5}#cRegs{order:6}#busDet{order:7}#cMem{order:8}#cPorta{order:9}
+.pcb{order:1}#cMon{order:2}#guida{order:4}#tAsm{order:5}#cRegs{order:6}#busDet{order:7}#cMem{order:8}#cPorta{order:9}
 /* guida e Assembly sono vuoti finché non si carica un esempio: compaiono in quel momento. Se il programma è già scritto, l'Assembly compare quando parte */
 #tAsm:has(#asmVuoto:not([hidden])),body:not(.asmgrande) #tAsm.pronto:not(.corre){display:none}}
 .guida{border:2px solid var(--acc)}
@@ -49,7 +49,10 @@ main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>sectio
 #mpCelle{text-transform:uppercase}.mpesito:not(:empty){margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg);border-left:4px solid #1f7a4d;font-size:15px}.mpesito.male:not(:empty){border-left-color:#c62828}.mpesito p{margin:0 0 6px}.mpesito p:last-child{margin:0}
 .mpesito .riga{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 0;font:inherit;color:inherit;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .mplista{list-style:none;margin:10px 0 0;padding:0}.mplista li{border-top:1px solid var(--line);padding:10px 0}.mplista .nome{font-weight:700;overflow-wrap:anywhere}.mplista .che{display:block;font-size:14px;color:var(--mut)}.mplista .row{margin-top:8px;flex-wrap:wrap}
-@media(max-width:860px){#cMiei .row .b{flex:1 1 40%;padding:0 10px}}
+@media(max-width:860px){#cMiei .row .b{flex:1 1 40%;padding:0 8px}}
+/* mentre scrivi in Assembly il pannello delle impostazioni diventa tutto editor, e il foglio usa l'altezza che c'è */
+#imp.scrive{width:min(600px,calc(100vw - 32px))}#imp.scrive .impgr,#imp.scrive #impEmu>:not(#cMiei),#imp.scrive #cMiei>:is(summary,#mpSpiega,#mpInizio,#mpLista),#imp.scrive:has(#mpModulo:not([hidden])) #mpEditor{display:none!important}
+#imp.scrive #cMiei{margin:0;padding:0;border:0}#imp.scrive .mpbox{margin:0;padding:0;border:0}#imp.scrive #mpTxt{height:max(200px,calc(100dvh - 400px));min-height:0;resize:none}
 /* collegamento con la scheda vera */
 .pillola{font:600 14px "Red Hat Text",sans-serif;padding:3px 12px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--mut)}
 .pillola.ok{background:#1f7a4d;border-color:#1f7a4d;color:#fff}.pillola.attesa{background:#ffe27a;border-color:#ffe27a;color:#17201c}.pillola.male{background:#c62828;border-color:#c62828;color:#fff}
@@ -706,8 +709,8 @@ header{position:relative}
 #impFw section+section{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}#impInd .hint{margin:6px 0 0}
 .imptxt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;font:600 15px "Red Hat Text",sans-serif;margin-top:6px}.imptxt b,#imp .hxsel b{font-weight:600}.imptxt>span{display:inline-flex;align-items:center;gap:6px}.imptxt .b{min-width:48px;padding:0 10px}#edDim{min-width:3.4em;text-align:center;font-family:"Red Hat Mono",monospace;font-size:14px}
 #imp .hxsel{flex-wrap:wrap;margin-top:8px;font:600 15px "Red Hat Text",sans-serif;color:var(--ink)}#imp .hxsel select{flex:1 1 220px;font-size:16px}
-.conpieno #imp,.asmgrande #imp{z-index:960}#tEs>summary h3{flex:1}#tEs label{font-size:14px}.gsalto{margin:0 0 8px;padding:8px 12px;border-radius:10px;background:var(--bg);border-left:4px solid var(--led,#16804f);font-size:15px}#gVuoto .hint{margin-top:0}.impqui{flex:none;display:inline-grid;place-items:center;min-width:44px;padding:0!important}.impqui svg{width:22px;height:22px}#fwInviaRiga code{font:600 15px "Red Hat Mono",monospace}#fwInviaRiga .b{min-height:38px;padding:0 12px;margin-left:6px;font-size:14px}
-#cVel .row{flex-wrap:nowrap;margin-top:8px}.didtend[hidden]{display:none}#cVel select{flex:1}#cDid .hint{margin-top:4px}#cLega,#tEs,#cDid{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.conpieno #imp,.asmgrande #imp{z-index:960}#tEs>summary h3,#cMiei>summary h3{flex:1}#tEs label{font-size:14px}.gsalto{margin:0 0 8px;padding:8px 12px;border-radius:10px;background:var(--bg);border-left:4px solid var(--led,#16804f);font-size:15px}#gVuoto .hint{margin-top:0}.impqui{flex:none;display:inline-grid;place-items:center;min-width:44px;padding:0!important}.impqui svg{width:22px;height:22px}#fwInviaRiga code{font:600 15px "Red Hat Mono",monospace}#fwInviaRiga .b{min-height:38px;padding:0 12px;margin-left:6px;font-size:14px}
+#cVel .row{flex-wrap:nowrap;margin-top:8px}.didtend[hidden]{display:none}#cVel select{flex:1}#cDid .hint{margin-top:4px}#cLega,#tEs,#cMiei,#cDid{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 #gd{width:min(1080px,94vw);height:min(820px,90dvh);max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);overflow:hidden}
 .gdqui{scroll-margin-top:12px}
 #gd::backdrop{background:#000a}
@@ -732,6 +735,8 @@ header{position:relative}
 #imp .gdtesta{padding:8px 14px}#imp .gdtesta h2{font-size:19px}#imp .b,#imp select,#imp input{min-height:44px}
 #imp .impgr{margin:10px 14px 0}.fwpan.pieno .impqui,.fwpan:not(.pieno) .impqui{order:-1;min-height:44px}#fwInviaRiga .b{min-height:44px}
 .imptesto{padding:14px 14px max(18px,env(safe-area-inset-bottom))}#cLega .row .b{flex:1 1 100%}#cLega .legaind{display:block}#cLega .legaind input{display:block;width:100%;box-sizing:border-box;margin-top:4px}
+/* sul telefono l'editor prende lo schermo che la tastiera lascia libero (--vvh lo misura editorSuMisura) */
+#imp.scrive{top:var(--vvt,0);bottom:auto;left:0;right:0;width:auto;height:var(--vvh,100dvh);max-height:none;border:0;border-radius:0}#imp.scrive .imptesto{padding-top:10px}#imp.scrive #mpTxt{height:max(120px,calc(var(--vvh,100dvh) - 230px))}
 #gd{width:100vw;height:100dvh;border:0;border-radius:0}#gd[open]{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr)}
 .gdcap{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px 12px}.gdcap button{white-space:nowrap;border:1px solid var(--line)}
 .gdtesto{padding:16px 16px 28px}.gdpie{padding-bottom:max(10px,env(safe-area-inset-bottom))}}
@@ -844,6 +849,26 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
       </div>
       <div class="row"><button class="b p" id="esCarica">Carica nella RAM</button><button class="b" id="esMano">Lo scrivo io</button></div>
       <p class="hint" id="esStato" aria-live="polite"></p>
+    </details>
+    <details class="tendina" id="cMiei">
+      <summary><h3>I tuoi programmi</h3></summary>
+      <p class="hint" id="mpSpiega">Quello che scrivi con i tasti sta nella RAM, e si perde quando chiudi la pagina. Qui lo salvi. Puoi anche scrivere un programma in Assembly: lo traduce la pagina e lo mette in memoria.</p>
+      <div class="row" id="mpInizio"><button class="b" id="mpSalva">Salva quello in memoria</button><button class="b" id="mpScrivi">Scrivi in Assembly</button></div>
+      <div class="mpbox" id="mpEditor" hidden>
+        <label for="mpTxt">Il programma in Assembly</label>
+        <textarea id="mpTxt" rows="12" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
+        <div class="row"><button class="b p" id="mpProva">Traduci e metti in memoria</button><button class="b" id="mpSalvaTesto">Salva il testo</button><button class="b" id="mpApri">Apri un file</button><button class="b" id="mpChiudi">Chiudi l'editor</button></div>
+        <input type="file" id="mpFile" accept=".asm,.z80,.s,.txt,text/plain" hidden>
+      </div>
+      <div class="mpbox" id="mpModulo" hidden>
+        <label for="mpNome">Che nome gli dai?</label>
+        <input id="mpNome" maxlength="40" autocomplete="off">
+        <div id="mpQuali"><label for="mpCelle">Celle da salvare</label>
+        <input id="mpCelle" autocomplete="off" autocapitalize="characters" spellcheck="false"><p class="hint" id="mpCelleNota"></p></div>
+        <div class="row"><button class="b p" id="mpOk">Salva</button><button class="b" id="mpNo">Annulla</button></div>
+      </div>
+      <div class="mpesito" id="mpEsito" aria-live="polite"></div>
+      <ul class="mplista" id="mpLista"></ul>
     </details>
     <section id="cDid">
       <h3>Modalità didattica</h3>
@@ -1010,26 +1035,6 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
     </div>
       </details>
   </div>
-  <details class="card tendina" id="cMiei">
-    <summary><h2>I tuoi programmi</h2></summary>
-    <p class="hint" style="margin-top:0">Quello che scrivi con i tasti sta nella RAM, e si perde quando chiudi la pagina. Qui lo salvi. Puoi anche scrivere un programma in Assembly: lo traduce la pagina e lo mette in memoria.</p>
-    <div class="row"><button class="b" id="mpSalva">Salva quello in memoria</button><button class="b" id="mpScrivi">Scrivi in Assembly</button></div>
-    <div class="mpbox" id="mpEditor" hidden>
-      <label for="mpTxt">Il programma in Assembly</label>
-      <textarea id="mpTxt" rows="12" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
-      <div class="row"><button class="b p" id="mpProva">Traduci e metti in memoria</button><button class="b" id="mpSalvaTesto">Salva il testo</button><button class="b" id="mpApri">Apri un file</button><button class="b" id="mpChiudi">Chiudi l'editor</button></div>
-      <input type="file" id="mpFile" accept=".asm,.z80,.s,.txt,text/plain" hidden>
-    </div>
-    <div class="mpbox" id="mpModulo" hidden>
-      <label for="mpNome">Che nome gli dai?</label>
-      <input id="mpNome" maxlength="40" autocomplete="off">
-      <div id="mpQuali"><label for="mpCelle">Celle da salvare</label>
-      <input id="mpCelle" autocomplete="off" autocapitalize="characters" spellcheck="false"><p class="hint" id="mpCelleNota"></p></div>
-      <div class="row"><button class="b p" id="mpOk">Salva</button><button class="b" id="mpNo">Annulla</button></div>
-    </div>
-    <div class="mpesito" id="mpEsito" aria-live="polite"></div>
-    <ul class="mplista" id="mpLista"></ul>
-  </details>
   <details class="card tendina" id="tAsm">
     <summary><h2>Il tuo programma<span class="lungo"> in Assembly step by step</span></h2><button class="b" id="asmTasti" aria-pressed="false">Nascondi tasti</button><button class="b espandi" id="asmPieno" hidden>⛶</button></summary>
     <p class="hint" id="asmVuoto" style="margin:0">Qui comparirà il programma in Assembly, con la spiegazione di ogni riga. Scegli un esempio: con «Lo scrivo io» le righe arrivano mentre scrivi, con «Carica nella RAM» sono già tutte pronte. Quando il programma parte, sotto la riga leggerai che cosa sta facendo lo Z80.</p>
@@ -1571,10 +1576,11 @@ rst 38h        FF</pre>
   </ul>
   <h4>Le impostazioni</h4>
   <p>Sono divise per tab: in alto scegli <b>Emulatore</b> o <b>Firmware</b>. Si aprono già sulla parte giusta, quella del tab in cui ti trovi.</p>
-  <p>In <b>Emulatore</b> ci sono quattro cose:</p>
+  <p>In <b>Emulatore</b> ci sono cinque cose:</p>
   <ul>
     <li><b>Velocità dello Z80</b>: scegli se farlo andare a velocità vera o piano, per seguirlo a occhio. Accanto c'è <b>Pausa</b>, che ferma tutto. Per ripartire premi lo stesso tasto, che intanto si chiama <b>Riprendi</b>.</li>
     <li><b>Esempi spiegati</b>: scegli un programma già pronto e lo carichi. La spiegazione, un passo alla volta, compare accanto alla scheda in <b>Guida passo passo</b>. Sul telefono è subito sotto.</li>
+    <li><b>I tuoi programmi</b>: salvi quello che hai scritto con i tasti, lo ritrovi un altro giorno, oppure scrivi un programma in Assembly. All'inizio è chiuso: toccalo per aprirlo. Come si fa è nel capitolo «Emulatore».</li>
     <li><b>Modalità didattica</b>: con la spunta ad <b>Accesa</b> il programma va al rallentatore e la pagina ti racconta ogni passo. Con gli esempi si accende da sola: qui la accendi per un programma scritto da te.</li>
     <li><b>Collega la scheda vera</b>: fai lavorare insieme la tua scheda e questa pagina. Come si fa è nel capitolo «Scheda vera». Qui c'è anche l'<b>Indirizzo della schedina ESP32</b>, che di solito non devi toccare.</li>
   </ul>
@@ -1668,7 +1674,7 @@ rst 38h        FF</pre>
 <section data-nome="Tab Emulatore">
   <h3 tabindex="-1">Tab Emulatore</h3>
   <p>È il tab dove si lavora: al centro c'è la scheda, a destra scegli che cosa farle fare, a sinistra guardi dentro lo Z80. </p>
-  <p>Sul telefono i riquadri sono uno sotto l'altro. Appena apri la pagina vedi solo quello che serve per cominciare: la scheda, un tasto per scegliere un esempio, i tuoi programmi, i registri e la memoria. Quando carichi un esempio, al posto di quel tasto compaiono i passi da seguire. Il riquadro dell'Assembly compare quando premi <b>Lo scrivo io</b> o quando il programma parte. In fondo trovi un riquadro chiuso, <b>Porta di uscita (74HCT273)</b>: toccalo per aprirlo. Le impostazioni sono nel tasto con l'ingranaggio, in alto a sinistra.</p>
+  <p>Sul telefono i riquadri sono uno sotto l'altro. Appena apri la pagina vedi solo quello che serve per cominciare: la scheda, un tasto per scegliere un esempio, i registri e la memoria. Quando carichi un esempio, al posto di quel tasto compaiono i passi da seguire. Il riquadro dell'Assembly compare quando premi <b>Lo scrivo io</b> o quando il programma parte. In fondo trovi un riquadro chiuso, <b>Porta di uscita (74HCT273)</b>: toccalo per aprirlo. Le impostazioni sono nel tasto con l'ingranaggio, in alto a sinistra.</p>
   <p>Sempre sul telefono, quando segui un esempio e vai ai tasti della scheda, il passo da fare resta sempre in vista: subito sotto i tasti se c'è posto, oppure in una striscia in basso, con quello che vedrai sul display. Se sbagli un numero, lì leggi come rimediare. Tocca la striscia per tornare alla spiegazione completa. Mentre scrivi la pagina non si muove: va alla guida da sola solo quando hai finito il passo e ti fermi un momento.</p>
   <h4>Gli esempi</h4>
   <p>Nel tasto con l'ingranaggio, in <b>Esempi spiegati</b>, trovi sette programmi. In alcuni scegli tu i numeri o la frase. Poi hai due strade:</p>
@@ -1678,29 +1684,31 @@ rst 38h        FF</pre>
   </ul>
   <p>Puoi muoverti tra i passi con <b>Indietro</b> e <b>Avanti</b>, o ripartire con <b>Ricomincia l'esempio</b>: riparte quello che stai seguendo, con gli stessi numeri. <b>Cambia esempio</b> riapre la lista. Per saperne di più apri <b>Spiegazione completa e programma riga per riga</b>. Lì trovi il programma intero: ogni riga dice in una frase che cosa fa. Toccala e si apre: leggi perché serve, il conto con i numeri dell'esempio e che cosa finisce in memoria. <b>Apri tutte le spiegazioni</b> le apre insieme. In fondo, <b>Guarda i segnali nello schema</b> e <b>Guarda il firmware usato</b> ti portano negli altri tab.</p>
   <h4>Salvare i tuoi programmi</h4>
-  <p>Quello che scrivi con i tasti sta nella RAM, la memoria che si svuota quando spegni. Qui vuol dire quando chiudi o ricarichi la pagina. Per tenerlo apri <b>I tuoi programmi</b>:</p>
+  <p>Quello che scrivi con i tasti sta nella RAM, la memoria che si svuota quando spegni. Qui vuol dire quando chiudi o ricarichi la pagina. Per tenerlo si usa <b>I tuoi programmi</b>, che sta nelle impostazioni:</p>
   <ol>
+    <li>Premi il tasto con l'ingranaggio, in alto. In <b>Emulatore</b> tocca <b>I tuoi programmi</b> per aprirlo.</li>
     <li>Premi <b>Salva quello in memoria</b>.</li>
     <li>Scrivi un nome, per esempio «conta fino a 9».</li>
     <li>Guarda <b>Celle da salvare</b>: ci sono già quelle che hai scritto tu. Di solito vanno bene così.</li>
     <li>Premi <b>Salva</b>. Se cambi idea premi <b>Annulla</b>.</li>
   </ol>
-  <p>Il programma compare nell'elenco, e lo ritrovi quando riapri la pagina. Accanto a ognuno ci sono quattro tasti. <b>Carica</b> lo rimette in memoria e fa ripartire la scheda: quello che c'era prima in memoria si perde. <b>Modifica</b> lo apre scritto in Assembly. <b>Scarica</b> ne fa un file sul tuo dispositivo. <b>Cancella</b> lo toglie, ma solo se lo tocchi due volte.</p>
+  <p>Il programma compare nell'elenco, e lo ritrovi quando riapri la pagina. Accanto a ognuno ci sono quattro tasti. <b>Carica</b> lo rimette in memoria e fa ripartire la scheda: quello che c'era prima in memoria si perde. Poi premi <b>Vai alla scheda</b> per farlo partire. <b>Modifica</b> lo apre scritto in Assembly. <b>Scarica</b> ne fa un file sul tuo dispositivo. <b>Cancella</b> lo toglie, ma solo se lo tocchi due volte.</p>
   <p>Se ti dimentichi di salvare c'è un aiuto: l'ultimo programma scritto con i tasti si salva da solo, ed è il primo dell'elenco. Quando ne scrivi un altro, però, prende il suo posto.</p>
   <p>I programmi restano nel browser che stai usando: sul telefono non vedi quelli salvati sul computer. Il browser può anche cancellarli, per esempio se svuoti i dati dei siti. Safari, su iPhone e Mac, può farlo da solo se non apri questa pagina per una settimana. A quelli a cui tieni fai anche <b>Scarica</b>: per riaverli premi <b>Scrivi in Assembly</b> e poi <b>Apri un file</b>.</p>
   <h4>Scrivere un programma in Assembly</h4>
-  <p>Invece di cercare i numeri uno per uno puoi scrivere gli ordini, e la traduzione la fa la pagina. In <b>I tuoi programmi</b> premi <b>Scrivi in Assembly</b>. C'è già un programma corto da provare:</p>
+  <p>Invece di cercare i numeri uno per uno puoi scrivere gli ordini, e la traduzione la fa la pagina. Premi il tasto con l'ingranaggio, apri <b>I tuoi programmi</b> e premi <b>Scrivi in Assembly</b>. Le impostazioni lasciano il posto a un foglio grande per scrivere, che sul telefono prende tutto lo schermo. C'è già un programma corto da provare:</p>
   <ol>
     <li>Scrivi un ordine per riga, per esempio <code>ld a,0x42</code>. Vuol dire «metti 42 nel registro A». Dopo un punto e virgola puoi scrivere i tuoi appunti.</li>
     <li>Chiudi il programma con <code>rst 0x38</code>. È il numero FF: dice allo Z80 di tornare al monitor.</li>
     <li>Premi <b>Traduci e metti in memoria</b>. La scheda riparte con il tuo programma dentro, dalla cella 8000. Quello che c'era prima in memoria si perde.</li>
+    <li>Premi <b>Vai alla scheda</b>: il foglio si chiude e torni ai tasti.</li>
     <li>Quando sul display c'è <code>8000</code> dai un colpo a <kbd>RUN</kbd> per una sola istruzione, o tienilo premuto un secondo per farlo andare tutto.</li>
   </ol>
   <p>Se c'è un errore la pagina dice in quale riga: toccalo e ci arrivi. In memoria non cambia niente finché non è tutto giusto. Attento ai numeri: <code>0x10</code> è esadecimale e vale sedici, <code>10</code> è decimale e vale dieci.</p>
   <p>Le righe, spiegate una per una, compaiono in <b>Il tuo programma in Assembly step by step</b>. Sul telefono lo vedi quando il programma parte con la <b>Modalità didattica</b> accesa.</p>
-  <p>Il testo resta nell'editor anche se chiudi la pagina. Per tenerne più di uno premi <b>Salva il testo</b> e dagli un nome. <b>Chiudi l'editor</b> lo nasconde soltanto. Per partire da una cella diversa da 8000 scrivi per esempio <code>org 0x9000</code>: i tuoi programmi possono stare da 8000 a FDFF.</p>
+  <p>Il testo resta nell'editor anche se chiudi la pagina. Per tenerne più di uno premi <b>Salva il testo</b> e dagli un nome. Per correggere il programma premi di nuovo l'ingranaggio: ritrovi il foglio dov'era. <b>Chiudi l'editor</b> ti riporta alle impostazioni, e il testo non si perde. Per partire da una cella diversa da 8000 scrivi per esempio <code>org 0x9000</code>: i tuoi programmi possono stare da 8000 a FDFF.</p>
   <p>Puoi chiamare i lavori già pronti nel monitor: <code>call 0x0040</code> scrive sul display i registri HL e il registro A, <code>call 0x0043</code> aspetta tanti centesimi di secondo quanti ne dice il registro A, <code>call 0x0046</code> aspetta un tasto. Tutti gli ordini sono nel tab <b>Firmware</b>, in <b>La tabella dei comandi dello Z80</b>.</p>
-  <p><button class="b" data-va="emu cMiei">Fammi vedere i tuoi programmi</button></p>
+  <p><button class="b" data-va="imp cMiei">Fammi vedere i tuoi programmi</button></p>
   <h4>Guardarlo al rallentatore</h4>
   <p>In <b>Registri dello Z80</b> c'è una tendina, <b>Modalità didattica</b>. All'inizio non la vedi: compare quando carichi un esempio, già aperta e accesa. Se non ti serve, togli la spunta ad <b>Accesa</b>: la tendina resta lì, e puoi riaccenderla quando vuoi.</p>
   <p>Se invece il programma l'hai scritto tu nella memoria, da 8000 in poi, la accendi dalle impostazioni: premi il tasto con l'ingranaggio, scegli <b>Emulatore</b> e in <b>Modalità didattica</b> metti la spunta ad <b>Accesa</b>. La tendina con i comandi compare in <b>Registri dello Z80</b>. Senza un esempio, quando togli la spunta sparisce di nuovo. Se il programma l'hai scritto in Assembly, il racconto compare sotto ogni sua riga.</p>
@@ -1848,7 +1856,7 @@ rst 38h        FF</pre>
     <dt>Ho caricato un file e i tasti non fanno più le stesse cose.</dt><dd>È normale: adesso comanda il programma del file, non il monitor. Per tornare indietro premi <b>Rimetti il monitor</b> nel tab <b>Emulatore</b>.</dd>
     <dt>«Carica .bin o .asm» rifiuta il mio file.</dt><dd>Se è uno degli esempi della scheda, va caricato da <b>Esempi spiegati</b>, nel tasto con l'ingranaggio. Se è un testo in Assembly, il nome deve finire con .asm; se è già tradotto in numeri, con .bin.</dd>
     <dt>Carico un .asm e mi dice che il codice va oltre 7FFF.</dt><dd>Il programma è scritto per la memoria, che comincia da 8000. Un firmware deve invece partire da 0000.</dd>
-    <dt>Ho perso il mio programma.</dt><dd>Apri <b>I tuoi programmi</b>: se l'avevi scritto con i tasti può essere ancora il primo dell'elenco, perché l'ultimo si salva da solo. La memoria si svuota quando ricarichi la pagina, carichi un esempio o cambi il programma nella EEPROM, come quando togli la corrente. Se ricarichi la pagina, un file .bin preso con <b>Carica .bin o .asm</b> va scelto di nuovo. <kbd>RESET</kbd> invece non cancella niente.</dd>
+    <dt>Ho perso il mio programma.</dt><dd>Premi il tasto con l'ingranaggio e apri <b>I tuoi programmi</b>: se l'avevi scritto con i tasti può essere ancora il primo dell'elenco, perché l'ultimo si salva da solo. La memoria si svuota quando ricarichi la pagina, carichi un esempio o cambi il programma nella EEPROM, come quando togli la corrente. Se ricarichi la pagina, un file .bin preso con <b>Carica .bin o .asm</b> va scelto di nuovo. <kbd>RESET</kbd> invece non cancella niente.</dd>
     <dt>Ho cambiato il firmware e non parte più.</dt><dd>Nel tab <b>Firmware</b>, in <b>Modifica il codice</b>, tocca due volte <b>Torna all'originale</b>.</dd>
   </dl>
 </section>
@@ -4475,18 +4483,18 @@ function mettiInMemoria(P, nome, T) {
   if (T) mostraRigheMie(T, nome);
   const via = T && !T.righe.some(r => r && r.byte && r.byte.length && r.ind === 0x8000) || !T && !P.some(p => p[0] === 0x8000) ? P[0][0] : 0x8000, dati = P.length > 1 ? P.map(fino).join(", ") : fino(P[0]);
   $("addr").value = hx(via & 0xFFF0, 4);
-  esitoMio(`<p><b>${nome ? `«${escL(nome)}»` : "Il programma"} è in memoria</b>: ${nByte(quanti(P))}, ${P.length > 1 ? "celle" : P[0][1].length > 2 ? "celle" : "cella"} ${dati}.</p><p>${via === 0x8000 ? "Quando sul display c'è 8000," : `Premi ADDR e scrivi ${cifre(hx(via, 4))}, poi`} dai un colpo a RUN per eseguire una sola istruzione, oppure tienilo premuto un secondo per farlo andare tutto.</p>`);
+  esitoMio(`<p><b>${nome ? `«${escL(nome)}»` : "Il programma"} è in memoria</b>: ${nByte(quanti(P))}, ${P.length > 1 ? "celle" : P[0][1].length > 2 ? "celle" : "cella"} ${dati}.</p><p>${via === 0x8000 ? "Quando sul display c'è 8000," : `Premi ADDR e scrivi ${cifre(hx(via, 4))}, poi`} dai un colpo a RUN per eseguire una sola istruzione, oppure tienilo premuto un secondo per farlo andare tutto.</p><p><button class="b p" id="mpVai">Vai alla scheda</button></p>`);
 }
 function provaMio(src, nome) {
   const T = traduciMio(src), voci = (L, k) => L.slice(0, 20).map(e => `<button class="riga" data-riga="${e.riga}">${e.riga ? `Riga ${e.riga}: ` : ""}${escL(k ? k + e.msg : maiusc(e.msg))}.</button>`).join("");
-  if (T.err.length) { esitoMio(`<p><b>${T.err.length === 1 ? "C'è un errore" : `Ci sono ${T.err.length} errori`}</b>, quindi in memoria non è cambiato niente. Tocca ${T.err.length === 1 ? "l'errore" : "un errore"} per andare alla riga.</p>${voci(T.err)}`, true); return false; }
+  if (T.err.length) { if (mp.fonte) apriEditor(mp.fonte.src, mp.fonte.n); esitoMio(`<p><b>${T.err.length === 1 ? "C'è un errore" : `Ci sono ${T.err.length} errori`}</b>, quindi in memoria non è cambiato niente. Tocca ${T.err.length === 1 ? "l'errore" : "un errore"} per andare alla riga.</p>${voci(T.err)}`, true); return false; }
   mettiInMemoria(T.P, nome, T);
-  if (T.avvisi.length) $("mpEsito").insertAdjacentHTML("beforeend", `<p>Da controllare:</p>${voci(T.avvisi)}`);
-  if (!T.righe.some(r => r && r.byte && (r.byte[0] === 0xFF || r.byte[0] === 0x76))) $("mpEsito").insertAdjacentHTML("beforeend", "<p><b>Attento:</b> non c'è <code>rst 0x38</code>, l'istruzione che chiude il programma. Va bene solo se gira in tondo per sempre. Se no lo Z80 va avanti e esegue i numeri a caso che trova dopo.</p>");
+  if (T.avvisi.length) $("mpVai").parentElement.insertAdjacentHTML("beforebegin", `<p>Da controllare:</p>${voci(T.avvisi)}`);
+  if (!T.righe.some(r => r && r.byte && (r.byte[0] === 0xFF || r.byte[0] === 0x76))) $("mpVai").parentElement.insertAdjacentHTML("beforebegin", "<p><b>Attento:</b> non c'è <code>rst 0x38</code>, l'istruzione che chiude il programma. Va bene solo se gira in tondo per sempre. Se no lo Z80 va avanti e esegue i numeri a caso che trova dopo.</p>");
   return true;
 }
 // --- l'elenco e i moduli
-const mp = {aperto: "", salva: null, sicuro: null};      // aperto = il programma salvato che c'è nell'editor
+const mp = {aperto: "", salva: null, sicuro: null, fonte: null};      // aperto = il programma salvato che c'è nell'editor; fonte = quello caricato dall'elenco, senza passare dall'editor
 function elencoMiei() {
   const V = programmi.tutti(), u = programmi.ultimo(), descr = p => p.src !== undefined ? "Testo in Assembly" : `${nByte(quanti(p.p))}, ${p.p.map(fino).slice(0, 3).join(", ")}${p.p.length > 3 ? "…" : ""}`;
   const voce = (id, nome, che, bot) => `<li data-id="${id}"><span class="nome">${escL(nome)}</span><span class="che">${escL(che)}</span><div class="row">${bot.map(([f, x]) => `<button class="b" data-fa="${f}" aria-label="${x}: ${escL(nome)}">${x}</button>`).join("")}</div></li>`;
@@ -4517,20 +4525,22 @@ function salvaMio() {
   if (mp.salva === "testo") mp.aperto = n;
   $("mpModulo").hidden = true; elencoMiei(); esitoMio(`<p><b>Salvato «${escL(n)}».</b> Lo ritrovi qui sotto anche quando riapri la pagina, in questo browser.</p>`);
 }
-function apriEditor(testo, nome = "") { $("mpTxt").value = testo; mp.aperto = nome; scriviSalvati(K_TESTO, {t: testo, n: nome}); $("mpEditor").hidden = false; $("mpModulo").hidden = true; }
-$("mpScrivi").addEventListener("click", () => { $("mpEditor").hidden = false; $("mpModulo").hidden = true; esitoMio(""); $("mpTxt").focus({preventScroll: true}); $("mpEditor").scrollIntoView({block: "nearest"}); });
-$("mpChiudi").addEventListener("click", () => { $("mpEditor").hidden = true; if (mp.salva === "testo") $("mpModulo").hidden = true; esitoMio(""); });
+function apriEditor(testo, nome = "") { $("mpTxt").value = testo; mp.aperto = nome; scriviSalvati(K_TESTO, {t: testo, n: nome}); mp.fonte = null; mostraEditor(true); $("mpModulo").hidden = true; }
+$("mpScrivi").addEventListener("click", () => { mp.fonte = null; mostraEditor(true); $("mpModulo").hidden = true; esitoMio(""); $("mpTxt").focus({preventScroll: true}); });
+$("mpChiudi").addEventListener("click", () => { mostraEditor(false); if (mp.salva === "testo") $("mpModulo").hidden = true; esitoMio(""); $("cMiei").scrollIntoView({block: "nearest"}); $("mpScrivi").focus({preventScroll: true}); });
 $("mpTxt").addEventListener("input", () => scriviSalvati(K_TESTO, {t: $("mpTxt").value, n: mp.aperto}));
 $("mpTxt").addEventListener("keydown", e => { if (e.key === "Escape") e.stopPropagation(); });
-$("mpProva").addEventListener("click", () => provaMio($("mpTxt").value, mp.aperto));
+$("mpProva").addEventListener("click", () => { mp.fonte = null; provaMio($("mpTxt").value, mp.aperto); $("mpEsito").scrollIntoView({block: "nearest"}); });
 $("mpSalva").addEventListener("click", () => apriModulo(false)); $("mpSalvaTesto").addEventListener("click", () => apriModulo(true));
 $("mpNo").addEventListener("click", () => { $("mpModulo").hidden = true; esitoMio(""); });
 $("mpOk").addEventListener("click", salvaMio);
 $("mpNome").addEventListener("input", () => { mp.sicuro = null; $("mpOk").textContent = "Salva"; });
 for (const id of ["mpNome", "mpCelle"]) $(id).addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); salvaMio(); } });
 $("mpEsito").addEventListener("click", e => {
+  if (e.target.id === "mpVai") { chiudiImpostazioni(); if ($("vistaEmu").hidden) mostraVista("emu"); document.activeElement.blur(); document.querySelector(".pcb").scrollIntoView({block: "nearest"}); return; }
   const b = e.target.closest("[data-riga]"), n = b && Number(b.dataset.riga); if (!n) return;
-  const T = $("mpTxt"), R = T.value.split("\n"), da = R.slice(0, n - 1).join("\n").length + (n > 1 ? 1 : 0); $("mpEditor").hidden = false;
+  if (mp.fonte) apriEditor(mp.fonte.src, mp.fonte.n);
+  const T = $("mpTxt"), R = T.value.split("\n"), da = R.slice(0, n - 1).join("\n").length + (n > 1 ? 1 : 0); mostraEditor(true); $("mpModulo").hidden = true;
   T.focus(); T.setSelectionRange(da, da + (R[n - 1] || "").length); T.scrollTop = Math.max(0, (n - 4) * parseFloat(getComputedStyle(T).lineHeight));
 });
 $("mpApri").addEventListener("click", () => $("mpFile").click());
@@ -4544,8 +4554,8 @@ $("mpLista").addEventListener("click", e => {
   const b = e.target.closest("[data-fa]"); if (!b) return;
   const id = b.closest("li").dataset.id, V = programmi.tutti(), p = id === "ultimo" ? {...programmi.ultimo(), n: ""} : V[id]; if (!p) return;
   const testo = () => p.src !== undefined ? p.src : testoDa(p.p), fa = b.dataset.fa; $("mpModulo").hidden = true;
-  if (fa === "carica") { if (p.src === undefined) mettiInMemoria(p.p, p.n); else { apriEditor(p.src, p.n); provaMio(p.src, p.n); } $("mpEsito").scrollIntoView({block: "nearest"}); }
-  else if (fa === "modifica") { apriEditor(testo(), p.src !== undefined ? p.n : ""); esitoMio(p.src !== undefined ? "" : "<p>Ho riscritto i numeri in Assembly. È un testo nuovo: il programma salvato resta com'è.</p>"); $("mpEditor").scrollIntoView({block: "nearest"}); }
+  if (fa === "carica") { if (p.src === undefined) mettiInMemoria(p.p, p.n); else { mp.fonte = p; provaMio(p.src, p.n); } $("mpEsito").scrollIntoView({block: "nearest"}); }
+  else if (fa === "modifica") { apriEditor(testo(), p.src !== undefined ? p.n : ""); esitoMio(p.src !== undefined ? "" : "<p>Ho riscritto i numeri in Assembly. È un testo nuovo: il programma salvato resta com'è.</p>"); }
   else if (fa === "scarica") { const a = document.createElement("a"), u = URL.createObjectURL(new Blob([testo()], {type: "text/plain"})); a.href = u; a.download = ((p.n || "ultimo").normalize("NFD").replace(/[^\w -]/g, "").trim().replace(/\s+/g, "_") || "programma") + ".asm"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
   else if (!b.classList.contains("sicuro")) { b.classList.add("sicuro"); b.textContent = "Sicuro? Tocca ancora"; setTimeout(() => { b.classList.remove("sicuro"); b.textContent = "Cancella"; }, 4000); }
   else { if (id === "ultimo") { clearTimeout(ultimoTimer); try { localStorage.removeItem(K_ULTIMO); } catch {} } else { V.splice(id, 1); scriviSalvati(K_MIEI, V); if (mp.aperto === p.n) mp.aperto = ""; } elencoMiei(); esitoMio("<p>Cancellato.</p>"); }
@@ -6760,7 +6770,7 @@ defb 0x00,0x00,0x00,0x00,0x00,0x00 :: Sei cifre spente dopo la scritta: così es
   function controlli(M) {
     const err = [], att = [], b = M.a.bin, E = M.a.etichette, w = k => b[k + 1] | b[k + 2] << 8;
     const fuori = M.parti.findIndex((p, i) => { const f = M.a.righe[i]; return f && f.byte && f.byte.length && f.ind + f.byte.length > 0x8000; });
-    if (fuori >= 0) err.push([fuori + 1, "il codice va oltre l'indirizzo 7FFF, dove finisce la EEPROM: da 8000 in poi c'è la RAM, che si cancella quando spegni. Un firmware deve cominciare da 0000 (org 0). I programmi per la RAM si scrivono nel tab Emulatore, in «I tuoi programmi»"]);
+    if (fuori >= 0) err.push([fuori + 1, "il codice va oltre l'indirizzo 7FFF, dove finisce la EEPROM: da 8000 in poi c'è la RAM, che si cancella quando spegni. Un firmware deve cominciare da 0000 (org 0). I programmi per la RAM si scrivono nelle impostazioni, il tasto con l'ingranaggio, in «I tuoi programmi»"]);
     if (!b.length) err.push([0, "non c'è nemmeno un byte da scrivere"]);
     if (nonMonitor(M.righe)) return {err, att};     // un altro firmware: i servizi del monitor non c'entrano
     if (b.length > 0x3A && !(b[0x38] === 0xC3 && E.rientro !== undefined && w(0x38) === E.rientro)) att.push("All'indirizzo 0038 non c'è più «jp rientro». Lo Z80 salta lì ogni volta che trova il byte FF: senza, i programmi non tornano più al monitor.");
@@ -7717,8 +7727,18 @@ defb 0x00,0x00,0x00,0x00,0x00,0x00 :: Sei cifre spente dopo la scritta: così es
 }
 // impostazioni dell'emulatore (tasto con l'ingranaggio): pannello che lascia vedere e usare la scheda. Si chiude con ✕, con Esc o toccando fuori
 // Le impostazioni sono divise per tab: si apre sul gruppo del tab in cui sei, oppure su quello che contiene «id»
-function gruppoImpostazioni(fw) { $("impEmu").hidden = fw; $("impFw").hidden = !fw; $("impTabEmu").setAttribute("aria-selected", !fw); $("impTabFw").setAttribute("aria-selected", fw); document.querySelector(".imptesto").scrollTop = 0; }
+function gruppoImpostazioni(fw) { $("impEmu").hidden = fw; $("impFw").hidden = !fw; $("impTabEmu").setAttribute("aria-selected", !fw); $("impTabFw").setAttribute("aria-selected", fw); document.querySelector(".imptesto").scrollTop = 0; vistaEditor(); }
+// scrivendo in Assembly il pannello mostra solo l'editor. Se lo chiudi e lo riapri, sei ancora lì
+function vistaEditor() {
+  const si = !$("mpEditor").hidden && !$("impEmu").hidden; if (si) $("cMiei").open = true;
+  $("imp").classList.toggle("scrive", si); $("impTit").textContent = si ? "Scrivi in Assembly" : "Impostazioni dell'emulatore"; editorSuMisura();
+}
+function mostraEditor(si) { $("mpEditor").hidden = !si; vistaEditor(); }
+// la tastiera del telefono copre la pagina senza dirlo: qui si misura lo spazio che resta
+function editorSuMisura() { const v = window.visualViewport; if (!v || !$("imp").classList.contains("scrive") || v.scale > 1.01) return; $("imp").style.setProperty("--vvh", v.height + "px"); $("imp").style.setProperty("--vvt", v.offsetTop + "px"); }
+if (window.visualViewport) for (const x of ["resize", "scroll"]) visualViewport.addEventListener(x, editorSuMisura);
 function apriImpostazioni(id) {
+  if (id && $("impEmu").contains($(id)) && !$("cMiei").contains($(id))) $("mpEditor").hidden = true;      // chiede un altro riquadro: il testo resta salvato
   gruppoImpostazioni(id ? $("impFw").contains($(id)) : !$("firmware").hidden);
   $("imp").hidden = false; $("impApri").setAttribute("aria-expanded", "true");
   if (id) { const d = $(id).closest("details"); if (d) d.open = true; $(id).scrollIntoView({block: "nearest"}); }
