@@ -824,7 +824,7 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
 .mplista .b[data-fa=modifica]{border-left:0!important}
 /* editor Assembly: il foglio prende tutto il posto, i tasti e la risposta restano sempre in vista */
 #mpChiudi,#impPieno,#impScrivi,#impPieno .dentro,#imp.largo #impPieno .fuori{display:none}#imp.largo #impPieno .dentro{display:inline}#impPieno svg,#mpChiudi svg{width:22px;height:22px}.soloaria{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#imp.scrive{width:min(640px,calc(100vw - 32px));height:calc(100dvh - 92px)}#imp.scrive :is(.impgr,.imptesto){display:none}#imp.scrive #mpChiudi{display:grid}#imp.scrive .gdtesta{padding-left:12px}
+#imp.scrive{width:min(640px,calc(100vw - 32px));height:calc(100dvh - 84px)}#imp.scrive :is(.impgr,.imptesto){display:none}#imp.scrive #mpChiudi{display:grid}#imp.scrive .gdtesta{padding-left:12px}
 #imp.scrive #impScrivi{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px 14px}
 #impScrivi>*{flex:none;margin:0!important}#impScrivi #mpEditor{display:contents}#impScrivi:has(:is(#mpModulo,#mpPezzi):not([hidden])) #mpEditor{display:none}
 #impScrivi #mpEditor>.row{margin:0;grid-template-columns:1fr 1fr}.mpfoglio{flex:1 1 0;min-height:110px;display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}.mpfoglio:focus-within{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
@@ -834,21 +834,31 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
 #impScrivi .mpesito{order:1;flex:0 1 auto;min-height:0;max-height:42%;overflow-y:auto}#impScrivi .mpesito:not(:empty){min-height:92px}#impScrivi #mpProva{order:2;width:100%}#impScrivi:has(#mpVai) #mpProva{background:var(--card);border-color:var(--line);color:var(--ink)}
 /* aiuti mentre scrivi: che cosa fa la riga e che cosa ci puoi mettere. L'altezza è fissa, così il foglio non balla a ogni lettera */
 .mpora{display:flex;gap:10px;align-items:flex-start}.mpora p{flex:1;margin:0;font-size:15px;line-height:1.35}.mpora .b{flex:none;width:auto;min-height:44px}
-#mpDice{height:4.05em;overflow-y:auto}#mpAiuto.male #mpDice{color:light-dark(#b3261e,#ff9b95)}#mpAiuto{display:flex;flex-direction:column;gap:8px}
-#mpSug{display:flex;flex-wrap:wrap;gap:6px;height:102px;overflow-y:auto;align-content:flex-start}
-.sug{flex:none;display:grid;text-align:left;min-height:48px;padding:5px 12px 6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer;max-width:100%}.sug code{font:600 16px/1.3 "Red Hat Mono",monospace}.sug span{font:13px/1.25 "Red Hat Text",sans-serif;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(hover:hover){.sug:hover{border-color:var(--acc)}}
-#mpSug.tab .sug:first-child{border-color:var(--acc)}@media(hover:hover) and (min-width:861px){#mpSug.tab .sug:first-child{position:relative;padding-right:52px}#mpSug.tab .sug:first-child::after{content:"Tab";position:absolute;top:6px;right:8px;font:600 11px/18px "Red Hat Text",sans-serif;padding:0 6px;border-radius:5px;background:var(--acc);color:#fff}}
+#mpAiuto{display:flex;flex-direction:column;gap:8px;--tinta:#1f9d62}#mpAiuto.male{--tinta:#e5484d}#mpAiuto .mpora{align-items:stretch}
+#mpDice{box-sizing:border-box;height:57px;padding:8px 12px;overflow-y:auto;border-radius:10px;background:color-mix(in srgb,var(--tinta) 13%,var(--card))}#mpAiuto.male #mpDice{color:light-dark(#a31d16,#ffb3ae)}
+#impScrivi :is(#mpPronti,#mpApri,#mpSalvaTesto){display:flex;align-items:center;justify-content:center;gap:8px}:is(#mpPronti,#mpApri,#mpSalvaTesto) svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}#mpPronti{border-color:var(--acc)}
+#mpTitSug,#mpSug h4{margin:0;font:600 13px/1.3 "Red Hat Text",sans-serif;color:var(--mut)}#mpTitSug{height:17px;margin-bottom:-2px}
+#mpSug{display:flex;flex-wrap:wrap;gap:6px;height:102px;overflow-y:auto;align-content:flex-start;align-items:center;overscroll-behavior:contain}
+#mpSug h4{padding:0 4px 0 8px;color:var(--ink)}#mpSug h4:first-child{padding-left:0}
+:is(#mpSug,#mpElenco,#mpTxt,#mpDice,.mpesito){scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 28%,transparent) transparent}
+.sug{flex:none;display:grid;align-content:center;text-align:left;min-height:48px;padding:6px 12px;border:1px solid transparent;border-radius:10px;background:color-mix(in srgb,var(--ink) 7%,var(--card));color:var(--ink);cursor:pointer;max-width:100%;transition:background .12s}.sug code{font:600 16px/1.3 "Red Hat Mono",monospace;white-space:pre}.sug span{font:13px/1.3 "Red Hat Text",sans-serif;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(hover:hover){.sug:hover{background:color-mix(in srgb,var(--ink) 13%,var(--card))}}
+#mpSug.tab .sug:first-child{border-color:var(--acc)}@media(hover:hover) and (min-width:861px){#mpSug.tab .sug:first-child{position:relative;padding-right:52px}#mpSug.tab .sug:first-child::after{content:"Tab";position:absolute;top:7px;right:8px;font:600 11px/18px "Red Hat Text",sans-serif;padding:0 6px;border-radius:5px;background:var(--acc);color:#fff}}
 #impScrivi:has(#mpEsito:not(:empty)) #mpAiuto,#impScrivi #mpEsito:empty{display:none}
+/* i colori del codice, uguali nel foglio, nei suggerimenti e nei pezzi pronti */
+:is(#mpCol,.sug,.pzdentro) i{font-style:normal}:is(#mpCol,.sug,.pzdentro) .cc{color:light-dark(#b80d4e,#ff86b0)}:is(#mpCol,.sug,.pzdentro) .cr{color:light-dark(#08734f,#62d9a8)}:is(#mpCol,.sug,.pzdentro) .cu{color:light-dark(#1f5fc4,#86b6ff)}:is(#mpCol,.sug,.pzdentro) .cn{color:light-dark(#8a5000,#ffc870)}:is(#mpCol,.sug,.pzdentro) .ct{color:light-dark(#7436bd,#cfabff)}:is(#mpCol,.sug,.pzdentro) .ca{color:var(--mut)}
+.mpcarta{position:relative;flex:1;display:flex;overflow:hidden}#mpCol{position:absolute;top:0;left:0;min-width:100%;width:max-content;box-sizing:border-box;padding:10px 0;font:16px/1.5 "Red Hat Mono",monospace;tab-size:8;white-space:pre;pointer-events:none}#mpCol div{height:1.5em;padding:0 10px}#mpCol .ora{background:color-mix(in srgb,var(--ink) 7%,transparent)}#mpCol .ora.male{background:color-mix(in srgb,#e5484d 20%,transparent)}
+#imp #mpTxt:not(.nudo){position:relative;color:transparent;caret-color:var(--ink)}#mpTxt::selection{background:color-mix(in srgb,#3b82f6 38%,transparent);color:transparent}#mpTxt.nudo::selection{color:var(--ink)}#mpNum b{color:var(--ink);font-weight:600}@media(forced-colors:active){#mpCol{display:none}#imp #mpTxt:not(.nudo){color:CanvasText}}
 /* pezzi pronti: un elenco che si apre un pezzo alla volta */
 #impScrivi>#mpPezzi:not([hidden]){flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:10px}#mpElenco{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}#mpElenco h3{font:700 14px/1.3 "Red Hat Text",sans-serif;color:var(--mut);margin:16px 2px 6px}#mpElenco h3:first-child{margin-top:2px}
 .pezzo{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin:0 0 8px;overflow:hidden}.pezzo[open]{border-color:var(--acc)}#mpElenco .pezzo>summary{margin:0;padding:12px 14px;min-height:46px;font:600 16px/1.35 "Red Hat Text",sans-serif;box-sizing:border-box}
 .pzdentro{padding:0 14px 14px;display:grid;gap:10px}.pzdentro p{margin:0;font-size:15px;line-height:1.45}.pzdentro label{margin:0;font-size:14px;color:var(--mut);display:grid;gap:5px}.pzdentro :is(input,select){background:var(--card)}.pzdentro pre{margin:0;padding:10px 12px;border-radius:8px;background:var(--card);border:1px solid var(--line);font:14px/1.5 "Red Hat Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}.pzdentro .bada{font-size:14px;color:var(--mut)}.pzdentro .bada:empty{display:none}.pzdentro .bada.no{color:light-dark(#b3261e,#ff9b95)}.pzdentro .anteprima{margin:0}
 /* sul computer il foglio si allarga a tutta la finestra, con la risposta accanto. Sul telefono è già così */
 @media(min-width:861px){#imp.scrive #impPieno{display:grid}body:has(#imp.scrive.largo:not([hidden])){overflow:hidden}
-#imp.scrive.largo{inset:0;width:auto;height:auto;max-height:none;border:0;border-radius:0}#imp.scrive.largo #impScrivi{padding:16px 20px 20px;gap:12px}#imp.scrive.largo :is(#mpTxt,#mpNum){font-size:18px}#imp.scrive.largo #mpEditor>.row{grid-template-columns:repeat(2,minmax(0,220px))}#imp.scrive.largo #mpProva{width:min(340px,100%);align-self:end;justify-self:end}#imp.scrive.largo #mpModulo{width:min(560px,100%);align-self:center}#imp.scrive.largo:has(#mpModulo:not([hidden])) .mpesito{width:min(560px,100%);align-self:center}
+#imp.scrive.largo{inset:0;width:auto;height:auto;max-height:none;border:0;border-radius:0}#imp.scrive.largo #impScrivi{padding:16px 20px 20px;gap:12px}#imp.scrive.largo :is(#mpTxt,#mpNum,#mpCol){font-size:18px}#imp.scrive.largo #mpEditor>.row{grid-template-columns:repeat(2,minmax(0,220px))}#imp.scrive.largo #mpProva{width:min(340px,100%);align-self:end;justify-self:end}#imp.scrive.largo #mpModulo{width:min(560px,100%);align-self:center}#imp.scrive.largo:has(#mpModulo:not([hidden])) .mpesito{width:min(560px,100%);align-self:center}
 #imp.scrive.largo #impScrivi:has(#mpEsito:not(:empty)):has(#mpModulo[hidden]){display:grid;grid-template:auto minmax(110px,1fr) auto/minmax(0,1fr) minmax(280px,400px)}#imp.scrive.largo #impScrivi:has(#mpModulo[hidden]) :is(#mpEditor>.row,#mpProva){grid-column:1/-1}#imp.scrive.largo .mpfoglio{grid-area:2/1}#imp.scrive.largo #impScrivi:has(#mpModulo[hidden]) .mpesito{grid-area:2/2;max-height:none;align-self:start}#imp.scrive.largo #mpPezzi{width:min(720px,100%);align-self:center}}
-/* con abbastanza posto anche gli aiuti stanno accanto al foglio */
-@media(min-width:1101px){#imp.scrive.largo #impScrivi:has(#mpModulo[hidden]):has(#mpPezzi[hidden]){display:grid;grid-template:auto minmax(110px,1fr) auto/minmax(0,1fr) minmax(280px,400px)}#imp.scrive.largo #mpAiuto{grid-area:2/2;min-height:0}#imp.scrive.largo #mpAiuto .mpora{flex-direction:column}#imp.scrive.largo #mpDice{flex:none;width:100%}#imp.scrive.largo #mpSug{flex:1;height:auto;min-height:0;flex-direction:column;flex-wrap:nowrap}}
+/* con abbastanza posto anche gli aiuti stanno accanto al foglio, divisi per lavoro su due colonne */
+@media(min-width:1101px){#imp.scrive.largo #impScrivi:has(#mpModulo[hidden]):has(#mpPezzi[hidden]){display:grid;grid-template:auto minmax(110px,1fr) auto/minmax(0,1fr) clamp(400px,34vw,520px);column-gap:18px}#imp.scrive.largo #mpAiuto{grid-area:2/2;min-height:0}#imp.scrive.largo #mpDice{height:64px}
+#imp.scrive.largo #mpSug{flex:1;height:auto;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;align-items:stretch;gap:8px;padding-right:6px}#imp.scrive.largo #mpSug h4{grid-column:1/-1;padding:0;margin-top:10px}#imp.scrive.largo #mpSug h4:first-child{margin-top:0}#imp.scrive.largo .sug{align-content:start;padding:9px 12px}#imp.scrive.largo .sug span{white-space:normal;overflow:visible}#imp.scrive.largo #impScrivi:has(#mpModulo[hidden]) #mpProva{width:100%;grid-column:2}}
 /* registri: il nome a sinistra, il valore a destra; quelli del programma in un riquadro loro */
 .regs div:not(.ombra){justify-content:space-between}#regProg{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}#regProg .regs div{background:var(--card);gap:4px;padding-inline:8px}#regProg .regs div.sulDisplay{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}#regProg .chi{margin:0 0 10px}#regOra{margin:16px 0 8px}
 .regs h3{order:1;text-transform:none;letter-spacing:0;font-weight:600;font-size:13px;line-height:1.35;margin-top:8px}.regs div.ombra{order:1;align-items:center}
@@ -867,12 +877,12 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
 #indietro{border:0;color:#eaf6ef;background:linear-gradient(#2a7f59,#1a5f41);box-shadow:0 4px 0 #07301e,0 5px 6px #0005}#indietro:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #07301e}#indietro:disabled{background:#ffffff14;color:#cfe5d9;box-shadow:none;opacity:.6;cursor:default}
 @media(max-width:860px){#imp .gdtesta{padding:6px 10px 6px 16px}#imp .impgr{margin:10px 12px 0}.imptesto{padding:10px 12px max(16px,env(safe-area-inset-bottom))}#cLega h3{font-size:16px;gap:8px}#lgStato{font-size:12px;padding:2px 8px;white-space:nowrap}#didTend .didbar :is(select,.b){flex:1 0 100%;font-size:16px}#didTend select{min-height:44px}
 /* sul telefono l'editor prende lo schermo che la tastiera lascia libero (--vvh lo misura editorSuMisura) */
-#imp.scrive{top:var(--vvt,0);bottom:auto;left:0;right:0;width:auto;height:var(--vvh,100dvh);max-height:none;border:0;border-radius:0}#imp.scrive .gdtesta{padding-left:8px}#imp.scrive #impScrivi{gap:8px;padding:8px 10px max(10px,env(safe-area-inset-bottom))}
+#imp.scrive{top:var(--vvt,0);bottom:auto;left:0;right:0;width:auto;height:var(--vvh,100dvh);max-height:none;border:0;border-radius:0}#imp.scrive .gdtesta{padding-left:8px}#imp.scrive #impScrivi{gap:6px;padding:6px 10px max(10px,env(safe-area-inset-bottom))}
 /* sul telefono i suggerimenti sono una riga sola, da scorrere col dito. Con la tastiera aperta si nascondono i tasti dei file */
-#mpAiuto{gap:6px}.mpora p{font-size:14px}#mpSug{flex-wrap:nowrap;height:50px;overflow:auto hidden;scrollbar-width:none}#mpSug::-webkit-scrollbar{display:none}.sug{max-width:78vw;padding:4px 10px}#mpPronti{padding-inline:12px;font-size:15px}#imp.scrive.basso #mpEditor>.row{display:none}}
+#mpAiuto{gap:6px}.mpora p{font-size:14px;line-height:1.3}#mpDice{height:61px;padding:3px 10px}#mpTitSug{display:none}#mpSug{flex-wrap:nowrap;height:50px;overflow:auto hidden;scrollbar-width:none}#mpSug::-webkit-scrollbar{display:none}#mpSug h4{flex:none;max-width:92px}.sug{max-width:78vw;padding:4px 10px}#mpPronti{padding-inline:12px;font-size:15px}#imp.scrive.basso #mpEditor>.row{display:none}}
 @media(max-width:520px){#regProg{padding:10px}#regProg .regs{gap:5px;grid-template-columns:repeat(auto-fill,minmax(max(86px,22%),1fr))}#regProg .regs div{padding-inline:6px}.regs div.fl{grid-column:1/-1}}
 /* telefono di lato: la risposta sta accanto al foglio, non sotto */
-@media(min-width:560px) and (max-width:860px) and (max-height:500px){#imp.scrive #impScrivi:has(#mpModulo[hidden]):has(#mpPezzi[hidden]){display:grid;grid-template:auto minmax(110px,1fr) auto/minmax(0,1fr) minmax(0,.8fr)}#mpAiuto{grid-area:2/2;min-height:0}#mpDice{height:auto;max-height:4.05em}#mpSug{flex:1;height:auto;min-height:0;flex-direction:column;overflow:hidden auto}.sug{max-width:100%}#impScrivi #mpEditor>.row,#impScrivi #mpProva{grid-column:1/-1}#impScrivi .mpfoglio{grid-area:2/1}#impScrivi .mpesito{grid-area:2/2;max-height:none}}
+@media(min-width:560px) and (max-width:860px) and (max-height:500px){#imp.scrive #impScrivi:has(#mpModulo[hidden]):has(#mpPezzi[hidden]){display:grid;grid-template:auto minmax(110px,1fr) auto/minmax(0,1fr) minmax(0,.8fr)}#mpAiuto{grid-area:2/2;min-height:0}#mpSug{flex:1;height:auto;min-height:0;flex-direction:column;align-items:stretch;overflow:hidden auto}#mpSug h4{max-width:none;padding:4px 0 0}.sug{max-width:100%}#impScrivi #mpEditor>.row,#impScrivi #mpProva{grid-column:1/-1}#impScrivi .mpfoglio{grid-area:2/1}#impScrivi .mpesito{grid-area:2/2;max-height:none}}
 @media(max-width:350px){#impTit{font-size:17px!important}#cDid h3{font-size:16px;gap:7px}#cDid .chk{gap:8px}}
 @media(prefers-reduced-motion:reduce){#imp *,#didTend *{transition:none!important}}
 </style>
@@ -930,9 +940,9 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
       <p class="hint" id="mpSpiega">Quello che scrivi con i tasti sta nella RAM, e si perde quando chiudi la pagina. Qui lo salvi. Puoi anche scrivere un programma in Assembly: lo traduce la pagina e lo mette in memoria.</p>
       <div class="row" id="mpInizio"><button class="b" id="mpSalva">Salva quello in memoria</button><button class="b" id="mpScrivi">Scrivi in Assembly</button></div>
       <div id="mpEditor" hidden>
-        <div class="row"><button class="b" id="mpApri">Apri un file</button><button class="b" id="mpSalvaTesto">Salva il testo</button></div>
-        <div class="mpfoglio"><pre id="mpNum" aria-hidden="true"></pre><textarea id="mpTxt" aria-label="Il programma in Assembly" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea></div>
-        <div id="mpAiuto"><div class="mpora"><p id="mpDice"></p><button class="b" id="mpPronti">Pezzi pronti</button></div><div id="mpSug" role="group" aria-label="Suggerimenti: che cosa puoi scrivere qui"></div></div>
+        <div class="row"><button class="b" id="mpApri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 18.5v-13h6l2 2.5h9v10.5z"/></svg>Apri un file</button><button class="b" id="mpSalvaTesto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg>Salva il testo</button></div>
+        <div class="mpfoglio"><pre id="mpNum" aria-hidden="true"></pre><div class="mpcarta"><div id="mpCol" aria-hidden="true"></div><textarea id="mpTxt" aria-label="Il programma in Assembly" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea></div></div>
+        <div id="mpAiuto"><div class="mpora"><p id="mpDice"></p><button class="b" id="mpPronti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM4 14h7v6H4zM14 4h6v7h-6zM17 14v6M14 17h6"/></svg>Pezzi pronti</button></div><p id="mpTitSug"></p><div id="mpSug" role="group" aria-label="Suggerimenti: che cosa puoi scrivere qui"></div></div>
         <button class="b p" id="mpProva">Traduci e metti in memoria</button>
         <input type="file" id="mpFile" accept=".asm,.z80,.s,.txt,text/plain" hidden>
       </div>
@@ -1788,9 +1798,10 @@ rst 38h        FF</pre>
   <p>Non serve sapere i comandi a memoria. Mentre scrivi, sotto il foglio trovi tre aiuti:</p>
   <ul>
     <li>Una frase dice che cosa fa la riga in cui sei, oppure che cosa manca per finirla. Se la riga è sbagliata la frase diventa rossa e spiega perché.</li>
-    <li>Sotto la frase ci sono i suggerimenti, cioè quello che puoi scrivere in quel punto. Toccane uno e si scrive da solo. Sul telefono falli scorrere con il dito; sul computer il tasto Tab sceglie il primo. Quando il suggerimento è <code>0x</code>, dopo scrivi tu le cifre del numero. Se il numero è tra parentesi, quando l'hai finito tocca <code>avanti</code>.</li>
+    <li>Sotto la frase ci sono i suggerimenti, cioè quello che puoi scrivere in quel punto. Toccane uno e si scrive da solo. Su una riga vuota ci sono una quarantina di comandi, divisi per lavoro: copiare, fare i conti, saltare, usare il display e così via. Quando una riga è finita, i suggerimenti sono per quella dopo: se ne tocchi uno la pagina va a capo da sola. Per primi trovi quelli che di solito vengono dopo la riga che hai scritto. Sul telefono falli scorrere con il dito; sul computer il tasto Tab sceglie il primo. Quando il suggerimento è <code>0x</code>, dopo scrivi tu le cifre del numero. Se il numero è tra parentesi, quando l'hai finito tocca <code>avanti</code>.</li>
     <li>Puoi anche scrivere in italiano che cosa vuoi fare, per esempio «somma», «confronta», «ripeti» o «aspetta un tasto»: i suggerimenti ti danno il comando giusto, che prende il posto delle tue parole.</li>
   </ul>
+  <p>Ogni cosa ha il suo colore: i comandi sono rosa, i registri verdi, i numeri azzurri, i nomi dei punti gialli, i testi tra virgolette viola e gli appunti grigi. Se una parola non ha il colore che ti aspetti, forse è scritta male. La riga in cui sei ha lo sfondo più chiaro.</p>
   <p>Con <b>Pezzi pronti</b> aggiungi più righe in una volta, già giuste:</p>
   <ol>
     <li>Metti il cursore alla fine della riga dopo cui vuoi aggiungerle.</li>
@@ -4639,10 +4650,10 @@ function salvaMio() {
 }
 // i numeri accanto al foglio: servono a trovare la riga di cui parla un errore, che diventa rossa
 function numeraRighe(errori = []) {
-  const N = $("mpNum"), n = $("mpTxt").value.split("\n").length, k = n + "|" + errori.join(); if (N.dataset.k === k) return; N.dataset.k = k;
-  N.innerHTML = Array.from({length: n}, (_, i) => errori.includes(i + 1) ? `<span class="no">${i + 1}</span>` : i + 1).join("\n") + "\n\n\n"; N.scrollTop = $("mpTxt").scrollTop;
+  const N = $("mpNum"), n = $("mpTxt").value.split("\n").length, qui = rigaCursore().n, k = n + "|" + errori.join() + "|" + qui; if (N.dataset.k === k) return; N.dataset.k = k;
+  N.innerHTML = Array.from({length: n}, (_, i) => errori.includes(i + 1) ? `<span class="no">${i + 1}</span>` : i + 1 === qui ? `<b>${qui}</b>` : i + 1).join("\n") + "\n\n\n"; N.scrollTop = $("mpTxt").scrollTop;
 }
-$("mpTxt").addEventListener("scroll", () => { $("mpNum").scrollTop = $("mpTxt").scrollTop; });
+$("mpTxt").addEventListener("scroll", () => { coloraScorri(); $("mpNum").scrollTop = $("mpTxt").scrollTop; });
 function apriEditor(testo, nome = "") { $("mpTxt").value = testo; numeraRighe(); mp.aperto = nome; scriviSalvati(K_TESTO, {t: testo, n: nome}); mp.fonte = null; mostraEditor(true); $("mpTxt").scrollTop = 0; $("mpNum").scrollTop = 0; $("mpModulo").hidden = true; aiuto.tradotto = false; $("mpTxt").setSelectionRange(0, 0); aiuta(); }
 $("mpScrivi").addEventListener("click", () => { mp.fonte = null; mostraEditor(true); $("mpModulo").hidden = true; esitoMio(""); $("mpTxt").focus({preventScroll: true}); });
 $("mpChiudi").addEventListener("click", () => { if (!$("mpPezzi").hidden) { $("mpTorna").click(); return; } mostraEditor(false); if (mp.salva === "testo") $("mpModulo").hidden = true; esitoMio(""); $("cMiei").scrollIntoView({block: "nearest"}); $("mpScrivi").focus({preventScroll: true}); });
@@ -4684,12 +4695,23 @@ const CHE_FA = {ld: "copia o metti un numero", add: "aggiungi un numero", adc: "
   jr: "salta a un punto vicino", jp: "salta a un punto qualsiasi", djnz: "ripeti, contando con il registro B", call: "fai un altro lavoro, poi torna qui", ret: "torna a chi ha chiamato", rst: "con 0x38 chiude il programma", push: "metti da parte due registri", pop: "riprendi due registri", ex: "scambia due registri", in: "leggi da una porta", out: "manda a una porta",
   bit: "guarda un bit", set: "accendi un bit", res: "spegni un bit", nop: "non fare niente", halt: "fermati", im: "scegli il tipo di interruzioni", rl: "sposta i bit a sinistra, in cerchio con la spia C", rr: "sposta i bit a destra, in cerchio con la spia C", rlc: "sposta i bit a sinistra, in cerchio", rrc: "sposta i bit a destra, in cerchio", sla: "raddoppia, spostando i bit", srl: "dimezza, spostando i bit", sra: "dimezza, tenendo il segno",
   defb: "metti numeri o lettere in memoria", defw: "metti numeri a quattro cifre in memoria", defs: "lascia un gruppo di celle libere", org: "scegli da quale cella si continua"};
-// lo stesso comando cercato con le parole di tutti i giorni: [che cosa si scrive, che cosa fa, le parole che lo trovano]
-const A_PAROLE = [["ld a,", "metti un numero nel registro A", "metti mettere carica numero registro"], ["ld ", "copia un numero da un posto a un altro", "copia copiare sposta leggi scrivi cella memoria"], ["add a,", "aggiungi al registro A", "aggiungi aggiungere somma sommare piu addizione"], ["sub ", "togli dal registro A", "togli togliere sottrai sottrazione meno"],
-  ["inc ", "aggiungi 1", "aggiungi aumenta incrementa uno conta"], ["dec ", "togli 1", "togli diminuisci decrementa uno"], ["cp ", "confronta con il registro A", "confronta confrontare se uguale diverso maggiore minore"], ["jr z,", "salta se è uguale, o zero", "salta se uguale zero"], ["jr nz,", "salta se è diverso, o non è zero", "salta se diverso"], ["jr c,", "salta se è minore", "salta se minore riporto"], ["jr nc,", "salta se è maggiore o uguale", "salta se maggiore"],
-  ["djnz ", "ripeti, contando con il registro B", "ripeti ripetere volte ciclo giro giri conta"], ["jr ", "salta sempre", "salta saltare vai sempre ripeti ciclo"], ["call 0x0040", "scrivi HL e A sul display", "mostra mostrare scrivi display vedere numero"], ["call 0x004C", "accendi i disegni sul display", "mostra display disegna disegni lettere parola accendi"], ["call 0x0046", "aspetta che premi un tasto", "aspetta aspettare tasto tasti premi"], ["call 0x0049", "guarda se un tasto è premuto", "tasto tasti premuto guarda leggi"], ["call 0x0043", "aspetta un po'", "aspetta aspettare attesa pausa tempo ferma"],
-  ["call ", "fai un altro lavoro, poi torna qui", "chiama chiamare fai"], ["ret", "torna a chi ha chiamato", "torna tornare ritorna"], ["push ", "metti da parte due registri", "metti parte salva conserva pila"], ["pop ", "riprendi due registri", "riprendi pila"], ["xor a", "metti zero nel registro A", "zero azzera cancella metti"], ["defb ", "metti numeri o lettere in memoria", "dati numeri lettere testo byte"], ["rst 0x38", "chiudi il programma", "fine finisci finire chiudi termina esci basta"]];
-const PER_COMINCIARE = ["ld a,", "add a,", "cp ", "djnz ", "call 0x0043", "call 0x0040", "rst 0x38"];
+// i comandi più usati, divisi per lavoro: [che cosa si scrive, che cosa fa, le parole di tutti i giorni che lo trovano, quanti caratteri restano dietro al cursore]
+const GRUPPI = [["Mettere e copiare", [["ld a,", "metti un numero nel registro A", "metti mettere carica numero registro"], ["ld b,", "metti un numero nel registro B", "metti carica numero giri volte conta"], ["ld hl,", "metti un numero nei registri HL", "metti carica numero cella indirizzo"], ["ld a,(0x)", "leggi una cella: il numero va nel registro A", "leggi leggere cella memoria prendi", 1], ["ld (0x),a", "scrivi il registro A in una cella", "scrivi scrivere cella memoria salva", 3], ["ld a,(hl)", "leggi la cella indicata da HL", "leggi cella memoria"], ["ld (hl),a", "scrivi nella cella indicata da HL", "scrivi cella memoria"], ["ld b,a", "copia il registro A nel registro B", "copia sposta"], ["ld ", "copia un numero da un posto a un altro", "copia copiare sposta"]]],
+["Fare i conti", [["add a,", "aggiungi al registro A", "aggiungi aggiungere somma sommare piu addizione"], ["sub ", "togli dal registro A", "togli togliere sottrai sottrazione meno"], ["inc ", "aggiungi 1", "aggiungi aumenta incrementa uno conta"], ["dec ", "togli 1", "togli diminuisci decrementa uno"], ["add hl,", "aggiungi ai registri HL", "aggiungi somma piu"], ["xor a", "metti zero nel registro A", "zero azzera cancella metti"], ["sla a", "raddoppia il registro A", "raddoppia doppio moltiplica per due"], ["srl a", "dimezza il registro A", "dimezza meta dividi diviso due"]]],
+["Confrontare e saltare", [["cp ", "confronta con il registro A", "confronta confrontare se uguale diverso maggiore minore"], ["or a", "guarda se il registro A è zero", "guarda controlla zero"], ["jr z,", "salta se è uguale, o zero", "salta se uguale zero"], ["jr nz,", "salta se è diverso, o non è zero", "salta se diverso"], ["jr c,", "salta se è minore", "salta se minore riporto"], ["jr nc,", "salta se è maggiore o uguale", "salta se maggiore"], ["jr ", "salta sempre", "salta saltare vai sempre ripeti ciclo"]]],
+["Ripetere e fare altri lavori", [["djnz ", "ripeti, contando con il registro B", "ripeti ripetere volte ciclo giro giri conta"], ["giro:", "dai un nome a questo punto, per saltarci", "nome punto etichetta inizio giro ciclo"], ["call ", "fai un altro lavoro, poi torna qui", "chiama chiamare fai lavoro"], ["ret", "torna a chi ha chiamato", "torna tornare ritorna"]]],
+["Display, tasti e tempo", [["call 0x0040", "scrivi HL e A sul display", "mostra mostrare scrivi display vedere numero"], ["call 0x004C", "accendi i disegni sul display", "mostra display disegna disegni lettere parola accendi"], ["call 0x0046", "aspetta che premi un tasto", "aspetta aspettare tasto tasti premi"], ["call 0x0049", "guarda se un tasto è premuto", "tasto tasti premuto guarda"], ["call 0x0043", "aspetta un po'", "aspetta aspettare attesa pausa tempo ferma"]]],
+["Mettere da parte", [["push ", "metti da parte due registri", "metti parte salva conserva pila"], ["pop ", "riprendi due registri", "riprendi pila"], ["ex de,hl", "scambia i registri DE e HL", "scambia scambiare"], ["ldir", "copia un gruppo di celle", "copia gruppo celle tante"]]],
+["Un bit alla volta", [["bit ", "guarda un bit", "guarda controlla bit"], ["set ", "accendi un bit", "accendi bit"], ["res ", "spegni un bit", "spegni bit"], ["and ", "tieni solo alcuni bit", "tieni bit"], ["cpl", "scambia gli 0 e gli 1 del registro A", "inverti contrario bit"]]],
+["Finire, e dati", [["rst 0x38", "chiudi il programma", "fine finisci finire chiudi termina esci basta"], ["defb ", "metti numeri o lettere in memoria", "dati numeri lettere testo byte"], ["org 0x", "scegli da quale cella si continua", "parti cella indirizzo"], ["nop", "non fare niente", "niente"]]]];
+const A_PAROLE = GRUPPI.flatMap(([g, L]) => L.map(v => ({ins: v[0], che: v[1], parole: v[2].split(" "), dietro: v[3] || 0, g})));
+// che cosa viene spesso dopo una riga: si propone per primo
+const SPESSO = [[/^(cp|or|and|bit) /, "jr z,|jr nz,|jr c,|jr nc,"], [/^(dec|sub|sla|srl)/, "jr nz,|jr z,|call 0x0040|ld (0x),a"], [/^(inc|add)/, "call 0x0040|cp |ld (0x),a|ld a,(hl)"], [/^ld a,/, "call 0x0043|call 0x0040|add a,|cp |ld (0x),a|ld b,a"], [/^ld hl,/, "ld a,(hl)|ld a,|call 0x0040|call 0x004C|inc "], [/^ld b,/, "giro:|call "], [/^call 0x0046/, "cp |call 0x0040|ld b,a|ld (0x),a"], [/^call 0x004[0c]/, "call 0x0046|ld a,|inc "], [/^call 0x0043/, "inc |djnz |jr |ld a,"], [/^push/, "ld |call |pop "], [/^(djnz|jr|pop|xor)/, "ld a,|call 0x0040|inc |rst 0x38"]];
+const conNome = (v, nomi) => { if (v.ins !== "giro:") return v; let n = "giro", i = 2; while (nomi.some(x => x[0] === n)) n = "giro" + i++; return {...v, ins: n + ":"}; };
+function perCominciare(dopo, nomi) {
+  const via = SPESSO.find(([x]) => x.test(dopo.toLowerCase())), primi = via ? via[1].split("|").map(i => ({...A_PAROLE.find(v => v.ins === i), g: "Spesso viene dopo"})) : [];
+  return [...primi, ...A_PAROLE].map(v => conNome(v, nomi));
+}
 const LAVORI = [["0x0040", "scrivi HL e A sul display"], ["0x0043", "aspetta: quanto, lo dice il registro A"], ["0x0046", "aspetta che premi un tasto"], ["0x0049", "guarda se un tasto è premuto"], ["0x004C", "accendi i disegni sul display"]];
 const ORDINE_OP = "a b c d e h l hl de bc nz z nc n nn (hl) (nn) (n)".split(" "), COMANDI = [...new Set(Object.keys(Z80Asm.TAB).map(k => k.split(" ")[0]))], DATI = ["defb", "defw", "defs", "org"];
 const cheFa = m => { const una = Object.keys(Z80Asm.TAB).filter(k => k.split(" ")[0] === m); return CHE_FA[m] || (una.length ? inTabella(una[0]).replace(/\.$/, "") : ""); };
@@ -4702,23 +4724,23 @@ function opVale(o, k, salto) {
   return k === "n" || k === "nn" || salto && k === "e" ? !!l && !reg && l[0] !== "(" : k === "(n)" || k === "(nn)" ? l[0] === "(" && !reg && !indice : /\+d\)$/.test(k) ? !!indice && k.slice(1, 3) === indice[1] : false;
 }
 const semplice = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-function cercaAParole(t) {
+function cercaAParole(t, nomi) {
   const W = semplice(t).split(/[^a-z0-9]+/).filter(w => (w.length > 2 || w === "se") && !/^(una?|uno|il|lo|la|le|gli|del|della|nel|nella|sul|che|per|con|registro|registri)$/.test(w)); if (!W.length) return [];
-  return A_PAROLE.map(v => [W.filter(w => v[2].split(" ").some(p => p.startsWith(w))).length, v]).filter(([n]) => n).sort((a, b) => b[0] - a[0]).filter(([n], i, L) => n === L[0][0]).map(([, [ins, che]]) => ({ins, che}));
+  return A_PAROLE.map(v => [W.filter(w => v.parole.some(p => p.startsWith(w))).length, v]).filter(([n]) => n).sort((a, b) => b[0] - a[0]).filter(([n], i, L) => n === L[0][0]).map(([, v]) => ({...conNome(v, nomi), g: ""}));
 }
 // che cosa si può scrivere nel punto in cui sei. «da» = da dove comincia il pezzo che il suggerimento sostituisce
-function suggerimenti(prima, nomi) {
+function suggerimenti(prima, nomi, dopo = "") {
   if (Z80Asm.senzaCommento(prima) !== prima) return {L: []};
   const testa = /^\s*(?:[A-Za-z_.][\w.]*:)?\s*/.exec(prima)[0].length, corpo = prima.slice(testa), m = /^(\S+)\s+(.*)$/.exec(corpo);
-  if (!corpo) return {da: testa, L: PER_COMINCIARE.map(ins => ({ins, che: A_PAROLE.find(v => v[0] === ins)[1]})), vuota: true};
+  if (!corpo) return {da: testa, L: perCominciare(dopo, nomi), vuota: true};
   const mn = (m ? m[1] : corpo).toLowerCase(), noto = COMANDI.includes(mn);
   if (!m) {
     const voci = C => C.filter(c => c.startsWith(mn) && c !== mn).map(c => ({ins: c + (c in Z80Asm.TAB ? "" : " "), che: cheFa(c)})), soliti = voci([...COMANDI, ...DATI].filter(c => CHE_FA[c])), rari = voci(COMANDI.filter(c => !CHE_FA[c]));
     // il comando è già intero: si propone anche come continua, con lo spazio davanti
-    const poi = noto && mn !== "ret" ? suggerimenti(prima + " ", nomi) : {L: []}, L = [...(noto ? [] : cercaAParole(corpo)), ...soliti, ...poi.L.map(x => ({...x, ins: prima.slice(testa) + " " + x.ins})), ...rari];
+    const poi = noto && mn !== "ret" ? suggerimenti(prima + " ", nomi) : {L: []}, L = [...(noto ? [] : cercaAParole(corpo, nomi)), ...soliti, ...poi.L.map(x => ({...x, ins: prima.slice(testa) + " " + x.ins})), ...rari];
     return {...poi, da: testa, L: L.filter((x, i) => L.findIndex(y => y.ins === x.ins) === i).slice(0, 24)};
   }
-  if (!noto) return DATI.includes(mn) || mn === "equ" ? {L: [], dati: true} : {da: testa, L: cercaAParole(corpo).slice(0, 12), parole: true};
+  if (!noto) return DATI.includes(mn) || mn === "equ" ? {L: [], dati: true} : {da: testa, L: cercaAParole(corpo, nomi).slice(0, 24), parole: true};
   let ops = Z80Asm.dividi(m[2]); if (!ops.length) ops = [""];
   if (/^(sub|and|or|xor|cp)$/.test(mn) && ops.length === 2 && ops[0].toLowerCase() === "a") ops = ops.slice(1);
   const j = ops.length - 1, qui = ops[j], l = qui.toLowerCase(), da = prima.length - qui.length - (/\s*$/.exec(prima)[0].length && qui ? /\s*$/.exec(prima)[0].length : 0), salto = /^(jr|jp|call|ret|djnz)$/.test(mn), rel = /^(jr|djnz)$/.test(mn);
@@ -4747,6 +4769,7 @@ const aiuto = {testo: null, T: null, R: null, sug: null, tradotto: false, detto:
 function rigaCursore() { const t = $("mpTxt"), p = t.selectionStart, da = t.value.lastIndexOf("\n", p - 1) + 1, f = t.value.indexOf("\n", p), a = f < 0 ? t.value.length : f; return {n: t.value.slice(0, da).split("\n").length, da, a, prima: t.value.slice(da, p), testo: t.value.slice(da, a)}; }
 // la riga che chiude il programma, se quella dove sei viene dopo e nessun nome permette di saltarci. 0 = tutto bene
 const FINE_MIA = /^(?:([A-Za-z_.][\w.]*):)?\s*rst\s+(0x38|38h|56)$/i, codiceDi = r => Z80Asm.senzaCommento(r || "").trim();
+const senzaNome = r => codiceDi(r).replace(/^[A-Za-z_.][\w.]*:\s*/, "");
 function dopoLaFine(testo, n) { const R = testo.split("\n").slice(0, n).map(codiceDi); for (let i = n - 1; i >= 0; i--) { if (i < n - 1 && FINE_MIA.test(R[i])) return i + 1; if (/^[A-Za-z_.][\w.]*:/.test(R[i])) return 0; } return 0; }
 // la riga dove sei, detta a parole: che cosa fa, che cosa manca o che cosa non va
 function spiegaRigaMia(q, S) {
@@ -4760,7 +4783,7 @@ function spiegaRigaMia(q, S) {
   if (!T) return {t: "Il testo è molto lungo: lo controllo quando premi «Traduci e metti in memoria»."};
   const e = T.err.find(x => x.riga === q.n);
   if (e) {
-    const manca = /l'etichetta «(.+)» non esiste/.exec(e.msg), resto = q.testo.slice(q.prima.length), infondo = /^(\),?)?\s*(;|$)/.test(resto);
+    const manca = /l'etichetta «(.+)» non esiste/.exec(e.msg), resto = q.testo.slice(q.prima.length), infondo = /^(\)(,a?)?)?\s*(;|$)/.test(resto);
     if (infondo && /[(,\s+]0x$/i.test(q.prima)) return {t: S.T && (S.qui[0] === "(" ? S.T.includes("(nn)") && !/^\(i[xy]/i.test(S.qui) : S.T.includes("nn") && !S.T.includes("n")) ? "Adesso scrivi le quattro cifre, per esempio 9000." : "Adesso scrivi le due cifre, da 00 a FF."};
     if (S.L.length && S.L[0].salta) return {t: "Quando il numero è finito tocca «avanti»."};
     if (infondo && S.L.length) return {t: S.parole || !S.T ? "Tocca il comando che vuoi, oppure continua a scrivere." : S.j ? "E poi? Scegli qui sotto, oppure continua a scrivere." : `«${m[1]}»: ${cheFa(m[1].toLowerCase())}. Scegli come continua.`};
@@ -4781,15 +4804,44 @@ function aiuta() {
   if (T) t.value.split("\n").forEach((r, i) => { const m = /^\s*([A-Za-z_.][\w.]*):(\s*equ\b)?/i.exec(r); if (m && !m[2]) nomi.push([m[1], `la riga ${i + 1}`]); });
   // rosse le righe sbagliate, tranne quella che stai scrivendo e quelle che aspettano un nome non ancora scritto
   const err = T ? T.err.filter(e => e.riga && e.riga !== q.n && !/non esiste$/.test(e.msg)).map(e => e.riga) : []; if (!aiuto.tradotto) numeraRighe(err);
-  const quiMio = q.testo.startsWith(QUI), resto = q.testo.slice(q.prima.length);
-  const S = aiuto.sug = quiMio ? {...suggerimenti("  ", nomi), tutta: true} : t.selectionStart === t.selectionEnd ? suggerimenti(q.prima, nomi) : {L: []}; if (/^\w/.test(resto) && !S.vuota) S.L = [];      // in mezzo a una parola non si suggerisce
-  if (/^\),?\s*$/.test(resto) && /[0-9a-f]$/i.test(q.prima)) S.L = [{ins: "avanti", che: "il numero è finito", salta: resto.trimEnd().length}];
+  const quiMio = q.testo.startsWith(QUI), resto = q.testo.slice(q.prima.length), sopra = t.value.slice(0, q.da).split("\n").map(senzaNome).filter(Boolean).pop() || "";
+  const S = aiuto.sug = quiMio ? {...suggerimenti("  ", nomi, sopra), tutta: true} : t.selectionStart === t.selectionEnd ? suggerimenti(q.prima, nomi, sopra) : {L: []}; if (/^\w/.test(resto) && !S.vuota) S.L = [];      // in mezzo a una parola non si suggerisce
+  if (/^\)(,a?)?\s*$/.test(resto) && /[0-9a-f]$/i.test(q.prima)) S.L = [{ins: "avanti", che: "il numero è finito", salta: resto.trimEnd().length}];
   if (S.vuota && !quiMio && Z80Asm.senzaCommento(q.testo).trim() !== q.prima.trim()) S.L = [];
+  if (S.vuota && !quiMio && dopoLaFine(t.value, q.n)) S.L = [];      // sotto la fine del programma non si aggiunge niente
+  // la riga è finita e giusta: si propone che cosa mettere in quella dopo
+  const mia = codiceDi(q.testo); if (!S.L.length && T && mia && !resto.trim() && t.selectionStart === t.selectionEnd && !T.err.some(e => e.riga === q.n) && !FINE_MIA.test(mia) && !dopoLaFine(t.value, q.n)) Object.assign(S, {L: perCominciare(senzaNome(q.testo), nomi), nuova: true, vuota: true});
   const d = aiuto.detto ? {t: aiuto.detto} : spiegaRigaMia(q, S), altri = !d.male && !aiuto.detto && err.length ? ` C'è un errore alla riga ${err[0]}.` : "";
   $("mpDice").textContent = d.t + altri; $("mpAiuto").classList.toggle("male", !!d.male);
-  const h = S.L.map((x, i) => `<button type="button" class="sug" data-i="${i}"><code>${escL(x.ins.trim())}</code><span>${escL(x.che)}</span></button>`).join("");
+  coloraFoglio(q.n, T && d.male);
+  let g = ""; const h = S.L.map((x, i) => (x.g && x.g !== g ? `<h4>${g = x.g}</h4>` : "") + `<button type="button" class="sug" data-i="${i}"><code>${x.salta ? x.ins : colora(x.ins.trim())}</code><span>${escL(x.che)}</span></button>`).join("");
+  $("mpTitSug").textContent = !S.L.length ? "" : S.nuova ? "Nella riga dopo puoi mettere" : S.vuota ? "Che cosa puoi scrivere" : "Come puoi continuare";
   if ($("mpSug").dataset.h !== h) { $("mpSug").dataset.h = h; $("mpSug").innerHTML = h; $("mpSug").scrollLeft = $("mpSug").scrollTop = 0; }
   $("mpSug").classList.toggle("tab", S.L.length > 0 && !S.vuota);
+}
+// i colori del foglio: comandi, registri, numeri, nomi, testi e appunti. Il testo colorato sta sotto quello vero, che è trasparente
+function colora(r) {
+  const cod = Z80Asm.senzaCommento(r), sp = (c, t) => t ? `<i class="${c}">${escL(t)}</i>` : "", m = /^(\s*)([A-Za-z_.][\w.]*:)?(\s*)([A-Za-z]\w*)?/.exec(cod);
+  return m[1] + sp("cn", m[2]) + m[3] + sp("cc", m[4]) + cod.slice(m[0].length).replace(/("[^"]*"?|'[^']*')|((?:0x|\$|%)?\d[0-9a-f]*h?\b|0x|\$[0-9a-f]+)|([A-Za-z_.][\w.]*'?)|([^])/gi, (x, t, n, p) => t ? sp("ct", t) : n ? sp("cu", n) : p ? sp(Z80Asm.REG.has(p.toLowerCase()) ? "cr" : "cn", p) : escL(x)) + sp("ca", r.slice(cod.length));
+}
+function coloraFoglio(riga, male) {
+  const v = $("mpTxt").value, C = $("mpCol"), lungo = v.length > 40000, k = riga + (male ? "!" : ""); $("mpTxt").classList.toggle("nudo", lungo);
+  if (lungo) { C.innerHTML = ""; C.testo = null; return; }
+  if (C.testo !== v) {      // si rifanno solo le righe cambiate: il foglio resta svelto anche con un programma lungo
+    const N = v.split("\n"), V = C.testo == null ? [] : C.testo.split("\n"); if (C.testo == null) C.innerHTML = ""; let i = 0, f = 0; while (i < N.length && i < V.length && N[i] === V[i]) i++; while (f < N.length - i && f < V.length - i && N[N.length - 1 - f] === V[V.length - 1 - f]) f++;
+    for (let j = V.length - f - i; j > 0; j--) C.children[i].remove();
+    const h = N.slice(i, N.length - f).map(r => `<div>${colora(r)}\n</div>`).join(""), poi = C.children[i]; if (poi) poi.insertAdjacentHTML("beforebegin", h); else C.insertAdjacentHTML("beforeend", h);
+    C.testo = v; C.k = "";
+  }
+  if (C.k !== k) { C.k = k; for (const x of C.querySelectorAll(".ora")) x.classList.remove("ora", "male"); const x = C.children[riga - 1]; if (x) { x.classList.add("ora"); x.classList.toggle("male", !!male); } }
+  coloraScorri();
+}
+function coloraScorri() { $("mpCol").style.transform = `translate(${-$("mpTxt").scrollLeft}px,${-$("mpTxt").scrollTop}px)`; }
+// Safari su iPhone aggiunge qualche pixel dentro le caselle di testo: si misura, così i colori cadono proprio sotto le lettere
+function coloraMisura() {
+  const t = document.createElement("textarea"), d = document.createElement("div"), st = "position:absolute;visibility:hidden;left:0;top:0;width:50px;height:50px;min-height:0;padding:0;border:0;margin:0;white-space:pre;overflow:scroll;scrollbar-width:none;font:16px monospace";
+  t.style.cssText = d.style.cssText = st; t.setAttribute("wrap", "off"); t.value = d.textContent = "x".repeat(60); t.tabIndex = -1; $("impScrivi").append(t, d); const x = Math.round((t.scrollWidth - d.scrollWidth) / 2); t.remove(); d.remove();
+  $("mpCol").style.marginLeft = (x > 0 && x < 8 ? x : 0) + "px";
 }
 // scrive nel foglio come se lo avessi battuto tu, così «annulla» del browser funziona
 function scriviNelFoglio(da, a, testo, cursore = da + testo.length) {
@@ -4800,8 +4852,11 @@ function scriviNelFoglio(da, a, testo, cursore = da + testo.length) {
 function scegliSuggerimento(i) {
   const S = aiuto.sug, x = S && S.L[i]; if (!x) return; const q = rigaCursore(), da = q.da + S.da;
   if (x.salta) { const c = q.da + q.prima.length + x.salta; $("mpTxt").focus({preventScroll: true}); $("mpTxt").setSelectionRange(c, c); aiuta(); return; }
-  if (S.tutta) { scriviNelFoglio(da, q.a, x.ins, da + x.ins.length); return; }
-  scriviNelFoglio(da, $("mpTxt").selectionEnd, x.ins, da + x.ins.length - (x.dietro || 0));
+  const dietro = x.dietro || 0;
+  if (S.nuova) { const nome = x.ins.endsWith(":"), v = "\n" + (nome ? "" : /^\s*/.exec(q.testo)[0] || "  ") + x.ins; scriviNelFoglio(q.a, q.a, v, q.a + v.length - dietro); return; }
+  if (x.ins.endsWith(":")) { scriviNelFoglio(q.da, S.tutta ? q.a : $("mpTxt").selectionEnd, x.ins); return; }
+  if (S.tutta) { scriviNelFoglio(da, q.a, x.ins, da + x.ins.length - dietro); return; }
+  scriviNelFoglio(da, $("mpTxt").selectionEnd, x.ins, da + x.ins.length - dietro);
 }
 $("mpSug").addEventListener("mousedown", e => e.preventDefault());      // il foglio non perde il cursore, e sul telefono la tastiera resta aperta
 $("mpSug").addEventListener("click", e => { const b = e.target.closest(".sug"); if (b) scegliSuggerimento(Number(b.dataset.i)); });
@@ -4869,7 +4924,7 @@ $("mpElenco").innerHTML = PEZZI.map(([g, L]) => `<h3>${g}</h3>` + L.map(P => { c
   return `<details class="pezzo" name="pezzi" data-p="${i}"><summary>${escL(P.t)}</summary><div class="pzdentro"><p>${escL(P.che)}</p>${P.campi.map(([k, l, tipo, def, min, max]) => `<label>${escL(l)}${tipo === "scelta" ? `<select data-k="${k}">${Object.entries(min).map(([a, b]) => `<option value="${a}">${b}</option>`).join("")}</select>` : `<input data-k="${k}" value="${def}" autocomplete="off" spellcheck="false" ${tipo === "dec" ? `inputmode="numeric" maxlength="3"` : tipo === "parola" ? `maxlength="6"` : `autocapitalize="characters" maxlength="${tipo === "hex2" ? 2 : 4}"`}>`}</label>`).join("")}${P.campi.some(c => c[2] === "parola") ? `<div class="anteprima"></div>` : ""}<pre aria-label="Le righe che verranno scritte"></pre><p class="bada"></p><button type="button" class="b p">Metti nel programma</button></div></details>`; }).join("")).join("");
 function mostraPezzo(d) {
   const P = TUTTI_PEZZI[d.dataset.p], v = valoriPezzo(P, d), male = typeof v === "string", a = d.querySelector(".anteprima");
-  d.querySelector("pre").textContent = male ? "" : conPezzo($("mpTxt").value, rigaCursore().n, P, v).righe.map(r => r.replace(/^ {2}/, "")).join("\n"); d.querySelector("pre").hidden = male;
+  d.querySelector("pre").innerHTML = male ? "" : conPezzo($("mpTxt").value, rigaCursore().n, P, v).righe.map(r => colora(r.replace(/^ {2}/, ""))).join("\n"); d.querySelector("pre").hidden = male;
   const b = d.querySelector(".bada"); b.textContent = male ? v : P.bada ? P.bada + " Quello che c'era dentro si perde." : ""; b.classList.toggle("no", male); d.querySelector(".b").disabled = male; if (a) a.innerHTML = male ? "" : disegniDi(v.w).map(x => cifraSvg(x)).join("");
   return male ? null : v;
 }
@@ -8072,7 +8127,7 @@ function editorLargo(si) {
   b.title = si ? "Torna alla dimensione normale (Esc)" : "Allarga l'editor a tutta la finestra (Esc per tornare)";
 }
 $("impPieno").addEventListener("click", () => { editorLargo(!$("imp").classList.contains("largo")); $("mpTxt").focus({preventScroll: true}); });
-function mostraEditor(si) { $("mpEditor").hidden = !si; $("mpPezzi").hidden = true; vistaEditor(); if (si) aiuta(); }
+function mostraEditor(si) { $("mpEditor").hidden = !si; $("mpPezzi").hidden = true; vistaEditor(); if (si) { coloraMisura(); aiuta(); } }
 // la tastiera del telefono copre la pagina senza dirlo: qui si misura lo spazio che resta
 function editorSuMisura() { const v = window.visualViewport; if (!v || !$("imp").classList.contains("scrive") || v.scale > 1.01) return; $("imp").style.setProperty("--vvh", v.height + "px"); $("imp").style.setProperty("--vvt", v.offsetTop + "px"); $("imp").classList.toggle("basso", v.height < 500 && v.width <= 520); }
 if (window.visualViewport) for (const x of ["resize", "scroll"]) visualViewport.addEventListener(x, editorSuMisura);
