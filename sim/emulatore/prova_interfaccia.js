@@ -278,7 +278,7 @@ prova("impostazioni: ingranaggio, velocità, pausa e collegamento, su computer e
     ok(await aperto() && i.x >= 0 && i.x + i.width <= larga && i.y >= 0 && i.y + i.height <= alta + 1 && !sopra, "si aprono dentro lo schermo e il display resta in vista");
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector(".imptesto").scrollWidth <= document.querySelector(".imptesto").clientWidth), "niente esce di lato");
     ok(!await p.isVisible("#lgStacca") && !await p.isVisible("#velNota") && await p.isVisible("#lgSimula"), "si vede solo quello che serve adesso");
-    if (tel) ok(await p.evaluate(() => [...document.querySelectorAll("#imp button,#imp select,#imp input")].filter(e => e.offsetParent).every(e => e.offsetHeight >= 44 && (e.tagName === "BUTTON" || parseFloat(getComputedStyle(e).fontSize) >= 16))), "tasti alti almeno 44 px, caselle senza zoom dell'iPhone");
+    if (tel) ok(await p.evaluate(() => [...document.querySelectorAll("#imp button,#imp select,#imp input:not([type=checkbox]),#imp label.chk")].filter(e => e.offsetParent).every(e => e.offsetHeight >= 44 && (/BUTTON|LABEL/.test(e.tagName) || parseFloat(getComputedStyle(e).fontSize) >= 16))), "tasti alti almeno 44 px, caselle senza zoom dell'iPhone");
     await tocca("#pausa"); await p.waitForTimeout(100); ok(await aperto() && await p.textContent("#pausa") === "Riprendi" && await p.isVisible("#impSpia"), "Pausa: resta aperto e compare il puntino");
     await tocca("#pausa"); await p.selectOption("#vel", "0.1"); await p.waitForTimeout(100); ok(await p.isVisible("#impSpia") && await p.textContent("#stato") === "rallentato", "velocità ridotta: puntino e scritta");
     await p.selectOption("#vel", "1"); await p.waitForTimeout(100); ok(!await p.isVisible("#impSpia"), "velocità vera: il puntino sparisce");
@@ -392,6 +392,15 @@ prova("registri in tempo reale: con RUN si torna alla modalità didattica dalla 
     ok(!r.vivo && r.salto && (ms > 1000 ? r.pc === 0x8003 && /^Prossima istruzione: 8003/.test(r.dopo) : /^fase 1 di .* 8003 /.test(r.fase)), `${nome}: il tempo reale si spegne e si riprende da 8003 con le spiegazioni («${r.fase || r.dopo}»)`); await p.context().close();
   }));
 });
+prova("editor Assembly: righe numerate, errori in rosso e tasti sempre in vista", async () => {
+  await Promise.all([[1440, 900], [375, 730], [320, 568], [740, 360]].map(async ([larga, alta]) => {
+    const p = await pagina({larga, alta, ...(larga < 1000 ? {hasTouch: true, isMobile: true} : {})}); await p.evaluate(() => { document.querySelector("#impApri").click(); document.querySelector("#impTabEmu").click(); document.querySelector("#cMiei").open = true; }); await p.click("#mpScrivi");
+    await p.fill("#mpTxt", " ld a,5\n ldd b\n nop\n pippo\n" + " nop\n".repeat(120)); await p.click("#mpProva"); await p.waitForTimeout(150);
+    const r = await p.evaluate(() => { const q = x => document.querySelector(x).getBoundingClientRect(), t = document.querySelector("#mpTxt"), n = document.querySelector("#mpNum"); t.scrollTop = 900; return new Promise(si => setTimeout(() => si({rosse: [...n.querySelectorAll(".no")].map(x => x.textContent).join(), righe: n.textContent.trim().split("\n").length, insieme: n.scrollTop === t.scrollTop, foglio: q("#mpTxt").height, tasto: q("#mpProva").bottom <= innerHeight, ordine: (q(".mpfoglio").bottom <= q("#mpEsito").top || q(".mpfoglio").right <= q("#mpEsito").left) && q("#mpEsito").bottom <= q("#mpProva").top, largo: document.querySelector("#impScrivi").scrollWidth <= document.querySelector("#impScrivi").clientWidth}), 100)); });
+    ok(r.rosse === "2,4" && r.righe === 125 && r.insieme, `${larga} px: numeri giusti, rosse la 2 e la 4, scorrono col testo`); ok(r.foglio >= 100 && r.tasto && r.ordine && r.largo, `${larga} px: foglio, errori e «Traduci» si vedono insieme ${JSON.stringify(r)}`);
+    await p.fill("#mpTxt", " ld a,5\n rst 0x38"); await p.waitForTimeout(100); ok(await p.locator("#mpNum .no").count() === 0, "correggendo il rosso va via"); await p.context().close();
+  }));
+});
 prova("memoria: toccando una cella si legge in decimale e in binario", async () => {
   await Promise.all([[1440, 900], [390, 760], [320, 568], [740, 360]].map(async ([larga, alta]) => {
     const tel = larga < 1000, p = await pagina({larga, alta, ...(tel ? {hasTouch: true, isMobile: true} : {})}), scrivi = (a, v) => p.evaluate(([a, v]) => schedaEmulata.writeMemory(a, v), [a, v]);
@@ -401,7 +410,7 @@ prova("memoria: toccando una cella si legge in decimale e in binario", async () 
     await scrivi(0x9002, 0xFE); await p.waitForTimeout(150); ok(await valori() === "Cella 9002|FE|254|1111 1110", "la cella cambia e la finestrella si aggiorna");
     for (const a of [0x9000, 0x9007, 0x9038, 0x903F]) { await tocca(a); const v = await p.evaluate(() => { const f = document.querySelector("#cella").getBoundingClientRect(), q = document.querySelector("#cMem").getBoundingClientRect(), c = document.querySelector("#mem .scelta").getBoundingClientRect(); return {dentro: f.left >= q.left && f.right <= q.right && f.left >= 0 && f.right <= innerWidth, copre: f.top < c.bottom && f.bottom > c.top, sborda: document.documentElement.scrollWidth > innerWidth, una: document.querySelectorAll("#mem .scelta").length}; }); ok(v.dentro && !v.copre && !v.sborda && v.una === 1, `cella ${a.toString(16)}: finestrella dentro il riquadro e non copre il numero ${JSON.stringify(v)}`); }
     await tocca(0x903F); ok(!await p.isVisible("#cella"), "toccata di nuovo: si chiude"); await tocca(0x9001); await p.click("#cellaX"); ok(!await p.isVisible("#cella"), "la × chiude");
-    await tocca(0x9001); await p.click("#cMem h2"); ok(!await p.isVisible("#cella"), "toccando altrove si chiude");
+    await tocca(0x9001); await p.click("header h1"); ok(!await p.isVisible("#cella"), "toccando altrove si chiude");
     await tocca(0x9001); await p.fill("#addr", "8000"); await p.waitForTimeout(120); ok(!await p.isVisible("#cella"), "cambiando zona si chiude");
     if (!tel) { await p.fill("#addr", "9000"); await tocca(0x9001); await p.evaluate(() => document.activeElement.blur()); await p.evaluate(() => { window.resettata = false; const r = schedaEmulata.reset; schedaEmulata.reset = () => { window.resettata = true; r(); }; }); await p.keyboard.press("Escape"); await p.waitForTimeout(300); ok(!await p.isVisible("#cella") && !await p.evaluate(() => window.resettata), "Esc chiude e non fa RESET"); }
     await p.context().close();
@@ -1167,7 +1176,7 @@ prova("guida: «un programma che conta» funziona come c'è scritto", async () =
 prova("guida: «il tuo primo programma» funziona anche dopo un esempio", async () => {
   const p = await pagina(); await p.click("#esCarica"); await p.waitForTimeout(200);
   await p.click("#kReset"); await p.uncheck("#didOn"); await p.waitForTimeout(500);      // come dice la guida
-  ok(await p.evaluate(() => /RESET.*Registri dello Z80 apri Modalità didattica e togli la spunta ad Accesa/.test(document.querySelector("#gd").textContent)), "la guida dice di togliere la modalità didattica");
+  ok(await p.evaluate(() => /RESET.*Registri dello Z80 apri Modalità didattica e spegni l'interruttore Accesa/.test(document.querySelector("#gd").textContent)), "la guida dice di togliere la modalità didattica");
   for (const x of "z8000x3en42nffz8000r") { await p.keyboard.down(x); await p.waitForTimeout(130); await p.keyboard.up(x); await p.waitForTimeout(330); }
   ok(await p.evaluate(() => schedaEmulata.max.segmenti(0) === 0x67 && schedaEmulata.max.segmenti(5) === 0x6D), "dopo RUN il display mostra PC 8002");
 });
