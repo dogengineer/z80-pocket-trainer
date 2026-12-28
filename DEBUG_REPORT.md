@@ -358,6 +358,22 @@ Difetti corretti: dopo un passo singolo in modalità didattica, il tasto premuto
 
 Prove: quattro in `prova_interfaccia.js`. Non verificato: scheda vera, iPhone vero.
 
+## 15. Controllo esteso del monitor e dell'emulatore
+
+Partenza: `e9e0c9a`, con tutte le novità del 28 dicembre. Il monitor passa da 2304 a 2314 byte.
+
+| ID | Gravità | Che cosa succedeva | Correzione |
+|---|---|---|---|
+| K01 | Media | Scheda collegata, registri in tempo reale: premendo ADDR sulla scheda per uscire, circa una volta su cinque il display tornava da solo nei registri. Il via per il passo dopo era già partito, e il monitor lo eseguiva anche se il tasto aveva fermato tutto | Il monitor controlla che il tempo reale sia ancora acceso prima di fare il passo |
+| K02 | Bassa | RESET premuto proprio mentre il monitor prepara un passo (qualche decina di milionesimi di secondo): nel programma restava un FF al posto di un byte. Capitava in 6 punti su 218, 9 su 257 con un salto | Prima si salvano i byte e si segna il passo, poi si mettono gli FF: ora ogni punto è sicuro |
+| K03 | Bassa | Modalità didattica accesa e registri in tempo reale: premendo RUN le istruzioni eseguite in quel fotogramma non venivano spiegate. Un esempio corto arrivava in fondo subito | L'emulatore si ferma nel punto in cui il tempo reale si spegne |
+
+Limite scritto nel monitor e nella guida: durante un passo la cella dopo l'istruzione contiene FF, quindi un programma che legge o copia le proprie istruzioni un passo alla volta trova FF.
+
+Controllato senza trovare altri problemi (in simulazione): circa 2,3 milioni di passi su programmi a caso confrontati con lo Z80 da solo, tolti i limiti già scritti; RESET dopo ognuna delle istruzioni di un passo; 145 fermate del tempo reale con la scheda simulata collegata, dopo la correzione K01; circa 7500 azioni a caso sulla pagina, a misura di computer e di telefono, senza errori; le 64 celle della memoria e il pannello delle impostazioni a cinque misure di schermo; i sette esempi in tempo reale.
+
+Prove: 15 e 20 in `prova.js`, una in `prova_interfaccia.js`. Non verificato: scheda vera, iPhone vero.
+
 ## Rilanciare le prove
 
 ```
