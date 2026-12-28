@@ -55,6 +55,9 @@
 ;     eseguire passo-passo: il display mostra "Err";
 ;   - lo stack del programma (SP) deve stare in RAM: a ogni passo il monitor
 ;     scrive 4 byte subito sotto SP.
+;   - durante il passo, nella cella subito dopo l'istruzione c'e' FF: chi la
+;     legge come dato, o la copia (LDIR di un programma che copia se stesso),
+;     trova FF. A piena velocita' (RUN tenuto) non succede.
 ; ===========================================================================
 
 PORTA:   equ 0x00
