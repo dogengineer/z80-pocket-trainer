@@ -423,7 +423,7 @@ Non verificato: scheda vera, ESP32 vero, iPhone vero, e lo script di produzione 
 Partenza: due foto dall'iPhone di Davide. Con la tastiera aperta del programma si vedevano 4 righe, dietro spuntava la scheda e «Traduci» era coperto.
 
 - **Barra in alto**: indietro, annulla, «Pezzi pronti» e «Traduci», sempre in vista. «Annulla» torna indietro fino a 100 modifiche.
-- **Con la tastiera aperta**: circa 7 righe di programma, una frase corta e una riga di suggerimenti da scorrere. «Tutti» chiude la tastiera.
+- **Con la tastiera aperta**: circa 6 righe di programma, una frase corta e una riga di suggerimenti da scorrere. «Tutti» chiude la tastiera.
 - **Con la tastiera chiusa**: i suggerimenti sono un elenco con la spiegazione accanto. Toccandoli la tastiera resta chiusa, a meno che servano le cifre di un numero.
 - **Impostazioni**: tutto lo schermo. Lo sfondo copre la pagina anche dietro la tastiera, che su iPhone è trasparente.
 
