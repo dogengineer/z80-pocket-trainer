@@ -1592,12 +1592,12 @@ rst 38h        FF</pre>
     <li>Con <kbd>NEXT</kbd> scegli il registro da guardare, per esempio <code>AF</code>.</li>
     <li>Premi <kbd>DATA</kbd> e lascialo subito. Il programma va avanti da solo e vedi il valore cambiare.</li>
     <li>Mentre va, <kbd>NEXT</kbd> passa a un altro registro senza fermare niente.</li>
-    <li>Per fermarlo premi di nuovo <kbd>DATA</kbd>. Se lo premi ancora, riprende da lì. Con <kbd>RUN</kbd> invece si ferma e fa un passo solo, e con <kbd>ADDR</kbd> torni alla memoria.</li>
+    <li>Per fermarlo premi di nuovo <kbd>DATA</kbd>. Se lo premi ancora, riprende da lì. Con <kbd>RUN</kbd> invece si ferma e fa un passo solo, e con <kbd>ADDR</kbd> torni alla memoria. Se tieni premuto <kbd>RUN</kbd> per un secondo, il programma riparte da lì e va fino in fondo.</li>
   </ol>
   <p>Se sei già nei registri, perché li hai aperti tenendo premuto <kbd>ADDR</kbd>, basta premere <kbd>DATA</kbd>: parte dal punto scritto in <code>PC</code>.</p>
   <p>Quando il programma arriva alla fine il display scrive <code>FinE</code> per un secondo. Poi ricompare il registro, con il suo ultimo valore. Se vedi <code>HALt</code>, il programma è arrivato all'istruzione HALT. Se vedi <code>Err</code>, quell'istruzione non si può fare un passo alla volta: capita con un salto che torna su sé stesso.</p>
   <p>Funziona bene anche con gli esempi. Appena caricato uno, fai così: tieni premuto <kbd>ADDR</kbd> finché vedi <code>PC 8000</code>, scegli il registro con <kbd>NEXT</kbd> e premi <kbd>DATA</kbd>. Quando il programma arriva alla fine, <b>Guida passo passo</b> salta da sola al punto in cui guardi il risultato, per esempio nella cella 9002.</p>
-  <p>Finché i registri sono in tempo reale, la pagina mette da sola lo Z80 a velocità vera, 4 MHz: al rallentatore il monitor non ce la farebbe. Mette anche da parte la <b>Modalità didattica</b>, se è accesa, e la riprende quando ti fermi. La velocità resta a 4 MHz anche dopo.</p>
+  <p>Finché i registri sono in tempo reale, la pagina mette da sola lo Z80 a velocità vera, 4 MHz: al rallentatore il monitor non ce la farebbe. Mette anche da parte la <b>Modalità didattica</b>, se è accesa. La riprende quando ti fermi, oppure quando premi <kbd>RUN</kbd>: da quel momento ogni istruzione è di nuovo spiegata. La velocità resta a 4 MHz anche dopo.</p>
   <p>Due cose da sapere. Se il programma scrive sul display, la scritta passa in un attimo, perché subito dopo tornano i registri. Se invece il programma aspetta un tasto, il primo che premi va a lui e non al monitor: solo dopo puoi fermarlo con <kbd>DATA</kbd>.</p>
   <p>Prima di premere <kbd>DATA</kbd> ci deve essere un programma nella memoria. Se la scheda è appena accesa ci sono solo numeri a caso: lo Z80 li esegue lo stesso, e di solito vedi <code>HALt</code>, <code>Err</code> o valori senza senso. Se non hai un programma pronto, più sotto ce n'è uno corto che conta.</p>
   <h4>Prova: il tuo primo programma</h4>
@@ -2700,6 +2700,12 @@ function guardaVivo() {
   if (on) velocitaVera();
   $("vel").disabled = $("fwVel").disabled = on; nascondi($("vivoNota"), !on);
 }
+// con la modalità didattica accesa ci si ferma appena il monitor spegne il tempo reale: l'istruzione dopo va già spiegata
+function eseguiVivo(secondi) {
+  const fine = s.tStateCount + secondi * CLOCK_HZ - s.avanzo;
+  while (s.tStateCount < fine && !inPausa && s.peek(0xFF15) === 1) s.cpu.step();
+  s.avanzo = Math.max(0, s.tStateCount - fine);
+}
 const reale = () => vivoOn || $("didVel").value === "reale";
 // si buttano le spiegazioni e il servizio rimasti a metà
 function scordaPassi() {
@@ -2802,6 +2808,7 @@ function giro(ora) {
       cambiatiLenti = differenze(prima, fotografia()).cambiati;   // per colorare i registri che cambiano
     }
   } else if (!inPausa && did.on && !reale()) { avanzaFasi(ora); eseguiDidattico(dt * (Number(v) || 1)); }
+  else if (!inPausa && did.on && vivoOn) eseguiVivo(dt);
   else if (!inPausa) s.esegui(dt * Number(v));
   disegna(); controllaGuida(); if (vivoFine && s.peek(0xFF56) === 1) { vivoFine = false; saltaAlRisultato(); } seguiAssembly();
   requestAnimationFrame(giro);

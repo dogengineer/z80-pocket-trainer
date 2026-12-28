@@ -381,6 +381,16 @@ prova("registri in tempo reale: velocità vera, modalità didattica da parte e l
   await p.evaluate(() => { for (let i = 0; i < 8; i++) document.querySelector("#gAv").click(); }); const n = (await passo(p))[0]; await chiave(p, "x"); await p.waitForFunction(() => schedaEmulata.peek(0xFF15) === 0, null, {timeout: 20000}); await p.waitForTimeout(1500);
   ok((await passo(p))[0] === n && (await passo(p))[1], "se il risultato non è quello del passo, la guida non salta"); await p.context().close();
 });
+prova("registri in tempo reale: con RUN si torna alla modalità didattica dalla prima istruzione", async () => {
+  const chiave = async (p, t, ms = 110) => { await p.keyboard.down(t); await p.waitForTimeout(ms); await p.keyboard.up(t); await p.waitForTimeout(280); };
+  await Promise.all([["RUN tenuto", 1300], ["RUN breve", 110]].map(async ([nome, ms]) => {
+    const p = await pagina(); await p.selectOption("#esSel", "0"); await p.click("#esCarica"); await p.waitForFunction(() => schedaEmulata.peek(0xFF56) === 1, null, {timeout: 15000});
+    await chiave(p, "z", 1300); await chiave(p, "x"); await p.waitForFunction(() => schedaEmulata.peek(0xFF20) >= 3, null, {timeout: 8000}); await chiave(p, "r", ms); await p.waitForTimeout(400);
+    const r = await p.evaluate(() => ({vivo: schedaEmulata.peek(0xFF15), pc: schedaEmulata.cpu.regs.pc, fase: document.querySelector("#faseNum").textContent, dopo: document.querySelector("#didNext").textContent, salto: document.querySelector("#gSalto").hidden}));
+    // tenuto: il programma aspetta «Prossima fase» sull'istruzione a cui era arrivato; breve: quell'istruzione è già spiegata
+    ok(!r.vivo && r.salto && (ms > 1000 ? r.pc === 0x8003 && /^Prossima istruzione: 8003/.test(r.dopo) : /^fase 1 di .* 8003 /.test(r.fase)), `${nome}: il tempo reale si spegne e si riprende da 8003 con le spiegazioni («${r.fase || r.dopo}»)`); await p.context().close();
+  }));
+});
 prova("memoria: toccando una cella si legge in decimale e in binario", async () => {
   await Promise.all([[1440, 900], [390, 760], [320, 568], [740, 360]].map(async ([larga, alta]) => {
     const tel = larga < 1000, p = await pagina({larga, alta, ...(tel ? {hasTouch: true, isMobile: true} : {})}), scrivi = (a, v) => p.evaluate(([a, v]) => schedaEmulata.writeMemory(a, v), [a, v]);
