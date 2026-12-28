@@ -11,6 +11,7 @@
 ;     ADDR        -> si scrive l'indirizzo con i tasti 0-F (punto sulla 4a cifra)
 ;     DATA        -> si scrive il byte con i tasti 0-F (punto sulla 6a cifra)
 ;     NEXT        -> cella successiva (resta in ADDR o DATA)
+;     NEXT tenuto premuto 1 secondo -> cella precedente
 ;     RUN         -> esegue UNA istruzione dall'indirizzo mostrato (passo-passo)
 ;     RUN tenuto premuto 1 secondo -> "run": esegue il programma a piena velocita'
 ;     DATA tenuto premuto 1 secondo -> luminosita' del display: "Lu  n" con
@@ -21,6 +22,7 @@
 ;   Display in modo REGISTRI:  nome + valore, es.  PC.8002   AF.4200
 ;     NEXT        -> registro successivo: PC AF bC dE HL SP IH(=IX) IY
 ;                    e i registri ombra A.F. b.C. d.E. H.L. (due punti)
+;     NEXT tenuto -> registro precedente
 ;     RUN         -> un altro passo dal PC
 ;     RUN tenuto  -> continua a piena velocita' dal PC
 ;     DATA        -> registri in tempo reale: esegue da solo un'istruzione ogni
@@ -28,6 +30,9 @@
 ;                    NEXT cambia registro; DATA ferma (o RUN, un passo alla volta).
 ;                    Si ferma da solo alla fine del programma ("FinE"), su HALT
 ;                    ("HALt") e se il passo non si puo' fare ("Err")
+;     1-9         -> velocita' del tempo reale: 1 = lento (2,5 s), 5 = mezzo
+;                    secondo, 9 = veloce (0,05 s). 0 = quella di partenza.
+;                    Scrive "UEL  n"; vale fino al RESET
 ;     ADDR        -> torna alla memoria, all'indirizzo del PC
 ;     ADDR tenuto -> resta nei registri e torna al primo, PC
 ;
@@ -82,6 +87,7 @@ TASTO:   equ 0xFF14
 VIVO:    equ 0xFF15      ; 1 = registri in tempo reale: i passi vanno da soli
 CONTO:   equ 0xFF16      ; quanto manca al prossimo passo (x 10 ms)
 VIVO_T:  equ 50          ; tempo tra un passo e l'altro: 50 x 10 ms = mezzo secondo
+RITMO:   equ 0xFF17      ; tempo scelto adesso con i tasti 0-9 (x 10 ms)
 ; luminosita' del display: fuori dalla zona azzerata all'avvio, cosi'
 ; resta dopo un RESET (LUMIK = LUMI xor 5Ah dice se il valore e' buono)
 LUMI:    equ 0xFF40      ; livello 0-3
@@ -233,6 +239,8 @@ av_zero: ld (hl),0
          ld (S_PC),hl
          ld hl,USER_SP
          ld (S_SP),hl
+         ld a,VIVO_T
+         ld (RITMO),a
          call ponte_avvio        ; prepara la cassetta della posta
          call max_init
          call presenta           ; scritta "Z80 MAIErOn" che scorre
@@ -247,6 +255,8 @@ pr_tasto:
          cp 18
          jr z,t_next
          cp 21                   ; DATA lungo: attendi_tasto ha gia' fatto tutto
+         jr z,principale
+         cp 24                   ; NEXT lungo: anche qui
          jr z,principale
          cp 23                   ; tempo reale: e' ora del prossimo passo
          jp z,vivo_passo
@@ -269,7 +279,7 @@ cifra:   ld c,a
          or a
          jr z,cifra_ind
          dec a
-         jr nz,principale        ; in modo registri le cifre non fanno nulla
+         jr nz,cifra_reg
          ld hl,(INDIR)           ; modo dato: (INDIR) = (INDIR)*16 + cifra
          ld a,(hl)
          add a,a
@@ -323,8 +333,47 @@ next_reg:
 next_r2: ld (REGN),a
          jp principale
 
+; indietro (NEXT tenuto): cella precedente, o registro precedente
+indietro:
+         ld a,(MODO)
+         cp 2
+         jr z,ind_reg
+         ld hl,(INDIR)
+         dec hl
+         ld (INDIR),hl
+         ret
+ind_reg: ld a,(REGN)
+         or a
+         jr nz,ind_r2
+         ld a,NREG               ; dal primo si passa all'ultimo
+ind_r2:  dec a
+         ld (REGN),a
+         ret
+
+cifra_reg:                       ; nei registri 0-9 scelgono la velocita' del tempo reale
+         ld a,c
+         cp 10
+         jp nc,principale        ; A-F non fanno nulla
+         push bc
+         ld b,0
+         ld hl,tab_ritmo
+         add hl,bc
+         ld a,(hl)
+         ld (RITMO),a
+         ld hl,txt_ritmo         ; "UEL  n": resta fino al prossimo passo o tasto
+         ld de,DISP
+         ld bc,6
+         ldir
+         pop bc
+         ld a,c
+         call cifra_seg
+         ld (DISP+5),a
+         call mostra
+         jp pr_tasto
+tab_ritmo: defb VIVO_T,250,200,150,100,50,35,20,10,5  ; tasti 0-9, x 10 ms
+
 ; --- registri in tempo reale (DATA nei registri): attendi_tasto risponde 23 ogni
-; mezzo secondo e il monitor esegue un'istruzione, come se premessi RUN
+; mezzo secondo (o il tempo scelto con 0-9) e il monitor esegue un'istruzione, come se premessi RUN
 vivo_tasto:
          ld a,b                  ; stava andando? allora DATA lo ferma, e resta fermo
          xor 1
@@ -735,18 +784,19 @@ tab_reg: defb 0x67,0x4E
 ; oppure 20 se RUN e' stato tenuto premuto almeno 1 secondo,
 ; oppure 21 se DATA e' stato tenuto premuto 1 secondo (luminosita' cambiata),
 ; oppure 22 se ADDR e' stato tenuto premuto 1 secondo (registri aperti),
-; oppure 23 se con i registri in tempo reale e' ora del prossimo passo.
+; oppure 23 se con i registri in tempo reale e' ora del prossimo passo,
+; oppure 24 se NEXT e' stato tenuto premuto 1 secondo (gia' tornato indietro).
 ; ---------------------------------------------------------------------------
 attendi_tasto:
          ld a,0xFF
          ld (P_TPASSO),a
-         ld a,VIVO_T
+         ld a,(RITMO)
          ld (CONTO),a
          ld a,1
          ld (P_STATO),a
 at_ciclo:
          call ponte_tasto        ; tasto mandato dall'emulatore?
-         jr c,at_remoto
+         jp c,at_remoto
          call leggi_tasto
          cp 0xFF
          jr nz,at_premuto
@@ -779,6 +829,8 @@ at_tieni:
          jr z,at_registri
          cp 17
          jr z,at_luce
+         cp 18
+         jr z,at_indietro
          cp 19
          jr nz,at_rilascio
          ld hl,txt_run           ; RUN lungo: scrive "run" e aspetta il rilascio
@@ -796,6 +848,12 @@ at_luce:                         ; DATA lungo: livello di luce successivo
          call luce_su
          ld a,21
          ld (TASTO),a
+         jr at_rilascio
+at_indietro:                     ; NEXT lungo: cella o registro precedente, subito
+         call indietro
+         call aggiorna
+         ld a,24
+         ld (TASTO),a
 at_rilascio:
          call leggi_tasto
          cp 0xFF
@@ -812,6 +870,8 @@ at_remoto:                       ; tasto dell'emulatore: stessi effetti di quell
          jr z,at_rem_run
          cp 22
          jr z,at_rem_registri
+         cp 24
+         jr z,at_rem_indietro
          cp 21
          jr nz,at_rem_fine
          call luce_su            ; DATA lungo
@@ -820,6 +880,9 @@ at_remoto:                       ; tasto dell'emulatore: stessi effetti di quell
          jr at_rem_fine
 at_rem_registri:
          call apri_registri      ; ADDR lungo: il display lo aggiorna "principale"
+         jr at_rem_fine
+at_rem_indietro:
+         call indietro           ; NEXT lungo: anche qui il display lo aggiorna "principale"
          jr at_rem_fine
 at_rem_run:
          ld hl,txt_run           ; RUN lungo
@@ -1294,6 +1357,7 @@ font:    defb 0x7E,0x30,0x6D,0x79,0x33,0x5B,0x5F,0x70
 txt_run:  defb 0x00,0x05,0x1C,0x15,0x00,0x00     ; " run  "
 txt_err:  defb 0x4F,0x05,0x05,0x00,0x00,0x00     ; "Err   "
 txt_luce: defb 0x0E,0x1C,0x00,0x00,0x00,0x00     ; "Lu    " (+ livello)
+txt_ritmo: defb 0x3E,0x4F,0x0E,0x00,0x00,0x00     ; "UEL  n"
 txt_fine: defb 0x47,0x10,0x15,0x4F,0x00,0x00     ; "FinE  "
 txt_halt: defb 0x37,0x77,0x0E,0x0F,0x00,0x00     ; "HALt  "
 ; scritta di presentazione: 6 spazi, "Z80 MAIErOn", 6 spazi

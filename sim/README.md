@@ -106,6 +106,8 @@ approssimata, r e n sono minuscole.
 | NEXT | cella successiva | registro successivo: PC AF bC dE HL SP, `IH` = IX, `IY`, poi i registri ombra con due punti `A.F.` `b.C.` `d.E.` `H.L.` |
 | RUN | esegue **una** istruzione dall'indirizzo mostrato e mostra i registri | un altro passo |
 | RUN tenuto 1 s | esegue il programma a piena velocità | continua a piena velocità |
+| NEXT tenuto 1 s | cella precedente | registro precedente |
+| 0-9 | cifre dell'indirizzo o del byte | velocità del tempo reale: 1 lenta, 5 mezzo secondo, 9 veloce, 0 quella di partenza |
 | ADDR tenuto 1 s | apre i registri, senza eseguire niente | torna al primo registro, PC |
 | DATA tenuto 1 s | cambia la luminosità del display | cambia la luminosità del display |
 
@@ -118,7 +120,8 @@ memoria in quella cella.
 **Registri in tempo reale**: con i registri sul display, DATA fa andare avanti il programma da solo, un'istruzione ogni
 mezzo secondo, e il valore si aggiorna ogni volta. NEXT cambia registro senza fermarlo. DATA lo ferma, RUN lo ferma e fa
 un passo, ADDR torna alla memoria. Alla fine del programma compare «FinE»; su HALT «HALt» e, se il passo non si può
-fare, «Err». Il tempo è `VIVO_T` in `monitor.asm`. A piena velocità non si può: lo Z80 è tutto occupato dal programma.
+fare, «Err». I tasti 1-9 cambiano la velocità, da 2,5 secondi a 5 centesimi per istruzione, e il
+display scrive `UEL` e il numero. Il tempo di partenza è `VIVO_T` in `monitor.asm`. A piena velocità non si può: lo Z80 è tutto occupato dal programma.
 
 Esempio: `DATA 3E NEXT 42 NEXT 32 NEXT 00 NEXT 90 NEXT FF`, poi `ADDR 8000` e
 `RUN` tre volte. I programmi vanno in RAM (da 8000h) e finiscono con `FF`
