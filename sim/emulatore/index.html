@@ -716,8 +716,8 @@ header{position:relative}
 .gdqui{outline:4px solid var(--acc);outline-offset:3px;border-radius:12px}
 @media(max-width:860px){
 .gdapri{top:12px;right:8px;width:44px;height:44px}#impApri{right:auto;left:8px}header h1{padding-inline:40px}
-/* impostazioni sul telefono: salgono dal basso, a portata di pollice, e il display resta in vista */
-#imp{top:auto;bottom:0;left:0;right:0;width:auto;max-height:min(66dvh,560px);border-width:1px 0 0;border-radius:18px 18px 0 0;box-shadow:0 -8px 30px #0006}
+/* impostazioni sul telefono: tutto lo schermo. ::before copre la pagina anche dietro la tastiera, che su iPhone è trasparente, e dietro le barre del browser */
+#imp{inset:0;width:auto;height:100dvh;max-height:none;border:0;border-radius:0;box-shadow:none}#imp::before{content:"";position:fixed;inset:-100vh 0;z-index:-1;background:var(--bg)}body:has(#imp:not([hidden])){overflow:hidden}
 #imp .gdtesta{padding:8px 14px}#imp .gdtesta h2{font-size:19px}#imp .b,#imp select,#imp input{min-height:44px}
 #imp .impgr{margin:10px 14px 0}.fwpan.pieno .impqui,.fwpan:not(.pieno) .impqui{order:-1;min-height:44px}#fwInviaRiga .b{min-height:44px}
 .imptesto{padding:14px 14px max(18px,env(safe-area-inset-bottom))}
@@ -775,10 +775,9 @@ body.asmgrande main .pcb .leds{display:none!important}
 .pcb>.rst:not(:has(#dcDopo:not([hidden]))){flex-direction:column-reverse;flex-wrap:nowrap;gap:6px;align-items:stretch!important}.pcb>.rst>span{display:flex}.pcb>.rst #indietro{flex:1;min-height:36px;padding:0 4px;font-size:13px}#indietro .lungo{display:none}body.asmgrande #indietro{display:none}
 #debug .pcb:has(#dcDopo:not([hidden])){grid-template:"top" auto "keys" auto "rst" auto/minmax(0,1fr)}}
 /* telefono girato di lato: c'è poca altezza, la scheda sta tutta sullo schermo */
-@media(max-width:860px) and (max-height:500px){
+@media(min-width:480px) and (max-width:860px) and (max-height:500px){
 nav.tabs{position:static}nav.tabs button{font-size:13px;min-height:36px}html{scroll-padding-top:6px}header p{display:none}
 .gdapri{top:1px;width:40px;height:40px}
-#imp{top:0;left:auto;width:min(380px,54vw);max-height:none;border-width:0 0 0 1px;border-radius:0}
 body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb{box-sizing:border-box;width:min(100%,620px);margin-inline:auto;padding:10px;display:grid;gap:8px 14px;grid-template:"top keys" auto "rst keys" 1fr/200px minmax(0,1fr)}
 body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.top{grid-area:top}body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.rst{grid-area:rst;margin:0;align-items:end}body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb .disp{padding:8px;gap:5px}
 body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area:keys;gap:8px;grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -823,7 +822,7 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
 #imp .mplista .b:not([data-fa=carica]){border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:4px 6px;font-size:14px;line-height:1.2}.mplista .b:not([data-fa=carica])+.b{border-left:1px solid var(--line)!important}.mplista .b[data-fa=togli]{color:light-dark(#b3261e,#ff9b95)}#imp .mplista .b.sicuro{background:#c62828;color:#fff}
 .mplista .b[data-fa=modifica]{border-left:0!important}
 /* editor Assembly: il foglio prende tutto il posto, i tasti e la risposta restano sempre in vista */
-#mpChiudi,#impPieno,#impScrivi,#impPieno .dentro,#imp.largo #impPieno .fuori{display:none}#imp.largo #impPieno .dentro{display:inline}#impPieno svg,#mpChiudi svg{width:22px;height:22px}.soloaria{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#mpChiudi,#mpIndietro,#mpTutti,#impPieno,#impScrivi,#impPieno .dentro,#imp.largo #impPieno .fuori{display:none}#imp.largo #impPieno .dentro{display:inline}#impPieno svg,#mpChiudi svg{width:22px;height:22px}.soloaria{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #imp.scrive{width:min(640px,calc(100vw - 32px));height:calc(100dvh - 84px)}#imp.scrive :is(.impgr,.imptesto){display:none}#imp.scrive #mpChiudi{display:grid}#imp.scrive .gdtesta{padding-left:12px}
 #imp.scrive #impScrivi{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px 14px}
 #impScrivi>*{flex:none;margin:0!important}#impScrivi #mpEditor{display:contents}#impScrivi:has(:is(#mpModulo,#mpPezzi):not([hidden])) #mpEditor{display:none}
@@ -876,14 +875,37 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
 /* «Un passo indietro»: un tasto della scheda come gli altri */
 #indietro{border:0;color:#eaf6ef;background:linear-gradient(#2a7f59,#1a5f41);box-shadow:0 4px 0 #07301e,0 5px 6px #0005}#indietro:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #07301e}#indietro:disabled{background:#ffffff14;color:#cfe5d9;box-shadow:none;opacity:.6;cursor:default}
 @media(max-width:860px){#imp .gdtesta{padding:6px 10px 6px 16px}#imp .impgr{margin:10px 12px 0}.imptesto{padding:10px 12px max(16px,env(safe-area-inset-bottom))}#cLega h3{font-size:16px;gap:8px}#lgStato{font-size:12px;padding:2px 8px;white-space:nowrap}#didTend .didbar :is(select,.b){flex:1 0 100%;font-size:16px}#didTend select{min-height:44px}
-/* sul telefono l'editor prende lo schermo che la tastiera lascia libero (--vvh lo misura editorSuMisura) */
-#imp.scrive{top:var(--vvt,0);bottom:auto;left:0;right:0;width:auto;height:var(--vvh,100dvh);max-height:none;border:0;border-radius:0}#imp.scrive .gdtesta{padding-left:8px}#imp.scrive #impScrivi{gap:6px;padding:6px 10px max(10px,env(safe-area-inset-bottom))}
-/* sul telefono i suggerimenti sono una riga sola, da scorrere col dito. Con la tastiera aperta si nascondono i tasti dei file */
-#mpAiuto{gap:6px}.mpora p{font-size:14px;line-height:1.3}#mpDice{height:61px;padding:3px 10px}#mpTitSug{display:none}#mpSug{flex-wrap:nowrap;height:50px;overflow:auto hidden;scrollbar-width:none}#mpSug::-webkit-scrollbar{display:none}#mpSug h4{flex:none;max-width:92px}.sug{max-width:78vw;padding:4px 10px}#mpPronti{padding-inline:12px;font-size:15px}#imp.scrive.basso #mpEditor>.row{display:none}}
+/* «Scrivi in Assembly» sul telefono. In alto una barra sola con tutti i tasti, poi il foglio da bordo a bordo, la frase sulla riga e i suggerimenti.
+   L'editor prende lo schermo che la tastiera lascia libero (--vvh lo misura editorSuMisura); ::before copre la pagina anche dietro la tastiera, che su iPhone è trasparente */
+#imp.scrive{top:var(--vvt,0);bottom:auto;left:0;right:0;width:auto;height:var(--vvh,100dvh);max-height:none;border:0;border-radius:0}
+#imp.scrive .gdtesta{padding:4px 8px;gap:8px}#imp.scrive:has(#mpModulo[hidden]):has(#mpPezzi[hidden]) #impTit{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#imp.scrive #impChiudi{display:none}#imp.scrive .gdtesta>#mpChiudi{margin-right:auto}#imp.scrive .gdtesta>#mpIndietro{display:grid}#imp.scrive .gdtesta :is(#mpChiudi,#mpIndietro){border-color:transparent;background:none}
+#imp.scrive .gdtesta :is(#mpPronti,#mpProva){width:auto;padding:0 14px!important;border-radius:10px;font-size:16px;display:flex;align-items:center;gap:7px}#imp.scrive:has(#mpVai) #mpProva{background:none;border-color:var(--line);color:var(--ink)}#mpProva .lungo{display:none}#mpSug.tab .sug:first-child{border-color:var(--line)}#imp.scrive:has(:is(#mpModulo,#mpPezzi):not([hidden])) .gdtesta>:is(#mpPronti,#mpProva,#mpIndietro){display:none}
+#imp.scrive #impScrivi{gap:0;padding:0 0 env(safe-area-inset-bottom)}#impScrivi>:is(#mpPezzi,#mpModulo,.mpesito){margin:10px 12px!important}
+.mpfoglio{min-height:72px;border-width:0;border-radius:0}.mpfoglio:focus-within{box-shadow:none}:is(#mpTxt,#mpNum,#mpCol){line-height:23px!important;padding-block:6px!important}#mpCol div{height:23px}#mpNum{min-width:32px;padding-inline:6px}
+#mpAiuto{gap:0;flex:1 1 0!important;min-height:0;border-top:1px solid var(--line)}#mpAiuto:has(#mpSug:empty){flex:none!important}.mpora p{line-height:1.3}#mpDice{height:auto;min-height:36px;max-height:66px;padding:8px 12px;border-radius:0}#mpTitSug,#mpTutti{display:none}
+/* senza tastiera: un elenco, un comando per riga, con scritto accanto che cosa fa */
+#mpSug{flex:1;height:auto;min-height:0;flex-wrap:nowrap;flex-direction:column;align-items:stretch;gap:0}#mpSug h4,#mpSug h4:first-child{position:sticky;top:0;padding:9px 12px 5px;font-size:14px;color:var(--mut);background:var(--bg)}
+.sug{max-width:none;grid-template-columns:128px 1fr;align-items:center;gap:10px;min-height:46px;padding:5px 12px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}.sug span{font-size:15px;color:var(--ink);white-space:normal}
+#impScrivi #mpEditor>.row{order:3;padding:6px 12px}
+/* con la tastiera aperta: una riga da scorrere col dito, attaccata alla tastiera */
+#imp.basso #mpEditor>.row{display:none}#imp.basso #mpAiuto{flex:none!important;display:grid;grid-template-columns:auto minmax(0,1fr)}#imp.basso .mpora{grid-column:1/-1}#imp.basso #mpSug{flex-direction:row;gap:6px;height:62px;box-sizing:border-box;padding:6px 8px;overflow:auto hidden;scrollbar-width:none}#mpSug::-webkit-scrollbar{display:none}#imp.basso #mpSug h4{display:none}
+#imp.basso .sug{display:grid;grid-template-columns:none;align-content:center;gap:0;max-width:48vw;min-height:50px;padding:4px 12px;border-radius:10px;background:color-mix(in srgb,var(--ink) 10%,var(--card))}#imp.basso .sug span{font-size:13px;color:var(--mut);white-space:nowrap}
+#imp.basso #mpTutti{display:grid;place-items:center;align-content:center;gap:2px;width:52px;min-height:50px;margin:6px 0 6px 8px;padding:0;font-size:13px;line-height:1.2}#mpTutti svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* rifiniture: una sola cosa rosa per schermata, barra e foglio sono la stessa superficie, i tasti di servizio non hanno bordo */
+#imp .gdtesta{border-bottom-color:transparent;padding-top:max(6px,env(safe-area-inset-top))}#imp:not(.scrive) .gdtesta{background:var(--bg)}#imp:not(.scrive) #impTit{font-size:22px}#imp #impChiudi{border-color:transparent;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#imp.scrive .gdtesta #mpPronti{border-color:transparent;background:color-mix(in srgb,var(--ink) 8%,transparent)}#imp.scrive .gdtesta :is(#mpPronti,#mpProva){border-radius:22px;padding:0 16px!important}#mpIndietro:disabled{opacity:.3}
+#mpNum{background:none}#mpAiuto .mpora{padding:10px 14px 4px}#mpDice{min-height:0;max-height:60px;padding:0 0 0 11px;font-size:15px;background:none;border-left:3px solid var(--tinta)}#mpAiuto.male #mpDice{font-weight:600}
+#mpSug h4,#mpSug h4:first-child{padding:12px 14px 4px}.sug{position:relative;padding:5px 14px;min-height:48px;border-bottom:0}.sug+.sug::before{content:"";position:absolute;top:0;left:152px;right:0;border-top:1px solid var(--line)}.sug:active{background:color-mix(in srgb,var(--acc) 14%,var(--bg))}
+#imp.basso .sug{border-radius:12px;transition:transform .12s}#imp.basso .sug::before{display:none}#imp.basso .sug:active{transform:scale(.97)}#mpTutti{border-color:transparent;border-radius:12px;background:none;color:var(--mut)}
+#impScrivi #mpEditor>.row{border-top:1px solid var(--line);padding:4px 8px;gap:0}#impScrivi :is(#mpApri,#mpSalvaTesto){border-color:transparent;background:none;color:var(--mut)}#impScrivi>.mpesito:not(:empty){border-color:transparent;border-radius:16px;padding:14px 16px}#mpVai{border-radius:22px}
+/* pezzi pronti: un elenco unico, con la freccia a destra */
+#mpTorna{display:none}#mpElenco h3{margin:20px 4px 8px}.pezzo{margin:0;border-width:0 0 1px;border-radius:0;background:var(--card)}.pezzo[open]{border-color:var(--line)}#mpElenco h3+.pezzo{border-radius:16px 16px 0 0}#mpElenco .pezzo:is(:last-child,:has(+h3)){border-radius:0 0 16px 16px;border-bottom:0}#mpElenco h3+.pezzo:is(:last-child,:has(+h3)){border-radius:16px}
+#mpElenco .pezzo>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:12px 16px}#mpElenco summary::-webkit-details-marker{display:none}#mpElenco summary::after{content:"";flex:none;width:8px;height:8px;margin-right:3px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}#mpElenco .pezzo[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}.pzdentro{padding:0 16px 16px}.pzdentro :is(input,select,pre){background:var(--bg)}
+@media(prefers-reduced-motion:no-preference){#imp>:is(.imptesto,#impScrivi){animation:impsu .22s ease-out}@keyframes impsu{from{opacity:0;translate:0 10px}}}}
 @media(max-width:520px){#regProg{padding:10px}#regProg .regs{gap:5px;grid-template-columns:repeat(auto-fill,minmax(max(86px,22%),1fr))}#regProg .regs div{padding-inline:6px}.regs div.fl{grid-column:1/-1}}
-/* telefono di lato: la risposta sta accanto al foglio, non sotto */
-@media(min-width:560px) and (max-width:860px) and (max-height:500px){#imp.scrive #impScrivi:has(#mpModulo[hidden]):has(#mpPezzi[hidden]){display:grid;grid-template:auto minmax(110px,1fr) auto/minmax(0,1fr) minmax(0,.8fr)}#mpAiuto{grid-area:2/2;min-height:0}#mpSug{flex:1;height:auto;min-height:0;flex-direction:column;align-items:stretch;overflow:hidden auto}#mpSug h4{max-width:none;padding:4px 0 0}.sug{max-width:100%}#impScrivi #mpEditor>.row,#impScrivi #mpProva{grid-column:1/-1}#impScrivi .mpfoglio{grid-area:2/1}#impScrivi .mpesito{grid-area:2/2;max-height:none}}
-@media(max-width:350px){#impTit{font-size:17px!important}#cDid h3{font-size:16px;gap:7px}#cDid .chk{gap:8px}}
+/* telefono di lato: gli aiuti e la risposta stanno accanto al foglio, non sotto */
+@media(min-width:560px) and (max-width:860px) and (max-height:500px){#imp.scrive #impScrivi:has(#mpModulo[hidden]):has(#mpPezzi[hidden]){display:grid;grid-template:minmax(72px,1fr) auto/minmax(0,1fr) minmax(0,.9fr)}#mpAiuto{grid-area:1/2;border-width:0 0 0 1px;border-style:solid;border-color:var(--line)}#impScrivi #mpEditor>.row{grid-area:2/1/3/3}#impScrivi .mpfoglio{grid-area:1/1}#impScrivi .mpesito{grid-area:1/2;max-height:none}}
+@media(max-width:350px){#imp.scrive .gdtesta{gap:4px;padding-inline:4px 8px}#imp.scrive .gdtesta :is(#mpPronti,#mpProva){padding:0 11px!important;font-size:15px}#imp.scrive .gdtesta>:is(#mpChiudi,#mpIndietro){width:40px}#mpPronti svg{display:none}#impTit{font-size:17px!important}#cDid h3{font-size:16px;gap:7px}#cDid .chk{gap:8px}}
 @media(prefers-reduced-motion:reduce){#imp *,#didTend *{transition:none!important}}
 </style>
 </head>
@@ -895,7 +917,7 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
 <p>Davide Maieron</p>
 </header>
 <div id="imp" role="dialog" aria-labelledby="impTit" hidden>
-  <div class="gdtesta"><button class="b" id="mpChiudi" title="Chiudi l'editor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span class="soloaria">Chiudi l'editor</span></button><h2 id="impTit" tabindex="-1">Impostazioni dell'emulatore</h2><button class="b" id="impPieno" aria-label="Espandi a tutta la finestra" title="Allarga l'editor a tutta la finestra (Esc per tornare)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fuori" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="dentro" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><button class="b" id="impChiudi" aria-label="Chiudi le impostazioni">✕</button></div>
+  <div class="gdtesta"><button class="b" id="mpChiudi" title="Chiudi l'editor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span class="soloaria">Chiudi l'editor</span></button><button class="b" id="mpIndietro" aria-label="Annulla l'ultima modifica" title="Annulla l'ultima modifica" disabled><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><h2 id="impTit" tabindex="-1">Impostazioni dell'emulatore</h2><button class="b" id="impPieno" aria-label="Espandi a tutta la finestra" title="Allarga l'editor a tutta la finestra (Esc per tornare)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fuori" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="dentro" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><button class="b" id="impChiudi" aria-label="Chiudi le impostazioni">✕</button></div>
   <div class="impgr fwsub" role="tablist" aria-label="Impostazioni, divise per tab">
     <button role="tab" id="impTabEmu" aria-selected="true" aria-controls="impEmu">Emulatore</button>
     <button role="tab" id="impTabFw" aria-selected="false" aria-controls="impFw">Firmware</button>
@@ -941,9 +963,9 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
       <div class="row" id="mpInizio"><button class="b" id="mpSalva">Salva quello in memoria</button><button class="b" id="mpScrivi">Scrivi in Assembly</button></div>
       <div id="mpEditor" hidden>
         <div class="row"><button class="b" id="mpApri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 18.5v-13h6l2 2.5h9v10.5z"/></svg>Apri un file</button><button class="b" id="mpSalvaTesto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg>Salva il testo</button></div>
-        <div class="mpfoglio"><pre id="mpNum" aria-hidden="true"></pre><div class="mpcarta"><div id="mpCol" aria-hidden="true"></div><textarea id="mpTxt" aria-label="Il programma in Assembly" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea></div></div>
-        <div id="mpAiuto"><div class="mpora"><p id="mpDice"></p><button class="b" id="mpPronti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM4 14h7v6H4zM14 4h6v7h-6zM17 14v6M14 17h6"/></svg>Pezzi pronti</button></div><p id="mpTitSug"></p><div id="mpSug" role="group" aria-label="Suggerimenti: che cosa puoi scrivere qui"></div></div>
-        <button class="b p" id="mpProva">Traduci e metti in memoria</button>
+        <div class="mpfoglio"><pre id="mpNum" aria-hidden="true"></pre><div class="mpcarta"><div id="mpCol" aria-hidden="true"></div><textarea id="mpTxt" aria-label="Il programma in Assembly" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off"></textarea></div></div>
+        <div id="mpAiuto"><div class="mpora"><p id="mpDice"></p><button class="b" id="mpPronti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM4 14h7v6H4zM14 4h6v7h-6zM17 14v6M14 17h6"/></svg>Pezzi pronti</button></div><p id="mpTitSug"></p><button class="b" id="mpTutti" aria-label="Tutti i suggerimenti: chiude la tastiera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 11h16M4 16h7M15 16l3 3 3-3"/></svg>Tutti</button><div id="mpSug" role="group" aria-label="Suggerimenti: che cosa puoi scrivere qui"></div></div>
+        <button class="b p" id="mpProva">Traduci<span class="lungo"> e metti in memoria</span></button>
         <input type="file" id="mpFile" accept=".asm,.z80,.s,.txt,text/plain" hidden>
       </div>
       <div id="mpPezzi" hidden>
@@ -1681,7 +1703,7 @@ rst 38h        FF</pre>
     <li><b>Modifica il codice</b>: in <b>Grandezza del testo</b> premi A− per scrivere più piccolo e A+ per scrivere più grande. Con <b>Righe lunghe a capo</b> le righe che non ci stanno continuano sotto, e non devi scorrere di lato.</li>
     <li><b>Il .bin in esadecimale</b>: in <b>Testo accanto ai numeri</b> scegli come leggere ogni byte. «Come sul display» fa vedere i segmenti che si accenderebbero. «ASCII» fa vedere la lettera che quel numero ha nel codice dei computer.</li>
   </ul>
-  <p>Sul computer le impostazioni si aprono di lato: puoi continuare a guardare la scheda e a premere i suoi tasti. Sul telefono salgono dal basso, e il display resta in vista. Per chiuderle premi ✕, oppure tocca un altro punto della pagina.</p>
+  <p>Sul computer le impostazioni si aprono di lato: puoi continuare a guardare la scheda e a premere i suoi tasti. Per chiuderle premi ✕, oppure tocca un altro punto della pagina. Sul telefono prendono tutto lo schermo: con ✕ torni alla scheda.</p>
   <p>Un puntino colorato sull'ingranaggio ti ricorda che qualcosa non è come al solito: sei in pausa, lo Z80 va piano, oppure la scheda è collegata. Queste cose le trovi in <b>Emulatore</b>.</p>
   <p><button class="b" data-va="imp cVel">Fammi vedere le impostazioni</button></p>
   <h4>Se usi il telefono</h4>
@@ -1791,14 +1813,15 @@ rst 38h        FF</pre>
   <ol>
     <li>Scrivi un ordine per riga, per esempio <code>ld a,0x42</code>. Vuol dire «metti 42 nel registro A». Dopo un punto e virgola puoi scrivere i tuoi appunti.</li>
     <li>Chiudi il programma con <code>rst 0x38</code>. È il numero FF: dice allo Z80 di tornare al monitor.</li>
-    <li>Premi <b>Traduci e metti in memoria</b>. La scheda riparte con il tuo programma dentro, dalla cella 8000. Quello che c'era prima in memoria si perde.</li>
+    <li>Premi <b>Traduci e metti in memoria</b>, che sul telefono si chiama solo <b>Traduci</b> e sta in alto a destra. La scheda riparte con il tuo programma dentro, dalla cella 8000. Quello che c'era prima in memoria si perde.</li>
     <li>Premi <b>Vai alla scheda</b>: il foglio si chiude e torni ai tasti.</li>
     <li>Quando sul display c'è <code>8000</code> dai un colpo a <kbd>RUN</kbd> per una sola istruzione, o tienilo premuto un secondo per farlo andare tutto.</li>
   </ol>
+  <p>Sul telefono tocca il foglio per scrivere: si apre la tastiera, e sopra le lettere trovi i suggerimenti in una riga da scorrere con il dito. Se tocchi <b>Tutti</b> la tastiera si chiude e li vedi in un elenco, con scritto accanto che cosa fa ogni comando. Con la tastiera chiusa vedi anche più righe del programma, e più sotto <b>Apri un file</b> e <b>Salva il testo</b>. Se sbagli, la freccia curva in alto, <b>Annulla l'ultima modifica</b>, torna indietro di un passo alla volta.</p>
   <p>Non serve sapere i comandi a memoria. Mentre scrivi, sotto il foglio trovi tre aiuti:</p>
   <ul>
     <li>Una frase dice che cosa fa la riga in cui sei, oppure che cosa manca per finirla. Se la riga è sbagliata la frase diventa rossa e spiega perché.</li>
-    <li>Sotto la frase ci sono i suggerimenti, cioè quello che puoi scrivere in quel punto. Toccane uno e si scrive da solo. Su una riga vuota ci sono una quarantina di comandi, divisi per lavoro: copiare, fare i conti, saltare, usare il display e così via. Quando una riga è finita, i suggerimenti sono per quella dopo: se ne tocchi uno la pagina va a capo da sola. Per primi trovi quelli che di solito vengono dopo la riga che hai scritto. Sul telefono falli scorrere con il dito; sul computer il tasto Tab sceglie il primo. Quando il suggerimento è <code>0x</code>, dopo scrivi tu le cifre del numero. Se il numero è tra parentesi, quando l'hai finito tocca <code>avanti</code>.</li>
+    <li>Sotto la frase ci sono i suggerimenti, cioè quello che puoi scrivere in quel punto. Toccane uno e si scrive da solo. Su una riga vuota ci sono una quarantina di comandi, divisi per lavoro: copiare, fare i conti, saltare, usare il display e così via. Quando una riga è finita, i suggerimenti sono per quella dopo: se ne tocchi uno la pagina va a capo da sola. Per primi trovi quelli che di solito vengono dopo la riga che hai scritto. Sul computer il tasto Tab sceglie il primo. Quando il suggerimento è <code>0x</code>, dopo scrivi tu le cifre del numero. Se il numero è tra parentesi, quando l'hai finito tocca <code>avanti</code>.</li>
     <li>Puoi anche scrivere in italiano che cosa vuoi fare, per esempio «somma», «confronta», «ripeti» o «aspetta un tasto»: i suggerimenti ti danno il comando giusto, che prende il posto delle tue parole.</li>
   </ul>
   <p>Ogni cosa ha il suo colore: i comandi sono rosa, i registri verdi, i numeri azzurri, i nomi dei punti gialli, i testi tra virgolette viola e gli appunti grigi. Se una parola non ha il colore che ti aspetti, forse è scritta male. La riga in cui sei ha lo sfondo più chiaro.</p>
@@ -1807,9 +1830,9 @@ rst 38h        FF</pre>
     <li>Metti il cursore alla fine della riga dopo cui vuoi aggiungerle.</li>
     <li>Premi <b>Pezzi pronti</b> e tocca quello che ti serve, per esempio <b>Aspetta un po'</b>, <b>Scrivi una parola</b> o <b>Ripeti tante volte</b>.</li>
     <li>Scrivi i tuoi numeri. Sotto vedi subito le righe che verranno scritte, e quali registri usano.</li>
-    <li>Premi <b>Metti nel programma</b>. Se invece hai cambiato idea premi <b>Torna al foglio</b>.</li>
+    <li>Premi <b>Metti nel programma</b>. Se invece hai cambiato idea premi <b>Torna al foglio</b>, o sul telefono la freccia in alto a sinistra.</li>
   </ol>
-  <p>Alcuni pezzi lasciano un posto per te, segnato con <code>; QUI</code>: quel posto è già selezionato, quindi basta che cominci a scrivere. Puoi anche metterci un altro pezzo. Se il cursore è dopo la fine del programma, il pezzo va da solo prima di <code>rst 0x38</code>, altrimenti lo Z80 non ci arriverebbe. Hai messo il pezzo sbagliato? Sul computer premi Ctrl e Z per tornare indietro.</p>
+  <p>Alcuni pezzi lasciano un posto per te, segnato con <code>; QUI</code>: quel posto è già selezionato, quindi basta che cominci a scrivere. Puoi anche metterci un altro pezzo. Se il cursore è dopo la fine del programma, il pezzo va da solo prima di <code>rst 0x38</code>, altrimenti lo Z80 non ci arriverebbe. Hai messo il pezzo sbagliato? Sul computer premi Ctrl e Z per tornare indietro, sul telefono la freccia curva in alto.</p>
   <p>Le righe sono numerate. Se una riga è sbagliata il suo numero diventa rosso appena passi a un'altra: tornaci sopra e la frase sotto il foglio ti dice perché. Quando premi <b>Traduci e metti in memoria</b> la pagina controlla tutto. Se c'è un errore te li elenca: tocca un errore e arrivi alla sua riga. In memoria non cambia niente finché non è tutto giusto. Attento ai numeri: <code>0x10</code> è esadecimale e vale sedici, <code>10</code> è decimale e vale dieci.</p>
   <p>Le righe, spiegate una per una, compaiono in <b>Il tuo programma in Assembly step by step</b>. Sul telefono lo vedi quando il programma parte con la <b>Modalità didattica</b> accesa.</p>
   <p>Il testo resta nell'editor anche se chiudi la pagina. Per tenerne più di uno premi <b>Salva il testo</b> e dagli un nome. Per correggere il programma premi di nuovo l'ingranaggio: ritrovi il foglio dov'era. La freccia in alto a sinistra, <b>Chiudi l'editor</b>, ti riporta alle impostazioni, e il testo non si perde. Per partire da una cella diversa da 8000 scrivi per esempio <code>org 0x9000</code>: i tuoi programmi possono stare da 8000 a FDFF.</p>
@@ -4654,12 +4677,12 @@ function numeraRighe(errori = []) {
   N.innerHTML = Array.from({length: n}, (_, i) => errori.includes(i + 1) ? `<span class="no">${i + 1}</span>` : i + 1 === qui ? `<b>${qui}</b>` : i + 1).join("\n") + "\n\n\n"; N.scrollTop = $("mpTxt").scrollTop;
 }
 $("mpTxt").addEventListener("scroll", () => { coloraScorri(); $("mpNum").scrollTop = $("mpTxt").scrollTop; });
-function apriEditor(testo, nome = "") { $("mpTxt").value = testo; numeraRighe(); mp.aperto = nome; scriviSalvati(K_TESTO, {t: testo, n: nome}); mp.fonte = null; mostraEditor(true); $("mpTxt").scrollTop = 0; $("mpNum").scrollTop = 0; $("mpModulo").hidden = true; aiuto.tradotto = false; $("mpTxt").setSelectionRange(0, 0); aiuta(); }
-$("mpScrivi").addEventListener("click", () => { mp.fonte = null; mostraEditor(true); $("mpModulo").hidden = true; esitoMio(""); $("mpTxt").focus({preventScroll: true}); });
+function apriEditor(testo, nome = "") { $("mpTxt").value = testo; numeraRighe(); mp.aperto = nome; scriviSalvati(K_TESTO, {t: testo, n: nome}); mp.fonte = null; passi.L = []; segnaPasso(); mostraEditor(true); $("mpTxt").scrollTop = 0; $("mpNum").scrollTop = 0; $("mpModulo").hidden = true; aiuto.tradotto = false; $("mpTxt").setSelectionRange(0, 0); aiuta(); }
+$("mpScrivi").addEventListener("click", () => { mp.fonte = null; mostraEditor(true); $("mpModulo").hidden = true; esitoMio(""); if (telefono()) document.activeElement.blur(); else $("mpTxt").focus({preventScroll: true}); });      // sul telefono la tastiera si apre quando tocchi il foglio
 $("mpChiudi").addEventListener("click", () => { if (!$("mpPezzi").hidden) { $("mpTorna").click(); return; } mostraEditor(false); if (mp.salva === "testo") $("mpModulo").hidden = true; esitoMio(""); $("cMiei").scrollIntoView({block: "nearest"}); $("mpScrivi").focus({preventScroll: true}); });
 $("mpTxt").addEventListener("input", () => scriviSalvati(K_TESTO, {t: $("mpTxt").value, n: mp.aperto}));
 $("mpTxt").addEventListener("keydown", e => { if (e.key === "Escape") e.stopPropagation(); });
-$("mpProva").addEventListener("click", () => { mp.fonte = null; provaMio($("mpTxt").value, mp.aperto); $("mpEsito").scrollIntoView({block: "nearest"}); });
+$("mpProva").addEventListener("click", () => { mp.fonte = null; if (telefono()) $("mpTxt").blur(); provaMio($("mpTxt").value, mp.aperto); $("mpEsito").scrollIntoView({block: "nearest"}); });
 $("mpSalva").addEventListener("click", () => apriModulo(false)); $("mpSalvaTesto").addEventListener("click", () => apriModulo(true));
 $("mpNo").addEventListener("click", () => { $("mpModulo").hidden = true; esitoMio(""); });
 $("mpOk").addEventListener("click", salvaMio);
@@ -4700,7 +4723,7 @@ const GRUPPI = [["Mettere e copiare", [["ld a,", "metti un numero nel registro A
 ["Fare i conti", [["add a,", "aggiungi al registro A", "aggiungi aggiungere somma sommare piu addizione"], ["sub ", "togli dal registro A", "togli togliere sottrai sottrazione meno"], ["inc ", "aggiungi 1", "aggiungi aumenta incrementa uno conta"], ["dec ", "togli 1", "togli diminuisci decrementa uno"], ["add hl,", "aggiungi ai registri HL", "aggiungi somma piu"], ["xor a", "metti zero nel registro A", "zero azzera cancella metti"], ["sla a", "raddoppia il registro A", "raddoppia doppio moltiplica per due"], ["srl a", "dimezza il registro A", "dimezza meta dividi diviso due"]]],
 ["Confrontare e saltare", [["cp ", "confronta con il registro A", "confronta confrontare se uguale diverso maggiore minore"], ["or a", "guarda se il registro A è zero", "guarda controlla zero"], ["jr z,", "salta se è uguale, o zero", "salta se uguale zero"], ["jr nz,", "salta se è diverso, o non è zero", "salta se diverso"], ["jr c,", "salta se è minore", "salta se minore riporto"], ["jr nc,", "salta se è maggiore o uguale", "salta se maggiore"], ["jr ", "salta sempre", "salta saltare vai sempre ripeti ciclo"]]],
 ["Ripetere e fare altri lavori", [["djnz ", "ripeti, contando con il registro B", "ripeti ripetere volte ciclo giro giri conta"], ["giro:", "dai un nome a questo punto, per saltarci", "nome punto etichetta inizio giro ciclo"], ["call ", "fai un altro lavoro, poi torna qui", "chiama chiamare fai lavoro"], ["ret", "torna a chi ha chiamato", "torna tornare ritorna"]]],
-["Display, tasti e tempo", [["call 0x0040", "scrivi HL e A sul display", "mostra mostrare scrivi display vedere numero"], ["call 0x004C", "accendi i disegni sul display", "mostra display disegna disegni lettere parola accendi"], ["call 0x0046", "aspetta che premi un tasto", "aspetta aspettare tasto tasti premi"], ["call 0x0049", "guarda se un tasto è premuto", "tasto tasti premuto guarda"], ["call 0x0043", "aspetta un po'", "aspetta aspettare attesa pausa tempo ferma"]]],
+["Display, tasti e tempo", [["call 0x0040", "scrivi i registri HL e A sul display", "mostra mostrare scrivi display vedere numero"], ["call 0x004C", "accendi i disegni sul display", "mostra display disegna disegni lettere parola accendi"], ["call 0x0046", "aspetta che premi un tasto", "aspetta aspettare tasto tasti premi"], ["call 0x0049", "guarda se un tasto è premuto", "tasto tasti premuto guarda"], ["call 0x0043", "aspetta un po'", "aspetta aspettare attesa pausa tempo ferma"]]],
 ["Mettere da parte", [["push ", "metti da parte due registri", "metti parte salva conserva pila"], ["pop ", "riprendi due registri", "riprendi pila"], ["ex de,hl", "scambia i registri DE e HL", "scambia scambiare"], ["ldir", "copia un gruppo di celle", "copia gruppo celle tante"]]],
 ["Un bit alla volta", [["bit ", "guarda un bit", "guarda controlla bit"], ["set ", "accendi un bit", "accendi bit"], ["res ", "spegni un bit", "spegni bit"], ["and ", "tieni solo alcuni bit", "tieni bit"], ["cpl", "scambia gli 0 e gli 1 del registro A", "inverti contrario bit"]]],
 ["Finire, e dati", [["rst 0x38", "chiudi il programma", "fine finisci finire chiudi termina esci basta"], ["defb ", "metti numeri o lettere in memoria", "dati numeri lettere testo byte"], ["org 0x", "scegli da quale cella si continua", "parti cella indirizzo"], ["nop", "non fare niente", "niente"]]]];
@@ -4712,7 +4735,7 @@ function perCominciare(dopo, nomi) {
   const via = SPESSO.find(([x]) => x.test(dopo.toLowerCase())), primi = via ? via[1].split("|").map(i => ({...A_PAROLE.find(v => v.ins === i), g: "Spesso viene dopo"})) : [];
   return [...primi, ...A_PAROLE].map(v => conNome(v, nomi));
 }
-const LAVORI = [["0x0040", "scrivi HL e A sul display"], ["0x0043", "aspetta: quanto, lo dice il registro A"], ["0x0046", "aspetta che premi un tasto"], ["0x0049", "guarda se un tasto è premuto"], ["0x004C", "accendi i disegni sul display"]];
+const LAVORI = [["0x0040", "scrivi i registri HL e A sul display"], ["0x0043", "aspetta: quanto, lo dice il registro A"], ["0x0046", "aspetta che premi un tasto"], ["0x0049", "guarda se un tasto è premuto"], ["0x004C", "accendi i disegni sul display"]];
 const ORDINE_OP = "a b c d e h l hl de bc nz z nc n nn (hl) (nn) (n)".split(" "), COMANDI = [...new Set(Object.keys(Z80Asm.TAB).map(k => k.split(" ")[0]))], DATI = ["defb", "defw", "defs", "org"];
 const cheFa = m => { const una = Object.keys(Z80Asm.TAB).filter(k => k.split(" ")[0] === m); return CHE_FA[m] || (una.length ? inTabella(una[0]).replace(/\.$/, "") : ""); };
 const cheOp = (k, salto) => salto && {z: "se è uguale, o zero", nz: "se è diverso, o non è zero", c: "se è minore, o c'è riporto", nc: "se è maggiore o uguale", pe: "se la spia P/V è accesa", po: "se la spia P/V è spenta", m: "se è negativo", p: "se non è negativo"}[k]
@@ -4778,7 +4801,7 @@ function spiegaRigaMia(q, S) {
   const oltre = dopoLaFine($("mpTxt").value, q.n);
   if (!codice && !q.testo.trim() && oltre) return {t: `Il programma finisce alla riga ${oltre}. Per aggiungere qualcosa vai alla fine della riga ${oltre - 1 || 1} e premi Invio.`};
   if (oltre && !e0(q.n) && codice && !/^(def[bwsm]|d[bws]|org)\b/i.test(codice)) return {t: `Lo Z80 non arriva fin qui: il programma finisce alla riga ${oltre}. Sposta questa riga più su.`, male: true};
-  if (!codice) return {t: q.testo.trim() ? "È un appunto per te: lo Z80 non lo vede." : "Che cosa vuoi fare? Scrivi un comando, o una parola come «somma», «ripeti», «aspetta»."};
+  if (!codice) return {t: q.testo.trim() ? "È un appunto per te: lo Z80 non lo vede." : "Che cosa vuoi fare? Scrivi un comando o una parola, per esempio «somma»."};
   if (!corpo) return {t: `«${et[1]}» è il nome di questo punto del programma. Le altre righe possono saltare qui.`};
   if (!T) return {t: "Il testo è molto lungo: lo controllo quando premi «Traduci e metti in memoria»."};
   const e = T.err.find(x => x.riga === q.n);
@@ -4814,11 +4837,28 @@ function aiuta() {
   const d = aiuto.detto ? {t: aiuto.detto} : spiegaRigaMia(q, S), altri = !d.male && !aiuto.detto && err.length ? ` C'è un errore alla riga ${err[0]}.` : "";
   $("mpDice").textContent = d.t + altri; $("mpAiuto").classList.toggle("male", !!d.male);
   coloraFoglio(q.n, T && d.male);
-  let g = ""; const h = S.L.map((x, i) => (x.g && x.g !== g ? `<h4>${g = x.g}</h4>` : "") + `<button type="button" class="sug" data-i="${i}"><code>${x.salta ? x.ins : colora(x.ins.trim())}</code><span>${escL(x.che)}</span></button>`).join("");
+  let g = ""; const h = S.L.map((x, i) => (x.g && x.g !== g ? `<h4>${g = x.g}</h4>` : "") + `<button type="button" class="sug" data-i="${i}"><code>${x.salta ? x.ins : Z80Asm.REG.has(x.ins.trim().replace(/,$/, "")) ? `<i class="cr">${x.ins.trim()}</i>` : colora(x.ins.trim())}</code><span>${escL(x.che)}</span></button>`).join("");
   $("mpTitSug").textContent = !S.L.length ? "" : S.nuova ? "Nella riga dopo puoi mettere" : S.vuota ? "Che cosa puoi scrivere" : "Come puoi continuare";
   if ($("mpSug").dataset.h !== h) { $("mpSug").dataset.h = h; $("mpSug").innerHTML = h; $("mpSug").scrollLeft = $("mpSug").scrollTop = 0; }
-  $("mpSug").classList.toggle("tab", S.L.length > 0 && !S.vuota);
+  $("mpSug").classList.toggle("tab", S.L.length > 0 && !S.vuota); cursoreInVista();
 }
+// sul telefono la tastiera e la frase cambiano altezza al foglio: la riga che scrivi resta sempre in vista
+function cursoreInVista() {
+  const t = $("mpTxt"); if (!telefono() || !t.offsetHeight || !t.clientHeight) return; const alta = parseFloat(getComputedStyle(t).lineHeight), y = (rigaCursore().n - 1) * alta;
+  if (y < t.scrollTop) t.scrollTop = y; else if (y + 1.5 * alta + 6 > t.scrollTop + t.clientHeight) t.scrollTop = y + 1.5 * alta + 6 - t.clientHeight;
+}
+// «annulla» del telefono: l'iPhone non ha Ctrl Z. Le lettere scritte di fila tornano indietro insieme
+const passi = {L: [], ora: null, quando: 0};
+function segnaPasso() {
+  const t = $("mpTxt"), p = {v: t.value, c: t.selectionStart}, V = passi.ora, unito = V && Math.abs(V.v.length - p.v.length) === 1 && Date.now() - passi.quando < 1000;
+  if (V && V.v !== p.v) { if (!unito || !passi.L.length) passi.L.push(V); if (passi.L.length > 100) passi.L.shift(); passi.quando = Math.abs(V.v.length - p.v.length) === 1 ? Date.now() : 0; }
+  passi.ora = p; $("mpIndietro").disabled = !passi.L.length;
+}
+$("mpIndietro").addEventListener("click", () => {
+  const p = passi.L.pop(), t = $("mpTxt"); if (!p) return; passi.ora = null; t.value = p.v; t.setSelectionRange(p.c, p.c); t.dispatchEvent(new Event("input", {bubbles: true}));
+});
+$("mpIndietro").addEventListener("mousedown", e => e.preventDefault());
+$("mpTutti").addEventListener("click", () => $("mpTxt").blur());
 // i colori del foglio: comandi, registri, numeri, nomi, testi e appunti. Il testo colorato sta sotto quello vero, che è trasparente
 function colora(r) {
   const cod = Z80Asm.senzaCommento(r), sp = (c, t) => t ? `<i class="${c}">${escL(t)}</i>` : "", m = /^(\s*)([A-Za-z_.][\w.]*:)?(\s*)([A-Za-z]\w*)?/.exec(cod);
@@ -4845,13 +4885,17 @@ function coloraMisura() {
 }
 // scrive nel foglio come se lo avessi battuto tu, così «annulla» del browser funziona
 function scriviNelFoglio(da, a, testo, cursore = da + testo.length) {
-  const t = $("mpTxt"); t.focus({preventScroll: true}); t.setSelectionRange(da, a);
+  const t = $("mpTxt");
+  if (telefono() && document.activeElement !== t) {      // telefono con la tastiera chiusa: resta chiusa, a meno che adesso servano le cifre di un numero
+    t.setRangeText(testo, da, a, "end"); t.setSelectionRange(cursore, cursore); t.dispatchEvent(new Event("input", {bubbles: true})); if (/0x$/.test(t.value.slice(0, cursore))) t.focus({preventScroll: true}); return;
+  }
+  t.focus({preventScroll: true}); t.setSelectionRange(da, a);
   if (!document.execCommand("insertText", false, testo)) { t.setRangeText(testo, da, a, "end"); t.dispatchEvent(new Event("input", {bubbles: true})); }
   t.setSelectionRange(cursore, cursore); aiuta();
 }
 function scegliSuggerimento(i) {
   const S = aiuto.sug, x = S && S.L[i]; if (!x) return; const q = rigaCursore(), da = q.da + S.da;
-  if (x.salta) { const c = q.da + q.prima.length + x.salta; $("mpTxt").focus({preventScroll: true}); $("mpTxt").setSelectionRange(c, c); aiuta(); return; }
+  if (x.salta) { const c = q.da + q.prima.length + x.salta; if (!telefono()) $("mpTxt").focus({preventScroll: true}); $("mpTxt").setSelectionRange(c, c); aiuta(); return; }
   const dietro = x.dietro || 0;
   if (S.nuova) { const nome = x.ins.endsWith(":"), v = "\n" + (nome ? "" : /^\s*/.exec(q.testo)[0] || "  ") + x.ins; scriviNelFoglio(q.a, q.a, v, q.a + v.length - dietro); return; }
   if (x.ins.endsWith(":")) { scriviNelFoglio(q.da, S.tutta ? q.a : $("mpTxt").selectionEnd, x.ins); return; }
@@ -4860,7 +4904,7 @@ function scegliSuggerimento(i) {
 }
 $("mpSug").addEventListener("mousedown", e => e.preventDefault());      // il foglio non perde il cursore, e sul telefono la tastiera resta aperta
 $("mpSug").addEventListener("click", e => { const b = e.target.closest(".sug"); if (b) scegliSuggerimento(Number(b.dataset.i)); });
-$("mpTxt").addEventListener("input", () => { aiuto.tradotto = false; if ($("mpEsito").innerHTML) esitoMio(""); aiuta(); });
+$("mpTxt").addEventListener("input", () => { segnaPasso(); aiuto.tradotto = false; if ($("mpEsito").innerHTML) esitoMio(""); aiuta(); });
 for (const x of ["keyup", "click", "focus", "select"]) $("mpTxt").addEventListener(x, () => { const t = $("mpTxt"), k = t.selectionStart + "," + t.selectionEnd; if (aiuto.k !== k) { aiuto.k = k; aiuto.detto = ""; } aiuta(); });
 $("mpTxt").addEventListener("keydown", e => {
   const t = $("mpTxt"); if (e.isComposing || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
@@ -4874,7 +4918,7 @@ const PEZZI = [["Sul display", [
     fa: v => [`  ld hl,0x${hx(v.x, 4)} ; le prime quattro cifre`, `  ld a,${sByte(v.y)} ; le ultime due`, "  call 0x0040 ; scrivi sul display", "  call 0x0046 ; aspetta un tasto"]},
   {t: "Scrivi una parola", che: "Mostra una parola di sei lettere al massimo e aspetta che premi un tasto. I disegni delle lettere vanno in fondo al programma.", bada: "Usa i registri HL e il registro A.", campi: [["w", "La parola", "parola", "CIAO"]],
     fa: (v, nome) => { const p = nome("parola"); return [`  ld hl,${p} ; dove cominciano i disegni`, "  call 0x004C ; accendi i disegni", "  call 0x0046 ; aspetta un tasto"]; }, dati: (v, nome) => [`${nome("parola")}: defb ${disegniDi(v.w).map(sByte).join(",")} ; ${v.w}`]},
-  {t: "Mostra i registri HL e A", che: "Scrive sul display i numeri che ci sono in quel momento: i registri HL nelle prime quattro cifre, il registro A nelle ultime due.", campi: [], fa: () => ["  call 0x0040 ; scrivi HL e A sul display"]},
+  {t: "Mostra i registri HL e A", che: "Scrive sul display i numeri che ci sono in quel momento: i registri HL nelle prime quattro cifre, il registro A nelle ultime due.", campi: [], fa: () => ["  call 0x0040 ; scrivi i registri HL e A sul display"]},
   {t: "Conta da zero in su", che: "Conta sul display, mezzo secondo per numero. Il display conta in esadecimale: dopo il 9 viene la A, e 10 vuol dire sedici.", bada: "Usa i registri HL e il registro A.", campi: [["n", "Fino a (in decimale, da 1 a 254)", "dec", 9, 1, 254]],
     fa: (v, nome) => { const c = nome("conta"); return ["  ld hl,0 ; si comincia da zero", c + ":", "  ld a,0", "  call 0x0040 ; scrivi il numero sul display", "  ld a,50", "  call 0x0043 ; aspetta mezzo secondo", "  inc hl ; il numero dopo", "  ld a,l", `  cp ${v.n + 1} ; siamo arrivati in fondo?`, `  jr nz,${c} ; no: ancora un giro`]; }}]],
 ["Tasti e tempo", [
@@ -4937,13 +4981,13 @@ $("mpElenco").addEventListener("click", e => {
   // cambia solo il tratto diverso: il resto del foglio non si tocca
   let i = 0; while (i < prima.length && prima[i] === X.testo[i]) i++; let k = 0; while (k < prima.length - i && k < X.testo.length - i && prima[prima.length - 1 - k] === X.testo[X.testo.length - 1 - k]) k++;
   const R = X.testo.split("\n"), c = R.slice(0, X.cursore).join("\n").length; scriviNelFoglio(i, prima.length - k, X.testo.slice(i, X.testo.length - k), c);
-  if (X.qui) t.setSelectionRange(c - R[X.cursore - 1].trimStart().length, c);      // «QUI» è già selezionato: basta scrivere
+  if (X.qui) t.focus({preventScroll: true}); if (X.qui) t.setSelectionRange(c - R[X.cursore - 1].trimStart().length, c);      // «QUI» è già selezionato: basta scrivere
   const alta = parseFloat(getComputedStyle(t).lineHeight); t.scrollTop = Math.max(0, (X.cursore - 4) * alta);
   aiuto.k = t.selectionStart + "," + c; aiuto.detto = `«${TUTTI_PEZZI[d.dataset.p].t}» è ${X.prima === X.ultima ? `alla riga ${X.prima}` : `dalla riga ${X.prima} alla ${X.ultima}`}.` + (X.qui ? ` Il tuo pezzo va alla riga ${X.cursore}, al posto di «QUI».` : ""); aiuta();
 });
-function mostraPezzi(si) { $("mpPezzi").hidden = !si; if (si) { esitoMio(""); const d = $("mpElenco").querySelector("details[open]"); if (d) mostraPezzo(d); $("mpTorna").focus({preventScroll: true}); } }
+function mostraPezzi(si) { $("mpPezzi").hidden = !si; if (telefono()) $("impTit").textContent = si ? "Pezzi pronti" : "Scrivi in Assembly"; if (si) { esitoMio(""); const d = $("mpElenco").querySelector("details[open]"); if (d) mostraPezzo(d); $("mpTorna").focus({preventScroll: true}); } }
 $("mpPronti").addEventListener("click", () => mostraPezzi(true));
-$("mpTorna").addEventListener("click", () => { mostraPezzi(false); $("mpTxt").focus({preventScroll: true}); });
+$("mpTorna").addEventListener("click", () => { mostraPezzi(false); if (!telefono()) $("mpTxt").focus({preventScroll: true}); });
 { const t = leggiSalvati(K_TESTO, null); $("mpTxt").value = t && typeof t.t === "string" ? t.t : TESTO_INIZIO; mp.aperto = t && t.n || ""; numeraRighe(); elencoMiei();
   // il cursore parte prima della riga che chiude il programma: lì si aggiungono le righe nuove
   const R = $("mpTxt").value.split("\n"), f = R.findIndex(r => FINE_MIA.test(codiceDi(r))), c = f > 0 ? R.slice(0, f).join("\n").length : $("mpTxt").value.length; $("mpTxt").setSelectionRange(c, c); }
@@ -8119,6 +8163,8 @@ function vistaEditor() {
   const si = !$("mpEditor").hidden && !$("impEmu").hidden; if (si) $("cMiei").open = true;
   // foglio, nome da dare e risposta si spostano nel riquadro dell'editor, e tornano al loro posto quando lo chiudi
   if (si !== ($("mpEditor").parentElement === $("impScrivi"))) for (const id of ["mpEditor", "mpPezzi", "mpModulo", "mpEsito"]) si ? $("impScrivi").append($(id)) : $("mpLista").before($(id));
+  // sul telefono «Pezzi pronti» e «Traduci» stanno nella barra in alto, così si vedono anche con la tastiera aperta
+  const su = si && telefono(), T = document.querySelector("#imp .gdtesta"); if (su !== ($("mpProva").parentElement === T)) su ? T.append($("mpPronti"), $("mpProva")) : ($("mpDice").after($("mpPronti")), $("mpAiuto").after($("mpProva")));
   $("imp").classList.toggle("scrive", si); $("impTit").textContent = si ? "Scrivi in Assembly" : "Impostazioni dell'emulatore"; editorSuMisura();
 }
 // l'editor a tutta la finestra (solo sul computer). Resta largo anche se lo chiudi e lo riapri
@@ -8127,9 +8173,11 @@ function editorLargo(si) {
   b.title = si ? "Torna alla dimensione normale (Esc)" : "Allarga l'editor a tutta la finestra (Esc per tornare)";
 }
 $("impPieno").addEventListener("click", () => { editorLargo(!$("imp").classList.contains("largo")); $("mpTxt").focus({preventScroll: true}); });
-function mostraEditor(si) { $("mpEditor").hidden = !si; $("mpPezzi").hidden = true; vistaEditor(); if (si) { coloraMisura(); aiuta(); } }
+function mostraEditor(si) { if (si && !passi.ora) segnaPasso(); $("mpEditor").hidden = !si; $("mpPezzi").hidden = true; vistaEditor(); if (si) { coloraMisura(); aiuta(); } }
 // la tastiera del telefono copre la pagina senza dirlo: qui si misura lo spazio che resta
-function editorSuMisura() { const v = window.visualViewport; if (!v || !$("imp").classList.contains("scrive") || v.scale > 1.01) return; $("imp").style.setProperty("--vvh", v.height + "px"); $("imp").style.setProperty("--vvt", v.offsetTop + "px"); $("imp").classList.toggle("basso", v.height < 500 && v.width <= 520); }
+let altezzaVista = 0;
+matchMedia("(max-width:860px)").addEventListener("change", vistaEditor);
+function editorSuMisura() { const v = window.visualViewport; if (!v || !$("imp").classList.contains("scrive") || v.scale > 1.01) return; $("imp").style.setProperty("--vvh", v.height + "px"); $("imp").style.setProperty("--vvt", v.offsetTop + "px"); $("imp").classList.toggle("basso", v.height < 500 && v.width <= 520); if (altezzaVista !== v.height) { altezzaVista = v.height; cursoreInVista(); } }
 if (window.visualViewport) for (const x of ["resize", "scroll"]) visualViewport.addEventListener(x, editorSuMisura);
 function apriImpostazioni(id) {
   if (id && $("impEmu").contains($(id)) && !$("cMiei").contains($(id))) $("mpEditor").hidden = $("mpPezzi").hidden = true;      // chiede un altro riquadro: il testo resta salvato

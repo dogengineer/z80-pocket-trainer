@@ -418,6 +418,22 @@ Controllato senza trovare altri difetti, tutto in simulazione:
 
 Non verificato: scheda vera, ESP32 vero, iPhone vero, e lo script di produzione della schedina programmatore, che ha bisogno di KiCad.
 
+## 19. Telefono: «Scrivi in Assembly» rifatto e impostazioni a tutto schermo
+
+Partenza: due foto dall'iPhone di Davide. Con la tastiera aperta del programma si vedevano 4 righe, dietro spuntava la scheda e «Traduci» era coperto.
+
+- **Barra in alto**: indietro, annulla, «Pezzi pronti» e «Traduci», sempre in vista. «Annulla» torna indietro fino a 100 modifiche.
+- **Con la tastiera aperta**: circa 7 righe di programma, una frase corta e una riga di suggerimenti da scorrere. «Tutti» chiude la tastiera.
+- **Con la tastiera chiusa**: i suggerimenti sono un elenco con la spiegazione accanto. Toccandoli la tastiera resta chiusa, a meno che servano le cifre di un numero.
+- **Impostazioni**: tutto lo schermo. Lo sfondo copre la pagina anche dietro la tastiera, che su iPhone è trasparente.
+
+| ID | Gravità | Che cosa succedeva | Correzione |
+|---|---|---|---|
+| M01 | Bassa | Su uno schermo largo 320 e basso (iPhone SE vecchio) la pagina usava la disposizione da telefono di lato e usciva di 9 px | Quella disposizione serve almeno 480 px di larghezza |
+| M02 | Bassa | Nei suggerimenti i registri da soli (`a,`) avevano il colore dei comandi | Hanno il verde dei registri |
+
+Prove: una nuova in `prova_interfaccia.js`, sei aggiornate. Non verificato: iPhone vero dopo la modifica.
+
 ## Rilanciare le prove
 
 ```
