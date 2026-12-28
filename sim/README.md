@@ -102,7 +102,7 @@ approssimata, r e n sono minuscole.
 | Tasto | In modo memoria | In modo registri |
 |---|---|---|
 | ADDR | scrivi l'indirizzo con 0-F | torna alla memoria, sul PC |
-| DATA | scrivi il byte con 0-F | torna alla memoria, sul PC |
+| DATA | scrivi il byte con 0-F | avvia e ferma i **registri in tempo reale** |
 | NEXT | cella successiva | registro successivo: PC AF bC dE HL SP, `IH` = IX, `IY`, poi i registri ombra con due punti `A.F.` `b.C.` `d.E.` `H.L.` |
 | RUN | esegue **una** istruzione dall'indirizzo mostrato e mostra i registri | un altro passo |
 | RUN tenuto 1 s | esegue il programma a piena velocità | continua a piena velocità |
@@ -112,8 +112,13 @@ approssimata, r e n sono minuscole.
 Con ADDR tenuto premuto i registri si rivedono quando vuoi, purché nessun programma stia correndo. Nella pagina
 il riquadro «Registri dello Z80» mostra sia quelli del programma, gli stessi del display, sia quelli in uso adesso, che
 a programma fermo sono del monitor. PC è il punto in
-cui il programma si è fermato, non la cella che stavi guardando: RUN riprende da lì, e ADDR o DATA tornano alla
+cui il programma si è fermato, non la cella che stavi guardando: RUN riprende da lì, e ADDR torna alla
 memoria in quella cella.
+
+**Registri in tempo reale**: con i registri sul display, DATA fa andare avanti il programma da solo, un'istruzione ogni
+mezzo secondo, e il valore si aggiorna ogni volta. NEXT cambia registro senza fermarlo. DATA lo ferma, RUN lo ferma e fa
+un passo, ADDR torna alla memoria. Alla fine del programma compare «FinE»; su HALT «HALt» e, se il passo non si può
+fare, «Err». Il tempo è `VIVO_T` in `monitor.asm`. A piena velocità non si può: lo Z80 è tutto occupato dal programma.
 
 Esempio: `DATA 3E NEXT 42 NEXT 32 NEXT 00 NEXT 90 NEXT FF`, poi `ADDR 8000` e
 `RUN` tre volte. I programmi vanno in RAM (da 8000h) e finiscono con `FF`

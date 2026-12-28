@@ -24,7 +24,9 @@ non ancora su una scheda vera.
 3. Carica un esempio e usa i tasti dell'emulatore o quelli della scheda, è lo stesso.
 4. Con la modalità didattica la scheda fa una istruzione e poi aspetta: riparte quando l'emulatore ha finito
    la spiegazione. Il display resta acceso, perché il MAX7219 lo rinfresca da solo.
-5. Se qualcosa non torna, apri il tab **Debug** (vedi sotto).
+5. Con i registri in tempo reale (DATA nei registri) la scheda non va avanti da sola: ogni passo lo chiede
+   l'emulatore, con il codice 23, solo dopo aver controllato che quello prima sia uguale.
+6. Se qualcosa non torna, apri il tab **Debug** (vedi sotto).
 
 Senza scheda si può provare tutto con **«Prova con una scheda simulata»**. La spia SCHEDA accanto a HALT è verde
 quando scheda ed emulatore sono uguali, rossa se c'è una differenza (e le impostazioni si aprono da sole). Toccandola si
@@ -83,7 +85,7 @@ queste celle in meno di un millisecondo e lo restituisce. I registri li salva il
 | FF52 | P_AVVII | monitor | aumenta a ogni RESET |
 | FF53 | P_MODO | ESP32 | 0 scollegato, 1 collegato, 2 a passi |
 | FF54 | P_CMD | ESP32 | 1 tasto, 2 passo, 3 fine; il monitor rimette 0 quando lo prende |
-| FF55 | P_ARG | ESP32 | codice del tasto (FF = nessuno) |
+| FF55 | P_ARG | ESP32 | codice del tasto (FF = nessuno; 23 = passo dei registri in tempo reale) |
 | FF56 | P_STATO | monitor | 0 al lavoro, 1 aspetta un tasto, 2 fermo tra due passi, 3 dentro TASTO |
 | FF57 | P_SEQ | monitor | quanti tasti sono stati presi |
 | FF58 | P_PASSI | monitor | quanti passi sono stati fatti |

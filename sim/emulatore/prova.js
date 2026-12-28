@@ -19,6 +19,7 @@
  * Prova 17: ADDR tenuto premuto apre i registri
  * Prova 18: il passo non mette trappole nella memoria del monitor
  * Prova 19: un passo del monitor contro la stessa istruzione eseguita da sola, per tutti i codici
+ * Prova 20: registri in tempo reale (DATA nei registri)
  * Prova 15: RESET a meta' di un passo (il programma in RAM resta com'era) e passo su HALT
  */
 "use strict";
@@ -541,6 +542,45 @@ console.log("\nProva 19: un passo del monitor fa le stesse cose dell'istruzione 
   }
   console.log = log;
   verifica(!male.length, `${fatti} passi uguali, ${rifiutati} rifiutati come si deve${male.length ? "; diversi: " + male.slice(0, 8).join(" | ") : ""}`);
+}
+
+console.log("\nProva 20: registri in tempo reale (DATA mentre guardi i registri)");
+{
+  const rom = fs.readFileSync(path.join(QUI, "..", "firmware", "monitor.bin")), w = (s, a) => s.peek(a) | s.peek(a + 1) << 8;
+  const avvia = codice => { const s = new Scheda(Z80Lib); s.caricaEeprom(rom); s.accendi(3); s.esegui(4.5); codice.forEach((b, i) => s.writeMemory(0x8000 + i, b)); return s; };
+  const premi = (s, t, n = 0.06) => { s.premuti.add(t); s.esegui(n); s.premuti.delete(t); s.esegui(0.05); }, d = s => s.testoDisplay();
+  const intatto = (s, c) => c.every((b, i) => s.peek(0x8000 + i) === b);
+  { // conta: LD A,0 / LD B,3 / giro: INC A / DJNZ giro / FF
+    const c = [0x3E, 0x00, 0x06, 0x03, 0x3C, 0x10, 0xFD, 0xFF], s = avvia(c), visti = [];
+    premi(s, "ADDR", 1.3); premi(s, "NEXT"); premi(s, "DATA"); verifica(d(s).startsWith("AF.") && s.peek(0xFF15) === 1, `DATA avvia, il registro resta quello: "${d(s)}"`);
+    let t0 = 0, t1 = 0, pc = w(s, 0xFF20);
+    for (let i = 0; i < 800; i++) { s.esegui(0.01); const x = d(s); if (visti.at(-1) !== x) visti.push(x); if (w(s, 0xFF20) !== pc) { pc = w(s, 0xFF20); t0 = t0 || i; if (!t1 && i > t0) t1 = i; } }
+    const a = visti.filter(x => x.startsWith("AF.")).map(x => x.slice(3, 5)).filter((x, i, v) => x !== v[i - 1]).join(" ");
+    verifica(a === "00 01 02 03", `il registro A cambia sotto gli occhi: ${a}`);
+    verifica(t1 - t0 >= 48 && t1 - t0 <= 60, `un'istruzione ogni ${(t1 - t0) / 100} secondi`);
+    verifica(visti.some(x => /^F.nE/i.test(x)) && visti.at(-1).startsWith("AF.03") && s.peek(0xFF15) === 0, `alla fine: "${visti.at(-2)}" e poi "${visti.at(-1)}"`);
+    verifica(w(s, 0xFF20) === 0x8007 && intatto(s, c), "il PC è sul byte FF, il programma è intatto");
+    premi(s, "DATA"); s.esegui(0.8); verifica(/^F.nE/i.test(d(s)), "DATA a programma finito: lo dice di nuovo"); s.esegui(1.5); verifica(d(s).startsWith("AF."), "e torna il registro");
+  }
+  const LUNGO = [0x06, 0x00, 0x04, 0x18, 0xFD];                    // LD B,0 / giro: INC B / JR giro: non finisce mai
+  const corre = () => { const s = avvia(LUNGO); premi(s, "ADDR", 1.3); premi(s, "NEXT"); premi(s, "NEXT"); premi(s, "DATA"); s.esegui(2.4); return s; };
+  const fermo = s => { const a = w(s, 0xFF24), p = w(s, 0xFF20); s.esegui(1.5); return a === w(s, 0xFF24) && p === w(s, 0xFF20) && s.peek(0xFF15) === 0 && intatto(s, LUNGO); };
+  { const s = corre(); premi(s, "NEXT"); const n = d(s), b = s.peek(0xFF25); s.esegui(2.2); verifica(n.startsWith("dE.") && d(s).startsWith("dE.") && s.peek(0xFF25) > b, `NEXT cambia registro e non ferma: "${n}", B da ${b} a ${s.peek(0xFF25)}`);
+    premi(s, "5"); s.esegui(0.7); verifica(s.peek(0xFF15) === 1 && d(s).startsWith("dE."), "le cifre non fanno niente");
+    s.premuti.add("DATA"); s.esegui(1.3); const luce = d(s); s.premuti.delete("DATA"); s.esegui(0.8); verifica(/^Lu/i.test(luce) && s.peek(0xFF15) === 1 && d(s).startsWith("dE."), `DATA tenuto cambia la luce ("${luce}") e poi si continua`);
+    premi(s, "DATA"); verifica(fermo(s) && d(s).startsWith("dE."), `DATA ferma: "${d(s)}"`); const b2 = s.peek(0xFF25); premi(s, "DATA"); s.esegui(2.2); verifica(s.peek(0xFF25) > b2, "DATA riprende da lì"); }
+  { const s = corre(), p = w(s, 0xFF20); premi(s, "RUN"); verifica(w(s, 0xFF20) !== p && d(s).startsWith("PC.") && fermo(s), `RUN ferma e fa un passo: "${d(s)}"`); }
+  { const s = corre(); premi(s, "ADDR"); verifica(/^800[2-4]\./.test(d(s)) && fermo(s), `ADDR torna alla memoria: "${d(s)}"`); premi(s, "DATA"); s.esegui(1); verifica(s.peek(0xFF0A) === 1 && s.peek(0xFF15) === 0, "e nella memoria DATA scrive il byte, come sempre"); }
+  { const s = corre(); premi(s, "ADDR", 1.3); verifica(d(s).startsWith("PC.") && fermo(s), "ADDR tenuto torna al PC e ferma"); }
+  { const s = corre(); premi(s, "RUN", 1.4); s.esegui(0.2); const pc = s.cpu.regs.pc; verifica(pc >= 0x8002 && pc < 0x8005 && s.peek(0xFF15) === 0, "RUN tenuto: a piena velocità"); }
+  { const s = corre(); s.reset(); s.esegui(4.5); verifica(s.peek(0xFF15) === 0 && /^8000/.test(d(s)) && intatto(s, LUNGO), "RESET lo spegne e il programma resta"); }
+  for (const [nome, c, scritta] of [["HALT", [0x00, 0x76], /^HALt/i], ["JR $", [0x00, 0x18, 0xFE], /^Err/], ["RST 10", [0x00, 0xD7], /^Err/]]) {
+    const s = avvia(c); premi(s, "ADDR", 1.3); premi(s, "DATA"); s.esegui(2); const x = d(s); s.esegui(1); verifica(scritta.test(x) && d(s) === x && s.peek(0xFF15) === 0 && !s.haltAcceso && intatto(s, c), `${nome}: "${x}", e si ferma`); }
+  { // un programma che aspetta un tasto: CALL TASTO / LD B,A / FF
+    const s = avvia([0xCD, 0x46, 0x00, 0x47, 0xFF]); premi(s, "ADDR", 1.3); premi(s, "DATA"); s.esegui(1); premi(s, "7"); s.esegui(3); verifica(s.peek(0xFF25) === 7 && w(s, 0xFF20) === 0x8004, "il tasto chiesto dal programma arriva a lui"); }
+  { // collegata: senza il via dell'emulatore non si muove, con il codice 23 fa un passo
+    const s = avvia(LUNGO); premi(s, "ADDR", 1.3); s.writeMemory(0xFF53, 1); premi(s, "DATA"); s.esegui(2); const p = w(s, 0xFF20), q = s.peek(0xFF57);
+    s.writeMemory(0xFF55, 23); s.writeMemory(0xFF54, 1); s.esegui(0.1); verifica(p === 0x8000 && w(s, 0xFF20) === 0x8002 && s.peek(0xFF57) === ((q + 1) & 255), "collegata all'emulatore: un passo solo quando arriva il via"); }
 }
 
 console.log(falliti ? `\n${falliti} verifiche NON riuscite` : "\nTutte le verifiche riuscite.");

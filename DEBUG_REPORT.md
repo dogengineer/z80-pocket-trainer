@@ -340,6 +340,16 @@ Limiti che restano: un salto con condizione su se stesso (`JR NZ,$`) nel passo s
 
 Prove: 17, 18 e 19 in `prova.js`, tre in `prova_interfaccia.js`. Non verificato: scheda vera.
 
+## 13. Registri in tempo reale e impostazioni divise per tab
+
+Nel monitor, con i registri sul display, DATA fa andare avanti il programma da solo: un'istruzione ogni mezzo secondo. Prima DATA tornava alla memoria, cosa che ora fa solo ADDR. Il monitor passa da 2201 a 2304 byte. Il passo è lo stesso di RUN, quindi valgono gli stessi limiti.
+
+Con la scheda collegata ogni passo parte solo quando scheda ed emulatore hanno finito quello prima e sono uguali: se c'è una differenza si fermano.
+
+Le impostazioni dei riquadri del tab Firmware stanno nel pannello dell'ingranaggio, divise per tab, e l'indirizzo della schedina ESP32 è uno solo. Difetto trovato intanto: a tutta finestra, Esc chiudeva il riquadro invece delle impostazioni aperte sopra.
+
+Prove: 20 in `prova.js`, tre in `prova_interfaccia.js`. Non verificato: scheda vera.
+
 ## Rilanciare le prove
 
 ```

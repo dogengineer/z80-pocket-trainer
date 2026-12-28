@@ -343,7 +343,9 @@
       }
       // tasti per lo Z80 emulato, uno alla volta
       if (this.inCorso !== null && this.v(P.CMD) === 0) this.inCorso = null;
-      if (this.inCorso === null && this.daIniettare.length && this.v(P.CMD) === 0) {
+      this.metti(P.MODO, 1);                               // cosi' anche il monitor emulato aspetta il via per i registri in tempo reale
+      const vivo = this.daIniettare[0] === 23 && this.v(P.STATO) !== 1;   // un passo del tempo reale lo prende solo il monitor, mai il programma
+      if (this.inCorso === null && this.daIniettare.length && !vivo && this.v(P.CMD) === 0) {
         this.inCorso = this.daIniettare.shift(); this.metti(P.ARG, this.inCorso); this.metti(P.CMD, 1);
       }
       if (this.pend && this.pend.pronto && !this.pend.verifica && st.passi === this.pend.passi && st.stato === 2) this.verificaPasso();
@@ -354,7 +356,10 @@
           this.fattoSeq = st.seq; this.libera = false;
           if (this.tempo) { this.tempo = false; this.adottaMonitor(); this.o.avviso("Il programma ha usato LEGGI: il momento esatto del tasto cambia il risultato, quindi ho preso i valori della scheda."); this.copiaRam(); }
           else this.verificaMonitor();
+          this.fermiDa = Date.now();
         }
+        // registri in tempo reale: il passo dopo parte da qui, quando tutti e due hanno finito quello prima e sono uguali
+        else if (this.fattoSeq === st.seq && !this.allarme && !this.mandati.length && !this.daIniettare.length && this.v(0xFF15) === 1 && this.v(0xFF0A) === 2 && Date.now() - this.fermiDa >= 10 * this.v(0xFF16)) this.tasto(23);
       }
     }
 
@@ -431,7 +436,7 @@
       if (a.celle.length > 8) this.nota("male", `  …e altre ${a.celle.length - 8} celle`);
       this.nota("info", a.indizio); this.o.cambiato();
     }
-    nomeTasto(c) { return c < 16 ? c.toString(16).toUpperCase() : ["ADDR", "DATA", "NEXT", "RUN", "RUN tenuto", "DATA tenuto", "ADDR tenuto"][c - 16] || "?"; }
+    nomeTasto(c) { return c < 16 ? c.toString(16).toUpperCase() : ["ADDR", "DATA", "NEXT", "RUN", "RUN tenuto", "DATA tenuto", "ADDR tenuto", "del tempo reale: un passo"][c - 16] || "?"; }
 
     // --- terminale di debug: cercare la causa. Prova EEPROM, linee e RAM senza rovinare niente.
     // Lavora l'ESP32, quindi funziona anche se il monitor non parte. Risponde con l'elenco delle cause.

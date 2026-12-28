@@ -256,7 +256,7 @@ prova("ADDR tenuto premuto: apre i registri, e la mappa degli stati lo mostra", 
   await p.waitForFunction(() => macchinaStati.stato === "ind", null, {timeout: 15000});
   await tieni("ADDR", 1500); ok(await d() === "PC.8000" && /Memoria: indirizzo → Registri \(ADDR tenuto\)/.test(await stato()), `dal modo indirizzo: ${await d()}, ${await stato()}`);
   ok(await p.evaluate(() => { const g = document.querySelector("#statiSvg .arco.ultimo text"); return g && g.textContent; }) === "ADDR tenuto 1 s", "la mappa accende la freccia «ADDR tenuto 1 s»");
-  await tieni("DATA", 100); ok(/^8000/.test(await d()), "DATA breve torna alla memoria: " + await d());
+  await tieni("ADDR", 100); ok(/^8000/.test(await d()), "ADDR breve torna alla memoria: " + await d());
   await p.keyboard.down("z"); await p.waitForTimeout(1500); await p.keyboard.up("z"); await p.waitForTimeout(250); ok(await d() === "PC.8000", "anche col tasto Z del computer: " + await d());
   // un passo passa dallo stesso sottoprogramma, ma non è ADDR tenuto
   await p.evaluate(() => { schedaEmulata.writeMemory(0x8000, 0); schedaEmulata.writeMemory(0x8001, 0); }); await tieni("RUN", 100);
@@ -334,6 +334,32 @@ prova("registri: quelli del programma sono uguali al display, e c'è scritto di 
     await p.evaluate(() => { document.querySelector("#didTend").open = true; document.querySelector("#didOn").click(); }); await p.waitForTimeout(200);
     ok(!await p.isVisible("#regProg") && !await p.isVisible("#regOra"), "modalità didattica a passi: un gruppo solo"); await p.context().close();
   }
+});
+prova("registri in tempo reale: display, riquadro e mappa, da soli e con la scheda collegata", async () => {
+  const p = await pagina(), v = a => p.evaluate(a => schedaEmulata.peek(a), a), premi = async t => { await p.keyboard.down(t); await p.waitForTimeout(90); await p.keyboard.up(t); await p.waitForTimeout(250); };
+  const carica = () => p.evaluate(() => [0x06, 0x00, 0x04, 0x18, 0xFD].forEach((b, i) => { schedaEmulata.writeMemory(0x8000 + i, b); }));   // LD B,0 / INC B / JR
+  await p.waitForFunction(() => macchinaStati.stato === "ind", null, {timeout: 15000}); await carica();
+  await premi("r"); await premi("n"); await premi("n"); await premi("x"); await p.waitForTimeout(2600);
+  const b = await v(0xFF25); ok(b >= 1 && await p.evaluate(() => { const t = schedaEmulata.testoDisplay(), q = document.querySelector("#regsProg .sulDisplay"); return t.startsWith("bC.") && q.textContent === "BC" + t.slice(3); }), `da solo: B è arrivato a ${b}, display e riquadro uguali`);
+  ok(/Va avanti da solo/.test(await p.textContent("#regProgNota")) && /tempo reale/.test(await p.evaluate(() => macchinaStati.storia.join(" "))), "il riquadro e la mappa lo dicono");
+  await premi("x"); const f = await v(0xFF25); await p.waitForTimeout(1200); ok(await v(0xFF25) === f && /È fermo/.test(await p.textContent("#regProgNota")), "DATA lo ferma");
+  // con la scheda: stessi passi, confrontati uno per uno
+  await p.click("#impApri"); await p.click("#lgSimula"); await p.click("#impChiudi"); await p.waitForFunction(() => collegamento.attivo && collegamento.st.stato === 1, null, {timeout: 25000}); await p.waitForTimeout(500);
+  await p.evaluate(() => collegamento.carica([[0x8000, Uint8Array.from([0x06, 0x00, 0x04, 0x18, 0xFD])]])); await p.evaluate(() => [0x06, 0x00, 0x04, 0x18, 0xFD].forEach((b, i) => { schedaEmulata.sram[i] = b; }));
+  await p.waitForFunction(() => collegamento.attivo && collegamento.st.stato === 1 && schedaEmulata.peek(0xFF56) === 1, null, {timeout: 25000}); await p.waitForTimeout(500);
+  await premi("r"); await p.waitForTimeout(400); await premi("n"); await premi("n"); await p.waitForTimeout(300); const c0 = await p.evaluate(() => collegamento.confrontati); await premi("x"); await p.waitForTimeout(5000);
+  const st = () => p.evaluate(() => ({b: schedaEmulata.peek(0xFF25), sc: collegamento.st.reg[2] >> 8, n: collegamento.confrontati, male: collegamento.allarme && collegamento.allarme.titolo})), s1 = await st();
+  ok(!s1.male && s1.b >= 2 && s1.n - c0 >= 5, `collegata: B a ${s1.b}, ${s1.n - c0} confronti, nessuna differenza ${s1.male || ""}`);
+  await premi("n"); await p.waitForTimeout(600); await premi("x"); await p.waitForTimeout(900); const s2 = await st(); await p.waitForTimeout(1500); const s3 = await st();
+  ok(!s3.male && s3.b === s2.b && s3.b === s3.sc && await p.evaluate(() => collegamento.st.regn) === 3, "NEXT e DATA valgono per tutte e due, e si fermano allo stesso punto");
+  await premi("x"); await p.waitForTimeout(1500); await p.evaluate(() => schedaEmulata.writeMemory(0xFF24, 0x99)); await p.waitForFunction(() => collegamento.allarme, null, {timeout: 8000}).catch(() => {});
+  const s4 = await st(); await p.waitForTimeout(1500); ok(s4.male && (await st()).b === s4.b, "se c'è una differenza si fermano e lo dicono"); await p.context().close();
+});
+prova("impostazioni facili: il tempo dei registri in tempo reale", async () => {
+  const p = await pagina(); await p.click("#tabFw"); await p.click("#fwtFacile"); ok(await p.inputValue("#fpVivo") === "50" && await p.inputValue("#fpRun") === "100" && await p.isEnabled("#fpRun"), "parte da mezzo secondo");
+  await p.fill("#fpVivo", "20"); await p.click("#fpApplica"); await p.waitForTimeout(500); await p.waitForFunction(() => macchinaStati.stato === "ind", null, {timeout: 15000});
+  const t = await p.evaluate(() => { schedaEmulata.writeMemory(0x8000, 0); return schedaEmulata.peek(0xFF16); }); ok(t === 20, `il monitor nuovo aspetta ${t} x 10 ms`);
+  await p.click("#fpOrig"); await p.waitForTimeout(300); ok(await p.inputValue("#fpVivo") === "50", "«Valori originali» lo rimette"); await p.context().close();
 });
 prova("scheda collegata: ADDR tenuto apre i registri su tutte e due, e chi scrive in fretta non perde cifre", async () => {
   const p = await pagina(); await p.click("#impApri"); await p.click("#lgSimula"); await p.click("#impChiudi"); await p.waitForFunction(() => collegamento.attivo, null, {timeout: 20000});

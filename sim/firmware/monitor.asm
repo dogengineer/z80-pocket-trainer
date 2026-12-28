@@ -23,7 +23,12 @@
 ;                    e i registri ombra A.F. b.C. d.E. H.L. (due punti)
 ;     RUN         -> un altro passo dal PC
 ;     RUN tenuto  -> continua a piena velocita' dal PC
-;     ADDR o DATA -> torna alla memoria, all'indirizzo del PC
+;     DATA        -> registri in tempo reale: esegue da solo un'istruzione ogni
+;                    mezzo secondo e aggiorna il valore sul display. Intanto
+;                    NEXT cambia registro; DATA ferma (o RUN, un passo alla volta).
+;                    Si ferma da solo alla fine del programma ("FinE"), su HALT
+;                    ("HALt") e se il passo non si puo' fare ("Err")
+;     ADDR        -> torna alla memoria, all'indirizzo del PC
 ;     ADDR tenuto -> resta nei registri e torna al primo, PC
 ;
 ;   Fine di un programma: invece di 76 (HALT) scrivere FF (RST 38h).
@@ -71,6 +76,9 @@ BP2:     equ 0xFF10
 BP2V:    equ 0xFF12
 LUNG:    equ 0xFF13      ; lunghezza istruzione
 TASTO:   equ 0xFF14
+VIVO:    equ 0xFF15      ; 1 = registri in tempo reale: i passi vanno da soli
+CONTO:   equ 0xFF16      ; quanto manca al prossimo passo (x 10 ms)
+VIVO_T:  equ 50          ; tempo tra un passo e l'altro: 50 x 10 ms = mezzo secondo
 ; luminosita' del display: fuori dalla zona azzerata all'avvio, cosi'
 ; resta dopo un RESET (LUMIK = LUMI xor 5Ah dice se il valore e' buono)
 LUMI:    equ 0xFF40      ; livello 0-3
@@ -162,6 +170,9 @@ rientro:
          ld a,(P_DENTRO)         ; passo chiesto dall'emulatore: il display non cambia
          dec a
          jp z,pp_fatto
+         ld a,(VIVO)             ; in tempo reale resta il registro che stai guardando
+         or a
+         jr nz,principale
 rientro_mostra:
          call apri_registri
          jp principale
@@ -230,15 +241,23 @@ pr_tasto:
          call attendi_tasto      ; A = codice tasto (RUN lungo = 20)
          cp 16
          jr c,cifra
+         cp 18
+         jr z,t_next
+         cp 21                   ; DATA lungo: attendi_tasto ha gia' fatto tutto
+         jr z,principale
+         cp 23                   ; tempo reale: e' ora del prossimo passo
+         jp z,vivo_passo
+         ld hl,VIVO              ; tutti gli altri tasti fermano il tempo reale
+         ld b,(hl)               ; B = 1 se stava andando
+         ld (hl),0
+         cp 16
          jr z,t_addr
          cp 17
          jr z,t_data
-         cp 18
-         jr z,t_next
          cp 19
          jp z,t_passo
-         cp 21                   ; 21 = DATA lungo, 22 = ADDR lungo:
-         jr nc,principale        ; attendi_tasto ha gia' fatto tutto
+         cp 22                   ; ADDR lungo: attendi_tasto ha gia' aperto i registri
+         jr z,principale
          jp t_run
 
 ; --- tasti 0-F
@@ -270,15 +289,18 @@ cifra_ind:
          ld (INDIR),hl
          jr principale
 
-t_addr:  ld b,0
-         jr t_modo
-t_data:  ld b,1
-t_modo:  ld a,(MODO)
+t_addr:  ld a,(MODO)
          cp 2
-         jr nz,t_modo2
+         jr nz,t_addr2
          ld hl,(S_PC)            ; dai registri: torna alla memoria sul PC
          ld (INDIR),hl
-t_modo2: ld a,b
+t_addr2: xor a
+         ld (MODO),a
+         jr principale
+t_data:  ld a,(MODO)
+         cp 2
+         jr z,vivo_tasto         ; nei registri DATA avvia e ferma il tempo reale
+         ld a,1
          ld (MODO),a
          jr principale
 
@@ -288,7 +310,7 @@ t_next:  ld a,(MODO)
          ld hl,(INDIR)
          inc hl
          ld (INDIR),hl
-         jr principale
+         jp principale
 next_reg:
          ld a,(REGN)
          inc a
@@ -296,7 +318,26 @@ next_reg:
          jr c,next_r2
          xor a
 next_r2: ld (REGN),a
-         jr principale
+         jp principale
+
+; --- registri in tempo reale (DATA nei registri): attendi_tasto risponde 23 ogni
+; mezzo secondo e il monitor esegue un'istruzione, come se premessi RUN
+vivo_tasto:
+         ld a,b                  ; stava andando? allora DATA lo ferma, e resta fermo
+         xor 1
+         ld (VIVO),a
+         jp principale
+vivo_passo:
+         ld hl,(S_PC)
+         ld a,(hl)
+         inc a                   ; FF: il programma e' finito (FF + 1 = 0)
+         jr nz,t_passo
+         ld (VIVO),a             ; A = 0: basta passi
+         ld hl,txt_fine          ; "FinE" per un secondo, poi torna il registro
+         call testo
+         ld a,100
+         call s_pausa
+         jp principale
 
 ; --- RUN tenuto premuto: esecuzione a piena velocita'
 t_run:   call pc_da_memoria
@@ -312,12 +353,13 @@ t_passo: call pc_da_memoria
          cp 0x76                 ; HALT: lo mostriamo senza eseguirlo
          jr nz,passo_2
          ld hl,txt_halt
-         call testo
-         jp pr_tasto
+         jr avviso
 passo_2: call prepara_passo      ; piazza le trappole FF
          jp nc,riprendi
 errore:  ld hl,txt_err
-         call testo
+avviso:  call testo              ; la scritta resta finche' non premi un tasto
+         xor a
+         ld (VIVO),a             ; e il tempo reale si ferma
          jp pr_tasto
 
 ; prepara_passo: HL = PC. Mette gli FF dopo l'istruzione e sulla destinazione
@@ -685,11 +727,14 @@ tab_reg: defb 0x67,0x4E
 ; attendi_tasto: aspetta un tasto e il suo rilascio. A = codice (0-19),
 ; oppure 20 se RUN e' stato tenuto premuto almeno 1 secondo,
 ; oppure 21 se DATA e' stato tenuto premuto 1 secondo (luminosita' cambiata),
-; oppure 22 se ADDR e' stato tenuto premuto 1 secondo (registri aperti).
+; oppure 22 se ADDR e' stato tenuto premuto 1 secondo (registri aperti),
+; oppure 23 se con i registri in tempo reale e' ora del prossimo passo.
 ; ---------------------------------------------------------------------------
 attendi_tasto:
          ld a,0xFF
          ld (P_TPASSO),a
+         ld a,VIVO_T
+         ld (CONTO),a
          ld a,1
          ld (P_STATO),a
 at_ciclo:
@@ -697,7 +742,20 @@ at_ciclo:
          jr c,at_remoto
          call leggi_tasto
          cp 0xFF
-         jr z,at_ciclo
+         jr nz,at_premuto
+         ld a,(VIVO)
+         or a
+         jr z,at_ciclo           ; niente tempo reale: aspetta e basta
+         ld a,(P_MODO)
+         or a
+         jr nz,at_ciclo          ; collegato: il 23 lo manda l'emulatore, cosi' vanno insieme
+         call pausa10
+         ld hl,CONTO
+         dec (hl)
+         jr nz,at_ciclo
+         ld a,23
+         jp ponte_evento
+at_premuto:
          ld (TASTO),a
          call pausa10
          ld b,100                ; conta quanto resta premuto (100 x 10 ms)
@@ -1229,6 +1287,7 @@ font:    defb 0x7E,0x30,0x6D,0x79,0x33,0x5B,0x5F,0x70
 txt_run:  defb 0x00,0x05,0x1C,0x15,0x00,0x00     ; " run  "
 txt_err:  defb 0x4F,0x05,0x05,0x00,0x00,0x00     ; "Err   "
 txt_luce: defb 0x0E,0x1C,0x00,0x00,0x00,0x00     ; "Lu    " (+ livello)
+txt_fine: defb 0x47,0x10,0x15,0x4F,0x00,0x00     ; "FinE  "
 txt_halt: defb 0x37,0x77,0x0E,0x0F,0x00,0x00     ; "HALt  "
 ; scritta di presentazione: 6 spazi, "Z80 MAIErOn", 6 spazi
 txt_nome: defb 0x00,0x00,0x00,0x00,0x00,0x00
