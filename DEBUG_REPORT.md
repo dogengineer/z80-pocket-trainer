@@ -409,7 +409,7 @@ Novità in «Scrivi in Assembly»: una quarantina di comandi divisi per lavoro, 
 Controllato senza trovare altri difetti, tutto in simulazione:
 
 - **Z80**: 44.500 istruzioni a caso confrontate con un secondo emulatore, tempi compresi. Resta diverso solo un dettaglio non documentato di `BIT n,(HL)`: i bit 3 e 5 dei flag.
-- **Assemblatore**: 14.000 righe a caso confrontate con z80asm. Dove tutti e due accettano la riga i byte sono uguali, tranne quattro scritture che z80asm legge a modo suo, come `and a,b`.
+- **Assemblatore**: 14.000 righe a caso confrontate con z80asm. Dove tutti e due accettano la riga i byte sono uguali, tranne due scritture che z80asm legge a modo suo (`and a,b` e `10%3` dentro una parentesi) e i blocchi `ds` che vanno oltre la cella FFFF, che nel trainer non esiste.
 - **Firmware**: monitor, collaudo, diagnosi, esempi e `dante` riassemblati da zero, uguali ai file della repo e a quelli dentro la pagina.
 - **Monitor**: circa 2700 tasti a caso, anche tenuti premuti o due insieme. RESET ha sempre fatto ripartire il monitor.
 - **Editor**: circa 1600 azioni a caso su quattro misure di schermo, senza errori e con i colori sempre sopra le lettere giuste.
