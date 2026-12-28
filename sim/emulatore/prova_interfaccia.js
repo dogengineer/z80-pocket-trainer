@@ -412,6 +412,13 @@ prova("editor Assembly a tutta la finestra, solo sul computer", async () => {
   }
   const t = await pagina({larga: 375, alta: 730, hasTouch: true, isMobile: true}); await t.click("#impApri"); await t.click("#cMiei summary"); await t.click("#mpScrivi"); ok(!await t.isVisible("#impPieno"), "sul telefono il tasto non serve e non c'è"); await t.context().close();
 });
+prova("memoria come testo: si legge una parola intera, e ci sta a ogni larghezza", async () => {
+  const p = await pagina(); await p.fill("#addr", "9000"); await p.evaluate(() => [0x43, 0x69, 0x61, 0x6F, 0x3C, 0x26, 0x00, 0xC8].forEach((v, i) => schedaEmulata.writeMemory(0x9000 + i, v))); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => document.querySelector("#mem .tx").textContent) === "Ciao<&··", "accanto ai numeri si legge «Ciao»");
+  await p.click('#mem [data-t="36866"]'); ok(await p.textContent("#cellaT") === "Cella 9002" && await p.textContent("#cellaC") === "a" && await p.locator("#mem .qui").count() === 1, "toccando la lettera si apre la sua cella"); await p.click('#mem [data-t="36866"]'); ok(!await p.isVisible("#cella"), "toccata di nuovo si chiude");
+  const male = []; for (const l of [320, 375, 390, 740, 861, 1000, 1181, 1280, 1366, 1440, 1920]) { await p.setViewportSize({width: l, height: 800}); await p.waitForTimeout(80); if (await p.evaluate(() => mem.scrollWidth > mem.clientWidth)) male.push(l); }
+  ok(!male.length, "la riga ci sta tutta" + (male.length ? ", tranne a " + male.join(", ") + " px" : "")); await p.context().close();
+});
 prova("registri: i flag si vedono interi a ogni larghezza", async () => {
   const p = await pagina(), male = []; for (const l of [280, 320, 375, 520, 740, 861, 1000, 1181, 1280, 1366, 1440, 1920]) { await p.setViewportSize({width: l, height: 800}); await p.waitForTimeout(80); if (await p.evaluate(() => { const f = document.querySelector("#regs .fl"), r = f.getBoundingClientRect(); return f.scrollWidth > f.clientWidth || [...f.querySelectorAll("i")].some(i => i.getBoundingClientRect().right > r.right - 2 || i.scrollWidth > i.clientWidth + 1); })) male.push(l); }
   ok(!male.length, "otto flag dentro il riquadro" + (male.length ? ", tranne a " + male.join(", ") + " px" : "")); await p.context().close();
@@ -423,6 +430,7 @@ prova("memoria: toccando una cella si legge in decimale e in binario", async () 
     await p.fill("#addr", "9000"); await scrivi(0x9002, 0x3C); await p.waitForTimeout(100); await tocca(0x9002);
     ok(await p.isVisible("#cella") && await valori() === "Cella 9002|3C|60|0011 1100", `${larga} px: ${await valori()}`);
     await scrivi(0x9002, 0xFE); await p.waitForTimeout(150); ok(await valori() === "Cella 9002|FE|254|1111 1110", "la cella cambia e la finestrella si aggiorna");
+    const testi = []; for (const v of [0x41, 0x61, 0x3C, 0x26, 0x7E, 0x20, 0x0A, 0x00, 0x7F, 0xC8]) { await scrivi(0x9002, v); await p.waitForTimeout(60); testi.push(await p.textContent("#cellaC")); } ok(testi.join("|") === "A|a|<|&|~|spazio|a capo|nessun carattere|nessun carattere|nessun carattere", "come testo: " + testi.join(" "));
     for (const a of [0x9000, 0x9007, 0x9038, 0x903F]) { await tocca(a); const v = await p.evaluate(() => { const f = document.querySelector("#cella").getBoundingClientRect(), q = document.querySelector("#cMem").getBoundingClientRect(), c = document.querySelector("#mem .scelta").getBoundingClientRect(); return {dentro: f.left >= q.left && f.right <= q.right && f.left >= 0 && f.right <= innerWidth, copre: f.top < c.bottom && f.bottom > c.top, sborda: document.documentElement.scrollWidth > innerWidth, una: document.querySelectorAll("#mem .scelta").length}; }); ok(v.dentro && !v.copre && !v.sborda && v.una === 1, `cella ${a.toString(16)}: finestrella dentro il riquadro e non copre il numero ${JSON.stringify(v)}`); }
     await tocca(0x903F); ok(!await p.isVisible("#cella"), "toccata di nuovo: si chiude"); await tocca(0x9001); await p.click("#cellaX"); ok(!await p.isVisible("#cella"), "la × chiude");
     await tocca(0x9001); await p.click("header h1"); ok(!await p.isVisible("#cella"), "toccando altrove si chiude");
@@ -1074,7 +1082,7 @@ prova("guida: ogni tab e ogni tasto sono spiegati, con il nome giusto", async ()
   await p.click("#tabCirc"); await p.waitForSelector("#ciSchede button"); await p.click("#tabFw"); await p.click("#fwPausa"); await p.waitForTimeout(200);
   const r = await p.evaluate(() => {
     const pul = t => t.replace(/\s+/g, " ").trim(), gd = document.querySelector("#gd"), piatto = e => { const c = e.cloneNode(true); c.querySelectorAll("small,.pillola,.lnum,[aria-hidden]").forEach(x => x.remove()); return pul(c.textContent); };
-    const nomi = new Set([...document.querySelectorAll("button,summary,label,option,h2,h3,#imp b")].filter(e => !gd.contains(e)).map(e => piatto(e).replace(/^\d+\. /, "")));
+    const nomi = new Set([...document.querySelectorAll("button,summary,label,option,h2,h3,#imp b,#cella dt")].filter(e => !gd.contains(e)).map(e => piatto(e).replace(/^\d+\. /, "")));
     nomi.add("Studia questo pezzo nella scheda Firmware"); nomi.add("Mostra tasti"); nomi.add("Vai alla scheda");      // compare toccando un riquadro della mappa: controllato sotto
     nomi.add("Come si assembla").add("Vedi il comando nella tabella").add("Come funziona, dall'inizio alla fine");      // compare sotto ogni riga scritta a mano: controllato nella sua prova
     nomi.add("Carica").add("Modifica").add("Scarica").add("Cancella");      // accanto a ogni programma salvato: controllati nella loro prova

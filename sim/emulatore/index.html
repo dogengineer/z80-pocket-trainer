@@ -842,11 +842,13 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
 .regs div.fl{align-items:center}.regs .fl span{flex:1;display:flex;justify-content:flex-end;gap:1px}.regs .fl i{font-style:normal;flex:0 1 18px;text-align:center;font-size:15px;border-radius:4px;color:var(--mut)}.regs .fl i.on{background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--ink)}.regs .fl.cambio i,.regs .fl.letto i{color:inherit}
 #didTend{padding:0 14px;border-radius:12px;background:var(--bg)}#didTend>summary{min-height:48px}#didTend[open] #didPill{display:none}#didTend>.chk{border-top:1px solid var(--line);margin:0!important}#didTend .didbar{margin:0 0 6px}#didTend .didbar select{flex:1 1 200px;width:auto;min-height:44px;font-size:15px;background-color:var(--card)}#didTend .didbar .b{min-height:44px;font-size:15px;border-radius:10px}#didTend .didbar .chk{flex:1 0 100%}
 #gVuoto .b{margin-top:14px}
+/* memoria: numeri a sinistra, le stesse celle come testo a destra. La scritta si stringe quanto basta per farci stare 38 caratteri */
+#cMem{container-type:inline-size}#mem{font-size:clamp(10px,calc((100cqi - 20px)/23.7),14px)}#mem .tx{cursor:default;margin-left:.2em;padding-left:.5em;border-left:1px solid var(--line);border-radius:0;box-shadow:none!important}#mem .tx b{font-weight:600;cursor:pointer;border-radius:3px}#mem .tx .no{font-weight:400;color:var(--mut);opacity:.6}#mem .tx .qui{background:var(--acc);color:#fff;opacity:1}
 /* finestrella di una cella della memoria, con la punta verso la cella */
 .cella{position:absolute;z-index:5;box-sizing:border-box;width:276px;max-width:calc(100% - 18px);padding:4px 14px 6px;border-radius:14px;background:var(--card);border:1px solid var(--acc);box-shadow:0 10px 30px #0007;font-size:15px}.cella[hidden]{display:none}
 .cella::before{content:"";position:absolute;left:var(--punta,50%);top:-7px;width:12px;height:12px;margin-left:-6px;background:var(--card);border:solid var(--acc);border-width:1px 0 0 1px;transform:rotate(45deg)}.cella.sopra::before{top:auto;bottom:-7px;transform:rotate(225deg)}
 .cella h3{margin:0 36px 2px 0;font:700 16px/32px "Red Hat Display",sans-serif}.cella dl{display:grid;grid-template-columns:auto 1fr;margin:0;align-items:center}.cella :is(dt,dd){margin:0;padding:3px 0;border-top:1px solid var(--line);line-height:24px}.cella dt{color:var(--mut)}.cella dd{text-align:right;white-space:nowrap;font:600 18px/24px "Red Hat Mono",monospace}
-#cellaB{word-spacing:-3px}#cellaB i{display:inline-block;width:16px;margin-left:2px;border-radius:4px;text-align:center;font-style:normal;font-size:15px;line-height:21px;color:var(--mut);background:var(--bg)}#cellaB i.on{background:var(--acc);color:#fff}
+.cella dd.parole{font:15px/24px "Red Hat Text",sans-serif;color:var(--mut)}#cellaB{word-spacing:-3px}#cellaB i{display:inline-block;width:16px;margin-left:2px;border-radius:4px;text-align:center;font-style:normal;font-size:15px;line-height:21px;color:var(--mut);background:var(--bg)}#cellaB i.on{background:var(--acc);color:#fff}
 .cella .chiudi{position:absolute;top:-2px;right:2px;width:44px;height:44px;border:0;background:none;color:var(--mut);font:500 24px/1 "Red Hat Text",sans-serif;cursor:pointer}.cella .chiudi:hover{color:var(--ink)}
 /* «Un passo indietro»: un tasto della scheda come gli altri */
 #indietro{border:0;color:#eaf6ef;background:linear-gradient(#2a7f59,#1a5f41);box-shadow:0 4px 0 #07301e,0 5px 6px #0005}#indietro:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #07301e}#indietro:disabled{background:#ffffff14;color:#cfe5d9;box-shadow:none;opacity:.6;cursor:default}
@@ -1049,9 +1051,9 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
     <label for="addr">Indirizzo (esadecimale)</label>
     <input id="addr" value="9000" maxlength="4">
     <pre id="mem"></pre>
-    <p class="hint" id="memNota">Tocca un numero per leggerlo in decimale e in binario.</p>
+    <p class="hint" id="memNota">A destra ci sono le stesse celle come testo. Tocca un numero per leggerlo anche in decimale e in binario.</p>
     <div class="cella" id="cella" role="group" aria-labelledby="cellaT" hidden><h3 id="cellaT"></h3><button class="chiudi" id="cellaX" aria-label="Chiudi la finestrella">×</button>
-      <dl><dt>Esadecimale</dt><dd id="cellaH"></dd><dt>Decimale</dt><dd id="cellaD"></dd><dt>Binario</dt><dd id="cellaB"></dd></dl></div>
+      <dl><dt>Esadecimale</dt><dd id="cellaH"></dd><dt>Decimale</dt><dd id="cellaD"></dd><dt>Binario</dt><dd id="cellaB"></dd><dt>Testo</dt><dd id="cellaC"></dd></dl></div>
   </div>
 </section>
 <section class="side">
@@ -1776,7 +1778,9 @@ rst 38h        FF</pre>
   <p>In <b>Registri dello Z80</b>, sotto i registri, c'è <b>Dentro lo Z80: PC, istruzione, bus</b>. Mostra cinque numeri: a che cella è arrivato lo Z80 (PC), il comando che sta eseguendo (IR), la cella che sta chiamando (bus indirizzi), il numero che sta passando (bus dati) e un foglietto dove tiene un indirizzo per un attimo (WZ). Due lineette vogliono dire che in quel momento non c'è niente. Se non ti serve, toccalo per chiuderlo.</p>
   <p>In giallo vedi quello che è appena cambiato, in azzurro quello che è stato letto. Dalla lista delle velocità lì accanto puoi farlo andare da solo, piano o a velocità vera. Se spegni <b>Mostra le fasi dentro ogni istruzione</b>, ogni passo è un'istruzione intera.</p>
   <h4>Guardare la memoria</h4>
-  <p>Nel riquadro <b>Memoria</b> scrivi un indirizzo, per esempio 9000, e vedi le celle da lì in poi. La prima riga comincia sempre da un indirizzo che finisce con 0: con 9005 vedi da 9000. I numeri sono in esadecimale: tocca una cella e si apre una finestrella con lo stesso valore anche in decimale, cioè come contiamo noi, e in binario, cioè gli otto uno e zero che ci sono davvero nella memoria. Gli uno sono colorati, così si riconoscono subito. Per esempio 3C vuol dire 60 e in binario è 0011 1100. Se il programma cambia quella cella, la finestrella si aggiorna da sola. Per chiuderla tocca la ×, di nuovo la cella o un altro punto della pagina. <b>Registri dello Z80</b> mostra invece i cassetti interni. Sul telefono quelli meno usati stanno in <b>Altri registri</b>: toccalo per aprirlo. Se il programma ne cambia uno, compare la scritta «cambiati».</p>
+  <p>Nel riquadro <b>Memoria</b> scrivi un indirizzo, per esempio 9000, e vedi le celle da lì in poi. La prima riga comincia sempre da un indirizzo che finisce con 0: con 9005 vedi da 9000. I numeri sono in esadecimale: tocca una cella e si apre una finestrella con lo stesso valore scritto in altri modi: in decimale, cioè come contiamo noi, e in binario, cioè gli otto uno e zero che ci sono davvero nella memoria. Per esempio 3C vuol dire 60 e in binario è 0011 1100. Gli uno sono colorati, così si riconoscono subito. Se il programma cambia quella cella, la finestrella si aggiorna da sola. Per chiuderla tocca la ×, di nuovo la cella o un altro punto della pagina.</p>
+  <p>Nella finestrella c'è anche <b>Testo</b>: i computer danno un numero a ogni lettera, con una tabella che si chiama ASCII, e qui leggi la lettera di quel numero. Per esempio 41 è la A maiuscola e 61 è la a minuscola. Se leggi «nessun carattere», a quel numero non corrisponde una lettera: succede spesso, perché quasi tutte le celle contengono ordini o numeri, non scritte. Per leggere una parola intera guarda a destra dei numeri: ci sono le stesse otto celle come testo, con un puntino dove non c'è una lettera. Se nelle celle da 9000 a 9003 metti 43, 49, 41 e 4F, lì leggi CIAO. Le lettere messe a caso che vedi all'inizio non vogliono dire niente: quando si accende, la memoria contiene numeri a caso.</p>
+  <p><b>Registri dello Z80</b> mostra invece i cassetti interni dello Z80. Sul telefono quelli meno usati stanno in <b>Altri registri</b>: toccalo per aprirlo. Se il programma ne cambia uno, compare la scritta «cambiati».</p>
   <h4>Perché il PC sul display è diverso da quello nel riquadro</h4>
   <p>Lo Z80 ha una sola serie di registri, ma i programmi che la usano sono due. Lavorano a turno, mai insieme:</p>
   <ul>
@@ -2068,12 +2072,15 @@ function unaIstruzione() { inPausa = true; $("pausa").textContent = "Riprendi"; 
 // --- disegno
 // la memoria mostra tante righe quante ne stanno nella colonna (almeno 8)
 let righeMemoria = 8;
-// la finestrella del riquadro Memoria: la cella toccata, scritta in esadecimale, decimale e binario
+// la finestrella del riquadro Memoria: la cella toccata, scritta in esadecimale, decimale, binario e testo
+// il carattere ASCII di un byte. Quelli che non si vedono sono detti a parole
+const carattere = v => v === 0x20 ? "spazio" : v === 0x0A || v === 0x0D ? "a capo" : v > 0x20 && v < 0x7F ? String.fromCharCode(v) : "nessun carattere";
 let cella = null;
 function aggiornaCella() {
   if (cella === null) return;
   const el = document.querySelector(`#mem [data-c="${cella}"]`); if (!el) { apriCella(null); return; }   // si guarda un'altra zona: quella cella non si vede più
   const v = s.readMemory(cella), bit = v.toString(2).padStart(8, "0");
+  const c = carattere(v); testoSe($("cellaC"), c); accendi($("cellaC"), "parole", c.length > 1);
   testoSe($("cellaT"), "Cella " + hx(cella, 4)); testoSe($("cellaH"), hx(v)); testoSe($("cellaD"), String(v)); htmlSe($("cellaB"), [...bit].map((b, i) => `${i === 4 ? " " : ""}<i${b === "1" ? ' class="on"' : ""}>${b}</i>`).join(""));
 }
 function apriCella(c) {
@@ -2091,8 +2098,8 @@ function apriCella(c) {
 // si guarda che cosa c'è sotto il dito: mentre il programma corre le celle vengono riscritte tra quando tocchi e quando lasci
 addEventListener("click", e => {
   if (e.target.closest("#cella")) { if (e.target.closest("#cellaX")) apriCella(null); return; }
-  const m = e.target.closest("#mem"), el = m && (document.elementFromPoint(e.clientX, e.clientY) || m).closest("#mem [data-c]");
-  if (el) apriCella(Number(el.dataset.c) === cella ? null : Number(el.dataset.c));
+  const m = e.target.closest("#mem"), el = m && (document.elementFromPoint(e.clientX, e.clientY) || m).closest("#mem [data-c],#mem [data-t]"), c = el && Number(el.dataset.c ?? el.dataset.t);      // si può toccare il numero o la sua lettera
+  if (el) apriCella(c === cella ? null : c);
   else if (cella !== null && !e.target.closest(".pcb")) apriCella(null);          // premendo i tasti della scheda resta aperta: si vede il numero che cambia
 });
 addEventListener("resize", () => { if (cella !== null) apriCella(cella); });
@@ -2194,7 +2201,10 @@ function disegna() {
       t += hx(b & 0xFFFF, 4) + "  " + Array.from({length:8}, (_, i) => {
         const c = (b + i) & 0xFFFF, v = hx(s.readMemory(c));
         return `<span data-c="${c}"${c === cella ? ' class="scelta"' : ""}>${did.on && did.memEvid.has(c) ? `<i>${v}</i>` : v}</span>`;
-      }).join(" ") + "\n";
+      }).join(" ") + ' <span class="tx">' + Array.from({length:8}, (_, i) => {
+        const c = (b + i) & 0xFFFF, v = s.readMemory(c), si = v >= 0x20 && v < 0x7F;      // le stesse celle come testo: un punto dove non c'è un carattere
+        return `<b data-t="${c}" class="${si ? "" : "no"}${c === cella ? " qui" : ""}">${si ? escL(String.fromCharCode(v)) : "·"}</b>`;
+      }).join("") + "</span>\n";
     }
     htmlSe($("mem"), t);
   }
