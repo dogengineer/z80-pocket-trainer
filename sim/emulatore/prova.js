@@ -581,6 +581,10 @@ console.log("\nProva 20: registri in tempo reale (DATA mentre guardi i registri)
   { // collegata: senza il via dell'emulatore non si muove, con il codice 23 fa un passo
     const s = avvia(LUNGO); premi(s, "ADDR", 1.3); s.writeMemory(0xFF53, 1); premi(s, "DATA"); s.esegui(2); const p = w(s, 0xFF20), q = s.peek(0xFF57);
     s.writeMemory(0xFF55, 23); s.writeMemory(0xFF54, 1); s.esegui(0.1); verifica(p === 0x8000 && w(s, 0xFF20) === 0x8002 && s.peek(0xFF57) === ((q + 1) & 255), "collegata all'emulatore: un passo solo quando arriva il via"); }
+  for (const [t, n, scritta] of [["ADDR", 0.06, /^800[2-4]\./], ["ADDR", 1.3, /^PC\./], ["DATA", 0.06, /^PC\./], ["RUN", 0.06, /^PC\./]]) {   // il via partito un attimo prima del tasto che ferma
+    const s = avvia(LUNGO); premi(s, "ADDR", 1.3); s.writeMemory(0xFF53, 1); premi(s, "DATA"); s.writeMemory(0xFF55, 23); s.writeMemory(0xFF54, 1); s.esegui(0.1);
+    premi(s, t, n); const p = w(s, 0xFF20), prima = d(s); s.writeMemory(0xFF55, 23); s.writeMemory(0xFF54, 1); s.esegui(0.1);
+    verifica(scritta.test(prima) && d(s) === prima && w(s, 0xFF20) === p && s.peek(0xFF54) === 0, `collegata, ${t}${n > 1 ? " tenuto" : ""} ferma: un via arrivato in ritardo non fa niente ("${prima}", poi "${d(s)}")`); }
 }
 
 console.log(falliti ? `\n${falliti} verifiche NON riuscite` : "\nTutte le verifiche riuscite.");

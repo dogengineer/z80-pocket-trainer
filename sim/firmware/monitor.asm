@@ -328,6 +328,9 @@ vivo_tasto:
          ld (VIVO),a
          jp principale
 vivo_passo:
+         ld a,(VIVO)             ; con la scheda collegata il via puo' arrivare in ritardo, quando
+         or a                    ; un tasto ha gia' fermato il tempo reale: allora non vale piu'
+         jp z,principale
          ld hl,(S_PC)
          ld a,(hl)
          inc a                   ; FF: il programma e' finito (FF + 1 = 0)
