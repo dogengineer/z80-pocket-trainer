@@ -401,6 +401,21 @@ prova("editor Assembly: righe numerate, errori in rosso e tasti sempre in vista"
     await p.fill("#mpTxt", " ld a,5\n rst 0x38"); await p.waitForTimeout(100); ok(await p.locator("#mpNum .no").count() === 0, "correggendo il rosso va via"); await p.context().close();
   }));
 });
+prova("editor Assembly a tutta la finestra, solo sul computer", async () => {
+  for (const [larga, alta] of [[1440, 900], [900, 600]]) {
+    const p = await pagina({larga, alta}), m = () => p.evaluate(() => { const r = imp.getBoundingClientRect(), q = x => document.querySelector(x).getBoundingClientRect(); return {tutta: r.left === 0 && r.top === 0 && Math.round(r.width) === document.documentElement.clientWidth && Math.round(r.height) === innerHeight, foglio: Math.round(q("#mpTxt").width), dentro: q("#mpProva").bottom <= innerHeight, accanto: q("#mpEsito").left >= q(".mpfoglio").right}; });
+    await p.click("#impApri"); ok(!await p.isVisible("#impPieno"), `${larga} px: nelle altre impostazioni il tasto non c'è`); await p.click("#cMiei summary"); await p.click("#mpScrivi"); const a = await m(); await p.click("#impPieno"); const b = await m();
+    ok(!a.tutta && b.tutta && b.foglio > a.foglio + 150 && b.dentro, `si allarga: foglio da ${a.foglio} a ${b.foglio} px`);
+    await p.fill("#mpTxt", " pippo"); await p.click("#mpProva"); const e = await m(); ok(e.accanto && e.dentro && e.tutta, "gli errori stanno accanto al foglio"); await p.click("#mpSalvaTesto"); ok(await p.isVisible("#mpNome") && !await p.isVisible("#mpTxt"), "si può dare il nome"); await p.click("#mpNo");
+    await p.focus("#mpTxt"); await p.keyboard.press("Escape"); ok(!(await m()).tutta && await p.isVisible("#mpTxt") && await p.inputValue("#mpTxt") === " pippo", "Esc lo rimpicciolisce, il testo resta"); await p.click("#impPieno"); await p.click("#impPieno"); ok(!(await m()).tutta, "anche il tasto lo riporta com'era");
+    await p.click("#impPieno"); await p.click("#mpChiudi"); ok(!(await m().catch(() => ({}))).tutta && await p.isVisible("#vel"), "Chiudi l'editor: le impostazioni sono di nuovo piccole"); await p.context().close();
+  }
+  const t = await pagina({larga: 375, alta: 730, hasTouch: true, isMobile: true}); await t.click("#impApri"); await t.click("#cMiei summary"); await t.click("#mpScrivi"); ok(!await t.isVisible("#impPieno"), "sul telefono il tasto non serve e non c'è"); await t.context().close();
+});
+prova("registri: i flag si vedono interi a ogni larghezza", async () => {
+  const p = await pagina(), male = []; for (const l of [280, 320, 375, 520, 740, 861, 1000, 1181, 1280, 1366, 1440, 1920]) { await p.setViewportSize({width: l, height: 800}); await p.waitForTimeout(80); if (await p.evaluate(() => { const f = document.querySelector("#regs .fl"), r = f.getBoundingClientRect(); return f.scrollWidth > f.clientWidth || [...f.querySelectorAll("i")].some(i => i.getBoundingClientRect().right > r.right - 2 || i.scrollWidth > i.clientWidth + 1); })) male.push(l); }
+  ok(!male.length, "otto flag dentro il riquadro" + (male.length ? ", tranne a " + male.join(", ") + " px" : "")); await p.context().close();
+});
 prova("memoria: toccando una cella si legge in decimale e in binario", async () => {
   await Promise.all([[1440, 900], [390, 760], [320, 568], [740, 360]].map(async ([larga, alta]) => {
     const tel = larga < 1000, p = await pagina({larga, alta, ...(tel ? {hasTouch: true, isMobile: true} : {})}), scrivi = (a, v) => p.evaluate(([a, v]) => schedaEmulata.writeMemory(a, v), [a, v]);
