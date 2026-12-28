@@ -63,7 +63,8 @@
         if (mancanti) { mancanti.push(m[0]); return 0; }
         throw `l'etichetta «${m[0]}» non esiste`;
       }
-      throw `non capisco «${resto.trim() || expr}»`;
+      if (!resto.trim()) throw s.trim() ? `dopo «${s.trim()}» manca un numero o un nome` : "manca un numero o un nome";
+      throw `non capisco «${resto.trim()}»`;
     }
     function bin(liv) {
       const OPS = [["|"], ["^"], ["&"], ["<<", ">>"], ["+", "-"], ["*", "/", "%"]];
@@ -155,6 +156,7 @@
         if (!corpo) { if (passo === 2) info[n] = {ind: inizio, byte: []}; return; }
         try {
           const byte = [];
+          if (!args && /^(def[bwsm]|d[bws])$/.test(mn)) throw `dopo «${mn}» manca un numero o un nome`;   // z80asm qui dà errore: senza, la riga non farebbe niente e nessuno lo direbbe
           const strano = (args.match(/(["'])(.*?)\1/g) || []).join("").match(/[^\x00-\x7F]/u);
           avvisa(strano, `«${strano}» non è un carattere ASCII: ne resta un byte solo, che non è una lettera del display`);
           if (mn === "equ") {
