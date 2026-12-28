@@ -397,6 +397,27 @@ In «Scrivi in Assembly», sotto il foglio:
 
 Prove: tre in `prova_interfaccia.js`. Non verificato: iPhone vero.
 
+## 18. Suggerimenti nuovi e controllo di tutto il software
+
+Novità in «Scrivi in Assembly»: una quarantina di comandi divisi per lavoro, suggerimenti anche per la riga dopo, codice a colori, grafica nuova su computer e telefono.
+
+| ID | Gravità | Che cosa succedeva | Correzione |
+|---|---|---|---|
+| L01 | Bassa | Un valore dimenticato era spiegato male: `ds` da solo dava un messaggio in inglese, `ld a,` diceva «non capisco «»», `db` da solo non diceva niente e non metteva niente in memoria | Il messaggio dice che manca un numero o un nome |
+| L02 | Bassa | `crea_js.py` con un errore in `monitor.asm` si fermava senza dire quale; lanciato da amministratore, z80asm cancellava `/dev/null` | Usa una cartella provvisoria e mostra l'errore di z80asm |
+
+Controllato senza trovare altri difetti, tutto in simulazione:
+
+- **Z80**: 44.500 istruzioni a caso confrontate con un secondo emulatore, tempi compresi. Resta diverso solo un dettaglio non documentato di `BIT n,(HL)`: i bit 3 e 5 dei flag.
+- **Assemblatore**: 14.000 righe a caso confrontate con z80asm. Dove tutti e due accettano la riga i byte sono uguali, tranne quattro scritture che z80asm legge a modo suo, come `and a,b`.
+- **Firmware**: monitor, collaudo, diagnosi, esempi e `dante` riassemblati da zero, uguali ai file della repo e a quelli dentro la pagina.
+- **Monitor**: circa 2700 tasti a caso, anche tenuti premuti o due insieme. RESET ha sempre fatto ripartire il monitor.
+- **Editor**: circa 1600 azioni a caso su quattro misure di schermo, senza errori e con i colori sempre sopra le lettere giuste.
+- **ESP32**: prove complete con i controlli di memoria del compilatore, più 172.000 messaggi a caso: nessun errore, bus sempre rilasciato.
+- **Script**: quello che prepara i file per JLCPCB della scheda principale rifà gli stessi file.
+
+Non verificato: scheda vera, ESP32 vero, iPhone vero, e lo script di produzione della schedina programmatore, che ha bisogno di KiCad.
+
 ## Rilanciare le prove
 
 ```
