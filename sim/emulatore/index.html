@@ -700,7 +700,7 @@ header{position:relative}
 .imptxt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;font:600 15px "Red Hat Text",sans-serif;margin-top:6px}.imptxt b,#imp .hxsel b{font-weight:600}.imptxt>span{display:inline-flex;align-items:center;gap:6px}.imptxt .b{min-width:48px;padding:0 10px}#edDim{min-width:3.4em;text-align:center;font-family:"Red Hat Mono",monospace;font-size:14px}
 #imp .hxsel{flex-wrap:wrap;margin-top:8px;font:600 15px "Red Hat Text",sans-serif;color:var(--ink)}#imp .hxsel select{flex:1 1 220px;font-size:16px}
 .conpieno #imp,.asmgrande #imp{z-index:960}#tEs>summary h3{flex:1}#tEs label{font-size:14px}.gsalto{margin:0 0 8px;padding:8px 12px;border-radius:10px;background:var(--bg);border-left:4px solid var(--led,#16804f);font-size:15px}#gVuoto .hint{margin-top:0}.impqui{flex:none;display:inline-grid;place-items:center;min-width:44px;padding:0!important}.impqui svg{width:22px;height:22px}#fwInviaRiga code{font:600 15px "Red Hat Mono",monospace}#fwInviaRiga .b{min-height:38px;padding:0 12px;margin-left:6px;font-size:14px}
-#cVel .row{flex-wrap:nowrap;margin-top:8px}#cVel select{flex:1}#cLega,#tEs{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+#cVel .row{flex-wrap:nowrap;margin-top:8px}.didtend[hidden]{display:none}#cVel select{flex:1}#cDid .hint{margin-top:4px}#cLega,#tEs,#cDid{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 #gd{width:min(1080px,94vw);height:min(820px,90dvh);max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);overflow:hidden}
 .gdqui{scroll-margin-top:12px}
 #gd::backdrop{background:#000a}
@@ -836,6 +836,11 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
       <div class="row"><button class="b p" id="esCarica">Carica nella RAM</button><button class="b" id="esMano">Lo scrivo io</button></div>
       <p class="hint" id="esStato" aria-live="polite"></p>
     </details>
+    <section id="cDid">
+      <h3>Modalità didattica</h3>
+      <label class="chk"><input type="checkbox" id="impDid"> Accesa</label>
+      <p class="hint">Fa andare il programma al rallentatore e ti racconta che cosa succede a ogni passo. Con gli esempi si accende da sola. Se il programma l'hai scritto tu, da 8000 in poi, metti la spunta: i comandi compaiono in «Registri dello Z80».</p>
+    </section>
     <details class="tendina" id="cLega" open>
       <summary><h3>Collega la scheda vera</h3><span class="pillola" id="lgStato" aria-live="polite">non collegata</span></summary>
       <p class="legatesto" id="lgTesto"></p>
@@ -880,10 +885,10 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
 <section class="info">
   <div class="card" id="cRegs">
     <h2>Registri dello Z80</h2>
-    <details class="didtend" id="didTend">
+    <details class="didtend" id="didTend" hidden>
     <summary><span>Modalità didattica</span><span class="pillola ok" id="didPill" hidden>accesa</span></summary>
     <label class="chk" style="margin-bottom:8px"><input type="checkbox" id="didOn"> Accesa</label>
-    <p class="hint" id="didSpiega">Rallenta il programma e ti racconta che cosa fa a ogni passo. Con gli esempi si accende da sola. Per un programma scritto da te, da 8000 in poi, metti la spunta.</p>
+    <p class="hint" id="didSpiega">Rallenta il programma e ti racconta che cosa fa a ogni passo. Per riaccenderla metti la spunta.</p>
     <div class="didbar" id="didComandi" hidden>
       <select id="didVel" aria-label="Velocità della modalità didattica" style="width:auto">
         <option value="3000">1 passo ogni 3 s</option>
@@ -1537,10 +1542,11 @@ rst 38h        FF</pre>
   </ul>
   <h4>Le impostazioni</h4>
   <p>Sono divise per tab: in alto scegli <b>Emulatore</b> o <b>Firmware</b>. Si aprono già sulla parte giusta, quella del tab in cui ti trovi.</p>
-  <p>In <b>Emulatore</b> ci sono tre cose:</p>
+  <p>In <b>Emulatore</b> ci sono quattro cose:</p>
   <ul>
     <li><b>Velocità dello Z80</b>: scegli se farlo andare a velocità vera o piano, per seguirlo a occhio. Accanto c'è <b>Pausa</b>, che ferma tutto. Per ripartire premi lo stesso tasto, che intanto si chiama <b>Riprendi</b>.</li>
     <li><b>Esempi spiegati</b>: scegli un programma già pronto e lo carichi. La spiegazione, un passo alla volta, compare accanto alla scheda in <b>Guida passo passo</b>. Sul telefono è subito sotto.</li>
+    <li><b>Modalità didattica</b>: con la spunta ad <b>Accesa</b> il programma va al rallentatore e la pagina ti racconta ogni passo. Con gli esempi si accende da sola: qui la accendi per un programma scritto da te.</li>
     <li><b>Collega la scheda vera</b>: fai lavorare insieme la tua scheda e questa pagina. Come si fa è nel capitolo «Scheda vera». Qui c'è anche l'<b>Indirizzo della schedina ESP32</b>, che di solito non devi toccare.</li>
   </ul>
   <p>In <b>Firmware</b> scegli come vuoi leggere il programma che sta nella EEPROM. Ogni scelta vale per una scheda di quel tab:</p>
@@ -1595,7 +1601,7 @@ rst 38h        FF</pre>
   <p>Due cose da sapere. Se il programma scrive sul display, la scritta passa in un attimo, perché subito dopo tornano i registri. Se invece il programma aspetta un tasto, il primo che premi va a lui e non al monitor: solo dopo puoi fermarlo con <kbd>DATA</kbd>.</p>
   <p>Prima di premere <kbd>DATA</kbd> ci deve essere un programma nella memoria. Se la scheda è appena accesa ci sono solo numeri a caso: lo Z80 li esegue lo stesso, e di solito vedi <code>HALt</code>, <code>Err</code> o valori senza senso. Se non hai un programma pronto, più sotto ce n'è uno corto che conta.</p>
   <h4>Prova: il tuo primo programma</h4>
-  <p>Mette il numero 42 nel registro A, che è un cassetto dentro lo Z80. Se prima hai caricato un esempio, premi <kbd>RESET</kbd>, apri <b>Modalità didattica</b> e togli la spunta ad <b>Accesa</b>: altrimenti lo Z80 si ferma ad aspettarti a ogni passo.</p>
+  <p>Mette il numero 42 nel registro A, che è un cassetto dentro lo Z80. Se prima hai caricato un esempio, premi <kbd>RESET</kbd>, poi in <b>Registri dello Z80</b> apri <b>Modalità didattica</b> e togli la spunta ad <b>Accesa</b>: altrimenti lo Z80 si ferma ad aspettarti a ogni passo.</p>
   <ol>
     <li>Premi <kbd>ADDR</kbd> e scrivi <kbd>8</kbd> <kbd>0</kbd> <kbd>0</kbd> <kbd>0</kbd>. I tuoi programmi cominciano qui.</li>
     <li>Premi <kbd>DATA</kbd> e scrivi <kbd>3</kbd> <kbd>E</kbd>. Vuol dire «metti nel registro A il numero che segue».</li>
@@ -1633,7 +1639,8 @@ rst 38h        FF</pre>
   </ul>
   <p>Puoi muoverti tra i passi con <b>Indietro</b> e <b>Avanti</b>, o ripartire con <b>Ricomincia l'esempio</b>: riparte quello che stai seguendo, con gli stessi numeri. <b>Cambia esempio</b> riapre la lista. Per saperne di più apri <b>Spiegazione completa e programma riga per riga</b>. Lì trovi il programma intero: ogni riga dice in una frase che cosa fa. Toccala e si apre: leggi perché serve, il conto con i numeri dell'esempio e che cosa finisce in memoria. <b>Apri tutte le spiegazioni</b> le apre insieme. In fondo, <b>Guarda i segnali nello schema</b> e <b>Guarda il firmware usato</b> ti portano negli altri tab.</p>
   <h4>Guardarlo al rallentatore</h4>
-  <p>In <b>Registri dello Z80</b> c'è una tendina, <b>Modalità didattica</b>. Di solito è chiusa. Quando carichi un esempio si apre e si accende da sola. Se invece il programma l'hai scritto tu nella memoria, da 8000 in poi, aprila e metti la spunta ad <b>Accesa</b>: solo allora compaiono gli altri comandi.</p>
+  <p>In <b>Registri dello Z80</b> c'è una tendina, <b>Modalità didattica</b>. All'inizio non la vedi: compare quando carichi un esempio, già aperta e accesa. Se non ti serve, togli la spunta ad <b>Accesa</b>: la tendina resta lì, e puoi riaccenderla quando vuoi.</p>
+  <p>Se invece il programma l'hai scritto tu nella memoria, da 8000 in poi, la accendi dalle impostazioni: premi il tasto con l'ingranaggio, scegli <b>Emulatore</b> e in <b>Modalità didattica</b> metti la spunta ad <b>Accesa</b>. La tendina con i comandi compare in <b>Registri dello Z80</b>. Senza un esempio, quando togli la spunta sparisce di nuovo.</p>
   <p>Quando è accesa, lo Z80 si ferma a ogni piccolo passo e ti racconta che cosa sta facendo. Il racconto è dentro <b>Il tuo programma in Assembly step by step</b>, nel riquadro giallo sotto la riga che lo Z80 sta eseguendo. Così vedi insieme la riga e quello che succede. Per andare avanti premi <b>Prossima fase ▶</b>, in cima allo stesso riquadro. Funziona anche se avevi messo in pausa. Se il programma è tuo e non c'è un esempio, trovi solo il racconto, senza le righe.</p>
   <p>Mentre scrivi un byte, il riquadro giallo resta chiuso: toccalo se vuoi sapere come il monitor salva il numero in memoria.</p>
   <p>In <b>Registri dello Z80</b>, sotto i registri, c'è <b>Dentro lo Z80: PC, istruzione, bus</b>. Mostra cinque numeri: a che cella è arrivato lo Z80 (PC), il comando che sta eseguendo (IR), la cella che sta chiamando (bus indirizzi), il numero che sta passando (bus dati) e un foglietto dove tiene un indirizzo per un attimo (WZ). Due lineette vogliono dire che in quel momento non c'è niente. Se non ti serve, toccalo per chiuderlo.</p>
@@ -1766,7 +1773,7 @@ rst 38h        FF</pre>
 <section data-nome="Se qualcosa non va">
   <h3 tabindex="-1">Se qualcosa non va</h3>
   <dl>
-    <dt>Il programma sembra fermo.</dt><dd>Forse aspetta te: con la <b>Modalità didattica</b> accesa devi premere <b>Prossima fase ▶</b>. Se non ti serve, apri la tendina e togli la spunta ad <b>Accesa</b>. Controlla anche di non essere in pausa: se lo sei, sul tasto con l'ingranaggio c'è un puntino colorato. Premilo, scegli <b>Emulatore</b> in alto, poi premi <b>Riprendi</b>.</dd>
+    <dt>Il programma sembra fermo.</dt><dd>Forse aspetta te: con la <b>Modalità didattica</b> accesa devi premere <b>Prossima fase ▶</b>. Se non ti serve, in <b>Registri dello Z80</b> apri la tendina e togli la spunta ad <b>Accesa</b>. Controlla anche di non essere in pausa: se lo sei, sul tasto con l'ingranaggio c'è un puntino colorato. Premilo, scegli <b>Emulatore</b> in alto, poi premi <b>Riprendi</b>.</dd>
     <dt>La spia HALT è accesa e i tasti non rispondono.</dt><dd>Lo Z80 si è fermato perché ha trovato l'istruzione 76. Premi <kbd>RESET</kbd>. La prossima volta chiudi il programma con FF.</dd>
     <dt>Il display mostra <code>Err</code>.</dt><dd>Quell'istruzione non si può eseguire da sola. Succede per esempio quando un programma salta su se stesso. Tieni premuto <kbd>RUN</kbd> per farlo andare tutto insieme.</dd>
     <dt>Guardo i registri, premo <kbd>DATA</kbd> e vedo <code>HALt</code>, <code>Err</code> o numeri strani.</dt><dd>Probabilmente nella memoria non c'è ancora un programma. Appena accesa, la scheda contiene numeri a caso, e lo Z80 prova a eseguirli lo stesso. Se trova 76, che per lui vuol dire «fermati», il display scrive <code>HALt</code>. Se trova un'istruzione che non si può fare un passo alla volta, scrive <code>Err</code>. Non si è rotto niente: carica un esempio, oppure scrivi il programmino che conta. È nel capitolo «Display e tasti», in «Prova: un programma che conta».</dd>
@@ -1909,7 +1916,7 @@ function carica(esempio) {
   if (!ram) { asm.celle.clear(); asm.meta = null; asm.cella = -1; if (asm.pronto) vuotaAssembly(); }
   if (ram) { s.sram.set(ram); if (esempio !== true) lega.t.manda("R"); }
   usoPulisci();
-  impostaDidattica(false); 
+  did.esempio = false; impostaDidattica(false); 
   inPausa = false; $("pausa").textContent = "Pausa";
   try { localStorage.setItem("z80pt-prog", JSON.stringify({p: progEeprom})); } catch {}
   dopoCarica();
@@ -2768,15 +2775,16 @@ function usoPasso() {
   if (did.servizio || fermoAlPasso()) return did.usa === "serv" ? uso.serv.get(did.pcIstr) || null : did.usa === "fine" ? uso.fine : null;
   return null;
 }
-// la tendina si apre quando la modalità si accende e si richiude quando si spegne; togliendo la spunta a mano resta aperta
+// la tendina si vede solo con un esempio caricato o con la modalità accesa. Si apre quando la modalità si accende e si richiude quando si spegne; togliendo la spunta a mano, con un esempio, resta aperta
 function impostaDidattica(on, aMano) {
   if (on !== !!did.on && !(aMano && !on)) $("didTend").open = on;
+  $("didTend").hidden = !on && !did.esempio;
   $("didComandi").hidden = $("didPill").hidden = !on; $("didSpiega").hidden = on;
-  did.on = on; $("didOn").checked = on;
+  did.on = on; $("didOn").checked = $("impDid").checked = on;
   $("didVel").disabled = $("didPasso").disabled = !on;
   scordaPassi();
 }
-$("didOn").addEventListener("change", () => impostaDidattica($("didOn").checked, true));
+for (const id of ["didOn", "impDid"]) $(id).addEventListener("change", () => impostaDidattica($(id).checked, true));
 $("didPasso").addEventListener("click", () => { if (inPausa) $("pausa").click(); did.mano = 1; did.ultimo = 0; });
 $("didPasso2").addEventListener("click", () => $("didPasso").click());
 $("didFasi").addEventListener("change", () => { did.fasi = []; did.fase = did.fatto = null; });
@@ -4247,7 +4255,7 @@ function caricaEsempio(manuale, e = personalizza(ESEMPI[$("esSel").value])) {
     : `Caricato: ${e.bin.length} byte da 8000` + (e.dati.length ? ", dati " + e.dati.map(([a, v]) => `${hx(a,4)}=${hx(v)}`).join(" ") : "") + ". Segui la guida passo passo.";
   guida.passi = manuale ? [...scrivo, ...e.passi] : e.passi;
   guida.es = e; mostraEsempio(e); usoEsempio(e);
-  impostaDidattica(true);
+  did.esempio = true; impostaDidattica(true);
   $("vel").value = "1"; notaVelocita();     // a velocità ridotta i tasti della scheda non risponderebbero, e la guida resterebbe ferma al primo passo
   $("gTitolo").textContent = `Guida: ${e.titolo}`;
   $("gVuoto").hidden = true; $("gPasso").hidden = false;

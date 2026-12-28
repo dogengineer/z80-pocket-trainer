@@ -877,7 +877,7 @@ prova("racconto dello Z80 dentro il riquadro Assembly", async () => {
       ok(/Fatto: ld a/.test(await p.textContent("#faseTit")) && /A: .* → 25/.test(await p.textContent("#faseTesto")) && !await p.isVisible("#intBox"), `${nome}: senza le fasi si racconta l'istruzione intera`); }
     await p.evaluate(() => rimettiMonitor()); await p.waitForTimeout(200); ok(!await p.isVisible("#faseBox") && !await p.isVisible("#intBox") && !await p.locator("#asmLst>li.male").count(), `${nome}: rimesso il monitor non resta niente a metà`);
   }));
-  const p = await pagina(); await p.click("#didTend summary"); await p.check("#didOn"); await p.evaluate(() => [0x3E, 0x42, 0xFF].forEach((b, i) => schedaEmulata.writeMemory(0x8000 + i, b))); await run(p); await p.click("#didPasso2"); await p.waitForTimeout(200);
+  const p = await pagina(); await p.evaluate(() => document.querySelector("#impDid").click()); await p.evaluate(() => [0x3E, 0x42, 0xFF].forEach((b, i) => schedaEmulata.writeMemory(0x8000 + i, b))); await run(p); await p.click("#didPasso2"); await p.waitForTimeout(200);
   const d = await dove(p); ok(d.vede && d.riga === "asmFuori" && !await p.isVisible("#asmVuoto"), "programma tuo, senza esempio: il racconto sta in cima al riquadro da solo");
 });
 
@@ -1047,7 +1047,7 @@ prova("guida: «un programma che conta» funziona come c'è scritto", async () =
 prova("guida: «il tuo primo programma» funziona anche dopo un esempio", async () => {
   const p = await pagina(); await p.click("#esCarica"); await p.waitForTimeout(200);
   await p.click("#kReset"); await p.uncheck("#didOn"); await p.waitForTimeout(500);      // come dice la guida
-  ok(await p.evaluate(() => /RESET.*apri Modalità didattica e togli la spunta ad Accesa/.test(document.querySelector("#gd").textContent)), "la guida dice di togliere la modalità didattica");
+  ok(await p.evaluate(() => /RESET.*Registri dello Z80 apri Modalità didattica e togli la spunta ad Accesa/.test(document.querySelector("#gd").textContent)), "la guida dice di togliere la modalità didattica");
   for (const x of "z8000x3en42nffz8000r") { await p.keyboard.down(x); await p.waitForTimeout(130); await p.keyboard.up(x); await p.waitForTimeout(330); }
   ok(await p.evaluate(() => schedaEmulata.max.segmenti(0) === 0x67 && schedaEmulata.max.segmenti(5) === 0x6D), "dopo RUN il display mostra PC 8002");
 });
@@ -1089,7 +1089,7 @@ prova("carica firmware: avvisi che dicono la cosa giusta", async () => {
 });
 
 prova("tasti del computer dopo aver toccato una casella di spunta", async () => {
-  const p = await pagina(); await p.click("#didTend summary"); await p.click("#didOn"); await p.keyboard.down("5"); await p.waitForTimeout(150);
+  const p = await pagina(); await p.evaluate(() => document.querySelector("#impDid").click()); await p.keyboard.down("5"); await p.waitForTimeout(150);
   ok(await premuti(p) === "5", "il 5 arriva alla scheda"); await p.keyboard.up("5"); await p.waitForTimeout(400); ok(await premuti(p) === "", "e si alza");
   await p.focus("#didVel"); await p.keyboard.down("5"); await p.waitForTimeout(150); ok(await premuti(p) === "", "dentro una lista a tendina no"); await p.keyboard.up("5");
 });
@@ -1111,22 +1111,23 @@ prova("tab Emulatore: velocità senza «Programma in EEPROM», e «Rimetti il mo
   }
 });
 
-prova("modalità didattica in una tendina: chiusa di serie, si apre con un esempio", async () => {
+prova("modalità didattica: nascosta di serie, compare con un esempio o dalle impostazioni", async () => {
   for (const larga of [390, 1000, 1440]) {
     const p = await pagina({larga}), aperta = () => p.evaluate(() => document.querySelector("#didTend").open), vede = q => p.isVisible(q);
-    ok(!await aperta() && !await vede("#didOn") && !await vede("#didVel") && await vede("#regs"), `${larga} px: chiusa di serie, i registri si vedono`);
-    await p.click("#didTend summary"); ok(await vede("#didOn") && await vede("#didSpiega") && !await vede("#didVel") && !await vede("#didPasso") && !await vede("#didFasi"), "aperta con la spunta tolta: solo la spunta e la spiegazione");
-    await p.check("#didOn"); ok(await vede("#didVel") && await p.isEnabled("#didPasso") && await vede("#didFasi") && !await vede("#didSpiega"), "spunta messa: compaiono gli altri comandi");
-    await p.uncheck("#didOn"); ok(await aperta() && !await vede("#didVel"), "spunta tolta a mano: i comandi spariscono, la tendina resta aperta");
-    await p.click("#didTend summary"); await p.click("#esCarica"); await p.waitForTimeout(200);
-    ok(await aperta() && await p.isChecked("#didOn") && await vede("#didPasso"), "caricando un esempio si apre e si accende");
+    const imp = async si => { await p.click("#impApri"); await p.click("#impTabEmu"); await p.setChecked("#impDid", si); await p.click("#impChiudi"); await p.waitForTimeout(200); };
+    ok(!await vede("#didTend") && await vede("#regs"), `${larga} px: senza esempio non si vede, i registri sì`);
+    await imp(true); ok(await aperta() && await p.isChecked("#didOn") && await vede("#didVel") && await p.isEnabled("#didPasso") && await vede("#didFasi") && !await vede("#didSpiega"), "accesa dalle impostazioni: compare aperta, con i comandi");
+    await imp(false); ok(!await vede("#didTend"), "spenta dalle impostazioni, senza esempio: sparisce"); await imp(true); await p.uncheck("#didOn"); ok(!await vede("#didTend") && !await p.isChecked("#impDid"), "spenta dalla tendina: sparisce, e le impostazioni lo sanno");
+    await p.click("#esCarica"); await p.waitForTimeout(200);
+    ok(await aperta() && await p.isChecked("#didOn") && await vede("#didPasso"), "caricando un esempio compare aperta e accesa");
+    await p.uncheck("#didOn"); ok(await aperta() && await vede("#didSpiega") && !await vede("#didVel"), "con un esempio, spunta tolta: la tendina resta e si può riaccendere"); await p.check("#didOn"); if (!await aperta()) await p.click("#didTend summary");
     await p.click("#didTend summary"); await p.click("#kReset"); await p.waitForTimeout(300); ok(!await aperta() && await vede("#didPill"), "chiusa durante l'esempio resta chiusa, e dice «accesa»");
-    await p.evaluate(() => rimettiMonitor()); ok(!await aperta() && !await p.isChecked("#didOn") && !await vede("#didPill"), "finito l'esempio: chiusa e spenta");
+    await p.evaluate(() => rimettiMonitor()); ok(!await vede("#didTend") && !await p.isChecked("#didOn") && !await p.isChecked("#impDid"), "finito l'esempio: spenta e nascosta");
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "niente scorrimento di lato");
   }
 });
 prova("modalità didattica con un programma scritto a mano", async () => {
-  const p = await pagina(); await p.click("#didTend summary"); await p.check("#didOn");
+  const p = await pagina(); await p.evaluate(() => document.querySelector("#impDid").click());
   await p.evaluate(() => [0x3E, 0x42, 0xFF].forEach((b, i) => schedaEmulata.writeMemory(0x8000 + i, b)));
   await p.waitForTimeout(400); for (const [x, ms] of [["z", 130], ["r", 1500]]) { await p.keyboard.down(x); await p.waitForTimeout(ms); await p.keyboard.up(x); await p.waitForTimeout(400); }
   await p.waitForFunction(() => /Prossima istruzione: 8000/.test(document.querySelector("#didNext").textContent));

@@ -162,8 +162,9 @@ python3 sim/esempi/crea_esempi.py   # assembla gli esempi e li copia in index.ht
 node sim/emulatore/prova.js         # li prova tutti
 ```
 
-Quando carichi un esempio si accende la **modalità didattica** (riquadro
-Registri, si può spegnere): il programma in RAM va al rallentatore, da 1
+Quando carichi un esempio compare, già accesa, la **modalità didattica**
+(riquadro Registri, si può spegnere; per un programma tuo si accende dalle
+impostazioni): il programma in RAM va al rallentatore, da 1
 passo ogni 3 secondi fino a 20 al secondo, oppure a mano con «Prossima fase» (scelta predefinita), oppure a 4 MHz reali: in quel caso fasi e diagramma del bus non si vedono. Il monitor e i
 suoi servizi vanno invece a velocità piena. A ogni istruzione si illuminano i
 registri, le celle di memoria e la porta che sono cambiati. Che cosa sta
