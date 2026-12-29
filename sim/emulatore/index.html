@@ -860,7 +860,7 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
 #imp.scrive.largo #mpSug{flex:1;height:auto;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;align-items:stretch;gap:8px;padding-right:6px}#imp.scrive.largo #mpSug h4{grid-column:1/-1;padding:0;margin-top:10px}#imp.scrive.largo #mpSug h4:first-child{margin-top:0}#imp.scrive.largo .sug{align-content:start;padding:9px 12px}#imp.scrive.largo .sug span{white-space:normal;overflow:visible}#imp.scrive.largo #impScrivi:has(#mpModulo[hidden]) #mpProva{width:100%;grid-column:2}}
 /* registri: il nome a sinistra, il valore a destra; quelli del programma in un riquadro loro */
 .regs div:not(.ombra){justify-content:space-between}#regProg{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}#regProg .regs div{background:var(--card);gap:4px;padding-inline:8px}#regProg .regs div.sulDisplay{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}#regProg .chi{margin:0 0 10px}#regOra{margin:16px 0 8px}
-.regs h3{order:1;text-transform:none;letter-spacing:0;font-weight:600;font-size:13px;line-height:1.35;margin-top:8px}.regs div.ombra{order:1;align-items:center}
+.regs h3{text-transform:none;letter-spacing:0;font-weight:600;font-size:13px;line-height:1.35;margin-top:8px}.regs div.ombra{align-items:center}
 .regs div.fl{align-items:center}.regs .fl span{flex:1;display:flex;justify-content:flex-end;gap:1px}.regs .fl i{font-style:normal;flex:0 1 18px;text-align:center;font-size:15px;border-radius:4px;color:var(--mut)}.regs .fl i.on{background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--ink)}.regs .fl.cambio i,.regs .fl.letto i{color:inherit}
 #didTend{padding:0 14px;border-radius:12px;background:var(--bg)}#didTend>summary{min-height:48px}#didTend[open] #didPill{display:none}#didTend>.chk{border-top:1px solid var(--line);margin:0!important}#didTend .didbar{margin:0 0 6px}#didTend .didbar select{flex:1 1 200px;width:auto;min-height:44px;font-size:15px;background-color:var(--card)}#didTend .didbar .b{min-height:44px;font-size:15px;border-radius:10px}#didTend .didbar .chk{flex:1 0 100%}
 #gVuoto .b{margin-top:14px}
@@ -902,11 +902,41 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
 #mpTorna{display:none}#mpElenco h3{margin:20px 4px 8px}.pezzo{margin:0;border-width:0 0 1px;border-radius:0;background:var(--card)}.pezzo[open]{border-color:var(--line)}#mpElenco h3+.pezzo{border-radius:16px 16px 0 0}#mpElenco .pezzo:is(:last-child,:has(+h3)){border-radius:0 0 16px 16px;border-bottom:0}#mpElenco h3+.pezzo:is(:last-child,:has(+h3)){border-radius:16px}
 #mpElenco .pezzo>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:12px 16px}#mpElenco summary::-webkit-details-marker{display:none}#mpElenco summary::after{content:"";flex:none;width:8px;height:8px;margin-right:3px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}#mpElenco .pezzo[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}.pzdentro{padding:0 16px 16px}.pzdentro :is(input,select,pre){background:var(--bg)}
 @media(prefers-reduced-motion:no-preference){#imp>:is(.imptesto,#impScrivi){animation:impsu .22s ease-out}@keyframes impsu{from{opacity:0;translate:0 10px}}}}
-@media(max-width:520px){#regProg{padding:10px}#regProg .regs{gap:5px;grid-template-columns:repeat(auto-fill,minmax(max(86px,22%),1fr))}#regProg .regs div{padding-inline:6px}.regs div.fl{grid-column:1/-1}}
+@media(max-width:520px){#regProg{padding:10px}#regProg .regs{gap:5px;grid-template-columns:repeat(auto-fill,minmax(max(86px,22%),1fr))}#regProg .regs div{padding-inline:6px}.regs div.fl:not(.flo){grid-column:1/-1}}
 /* telefono di lato: gli aiuti e la risposta stanno accanto al foglio, non sotto */
 @media(min-width:560px) and (max-width:860px) and (max-height:500px){#imp.scrive #impScrivi:has(#mpModulo[hidden]):has(#mpPezzi[hidden]){display:grid;grid-template:minmax(72px,1fr) auto/minmax(0,1fr) minmax(0,.9fr)}#mpAiuto{grid-area:1/2;border-width:0 0 0 1px;border-style:solid;border-color:var(--line)}#impScrivi #mpEditor>.row{grid-area:2/1/3/3}#impScrivi .mpfoglio{grid-area:1/1}#impScrivi .mpesito{grid-area:1/2;max-height:none}}
 @media(max-width:350px){#imp.scrive .gdtesta{gap:4px;padding-inline:4px 8px}#imp.scrive .gdtesta :is(#mpPronti,#mpProva){padding:0 11px!important;font-size:15px}#imp.scrive .gdtesta>:is(#mpChiudi,#mpIndietro){width:40px}#mpPronti svg{display:none}#impTit{font-size:17px!important}#cDid h3{font-size:16px;gap:7px}#cDid .chk{gap:8px}}
 @media(prefers-reduced-motion:reduce){#imp *,#didTend *{transition:none!important}}
+/* ===== la spiegazione di un registro: si apre toccandolo. Sul computer accanto ai registri, sul telefono sale dal basso ===== */
+#cRegs [data-r]{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .12s}#cRegs [data-r]>*{pointer-events:none}
+@media(hover:hover){#cRegs [data-r]:hover{border-color:var(--mut)}.interni [data-r]:hover{box-shadow:0 0 0 1px var(--mut)}}
+#cRegs [data-r]:focus-visible{outline:3px solid var(--acc);outline-offset:1px}#cRegs [data-r].scelto{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+#rgInvito{margin:-4px 0 12px}
+#rg{position:fixed;z-index:45;width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px #0008}#rg[hidden],#rg [hidden]{display:none}
+.rgtesta{flex:none;display:flex;align-items:center;gap:14px;padding:16px 10px 14px 18px}.rgtesta>div{flex:1;min-width:0}
+#rgSigla{flex:none;display:grid;place-items:center;min-width:56px;height:56px;padding:0 8px;box-sizing:border-box;border-radius:14px;background:var(--acc);color:#fff;font:700 26px/1 "Red Hat Mono",monospace}#rgSigla.lunga{font-size:16px}
+#rgTit{margin:0;font:700 20px/1.2 "Red Hat Display",sans-serif;text-wrap:balance;outline:0}#rgSotto{margin:3px 0 0;font-size:14px;line-height:1.3;color:var(--mut)}
+#rgX{flex:none;align-self:flex-start;width:44px;height:44px;margin-top:-6px;border:0;border-radius:50%;background:none;color:var(--mut);font:500 26px/1 "Red Hat Text",sans-serif;cursor:pointer}@media(hover:hover){#rgX:hover{color:var(--ink);background:var(--bg)}}#rg button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+#rgCorpo{overflow-y:auto;overscroll-behavior:contain;padding:0 18px 20px}
+#rgOra{padding:12px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}#rgChi{margin:0;font-size:13.5px;line-height:1.3;color:var(--mut)}
+#rgNum{display:flex;gap:8px;margin:4px 0 2px;font:700 38px/1.15 "Red Hat Mono",monospace}#rgOra.due #rgNum{margin:8px 0 6px}#rgOra.due #rgNum span{flex:1;display:flex;align-items:baseline;justify-content:space-between;padding:4px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:30px}#rgNum small{color:var(--acc);font-size:17px}
+#rgAltri{display:grid;grid-template-columns:auto 1fr;margin:0}#rgAltri:empty{display:none}#rgAltri :is(dt,dd){margin:0;padding:6px 0;border-top:1px solid var(--line);line-height:24px}#rgAltri dt{font-size:15px;color:var(--mut)}#rgAltri dd{text-align:right;font:600 17px/24px "Red Hat Mono",monospace}#rgAltri>:nth-last-child(-n+2){padding-bottom:0}
+.rgbit{display:inline-flex;gap:3px;vertical-align:top}#rgAltri dd.parole{font:600 15px/24px "Red Hat Text",sans-serif}.rgbit i{width:18px;border-radius:4px;text-align:center;font-style:normal;font-size:15px;line-height:24px;color:var(--mut);background:var(--card)}.rgbit i.on{background:var(--acc);color:#fff}.rgbit .stacco{margin-left:6px}
+#rgCorpo h3{margin:20px 0 6px;font:700 16px/1.3 "Red Hat Display",sans-serif}#rgServe p{margin:0 0 8px;font-size:16px;line-height:1.5}#rg p code,#rgSapere code{padding:1px 5px;border-radius:5px;background:var(--bg);font:600 .92em "Red Hat Mono",monospace;white-space:nowrap}
+#rg :is(ul,ol){margin:0;padding:0;list-style:none}#rgUsa{border:1px solid var(--line);border-radius:14px;overflow:hidden}#rgUsa li{padding:10px 14px}#rgUsa li+li{border-top:1px solid var(--line)}#rgUsa code{display:block;font:600 16px/1.4 "Red Hat Mono",monospace;color:light-dark(#b30d4c,#ff7fae)}#rgUsa span{display:block;font-size:15px;line-height:1.45}
+#rgSapere li{position:relative;padding:0 0 0 18px;font-size:15px;line-height:1.5}#rgSapere li+li{margin-top:8px}#rgSapere li::before{content:"";position:absolute;left:2px;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--acc)}
+#rgSpie li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}#rgSpie li:first-child{border-top:0}#rgSpie li>div{flex:1}#rgSpie b{font-size:15px}#rgSpie b::first-letter{text-transform:uppercase}#rgSpie b{display:inline-block}#rgSpie em{float:right;font-style:normal;font-size:14px;color:var(--mut)}#rgSpie p{margin:2px 0 0;font-size:15px;line-height:1.45}#rgSpie .on em{color:var(--ink);font-weight:600}#rgSpie .muta{font-size:14px;color:var(--mut)}
+.rgled{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--bg);border:1px solid var(--line);color:var(--mut);font:700 17px/1 "Red Hat Mono",monospace;box-sizing:border-box}.on>.rgled{background:var(--acc);border-color:var(--acc);color:#fff}
+#rgVedi{display:flex;flex-wrap:wrap;gap:8px}#rgVedi button{min-width:52px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 17px "Red Hat Mono",monospace;cursor:pointer}#rgVedi button:hover{border-color:var(--acc)}
+@media(max-width:860px){#rg{left:0;right:0;bottom:0;width:auto;max-height:min(74dvh,640px);border-width:1px 0 0;border-radius:22px 22px 0 0;box-shadow:0 -12px 40px #0009}#rgCorpo{padding:0 16px max(20px,env(safe-area-inset-bottom))}.rgtesta{padding:14px 8px 12px 16px}}
+@media(max-width:860px) and (max-height:500px){#rg{left:auto;top:0;width:min(420px,56vw);max-height:none;border-width:0 0 0 1px;border-radius:0}}
+@media(prefers-reduced-motion:no-preference){#rg{animation:rgsu .2s ease-out}@keyframes rgsu{from{opacity:0;translate:0 16px}}}
+/* flag su una riga con R; ultima e prossima istruzione, contatori */
+.regs div.fl{grid-column:span 6}.regs div.fl.flo{grid-column:1/-1}.regs .fl i{flex-basis:26px;opacity:.5}.regs .fl i.on,.regs .fl.cambio i.on,.regs .fl.letto i.on{opacity:1;background:var(--acc);color:#fff}#regs2 div.fl.flo{grid-column:span 6}@media(max-width:860px){.regs div.fl:not(.flo){grid-column:1/-1}}
+#cRegs>.didtend{margin-top:12px}.tempo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tempo div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:600 16px/22px "Red Hat Mono",monospace;overflow-wrap:anywhere;text-align:right}.tempo div.lungo{grid-column:1/-1}.tempo b{flex:none;color:var(--mut);font:600 13px/16px "Red Hat Text",sans-serif;text-align:left}.tempo .detto{font:15px/22px "Red Hat Text",sans-serif;color:var(--mut)}
+.tempofine{display:flex;align-items:center;gap:12px;padding:10px 0 14px}.tempofine .hint{flex:1;margin:0}.tempofine .b{flex:none;font-size:14px;padding:0 12px}
+#rgNum.testo{font-size:24px;line-height:1.3;overflow-wrap:anywhere}#rgNum.testo.parole{font:600 18px/1.4 "Red Hat Text",sans-serif}#rgSigla.lunga svg{width:28px;height:28px}
+@media(max-width:360px){.tempo{grid-template-columns:1fr}.tempofine{flex-wrap:wrap}.tempofine .hint{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -1032,6 +1062,7 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
 <section class="info">
   <div class="card" id="cRegs">
     <h2>Registri dello Z80</h2>
+    <p class="hint" id="rgInvito">Tocca un registro per sapere a che cosa serve.</p>
     <details class="didtend" id="didTend" hidden>
     <summary><span>Modalità didattica</span><span class="pillola ok" id="didPill" hidden>accesa</span></summary>
     <label class="chk" style="margin-bottom:8px"><input type="checkbox" id="didOn"> Accesa</label>
@@ -1059,6 +1090,10 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
     <div class="chi" id="regOra" hidden><h3>Registri in uso adesso</h3><p id="regOraNota"></p></div>
     <div class="regs" id="regs"></div>
     <details class="didtend" id="altriReg"><summary><span>Altri registri</span><span class="pillola attesa" id="altriPill" hidden>cambiati</span></summary><div class="regs" id="regs2"></div></details>
+    <details class="didtend" id="tempoBox"><summary><span>Istruzioni e tempo del programma</span></summary>
+      <div class="tempo" id="tempo"></div>
+      <div class="tempofine"><p class="hint">Il lavoro del monitor non è contato.</p><button class="b" id="tempoZero" type="button">Azzera i contatori</button></div>
+    </details>
     <pre id="pc"></pre>
     <details class="intdet" id="intBox" open hidden><summary>Dentro lo Z80: PC, istruzione, bus</summary><div class="interni" id="interni"></div></details>
   </div>
@@ -1108,6 +1143,17 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
       <dl><dt>Esadecimale</dt><dd id="cellaH"></dd><dt>Decimale</dt><dd id="cellaD"></dd><dt>Binario</dt><dd id="cellaB"></dd><dt>Testo</dt><dd id="cellaC"></dd></dl></div>
   </div>
 </section>
+<div id="rg" role="group" aria-labelledby="rgTit" hidden>
+  <div class="rgtesta"><span id="rgSigla" aria-hidden="true"></span><div><h2 id="rgTit" tabindex="-1"></h2><p id="rgSotto"></p></div><button id="rgX" type="button" aria-label="Chiudi la spiegazione">×</button></div>
+  <div id="rgCorpo">
+    <div id="rgOra"><p id="rgChi"></p><div id="rgNum"></div><dl id="rgAltri"></dl></div>
+    <h3>A che cosa serve</h3><div id="rgServe"></div>
+    <h3 id="rgSpieT">Che cosa dice ogni spia</h3><ul id="rgSpie"></ul>
+    <h3 id="rgUsaT">Come si usa</h3><ul id="rgUsa"></ul>
+    <h3>Da sapere</h3><ul id="rgSapere"></ul>
+    <h3>Guarda anche</h3><div id="rgVedi"></div>
+  </div>
+</div>
 <section class="side">
   <div class="card" id="cMon" hidden><p>Nella EEPROM adesso c'è un altro programma, non il monitor originale.</p><button class="b" data-monitor>Rimetti il monitor</button></div>
   <div class="card guida" id="guida">
@@ -1849,6 +1895,29 @@ rst 38h        FF</pre>
   <p>Nel riquadro <b>Memoria</b> scrivi un indirizzo, per esempio 9000, e vedi le celle da lì in poi. La prima riga comincia sempre da un indirizzo che finisce con 0: con 9005 vedi da 9000. I numeri sono in esadecimale: tocca una cella e si apre una finestrella con lo stesso valore scritto in altri modi: in decimale, cioè come contiamo noi, e in binario, cioè gli otto uno e zero che ci sono davvero nella memoria. Per esempio 3C vuol dire 60 e in binario è 0011 1100. Gli uno sono colorati, così si riconoscono subito. Se il programma cambia quella cella, la finestrella si aggiorna da sola. Per chiuderla tocca la ×, di nuovo la cella o un altro punto della pagina.</p>
   <p>Nella finestrella c'è anche <b>Testo</b>: i computer danno un numero a ogni lettera, con una tabella che si chiama ASCII, e qui leggi la lettera di quel numero. Per esempio 41 è la A maiuscola e 61 è la a minuscola. Se leggi «nessun carattere», a quel numero non corrisponde una lettera: succede spesso, perché quasi tutte le celle contengono ordini o numeri, non scritte. Per leggere una parola intera guarda a destra dei numeri: ci sono le stesse otto celle come testo, con un puntino dove non c'è una lettera. Se nelle celle da 9000 a 9003 metti 43, 49, 41 e 4F, lì leggi CIAO. Le lettere messe a caso che vedi all'inizio non vogliono dire niente: quando si accende, la memoria contiene numeri a caso.</p>
   <p><b>Registri dello Z80</b> mostra invece i cassetti interni dello Z80. Sul telefono quelli meno usati stanno in <b>Altri registri</b>: toccalo per aprirlo. Se il programma ne cambia uno, compare la scritta «cambiati».</p>
+  <h4>Sapere a che cosa serve un registro</h4>
+  <p>Ogni registro ha un suo compito. Per scoprirlo, in <b>Registri dello Z80</b> tocca il registro che ti interessa, per esempio la A. Si apre una spiegazione: sul computer accanto ai registri, sul telefono dal basso.</p>
+  <ol>
+    <li>In cima leggi il numero che c'è dentro in questo momento, anche in decimale e in binario. Se il numero cambia, lo vedi cambiare anche lì. I registri grandi, come HL, sono divisi nelle loro due metà. Se il numero può essere l'indirizzo di una cella, vedi anche che cosa c'è in quella cella.</li>
+    <li><b>A che cosa serve</b> spiega il suo compito con parole semplici.</li>
+    <li><b>Come si usa</b> mostra qualche istruzione in Assembly, e sotto che cosa fa.</li>
+    <li><b>Da sapere</b> raccoglie gli errori più facili da fare e quello che cambia su questa scheda.</li>
+    <li><b>Guarda anche</b> ti porta ai registri che lavorano insieme a quello.</li>
+  </ol>
+  <p>Se tocchi F, oppure il riquadro con scritto «flag», trovi anche <b>Che cosa dice ogni spia</b>: le spie sono otto lucine che ricordano com'è andato l'ultimo conto, e qui vedi quali sono accese. Puoi toccare anche i numeri in <b>Dentro lo Z80: PC, istruzione, bus</b> e in <b>Istruzioni e tempo del programma</b>.</p>
+  <p>Mentre leggi puoi continuare a premere i tasti della scheda. Per chiudere tocca la ×, di nuovo il registro o un altro punto della pagina. Sul computer va bene anche il tasto Esc, che in quel momento non fa RESET.</p>
+  <p><button class="b" data-va="emu cRegs">Fammi vedere i registri</button></p>
+  <h4>Vedere l'istruzione, il tempo e quante ne ha fatte</h4>
+  <p>Sotto i registri c'è <b>Istruzioni e tempo del programma</b>. Sul telefono è chiuso: toccalo per aprirlo. Dice quattro cose del tuo programma:</p>
+  <ul>
+    <li>L'ultima istruzione che ha eseguito e la prossima. Prima di premere <kbd>RUN</kbd> leggi la prossima e prova a indovinare che cosa cambierà.</li>
+    <li>I colpi di clock, cioè quanto è lungo il suo lavoro. Il clock è il battito che fa andare avanti lo Z80: sulla scheda batte 4 milioni di volte al secondo. Tocca il numero e leggi quanto tempo ci vuole.</li>
+    <li>Quante istruzioni ha eseguito. Se un giro si ripete dieci volte, si contano tutte e dieci.</li>
+  </ul>
+  <p>Il lavoro del monitor non si conta. I due numeri ripartono da zero con <kbd>RESET</kbd>, quando fai ripartire un programma arrivato alla fine, oppure quando premi <b>Azzera i contatori</b>. Così puoi misurare solo il pezzo che ti interessa: azzera, fai i passi, leggi.</p>
+  <h4>I flag ombra e le interruzioni</h4>
+  <p>I registri con l'apostrofo, come A', sono la seconda serie di registri. Sotto trovi le otto spie del registro F', una per una, nel riquadro «flag'». Le lettere colorate sono le spie accese, quelle grigie sono spente. Le spie X e Y ci sono per completezza: ai programmi non servono.</p>
+  <p>I, IM, IFF1 e IFF2 riguardano le interruzioni, cioè i segnali che fanno lasciare allo Z80 quello che sta facendo per occuparsi d'altro. Su questa scheda quei segnali non sono usati, quindi di solito li vedi fermi. Sul telefono sono in <b>Altri registri</b>.</p>
   <h4>Perché il PC sul display è diverso da quello nel riquadro</h4>
   <p>Lo Z80 ha una sola serie di registri, ma i programmi che la usano sono due. Lavorano a turno, mai insieme:</p>
   <ul>
@@ -2185,7 +2254,11 @@ const accendi = (el, nome, si) => { if (el.classList.contains(nome) !== si) el.c
 function pezziSe(el, pezzi) {
   const prima = scritto.get(el) || [];
   if (prima.length !== pezzi.length || el.children.length !== pezzi.length) el.innerHTML = pezzi.join("");
-  else pezzi.forEach((h, i) => { if (h !== prima[i]) el.children[i].outerHTML = h; });
+  else pezzi.forEach((h, i) => {
+    if (h === prima[i]) return; const v = el.children[i]; if (!v.dataset.r) { v.outerHTML = h; return; }
+    // un registro cambia mentre lo tocchi: il riquadro resta lo stesso, si cambia solo quello che c'è dentro
+    const t = document.createElement("template"); t.innerHTML = h; const n = t.content.firstElementChild; v.className = n.className; v.dataset.r = n.dataset.r; v.replaceChildren(...n.childNodes);
+  });
   scritto.set(el, pezzi);
 }
 const cifreViste = [];
@@ -2193,6 +2266,227 @@ let cicloDisegnato = null, luceDisegnata = -1;
 // Lo Z80 ha una sola serie di registri, e la usano a turno il monitor e il programma dell'utente. Quando il programma
 // si ferma il monitor ne mette i valori in RAM (FF20-FF37): sono quelli che si leggono sul display.
 const SALVATI = ["PC", "AF", "BC", "DE", "HL", "SP", "IX", "IY", "AF'", "BC'", "DE'", "HL'"];
+// --- la spiegazione di un registro: si apre toccandolo, e mostra anche il numero che contiene in questo momento
+// t = titolo, sigla = riga sotto il titolo, serve = a che cosa serve, usa = [Assembly, che cosa fa], sapere = cose utili, vedi = registri vicini
+const REG_SPIEGA = {
+  A: {t: "Il cassetto dei conti", sigla: "Registro A, accumulatore", vedi: "F B HL A'",
+    serve: ["È il registro più usato dello Z80. Quasi tutti i conti e i confronti tra due numeri si fanno qui.",
+      "Funziona come il display di una calcolatrice: metti un numero nel registro A, dici che cosa aggiungere o togliere, e il risultato resta nel registro A, al posto del numero di prima."],
+    usa: [["ld a,0x42", "Mette il numero 42 nel registro A."], ["add a,b", "Aggiunge il numero del registro B. Il risultato resta nel registro A."], ["cp 0x0A", "Confronta il registro A con 0A. Il numero non cambia: la risposta si legge nelle spie del registro F."], ["ld (0x9000),a", "Copia il registro A nella cella 9000 della memoria."]],
+    sapere: ["Se ti serve ancora il numero di prima, copialo in un altro registro o in memoria prima di fare il conto.", "I lavori già pronti nel monitor usano il registro A per parlare con te. Con <code>call 0x0043</code> ci metti quanto aspettare, con <code>call 0x0046</code> ci trovi il tasto premuto."]},
+  F: {t: "Le spie dell'ultimo conto", sigla: "Registro F, i flag", vedi: "A AF F'",
+    serve: ["Non contiene un numero da usare nei conti. Contiene otto spie, che in inglese si chiamano flag: ognuna è accesa (1) oppure spenta (0).",
+      "Dopo un conto o un confronto lo Z80 le aggiorna, per ricordarsi com'è andato. Le istruzioni che decidono, come «salta se il risultato è zero», guardano queste spie."],
+    usa: [["cp 0x05", "Confronta il registro A con 5. Se sono uguali si accende la spia Z."], ["jr z,fine", "Se la spia Z è accesa, salta al punto chiamato «fine». Se no, continua con la riga dopo."], ["jr c,piccolo", "Dopo un confronto, salta se il registro A è più piccolo dell'altro numero."]],
+    sapere: ["Non tutte le istruzioni cambiano le spie. Le copie fatte con <code>ld</code>, per esempio, quasi mai: puoi copiare un numero e guardare le spie subito dopo.", "Non c'è un comando per scrivere direttamente nel registro F. Lo si mette da parte insieme al registro A, con <code>push af</code>."]},
+  B: {t: "Il contatore dei giri", sigla: "Registro B", vedi: "C BC B'",
+    serve: ["Tiene un numero qualsiasi, ma ha una specialità: contare quante volte ripetere un lavoro.",
+      "Ci scrivi quanti giri vuoi. Alla fine di ogni giro l'istruzione <code>djnz</code> toglie 1 al registro B e ricomincia, finché arriva a 0. È come fare il conto alla rovescia."],
+    usa: [["ld b,0x05", "Prepara cinque giri."], ["djnz giro", "Toglie 1 al registro B. Se non è arrivato a 0, torna al punto chiamato «giro»."], ["ld b,a", "Copia nel registro B il numero del registro A, per tenerlo da parte."]],
+    sapere: ["Se dentro il giro usi il registro B per altro, perdi il conto. Mettilo da parte con <code>push bc</code> e riprendilo con <code>pop bc</code>.", "Se parti da 0 i giri non sono zero ma 256: lo Z80 prima toglie 1, e solo dopo guarda se è arrivato a 0."]},
+  C: {t: "L'aiutante, e il numero della porta", sigla: "Registro C", vedi: "B BC C'",
+    serve: ["Tiene un numero qualsiasi, per esempio un secondo contatore o un valore che ti servirà tra poco.",
+      "Ha anche un compito suo: può dire quale porta usare. Una porta è il punto da cui lo Z80 parla con i pezzi fuori dalla memoria, come i tasti e il display."],
+    usa: [["ld c,0x03", "Mette 3 nel registro C."], ["dec c", "Toglie 1 al registro C. Quando arriva a 0 si accende la spia Z."], ["out (c),a", "Manda il numero del registro A alla porta indicata dal registro C."]],
+    sapere: ["Non confonderlo con la spia C, che ha lo stesso nome ma sta nel registro F. In <code>jr c,…</code> la lettera c è la spia, non questo registro.", "Per i tasti e il display non devi usare le porte: ci pensano i lavori già pronti nel monitor."]},
+  D: {t: "Un cassetto libero", sigla: "Registro D", vedi: "E DE D'",
+    serve: ["Non ha un lavoro speciale tutto suo. Va bene per tenere da parte un numero mentre il registro A fa i conti.",
+      "Spesso lavora insieme al registro E. In due formano DE, che tiene un numero più grande, per esempio l'indirizzo di una cella."],
+    usa: [["ld d,a", "Copia nel registro D il numero del registro A."], ["add a,d", "Aggiunge al registro A il numero del registro D."], ["inc d", "Aggiunge 1 al registro D."]],
+    sapere: ["Se metti un numero nei registri DE, cambi anche il registro D: è la loro metà di sinistra."]},
+  E: {t: "Un cassetto libero", sigla: "Registro E", vedi: "D DE E'",
+    serve: ["Come il registro D, non ha un lavoro speciale tutto suo. Serve a tenere da parte un numero mentre il registro A fa i conti.",
+      "Insieme al registro D forma DE: il registro D è la metà di sinistra, il registro E quella di destra."],
+    usa: [["ld e,0x10", "Mette 10 nel registro E."], ["sub e", "Toglie dal registro A il numero del registro E."], ["ld a,e", "Riporta nel registro A il numero messo da parte."]],
+    sapere: ["Se metti un numero nei registri DE, cambi anche il registro E: è la loro metà di destra."]},
+  H: {t: "La prima metà di un indirizzo", sigla: "Registro H", vedi: "L HL H'",
+    serve: ["Quasi sempre lavora in coppia con il registro L. Insieme formano HL, che di solito dice su quale cella della memoria lavorare.",
+      "Il registro H tiene le prime due cifre dell'indirizzo. Se l'indirizzo è 9005, nel registro H c'è 90 e nel registro L c'è 05."],
+    usa: [["ld hl,0x9005", "Mette 90 nel registro H e 05 nel registro L, con un comando solo."], ["ld a,h", "Copia nel registro A le prime due cifre dell'indirizzo."]],
+    sapere: ["Il nome viene dall'inglese «high», alto: è la metà che vale di più, come le migliaia in un prezzo.", "Se ti serve solo un posto per un numero, scegli prima un altro registro. Così HL resta libero per gli indirizzi."]},
+  L: {t: "La seconda metà di un indirizzo", sigla: "Registro L", vedi: "H HL L'",
+    serve: ["Quasi sempre lavora in coppia con il registro H. Insieme formano HL, che di solito dice su quale cella della memoria lavorare.",
+      "Il registro L tiene le ultime due cifre dell'indirizzo. Se l'indirizzo è 9005, nel registro L c'è 05 e nel registro H c'è 90."],
+    usa: [["ld hl,0x9005", "Mette 90 nel registro H e 05 nel registro L, con un comando solo."], ["ld l,0x07", "Cambia solo la seconda metà: se nel registro H c'è 90, HL adesso indica la cella 9007."]],
+    sapere: ["Il nome viene dall'inglese «low», basso: è la metà che vale di meno, come gli spiccioli in un prezzo.", "Quando HL viene copiato in memoria, il registro L va nella prima cella e il registro H in quella dopo. Allo Z80 piace scrivere prima la metà che vale di meno."]},
+  AF: {t: "Il registro A con le sue spie", sigla: "Registri A e F insieme", vedi: "A F SP AF'",
+    serve: ["Sono due registri scritti uno accanto all'altro: le prime due cifre sono il registro A, le ultime due il registro F.",
+      "Non è un numero solo da usare nei conti. Stanno insieme perché così si mettono da parte in un colpo solo: il risultato e le spie che dicono com'è andato."],
+    usa: [["push af", "Mette da parte sulla pila il registro A e le spie."], ["pop af", "Li riprende tutti e due, com'erano prima."]],
+    sapere: ["Sul display della scheda li leggi così: <code>AF 4200</code> vuol dire 42 nel registro A e nessuna spia accesa."]},
+  BC: {t: "Il contatore grande", sigla: "Registri B e C insieme", vedi: "B C HL DE",
+    serve: ["Un registro da solo arriva a 255. Con due registri messi insieme si arriva a 65535: il registro B è la metà di sinistra, il registro C quella di destra.",
+      "Di solito questa coppia conta. Per esempio dice quante celle copiare da un posto all'altro della memoria."],
+    usa: [["ld bc,0x0010", "Mette 0010 nei registri BC: 16 cose da contare."], ["ldir", "Copia tante celle quante ne dicono i registri BC, da dove indica HL a dove indica DE."], ["dec bc", "Toglie 1 al numero intero, non alle due metà separate."]],
+    sapere: ["<code>dec bc</code> non cambia le spie. Per sapere se BC è arrivato a 0 si usano due righe: <code>ld a,b</code> e poi <code>or c</code>. Se la spia Z si accende, sono a zero tutti e due."]},
+  DE: {t: "L'indirizzo di arrivo", sigla: "Registri D ed E insieme", vedi: "D E HL BC",
+    serve: ["Il registro D è la metà di sinistra, il registro E quella di destra. Insieme tengono un numero fino a 65535, spesso l'indirizzo di una cella.",
+      "Quando si copia un pezzo di memoria, HL dice da dove prendere e DE dice dove mettere."],
+    usa: [["ld de,0x9100", "Mette 9100 nei registri DE."], ["ld (de),a", "Copia il registro A nella cella indicata dai registri DE."], ["add hl,de", "Aggiunge il numero dei registri DE a quello dei registri HL."], ["ex de,hl", "Scambia i due numeri: quello di DE va in HL e quello di HL va in DE."]],
+    sapere: ["Con l'indirizzo in DE puoi copiare solo da o verso il registro A. Per gli altri registri serve l'indirizzo in HL."]},
+  HL: {t: "Il dito che indica una cella", sigla: "Registri H e L insieme", vedi: "H L DE IX",
+    serve: ["È la coppia più usata per lavorare con la memoria. Dentro c'è il numero di una cella, come un dito puntato su un cassetto.",
+      "Per passare al cassetto dopo basta aggiungere 1. Così si legge una fila di numeri, uno alla volta, con le stesse righe di programma."],
+    usa: [["ld hl,0x9000", "Punta il dito sulla cella 9000."], ["ld a,(hl)", "Copia nel registro A il numero che c'è in quella cella."], ["inc hl", "Passa alla cella dopo."], ["add hl,de", "Fa una somma con numeri grandi. Il risultato resta nei registri HL."]],
+    sapere: ["Le parentesi cambiano tutto. <code>hl</code> è il numero della cella, <code>(hl)</code> è quello che c'è dentro la cella.", "<code>call 0x0040</code> scrive sul display il numero dei registri HL e, nelle ultime due cifre, quello del registro A."]},
+  IX: {t: "L'inizio di una tabella", sigla: "Registro IX, registro indice", vedi: "IY HL",
+    serve: ["Indica una cella, come HL, ma in più sa contare i posti: puoi chiedere «la cella che sta 5 posti dopo» senza cambiare il numero nel registro IX.",
+      "È comodo quando più numeri stanno vicini, come in una scheda con nome, età e punteggio: il registro IX indica dove comincia la scheda, e ogni dato ha il suo posto."],
+    usa: [["ld ix,0x9000", "La tabella comincia dalla cella 9000."], ["ld a,(ix+5)", "Copia nel registro A il numero della cella 9005."], ["inc (ix+2)", "Aggiunge 1 al numero della cella 9002."]],
+    sapere: ["Si può andare fino a 127 posti avanti e 128 indietro.", "Le istruzioni con il registro IX occupano più byte e sono più lente di quelle con HL. Se guardi una cella dopo l'altra, conviene HL."]},
+  IY: {t: "L'inizio di una seconda tabella", sigla: "Registro IY, registro indice", vedi: "IX HL",
+    serve: ["Fa le stesse cose del registro IX: indica una cella, e da lì puoi contare i posti avanti o indietro.",
+      "Ce ne sono due per poter lavorare con due tabelle insieme, per esempio leggere dalla prima e scrivere nella seconda."],
+    usa: [["ld iy,0x9100", "La seconda tabella comincia dalla cella 9100."], ["ld (iy+3),a", "Copia il registro A nella cella 9103."], ["ld a,(iy-1)", "Copia nel registro A il numero della cella 90FF, quella subito prima."]],
+    sapere: ["Come con il registro IX, si va fino a 127 posti avanti e 128 indietro, e le istruzioni sono un po' più lente."]},
+  SP: {t: "La cima della pila", sigla: "Registro SP, stack pointer", vedi: "PC AF HL",
+    serve: ["In una zona della memoria lo Z80 tiene una pila, come una pila di piatti: l'ultimo che appoggi è il primo che riprendi. Il registro SP dice in quale cella è arrivata la cima.",
+      "La pila serve a ricordare le cose per un po'. Quando il programma chiama un sottoprogramma con <code>call</code>, lo Z80 ci scrive il punto a cui tornare. Con <code>push</code> ci metti tu i registri che non vuoi perdere."],
+    usa: [["push hl", "Appoggia sulla pila il numero dei registri HL. Il registro SP scende di 2."], ["pop hl", "Riprende il numero in cima. Il registro SP risale di 2."], ["call 0x0046", "Scrive sulla pila il punto a cui tornare, poi va a 0046."], ["ret", "Riprende quel punto dalla pila e torna lì."]],
+    sapere: ["La pila cresce all'indietro: più cose ci metti, più il numero nel registro SP diventa piccolo. Su questa scheda quella del tuo programma parte da FE00.", "A ogni <code>push</code> deve corrispondere un <code>pop</code>. Se ne dimentichi uno, <code>ret</code> legge il numero sbagliato e il programma finisce chissà dove."]},
+  PC: {t: "Il segnalibro del programma", sigla: "Registro PC, program counter", vedi: "SP HL",
+    serve: ["Dice in quale cella si trova la prossima istruzione. È il segnalibro che permette allo Z80 di non perdere il punto.",
+      "Lo Z80 legge l'istruzione, sposta il segnalibro dopo di lei e la esegue. Poi ricomincia. Quando un'istruzione salta, cambia proprio il numero nel registro PC."],
+    usa: [["jp 0x8000", "Mette 8000 nel registro PC: il programma continua da lì."], ["jr z,fine", "Sposta il segnalibro solo se la spia Z è accesa."], ["call 0x0043", "Mette da parte sulla pila il punto a cui tornare, poi va a 0043."]],
+    sapere: ["Non puoi scriverci con <code>ld</code>: si cambia solo saltando, chiamando un sottoprogramma o tornando indietro.", "I tuoi programmi partono dalla cella 8000. Se vedi un numero più piccolo di 8000, sta lavorando un programma della EEPROM, di solito il monitor."]},
+  I: {t: "L'indirizzo per le interruzioni", sigla: "Registro I, interrupt", vedi: "IM IFF1 IFF2",
+    serve: ["Un'interruzione è come un campanello: un pezzo esterno suona, lo Z80 lascia quello che sta facendo, si occupa della chiamata e poi riprende.",
+      "In uno dei modi di rispondere, il modo 2, il registro I tiene la prima metà dell'indirizzo di una tabella. Lì lo Z80 trova dove andare quando suona il campanello."],
+    usa: [["ld a,0x90", "Prepara il numero nel registro A: nel registro I si può scrivere solo passando da lì."], ["ld i,a", "Lo copia nel registro I."], ["im 2", "Sceglie il modo di rispondere che usa il registro I."]],
+    sapere: ["Su questa scheda il segnale delle interruzioni non è usato, quindi il registro I non ti serve. Di solito lo vedi fermo a 00."]},
+  R: {t: "Il contatore che non sta mai fermo", sigla: "Registro R, refresh", vedi: "I PC",
+    serve: ["Aumenta da solo ogni volta che lo Z80 comincia a leggere un'istruzione. Per questo lo vedi cambiare di continuo.",
+      "Serviva per un tipo di memoria, la RAM dinamica, che dimentica tutto se nessuno la rilegge spesso. Il registro R teneva il conto delle parti da rinfrescare."],
+    usa: [["ld a,r", "Copia il registro R nel registro A. Cambia così in fretta che va bene per avere un numero quasi a caso, per esempio per un dado."]],
+    sapere: ["La memoria di questa scheda non ha bisogno di essere rinfrescata. Lo Z80 lo fa lo stesso, e non dà fastidio.", "Conta da 00 a 7F e poi ricomincia. Il primo degli otto bit non cambia mai da solo."]},
+  ombra: {serve: ["I registri con l'apostrofo si chiamano registri ombra. Sono un secondo gruppo di cassetti, uguale al primo, che resta chiuso mentre lavori."],
+    sapere: ["Non puoi usarli direttamente: nessuna istruzione fa conti con un registro ombra. Prima devi fare lo scambio.", "Lo scambio non cancella niente. Se lo ripeti, tutto torna com'era.", "Quando il tuo programma si ferma, il monitor mette da parte anche questi. Sul display hanno due punti nel nome, per esempio <code>A.F.</code>"]},
+  IR: {t: "L'istruzione che sta eseguendo", sigla: "IR, registro istruzione", vedi: "PC WZ",
+    serve: ["Lo Z80 legge un numero dalla memoria e lo mette qui per capire che cosa deve fare. È il foglietto con l'ordine da eseguire.", "Se per esempio c'è 3E, l'ordine è «metti nel registro A il numero che segue»."], usa: [],
+    sapere: ["È un registro interno: nessuna istruzione può leggerlo o cambiarlo. Lo vedi solo perché questa è una simulazione."]},
+  WZ: {t: "Il foglietto degli indirizzi", sigla: "WZ, registro temporaneo", vedi: "IR PC",
+    serve: ["Lo Z80 legge un indirizzo in due volte, un byte alla volta. Intanto ha bisogno di un posto dove appoggiarlo, ed è questo.", "Per esempio con <code>ld a,(0x9000)</code> prima arriva 00, poi 90. Quando ci sono tutti e due, lo Z80 può andare alla cella 9000."], usa: [],
+    sapere: ["È un registro interno: i programmi non possono usarlo direttamente. Due lineette vogliono dire che adesso non serve."]},
+  IM: {t: "Come rispondere al campanello", sigla: "IM, modo di interruzione", vedi: "IFF1 IFF2 I",
+    serve: ["Un'interruzione è come un campanello: un pezzo esterno suona e lo Z80 lascia quello che sta facendo per rispondere. IM dice in che modo risponde. I modi sono tre: 0, 1 e 2.",
+      "Nel modo 0 è il pezzo che ha suonato a dare l'istruzione da eseguire. Nel modo 1 lo Z80 va sempre alla cella 0038. Nel modo 2 cerca l'indirizzo in una tabella, con l'aiuto del registro I."],
+    usa: [["im 1", "Sceglie il modo 1, il più semplice."], ["im 2", "Sceglie il modo 2, quello che usa il registro I."]],
+    sapere: ["Dopo un RESET vale 0.", "Su questa scheda nessuno suona il campanello, quindi non cambia niente. Nella cella 0038, comunque, c'è già il pezzo di monitor che chiude i tuoi programmi."]},
+  IFF1: {t: "Il campanello è acceso?", sigla: "IFF1, interruttore delle interruzioni", vedi: "IFF2 IM I",
+    serve: ["È un interruttore, con due sole posizioni. Se vale 1 lo Z80 risponde quando un pezzo esterno chiede un'interruzione. Se vale 0 fa finta di non sentire.", "Si spegne quando il programma sta facendo qualcosa di delicato e non vuole essere disturbato."],
+    usa: [["ei", "Accende l'interruttore: IFF1 e IFF2 diventano 1."], ["di", "Lo spegne: IFF1 e IFF2 diventano 0."]],
+    sapere: ["Il monitor lo spegne appena accendi la scheda, quindi di solito vedi 0.", "Su questa scheda il segnale delle interruzioni non è usato. Puoi provare <code>ei</code> e vedere il numero diventare 1, ma non succede altro."]},
+  IFF2: {t: "La copia dell'interruttore", sigla: "IFF2, copia di IFF1", vedi: "IFF1 IM I",
+    serve: ["Di solito è uguale a IFF1. Serve a ricordare com'era l'interruttore quando arriva una chiamata urgente, che in inglese si chiama NMI.", "La chiamata urgente non si può ignorare. Lo Z80 spegne IFF1 per non essere disturbato di nuovo, ma lascia IFF2 com'era. Alla fine lo ricopia in IFF1, e tutto torna come prima."],
+    usa: [["retn", "Chiude la risposta a una chiamata urgente: copia IFF2 in IFF1 e torna al programma."], ["ld a,i", "Copia il registro I nel registro A, e intanto la spia P prende il valore di IFF2. È il modo per leggerlo da un programma."]],
+    sapere: ["Su questa scheda anche il segnale della chiamata urgente non è usato, quindi IFF2 cambia solo insieme a IFF1."]},
+  ULT: {t: "Quello che ha appena fatto", sigla: "Ultima istruzione", vedi: "PROS CLK PC",
+    serve: ["È l'ultima istruzione del tuo programma che lo Z80 ha eseguito, scritta in Assembly.", "Se un registro è cambiato e non sai perché, guarda qui: di solito è stata questa istruzione."], usa: [],
+    sapere: ["Con la modalità didattica si chiama «In corso» finché non hai visto tutte le sue fasi.", "Mentre il programma corre a tutta velocità non si legge: passano centinaia di migliaia di istruzioni al secondo."]},
+  PROS: {t: "Quello che sta per fare", sigla: "Prossima istruzione", vedi: "ULT PC",
+    serve: ["È l'istruzione che si trova nella cella indicata dal registro PC. Lo Z80 la eseguirà al prossimo passo.", "Prima di premere RUN leggila e prova a indovinare quale registro cambierà. È un buon modo per imparare."], usa: [],
+    sapere: ["Se l'istruzione è un salto, quella dopo può trovarsi in tutt'altra cella.", "Se vedi un'istruzione che non hai scritto, il programma è andato oltre la sua fine: manca il byte FF, oppure un salto porta nel posto sbagliato."]},
+  CLK: {t: "Quanto tempo ci vuole", sigla: "Colpi di clock del tuo programma", vedi: "NIS ULT R",
+    serve: ["Il clock è il battito che fa andare avanti lo Z80, come un metronomo. Su questa scheda batte 4 milioni di volte al secondo.", "Ogni istruzione dura un certo numero di colpi: <code>ld a,b</code> ne vuole 4, <code>ld a,(0x9000)</code> ne vuole 13. Qui trovi la somma, cioè quanto è lungo il lavoro del tuo programma."], usa: [],
+    sapere: ["Serve a confrontare due modi di fare la stessa cosa: vince quello con meno colpi.", "Quando chiami un lavoro del monitor, per esempio <code>call 0x0043</code>, si conta la chiamata ma non il lavoro del monitor.", "Riparte da zero con RESET, con «Azzera i contatori» e quando fai ripartire un programma arrivato alla fine."]},
+  NIS: {t: "Quante istruzioni ha fatto", sigla: "Istruzioni eseguite dal tuo programma", vedi: "CLK ULT PROS",
+    serve: ["Aumenta di 1 ogni volta che lo Z80 finisce un'istruzione del tuo programma.", "Non è il numero di righe che hai scritto. Se un giro si ripete dieci volte, le sue istruzioni si contano dieci volte."], usa: [],
+    sapere: ["Le istruzioni che lavorano su una fila di celle, come <code>ldir</code>, valgono una sola istruzione, anche se copiano tante celle. I colpi di clock invece si contano tutti.", "Anche l'ultimo <code>rst 0x38</code>, il byte FF che chiude il programma, è un'istruzione e viene contato."]},
+  BA: {t: "La cella che sta chiamando", sigla: "Bus indirizzi", vedi: "BD PC",
+    serve: ["Non è un registro: sono 16 linee che escono dallo Z80. Su queste linee lo Z80 scrive il numero della cella che vuole leggere o cambiare.", "È come dire ad alta voce il numero di un cassetto, così si apre solo quello."], usa: [],
+    sapere: ["Con 16 linee si possono chiamare 65536 celle, da 0000 a FFFF."]},
+  BD: {t: "Il numero che sta passando", sigla: "Bus dati", vedi: "BA IR",
+    serve: ["Non è un registro: sono 8 linee che collegano lo Z80 alla memoria. Ci passa il numero letto dalla cella, oppure quello da scriverci.", "Il numero viaggia nei due sensi, ma uno alla volta."], usa: [],
+    sapere: ["Con 8 linee passa un byte alla volta. Per questo un numero di quattro cifre, come 9000, fa due viaggi."]}
+};
+// le spie del registro F, dal bit 7 al bit 0
+const SPIE_F = [["S", "segno", "Accesa se il primo degli otto bit del risultato è 1. Se usi anche numeri sotto lo zero, vuol dire che il risultato è negativo."],
+  ["Z", "zero", "Accesa se il risultato è zero. Dopo un confronto vuol dire che i due numeri sono uguali."], ["Y", "senza un compito", "Di solito è la copia di uno dei bit del risultato, il terzo da sinistra. Il manuale dello Z80 non le dà un nome, e ai programmi non serve."],
+  ["H", "mezzo riporto", "Accesa se c'è stato un riporto a metà del numero, tra una cifra e l'altra. La usa lo Z80 da solo, per i conti in decimale."], ["X", "senza un compito", "Come la spia Y, ma di solito copia il quinto bit da sinistra. Puoi ignorarle tutte e due."],
+  ["P", "parità o troppo grande", "Dopo operazioni come AND, OR e XOR è accesa se nel risultato i bit a 1 sono in numero pari. Dopo una somma o una sottrazione è accesa se il risultato, contando anche i numeri negativi, non ci stava."],
+  ["N", "sottrazione", "Accesa se l'ultimo conto era una sottrazione o un confronto. Serve allo Z80, non a te."],
+  ["C", "riporto", "Accesa se il risultato di una somma era più grande di FF, oppure se hai tolto un numero più grande di quello che c'era."]];
+const COPPIE = {AF: "AF", BC: "BC", DE: "DE", HL: "HL"}, ombra = n => n.endsWith("'"), nudo = n => n.replace("'", "");
+const metaDi = n => nudo(n).length === 1 && Object.keys(COPPIE).find(c => c.includes(nudo(n))) || null;      // il registro B sta in BC
+function schedaRegistro(n) {
+  if (!ombra(n)) return REG_SPIEGA[n];
+  const b = nudo(n), due = b.length === 2, af = /[AF]/.test(b), O = REG_SPIEGA.ombra, scambio = af ? "ex af,af'" : "exx";
+  return {t: due ? `La copia di riserva di ${b}` : `La copia di riserva del registro ${b}`, sigla: due ? `Registri ${b[0]}' e ${b[1]}', registri ombra` : `Registro ${n}, registro ombra`, vedi: due ? `${b} ${b[0]}' ${b[1]}'` : `${b} ${metaDi(b)}'`,
+    serve: [...O.serve, `Con un comando solo lo Z80 scambia i due gruppi: ${due ? `i numeri di ${b} finiscono in ${n}` : `il numero del registro ${b} finisce nel registro ${n}`}, e viceversa. È un modo velocissimo di mettere tutto da parte senza usare la memoria.`],
+    usa: [[scambio, af ? "Scambia il registro A e le spie con le loro copie ombra." : "Scambia in un colpo solo BC, DE e HL con le loro copie ombra."], [af ? "exx" : "ex af,af'", af ? "Fa lo stesso scambio per BC, DE e HL." : "Fa lo stesso scambio per il registro A e le spie."]], sapere: O.sapere};
+}
+let regAperto = null;      // {n: nome, g: il gruppo in cui l'hai toccato}
+const regScelto = (x, g) => {      // si colora anche la coppia di cui fa parte, o le sue due metà
+  if (!regAperto || regAperto.g !== g) return ""; const n = x.replace("flag", "F"), m = regAperto.n;
+  return n === m || ombra(n) === ombra(m) && (metaDi(n) === nudo(m) || metaDi(m) === nudo(n)) ? " scelto" : "";
+};
+// il numero scritto nel riquadro. Nei registri del programma ci sono le coppie, in quelli in uso le metà: l'una si ricava dalle altre
+function valoreRegistro(n, g) {
+  const leggi = x => { const e = document.querySelector((g === "regs" ? "#regs,#regs2" : "#" + g).split(",").map(q => `${q} [data-r="${x}"]`).join()), t = e && e.lastChild.textContent; return t && /^[0-9A-F]+$/.test(t) ? t : null; };
+  const v = leggi(n), o = ombra(n) ? "'" : "", b = nudo(n); if (v) return v;
+  if (COPPIE[b]) { const x = leggi(b[0] + o), y = leggi(b[1] + o); return x && y ? x + y : null; }
+  const c = metaDi(n), w = c && leggi(c + o); return w ? (c[0] === b ? w.slice(0, 2) : w.slice(2)) : null;
+}
+function aggiornaRegistro() {
+  if (!regAperto) return;
+  const {n} = regAperto; let {g} = regAperto; if (g === "regsProg" && $("regProg").hidden) g = "regs";
+  if (g === "tempo") {
+    const e = document.querySelector(`#tempo [data-r="${n}"]`); nascondi($("rgOra"), !e); if (!e) return; const lungo = /^(ULT|PROS)$/.test(n), q = e.lastElementChild;
+    accendi($("rgOra"), "due", false); accendi($("rgNum"), "testo", lungo); accendi($("rgNum"), "parole", q.className === "detto");
+    testoSe($("rgChi"), e.firstElementChild.textContent); htmlSe($("rgNum"), `<span>${q.innerHTML}</span>`);
+    const ms = conto.cicli / (CLOCK_HZ / 1000), num = x => String(x < 100 ? Math.round(x * 100) / 100 : Math.round(x)).replace(".", ","), dura = ms < 1 ? `${num(ms * 1000)} milionesimi di secondo` : ms < 1000 ? `${num(ms)} millesimi di secondo` : `${num(ms / 1000)} secondi`;
+    htmlSe($("rgAltri"), lungo ? "" : n === "CLK" ? `<dt>Sulla scheda dura</dt><dd class="parole">${dura}</dd>` : `<dt>In media</dt><dd class="parole">${conto.istr ? num(conto.cicli / conto.istr) : 0} colpi di clock l'una</dd>`); return;
+  }
+  accendi($("rgNum"), "testo", false); accendi($("rgNum"), "parole", false);
+  const v = g === "interni" && $("intBox").hidden ? null : valoreRegistro(n, g), b = nudo(n);
+  nascondi($("rgOra"), v === null); if (v === null) return;
+  const halt = s.haltAcceso, corre = !!window.macchinaStati && macchinaStati.stato === "esec";
+  testoSe($("rgChi"), g === "interni" ? "In questo momento" : g === "regsProg" ? (corre || halt ? "Nel tuo programma, prima di ripartire" : "Nel tuo programma") : $("regOra").hidden ? (did.on ? "Nel tuo programma" : "In questo momento") : corre || halt ? "Adesso, nel tuo programma" : "Adesso, mentre lavora il monitor");
+  const num = parseInt(v, 16), bit = x => [...x.toString(2).padStart(8, "0")].map((c, i) => `<i class="${c === "1" ? "on" : ""}${i === 4 ? " stacco" : ""}">${c}</i>`).join("");
+  accendi($("rgOra"), "due", !!COPPIE[b]);
+  htmlSe($("rgNum"), COPPIE[b] ? [0, 1].map(i => `<span><small>${b[i]}${ombra(n) ? "'" : ""}</small>${v.slice(2 * i, 2 * i + 2)}</span>`).join("") : `<span>${v}</span>`);
+  const righe = [];
+  if (b !== "AF" && b !== "F" && v.length > 1) righe.push(["In decimale", String(num)]);
+  if (b === "F") righe.push(["Spie accese", SPIE_F.filter((x, i) => num >> (7 - i) & 1).map(x => x[0]).join(" ") || "nessuna"]);
+  if (v.length === 2 && b !== "F") righe.push(["In binario", `<span class="rgbit">${bit(num)}</span>`]);
+  if (v.length === 4 && b !== "AF") righe.push([`Nella cella ${v}`, hx(s.peek(num))]);
+  htmlSe($("rgAltri"), righe.map(([k, x]) => `<dt>${k}</dt><dd${x === "nessuna" ? ' class="parole"' : ""}>${x}</dd>`).join(""));
+  if (b === "F") htmlSe($("rgSpie"), SPIE_F.map(([l, nome, che], i) => { const si = num >> (7 - i) & 1; return `<li class="${si ? "on" : ""}"><span class="rgled">${l}</span><div><b>${nome}</b><em>${si ? "accesa" : "spenta"}</em><p>${che}</p></div></li>`; }).join(""));
+}
+function apriRegistro(n, g, fuoco) {
+  const prima = regAperto; regAperto = n && {n, g}; $("rg").hidden = !n;
+  if (!n) { if (fuoco && prima) { const e = document.querySelector(`#${prima.g} [data-r="${prima.n}"],#regs2 [data-r="${prima.n}"]`); if (e) e.focus({preventScroll: true}); } return; }
+  const R = schedaRegistro(n), F = nudo(n) === "F", codice = c => c.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  $("rgSigla").textContent = {BA: "A0-15", BD: "D0-7", ULT: "ult.", PROS: "dopo", CLK: "clock", NIS: "n°"}[n] || n; $("rgSigla").classList.toggle("lunga", /^(B[AD]|ULT|PROS|CLK|IFF.)$/.test(n)); $("rgTit").textContent = R.t; $("rgSotto").textContent = R.sigla;
+  $("rgServe").innerHTML = R.serve.map(t => `<p>${t}</p>`).join("");
+  $("rgSpie").hidden = $("rgSpieT").hidden = !F; $("rgUsa").hidden = $("rgUsaT").hidden = !R.usa.length;
+  $("rgUsa").innerHTML = R.usa.map(([c, t]) => `<li><code>${codice(c)}</code><span>${t}</span></li>`).join("");
+  $("rgSapere").innerHTML = R.sapere.map(t => `<li>${t}</li>`).join("");
+  $("rgVedi").innerHTML = R.vedi.split(" ").map(x => `<button type="button" data-vedi="${x}" aria-label="${x}: ${schedaRegistro(x).t}">${{BA: "bus indirizzi", BD: "bus dati", ULT: "ultima istruzione", PROS: "prossima istruzione", CLK: "colpi di clock", NIS: "istruzioni"}[x] || x}</button>`).join("");
+  disegna(); $("rgCorpo").scrollTop = 0; mettiRegistro(!prima); $("rgTit").focus({preventScroll: true});
+}
+// sul computer sta accanto al riquadro dei registri; sul telefono sale dal basso, e il registro toccato resta in vista
+function mettiRegistro(porta) {
+  const f = $("rg"), e = document.querySelector("#cRegs .scelto"); f.style.left = f.style.top = f.style.maxHeight = "";
+  if (!telefono()) {
+    const q = $("cRegs").getBoundingClientRect(), su = Math.max(12, Math.min(q.top, innerHeight / 2)), y = e ? e.getBoundingClientRect().top - 70 : q.top;
+    f.style.maxHeight = innerHeight - su - 12 + "px";      // resta sotto i tab, se si vedono
+    f.style.left = Math.max(12, Math.min(q.right + 12, innerWidth - f.offsetWidth - 12)) + "px"; f.style.top = Math.max(su, Math.min(y, innerHeight - f.offsetHeight - 12)) + "px";
+  } else if (e && porta) { const r = e.getBoundingClientRect(), alto = f.getBoundingClientRect().top; if (innerHeight > 500 && (r.bottom > alto - 12 || r.top < 64)) scrollBy({top: r.bottom - alto + 24, behavior: "smooth"}); }
+}
+addEventListener("click", e => {
+  const v = e.target.closest("[data-vedi]"); if (v) { const x = v.dataset.vedi, g = /^(IR|WZ|BA|BD)$/.test(x) ? "interni" : /^(ULT|PROS|CLK|NIS)$/.test(x) ? "tempo" : /^(interni|tempo)$/.test(regAperto.g) || /^(I|R|IM|IFF.)$/.test(x) ? "regs" : regAperto.g; apriRegistro(x, g); return; }
+  if (e.target.closest("#rg")) { if (e.target.closest("#rgX")) apriRegistro(null, null, true); return; }
+  const t = e.target.closest("#cRegs [data-r]");
+  if (t) { const n = t.dataset.r.replace("flag", "F"), g = t.parentElement.id === "regs2" ? "regs" : t.parentElement.id; if (regAperto && regAperto.n === n && regAperto.g === g) apriRegistro(null); else apriRegistro(n, g); }
+  else if (regAperto && !e.target.closest(".pcb")) apriRegistro(null);      // con i tasti della scheda resta aperto: si vede il numero che cambia
+});
+addEventListener("resize", () => { if (regAperto) mettiRegistro(false); });
+addEventListener("keydown", e => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("#cRegs [data-r]")) { e.preventDefault(); e.stopImmediatePropagation(); e.target.click(); }
+  else if (e.key === "Escape" && regAperto && $("imp").hidden && !document.querySelector("dialog[open]") && !$("vistaEmu").hidden) { e.preventDefault(); e.stopImmediatePropagation(); apriRegistro(null, null, true); }      // Esc qui non fa RESET
+}, true);
+const datiReg = n => `data-r="${n}" role="button" tabindex="0"`;
 function disegnaDiChi() {
   // con la modalità didattica a passi il riquadro mostra già i registri del programma; con un altro firmware non c'è niente di salvato
   const monitor = s.peek(0xFF50) === 0x5A && s.peek(0xFF51) === 0xC1, si = monitor && !(did.on && !reale());
@@ -2201,7 +2495,7 @@ function disegnaDiChi() {
   const stato = window.macchinaStati ? macchinaStati.stato : null, corre = stato === "esec", halt = s.haltAcceso;
   const w = a => s.peek(a) | s.peek(a + 1) << 8, mostrato = !corre && !halt && s.peek(0xFF0A) === 2 ? s.peek(0xFF0B) : -1;
   accendi($("regsProg"), "vecchi", corre || halt);
-  pezziSe($("regsProg"), SALVATI.map((n, i) => `<div class="r16${i === mostrato ? " sulDisplay" : ""}"><b>${n}</b>${hx(w(0xFF20 + 2 * i), 4)}</div>`));
+  pezziSe($("regsProg"), SALVATI.map((n, i) => `<div ${datiReg(n)} class="r16${i === mostrato ? " sulDisplay" : ""}${regScelto(n, "regsProg")}"><b>${n}</b>${hx(w(0xFF20 + 2 * i), 4)}</div>`));
   testoSe($("regProgNota"), halt ? "Si è fermato con HALT: i suoi registri sono qui sotto, in quelli in uso adesso. Questi sono i valori di prima."
     : corre ? "Sta correndo: i suoi registri sono qui sotto, in quelli in uso adesso. Questi sono i valori di prima, e si aggiornano quando si ferma."
     : s.peek(0xFF15) === 1 ? "Va avanti da solo, un'istruzione alla volta: qui e sul display vedi i valori dopo ogni istruzione. Premi DATA per fermarlo, NEXT per guardare un altro registro, un numero da 1 a 9 per cambiare velocità."
@@ -2231,26 +2525,30 @@ function disegna() {
   // in modalità didattica si vedono i registri del programma dell'esempio, non quelli del monitor
   const fase = did.on && $("didFasi").checked && !reale() ? did.fase : null;
   const live = did.on && (reale() || !fase && utente(s.cpu.regs.pc) && !did.servizio);
-  const INIZIO = {a:0,f:0,af:0,bc:0,de:0,hl:0,ix:0,iy:0,sp:0xFE00,pc:0x8000,afPrime:0,bcPrime:0,dePrime:0,hlPrime:0,i:0,r:0,latch:null,max:""};   // come li prepara il monitor prima di RUN
+  const INIZIO = {a:0,f:0,af:0,bc:0,de:0,hl:0,ix:0,iy:0,sp:0xFE00,pc:0x8000,afPrime:0,bcPrime:0,dePrime:0,hlPrime:0,i:0,r:0,im:0,iff1:0,iff2:0,latch:null,max:""};   // come li prepara il monitor prima di RUN
   const r = fase ? fase.regs : !did.on || live ? s.cpu.regs : did.vista || INIZIO;
   {
   const p8 = (n, v) => [n, v & 0xFF, 2];
   const R = [p8("A", r.af >> 8), p8("F", r.af), p8("B", r.bc >> 8), p8("C", r.bc), p8("D", r.de >> 8), p8("E", r.de), p8("H", r.hl >> 8), p8("L", r.hl),
-    ["IX",r.ix,4],["IY",r.iy,4],["SP",r.sp,4],["PC",r.pc,4], p8("I", r.i), p8("R", r.r),
-    p8("A'", r.afPrime >> 8), p8("F'", r.afPrime), p8("B'", r.bcPrime >> 8), p8("C'", r.bcPrime), p8("D'", r.dePrime >> 8), p8("E'", r.dePrime), p8("H'", r.hlPrime >> 8), p8("L'", r.hlPrime)];
+    ["IX",r.ix,4],["IY",r.iy,4],["SP",r.sp,4],["PC",r.pc,4], 
+    p8("A'", r.afPrime >> 8), p8("F'", r.afPrime), p8("B'", r.bcPrime >> 8), p8("C'", r.bcPrime), p8("D'", r.dePrime >> 8), p8("E'", r.dePrime), p8("H'", r.hlPrime >> 8), p8("L'", r.hlPrime), p8("I", r.i), ["IM", r.im, 1], ["IFF1", r.iff1, 1], ["IFF2", r.iff2, 1], p8("R", r.r)];
   const insieme = fase ? fase.cambiati : did.cambiati, letti = (fase ? fase.letti : did.letti) || new Set();
   const lenti = !did.on && !fase && $("vel").value[0] === "i";   // 10 o 1 istruzione al secondo: coloro cosa cambia
   const cm = n => lenti ? (cambiatiLenti.has(n) || (n === "flag" && cambiatiLenti.has("F")) ? " cambio" : "") : !did.on ? "" : (letti.has(n) || (n === "flag" && letti.has("F")) ? " letto" : "") +
     (insieme.has(n) || (n === "flag" && insieme.has("F")) ? " cambio" : "");
   nascondi($("legenda"), !did.on);
-  const NOMI = {IX: "registro indice IX", IY: "registro indice IY", SP: "stack pointer: la cima dello stack", PC: "contatore di programma: la prossima istruzione", I: "registro delle interruzioni", R: "registro di rinfresco (refresh)"};
-  const casella = ([n,v,w]) => [...(n === "A'" ? [`<h3>Registri ombra: una seconda serie di registri, si scambia con quella normale usando EX AF,AF' ed EXX</h3>`] : []), `<div class="${cm(n)}${n.endsWith("'") ? " ombra" : ""}${w === 4 ? " r16" : ""}"${NOMI[n] ? ` title="${NOMI[n]}"` : ""}><b>${n}</b>${hx(v,w)}</div>`];
+  const casella = ([n,v,w]) => [...(n === "A'" ? [`<h3>Registri ombra, la seconda serie</h3>`] : n === "I" ? ["<h3>Interruzioni</h3>"] : []), `<div ${datiReg(n)} class="${cm(n)}${n.endsWith("'") ? " ombra" : ""}${w === 4 ? " r16" : ""}${regScelto(n, "regs")}"><b>${n}</b>${hx(v,w)}</div>`];
   // sul telefono I, R e i registri ombra stanno nella tendina «Altri registri»
-  const raro = x => /^[IR]$|'$/.test(x[0]), tel = telefono();
-  nascondi($("altriPill"), !(tel && R.some(x => x[0].endsWith("'") && / cambio/.test(cm(x[0])))));
-  pezziSe($("regs2"), tel ? R.filter(raro).flatMap(casella) : []);
-  pezziSe($("regs"), [...R.filter(x => !tel || !raro(x)).flatMap(casella),
-    `<div class="fl${cm("flag")}"><b>flag</b><span>${["S","Z","-","H","-","P","N","C"].map((f,i)=> (r.f>>(7-i))&1 ? `<i class="on">${f}</i>` : "<i>·</i>").join("")}</span></div>`]);
+  const raro = x => /^(I|R|IM|IFF.)$|'$/.test(x[0]), tel = telefono();
+  nascondi($("altriPill"), !(tel && R.some(x => raro(x) && x[0] !== "R" && / cambio/.test(cm(x[0])))));
+  const flag = (n, v) => `<div ${datiReg(n)} class="fl${n === "flag" ? "" : " flo"}${cm(n.replace("flag", "F"))}${regScelto(n, "regs")}"><b>${n}</b><span>${[..."SZYHXPNC"].map((f, i) => (v >> (7 - i)) & 1 ? `<i class="on">${f}</i>` : `<i>${f}</i>`).join("")}</span></div>`;
+  // in ordine: i registri, i flag con R accanto, i registri ombra con i loro flag, le interruzioni. Sul telefono R sta accanto ai flag ombra
+  const pezzi = [], pezzi2 = [], R1 = R.find(x => x[0] === "R");
+  for (const x of R) {
+    const dove = tel && raro(x) ? pezzi2 : pezzi; if (x === R1) continue; dove.push(...casella(x));
+    if (x[0] === "PC") pezzi.push(flag("flag", r.f), ...(tel ? [] : casella(R1))); else if (x[0] === "L'") dove.push(flag("flag'", r.afPrime & 0xFF), ...(tel ? casella(R1) : []));
+  }
+  pezziSe($("regs2"), pezzi2); pezziSe($("regs"), pezzi);
   disegnaDiChi();
   const pc = r.pc;
   testoSe($("pc"), `PC ${hx(pc,4)}: ` + Array.from({length:8}, (_, i) => hx(s.readMemory(pc+i))).join(" "));
@@ -2293,8 +2591,9 @@ function disegna() {
   if (!$("intBox").hidden) {
     const I = fase ? fase.interni : {}, mod = fase ? fase.mod : new Set(), v4 = x => x == null ? "----" : hx(x, 4), v2 = x => x == null ? "--" : hx(x);
     pezziSe($("interni"), [["PC","PC",v4(I.PC)],["IR","IR (istruzione)",v2(I.IR)],["BA","bus indirizzi",v4(I.BA)],["BD","bus dati",v2(I.BD)],["WZ","WZ (temporaneo)",v4(I.WZ)]]
-      .map(([k, n, x]) => `<div class="${mod.has(k) ? "cambio" : ""}"><b>${n}</b>${x}</div>`));
+      .map(([k, n, x]) => `<div ${datiReg(k)} class="${mod.has(k) ? "cambio" : ""}${regScelto(k, "interni")}"><b>${n}</b>${x}</div>`));
   }
+  disegnaTempo(); aggiornaRegistro();
   if (fase && fase.ciclo && fase.ciclo !== cicloDisegnato) { cicloDisegnato = fase.ciclo; $("busDia").innerHTML = diagrammaBus(fase.ciclo); }
   for (const id of ["ciPassoAv", "ciAnalAv", "fwUsoAv"]) {   // lo stesso «Prossima fase» anche nei tab Circuito e Firmware
     const b = $(id), no = !puoAvanzare(); nascondi(b, !did.on || reale());
@@ -2324,7 +2623,7 @@ const FLAG = [["S",0x80,"segno: 1 = negativo"],["Z",0x40,"zero: 1 = il risultato
   ["P/V",0x04,"parità o overflow"],["N",0x02,"1 = l'ultima operazione era una sottrazione"],["C",0x01,"riporto o prestito"]];
 const REG8 = ["a","b","c","d","e","h","l"];
 function testoMax() { return `MAX7219: ${s.max.shutdown ? "spento (shutdown)" : "acceso"}, cifre ${s.max.scanLimit+1}, luminosità ${s.max.intensita}/15, comandi ricevuti ${s.max.comandi}`; }
-function fotografia() { const r = s.cpu.regs; const o = {latch: s.latch, max: testoMax()}; for (const k of [...REG8, "f","sp","ix","iy","pc","bc","de","hl","af","afPrime","bcPrime","dePrime","hlPrime","i","r"]) o[k] = r[k]; return o; }
+function fotografia() { const r = s.cpu.regs; const o = {latch: s.latch, max: testoMax()}; for (const k of [...REG8, "f","sp","ix","iy","pc","bc","de","hl","af","afPrime","bcPrime","dePrime","hlPrime","i","r","im","iff1","iff2"]) o[k] = r[k]; return o; }
 const conRighe = () => guida.es || asm.mio;      // il programma di cui si conoscono le righe: un esempio, o uno scritto in Assembly da te
 function rigaListato(a) { const e = conRighe(); if (!e) return null; return e.righe.find(x => x[0] && parseInt(x[0], 16) === a) || null; }
 // i byte in memoria sono ancora quelli del listato? Tutti, non solo il primo: chi prova a cambiare un numero lascia uguale il codice dell'istruzione
@@ -2362,6 +2661,7 @@ function differenze(prima, dopo) {
     cambiati.add(k.toUpperCase());
   }
   for (const [k, n] of [["sp","SP"],["ix","IX"],["iy","IY"]]) if (prima[k] !== dopo[k]) { righe.push(`${n}: ${hx(prima[k],4)} → ${hx(dopo[k],4)}`); cambiati.add(n); }
+  for (const [k, n] of [["i","I"],["im","IM"],["iff1","IFF1"],["iff2","IFF2"]]) if (prima[k] !== dopo[k]) { righe.push(`${n}: ${prima[k].toString(16).toUpperCase()} → ${dopo[k].toString(16).toUpperCase()}`); cambiati.add(n); }
   for (const [k, n] of [["afPrime","A'F'"],["bcPrime","B'C'"],["dePrime","D'E'"],["hlPrime","H'L'"]]) if (prima[k] !== dopo[k]) {
     righe.push(`${n} (registri ombra): ${hx(prima[k],4)} → ${hx(dopo[k],4)}`);
     if (prima[k] >> 8 !== dopo[k] >> 8) cambiati.add(n.slice(0, 2)); if ((prima[k] & 0xFF) !== (dopo[k] & 0xFF)) cambiati.add(n.slice(2));
@@ -2495,6 +2795,7 @@ function costruisciFasi(pc, prima, dopo, bus, d, servizio) {
   const sc = spiegaScritti(d.ist, cambiati, prima, dopo).filter(x => !(m === "djnz" && x.startsWith("• B")));
   passi.push(...sc.filter(x => !(salto.length && x.startsWith("• PC"))).map(x => x.startsWith("• PC") ? x.replace(/^• PC → /, "Aggiorna il PC a ") : x.replace(/^• /, "Scrive in ")));
   passi.push(...salto);
+  for (const [k, n] of [["i", "il registro I"], ["im", "IM"], ["iff1", "IFF1"], ["iff2", "IFF2"]]) if (prima[k] !== dopo[k]) passi.push(`Cambia ${n}: da ${prima[k].toString(16).toUpperCase()} diventa ${dopo[k].toString(16).toUpperCase()}.`);
   if (!passi.length) passi.push("Nessun registro cambia (a parte il PC).");
   testo.push(...passi.map((x, k) => `${k + 1}. ${x}`));
   if (dopo.pc !== fine) cambiati.add("PC");
@@ -2943,7 +3244,7 @@ const puntiPasso = E => { MON_PASSI = {passo: E.t_passo, run: E.t_run, avviso: E
 puntiPasso(MON_ETICHETTE);
 function scatta(alMonitor) {
   if (lega.attivo) return;             // la scheda vera non può tornare indietro
-  foto.push({alMonitor, sram: s.sram.slice(), regs: {...s.cpu.regs}, latch: s.latch, max: {...s.max, cifre: [...s.max.cifre], avvisi: []}});
+  foto.push({alMonitor, sram: s.sram.slice(), regs: {...s.cpu.regs}, latch: s.latch, max: {...s.max, cifre: [...s.max.cifre], avvisi: []}, conto: {...conto}});
   if (foto.length > FOTO_MAX) foto.shift();
 }
 {
@@ -2957,9 +3258,41 @@ function scatta(alMonitor) {
     return passo();
   };
 }
+// quanto lavora il programma: colpi di clock e istruzioni. Conta solo le istruzioni che stanno nella RAM dell'utente, oppure
+// tutte se nella EEPROM c'è un programma che non è il monitor. Dopo la fine del programma si riparte da zero alla prima istruzione
+const conto = {cicli: 0, istr: 0, ultima: null, fine: null, ripete: null}, azzeraConto = () => Object.assign(conto, {cicli: 0, istr: 0, ultima: null, fine: null, ripete: null});
+{
+  const passo = s.cpu.step, reset = s.reset;
+  s.reset = function () { azzeraConto(); return reset.apply(this, arguments); };
+  s.cpu.step = () => {
+    const r = s.cpu.regs, pc = r.pc;      // il RESET crea registri nuovi: vanno ripresi ogni volta
+    if (r.halted || (pc < 0x8000 ? progEeprom !== "bin" : pc >= 0xFE00)) return passo();
+    const op = s.peek(pc); if (op === 0xFF && breakpoint(pc)) return passo();      // la trappola del passo-passo non fa parte del programma
+    if (conto.fine) azzeraConto();
+    const t = s.tStateCount, blocco = op === 0xED && (s.peek(pc + 1) & 0xF4) === 0xB0, v = passo();
+    conto.cicli += s.tStateCount - t; if (conto.ripete !== pc) conto.istr++;       // LDIR e simili ripetono la stessa istruzione: ne vale una
+    conto.ripete = blocco && r.pc === pc ? pc : null; conto.ultima = pc; conto.fine = r.halted ? "halt" : op === 0xFF ? "fine" : null;
+    return v;
+  };
+}
+$("tempoZero").addEventListener("click", azzeraConto);
+$("tempoBox").open = !telefono();
+const migliaia = n => String(n).replace(/\B(?=(\d{3})+$)/g, ".");
+function disegnaTempo() {
+  if (!$("tempoBox").open && !(regAperto && regAperto.g === "tempo")) return;
+  const pcVero = s.cpu.regs.pc, passi = did.on && !reale(), mio = progEeprom === "bin" || utente(pcVero), detto = t => `<span class="detto">${t}</span>`;
+  const scrivi = a => `<span>${escL(descrivi(a).ist)}</span>`, incorso = passi && (did.servizio || did.fase && did.fasi.length);
+  const correndo = !passi && mio && !inPausa && $("vel").value[0] !== "i" && !s.cpu.regs.halted;
+  const niente = progEeprom !== "bin" && !mie.size && !conto.istr;
+  const poi = mio ? pcVero : did.servizio ? did.servizio.ritorno : passi ? (did.vista ? did.vista.pc : 0x8000) : window.macchinaStati && macchinaStati.stato === "esec" ? null : s.peek(0xFF20) | s.peek(0xFF21) << 8;
+  const ult = correndo ? detto("sta correndo") : conto.ultima === null ? detto("ancora nessuna") : scrivi(conto.ultima);
+  const pros = niente ? detto("nessun programma") : conto.fine === "halt" ? detto("fermo su HALT") : conto.fine ? detto("programma finito") : correndo || poi === null ? detto("sta correndo") : scrivi(poi);
+  pezziSe($("tempo"), [["ULT", incorso ? "In corso" : "Ultima istruzione", ult, 1], ["PROS", "Prossima istruzione", pros, 1], ["CLK", "Colpi di clock", migliaia(conto.cicli)], ["NIS", "Istruzioni", migliaia(conto.istr)]]
+    .map(([k, n, v, l]) => `<div ${datiReg(k)} class="${l ? "lungo" : ""}${regScelto(k, "tempo")}"><b>${n}</b>${l ? v : `<span>${v}</span>`}</div>`));
+}
 function unPassoIndietro() {
   const f = foto.pop(); if (!f || lega.attivo) return;
-  scordaTasti(); s.sram.set(f.sram); Object.assign(s.cpu.regs, f.regs); s.latch = f.latch; Object.assign(s.max, f.max, {cifre: [...f.max.cifre]}); s.avanzo = 0;
+  scordaTasti(); s.sram.set(f.sram); Object.assign(s.cpu.regs, f.regs); s.latch = f.latch; Object.assign(conto, f.conto); Object.assign(s.max, f.max, {cifre: [...f.max.cifre]}); s.avanzo = 0;
   if (f.alMonitor) { s.poke(0xFF15, 0); s.cpu.regs.pc = MON_PASSI.principale; }
   did.mano = 0; scordaPassi(); did.vista = f.alMonitor ? salvatiDalMonitor() : fotografia();
   if (did.on && !reale() && $("didVel").value !== "0") $("didVel").value = "0";      // andava da solo: se no rifarebbe subito il passo annullato

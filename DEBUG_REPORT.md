@@ -445,6 +445,18 @@ Sul telefono «Traduci» è un'icona: una freccia che entra in un chip. Sul comp
 
 Prove: una nuova in `prova_interfaccia.js`, che mette il cursore in ogni posizione di sette programmi. Non verificato: iPhone vero.
 
+## 21. Toccare un registro per sapere a che cosa serve
+
+In «Registri dello Z80» ogni riquadro si può toccare. La spiegazione dice il compito del registro, come si usa in Assembly e che cosa conviene sapere; in cima c'è il numero che contiene, aggiornato di continuo. Sul computer sta accanto ai registri, sul telefono sale dal basso.
+
+- **Quali**: i registri singoli, le coppie, i registri ombra, le spie una per una e i cinque numeri di «Dentro lo Z80».
+- **Dove sono i testi**: `REG_SPIEGA` e `SPIE_F` in `index.html`.
+- **Aggiunti dopo il confronto con lo Z80 Simulator IDE**: IFF1, IFF2 e IM, le spie X e Y, le spie del registro F', i colpi di clock e le istruzioni del programma, l'ultima istruzione e la prossima. I pulsanti NMI e INT non ci sono: sulla scheda quei due segnali non sono usati.
+- **Che cosa contano i contatori**: le istruzioni tra 8000 e FDFF, senza il monitor e senza le trappole del passo-passo. `LDIR` e simili valgono una istruzione, con tutti i loro colpi di clock.
+- **Mentre il numero cambia**: il riquadro del registro ora resta lo stesso elemento della pagina e cambia solo il testo dentro. Prima veniva rifatto a ogni cambio, e un tocco poteva andare perso.
+
+Prove: tre nuove in `prova_interfaccia.js`, a cinque misure di schermo. Non verificato: iPhone vero.
+
 ## Rilanciare le prove
 
 ```

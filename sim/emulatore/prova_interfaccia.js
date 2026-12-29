@@ -112,7 +112,7 @@ prova("telefono: il tab Emulatore parte pulito, e il resto compare quando serve"
   const p = await pagina({larga: 375, alta: 730, hasTouch: true, isMobile: true}), ordine = () => p.evaluate(() => [...document.querySelectorAll("#vistaEmu .pcb, #vistaEmu .card")].filter(e => e.offsetParent).map(e => [e.id || "scheda", e.getBoundingClientRect().top]).sort((a, b) => a[1] - b[1]).map(x => x[0]).join(" "));
   const a = await ordine(); ok(a === "scheda guida cRegs cMem cPorta" && await p.isVisible("#gVuoto .b"), "all'apertura: " + a);
   ok(!await p.isVisible("#regs2") && !/I'|A'|ombra/.test(await p.textContent("#regs")) && /PC/.test(await p.textContent("#regs")), "registri: in vista solo quelli principali");
-  await p.click("#altriReg summary"); ok(await p.isVisible("#regs2") && await p.evaluate(() => document.querySelectorAll("#regs2 div").length) === 10, "«Altri registri» apre I, R e gli otto registri ombra");
+  await p.click("#altriReg summary"); ok(await p.isVisible("#regs2") && await p.evaluate(() => document.querySelectorAll("#regs2 div").length) === 14, "«Altri registri» apre i registri ombra con i loro flag, R e le interruzioni");
   ok(!await p.isVisible("#bits"), "Porta di uscita chiusa"); await p.click("#portaApri"); ok(await p.isVisible("#bits") && await p.isVisible("#max"), "si apre toccandola"); await p.click("#portaApri"); ok(!await p.isVisible("#bits"), "e si richiude");
   await p.click("#esCarica"); await p.waitForTimeout(500); const d = await ordine(); ok(d === "scheda guida cRegs cMem cPorta" && await p.isVisible("#gFai"), "caricato un esempio compare la guida: " + d);
   await p.evaluate(() => document.querySelector("#gTasti").click()); await p.waitForTimeout(700); await batti(p, "z8000"); await p.keyboard.down("r"); await p.waitForTimeout(1600); await p.keyboard.up("r"); await p.waitForTimeout(500);
@@ -425,6 +425,64 @@ prova("telefono: seguendo un esempio il passo da fare è sempre sotto il tastier
     const r = await p.evaluate(() => { const q = x => document.querySelector(x).getBoundingClientRect(); return {sotto: q("#gMob").top >= q("#keys").bottom, dentro: q("#gMob").bottom <= innerHeight, uguale: gMobFai.textContent === gFai.textContent}; });
     ok(await p.isVisible("#gMob") && r.sotto && r.dentro && r.uguale, `${larga} x ${alta}, ${tasto}: ${JSON.stringify(r)}`); await p.context().close();
   }
+});
+prova("registri: toccandone uno si apre la sua spiegazione, su computer e telefono", async () => {
+  await Promise.all([[1440, 900], [1000, 700], [375, 730], [320, 568], [812, 330]].map(async ([larga, alta]) => {
+    const tel = larga < 861, nome = `${larga} × ${alta}`, p = await pagina({larga, alta, ...(tel ? {hasTouch: true, isMobile: true} : {})}), male = [], T = q => p.textContent(q);
+    await p.waitForFunction(() => macchinaStati.stato === "ind", null, {timeout: 20000});
+    // l'esempio 0x42 nei registri A e HL del programma, così il numero atteso si sa
+    await p.evaluate(() => { schedaEmulata.writeMemory(0xFF23, 0x42); schedaEmulata.writeMemory(0xFF22, 0x41); schedaEmulata.writeMemory(0xFF28, 0x05); schedaEmulata.writeMemory(0xFF29, 0x90); schedaEmulata.writeMemory(0x9005, 0x3C); });
+    if (tel) await p.evaluate(() => { document.querySelector("#altriReg").open = document.querySelector("#tempoBox").open = true; }); await p.waitForTimeout(100);
+    const quali = await p.evaluate(() => [...document.querySelectorAll("#cRegs [data-r]")].filter(e => e.offsetParent).map(e => [e.parentElement.id, e.dataset.r]));
+    for (const [g, n] of quali) {
+      await p.locator(`#${g} [data-r="${n}"]`)[tel ? "tap" : "click"](); await p.waitForTimeout(40);
+      const v = await p.evaluate(() => { const f = document.querySelector("#rg"), r = f.getBoundingClientRect(), c = document.querySelector("#rgCorpo"), s = document.querySelector("#cRegs .scelto");
+        return {si: !f.hidden, sigla: document.querySelector("#rgSigla").textContent, testo: c.innerText, dentro: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight + 17, lato: c.scrollWidth > c.clientWidth || document.documentElement.scrollWidth > innerWidth, scelto: !!s, tit: f.querySelector("h2").scrollWidth > f.querySelector("h2").clientWidth}; });
+      if (!v.si || g !== "tempo" && v.sigla !== n.replace("flag", "F") || !v.dentro || v.lato || v.tit || !v.scelto || !/A che cosa serve/.test(v.testo) || g !== "tempo" && !/Come si usa/.test(v.testo) || /undefined|null|NaN/.test(v.testo)) male.push(`${g} ${n} ${JSON.stringify({...v, testo: v.testo.length})}`);
+      await p.click("#rgX");
+    }
+    ok(quali.length === 43 && !male.length, `${nome}: ${quali.length} riquadri, ognuno con la sua spiegazione intera ${male.slice(0, 3).join(" | ")}`);
+    const apri = async (g, n) => { await p.locator(`#${g} [data-r="${n}"]`)[tel ? "tap" : "click"](); await p.waitForTimeout(500); };
+    await apri("regsProg", "HL"); ok(await T("#rgNum") === "H90L05" && /36869/.test(await T("#rgAltri")) && /Nella cella 90053C/.test(await T("#rgAltri")), `${nome}: HL, ${await T("#rgNum")} ${await T("#rgAltri")}`);
+    await p.click('#rgVedi [data-vedi="H"]'); await p.waitForTimeout(80); ok(await T("#rgSigla") === "H" && await T("#rgNum") === "90" && /10010000/.test(await T("#rgAltri")), "«Guarda anche» porta al registro H, che vale 90");
+    await p.evaluate(() => schedaEmulata.writeMemory(0xFF29, 0x91)); await p.waitForTimeout(120); ok(await T("#rgNum") === "91", "il numero cambia mentre la spiegazione è aperta"); await p.click("#rgX");
+    await apri("regsProg", "AF"); await p.click('#rgVedi [data-vedi="F"]'); await p.waitForTimeout(80); ok(/Spie acceseZ C$/.test(await T("#rgAltri")) && await p.locator("#rgSpie .on").count() === 2, "F = 41: accese Z e C");
+    if (tel && alta > 500) { const v = await p.evaluate(() => document.querySelector("#cRegs .scelto").getBoundingClientRect().bottom <= document.querySelector("#rg").getBoundingClientRect().top); ok(v, "telefono: il registro toccato resta in vista"); }
+    await p.click("#rgX"); await apri("regsProg", "HL"); if (larga !== 812) { await p.mouse.click(2, tel ? 70 : 300); await p.waitForTimeout(80); ok(!await p.isVisible("#rg"), "toccando altrove si chiude"); }
+    if (!tel) {
+      await p.focus('#regs [data-r="R"]'); await p.waitForTimeout(200); await p.keyboard.press("Enter"); await p.waitForTimeout(80); ok(await p.isVisible("#rg") && await T("#rgSigla") === "R", "con la tastiera: Invio apre anche un registro che cambia sempre");
+      await p.evaluate(() => { window.resettata = false; const r = schedaEmulata.reset; schedaEmulata.reset = () => { window.resettata = true; r(); }; }); await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+      ok(!await p.isVisible("#rg") && !await p.evaluate(() => window.resettata), "Esc chiude e non fa RESET");
+    }
+    await p.context().close();
+  }));
+});
+prova("registri: interruzioni, flag ombra, contatori, ultima e prossima istruzione", async () => {
+  await Promise.all([1440, 375].map(async larga => {
+    const p = await pagina({larga}), v = (g, n) => p.evaluate(([g, n]) => document.querySelector(`#${g} [data-r="${n}"]`).lastElementChild.nextSibling?.textContent ?? document.querySelector(`#${g} [data-r="${n}"]`).lastElementChild.textContent, [g, n]);
+    const premi = async (t, ms = 100) => { await p.evaluate(t => schedaEmulata.premuti.add(t), t); await p.waitForTimeout(ms); await p.evaluate(t => schedaEmulata.premuti.delete(t), t); await p.waitForTimeout(250); };
+    await p.waitForFunction(() => macchinaStati.stato === "ind", null, {timeout: 20000}); const alt = larga > 860 ? "regs" : "regs2";
+    ok(await p.isVisible("#tempo") === larga > 860, `${larga} px: il riquadro del tempo ${larga > 860 ? "è aperto" : "parte chiuso"}`); if (larga < 861) { await p.click("#tempoBox summary"); await p.click("#altriReg summary"); }
+    ok(await v("tempo", "PROS") === "nessun programma" && await v("tempo", "CLK") === "0", "appena accesa: niente programma, contatori a zero");
+    // EI / IM 2 / LD HL,9000 / LD DE,9100 / LD BC,3 / LDIR / EX AF,AF' / FF : 4+8+10+10+10+(21+21+16)+4+11 = 115 colpi, 8 istruzioni
+    for (const x of ["z8000x", ..."FB ED 5E 21 00 90 11 00 91 01 03 00 ED B0 08 FF".toLowerCase().split(" ").map((b, i) => (i ? "n" : "") + b), "z8000"].join("")) { await p.keyboard.down(x); await p.waitForTimeout(110); await p.keyboard.up(x); await p.waitForTimeout(260); }
+    ok(await v("tempo", "PROS") === "ei", "prossima: " + await v("tempo", "PROS"));
+    await premi("RUN"); ok(await v("tempo", "ULT") === "ei" && /^im 2$/.test(await v("tempo", "PROS")) && await v("tempo", "CLK") === "4" && await v("tempo", "NIS") === "1" && await v(alt, "IFF1") === "1" && await v(alt, "IFF2") === "1", `un passo: ${await v("tempo", "ULT")}, poi ${await v("tempo", "PROS")}, ${await v("tempo", "CLK")} colpi, IFF1 ${await v(alt, "IFF1")}`);
+    await premi("RUN"); ok(await v(alt, "IM") === "2" && await v("tempo", "CLK") === "12", `im 2: IM ${await v(alt, "IM")}, ${await v("tempo", "CLK")} colpi`);
+    await p.click("#indietro"); await p.waitForTimeout(300); ok(await v("tempo", "CLK") === "4" && await v("tempo", "PROS") === "im 2" && await v(alt, "IM") === "0", "«Un passo indietro» riporta indietro anche contatori e IM"); await premi("RUN");
+    await premi("RUN", 1400); await p.waitForTimeout(300);
+    ok(await v("tempo", "CLK") === "115" && await v("tempo", "NIS") === "8" && /finito/.test(await v("tempo", "PROS")) && await v("tempo", "ULT") === "rst 0x38", `fino alla fine: ${await v("tempo", "CLK")} colpi, ${await v("tempo", "NIS")} istruzioni, ${await v("tempo", "PROS")}`);
+    await p.click('#tempo [data-r="CLK"]'); await p.waitForTimeout(100); ok(/28,75 milionesimi/.test(await p.textContent("#rgAltri")), "la spiegazione dice quanto dura: " + await p.textContent("#rgAltri")); await p.click("#rgX");
+    ok((await p.textContent(`#${alt} [data-r="flag'"]`)).length === 13 && await p.locator('#regs [data-r="flag"] i').count() === 8, "otto flag, e otto flag ombra");
+    await p.click("#tempoZero"); await p.waitForTimeout(80); ok(await v("tempo", "CLK") === "0" && await v("tempo", "NIS") === "0", "«Azzera i contatori»");
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll("#cRegs [data-r]")].every(d => d.scrollWidth <= d.clientWidth + 1)), "niente testo tagliato"); await p.context().close();
+  }));
+});
+prova("registri: con la modalità didattica si spiegano anche i numeri dentro lo Z80", async () => {
+  const p = await pagina(); await p.click("#esCarica"); await p.waitForTimeout(300); if (await p.isVisible("#impChiudi")) await p.click("#impChiudi");
+  await p.evaluate(() => { for (let i = 0; i < 40 && document.querySelector("#intBox").hidden; i++) document.querySelector("#didPasso").click(); });
+  for (const k of ["PC", "IR", "BA", "BD", "WZ"]) { await p.click(`#interni [data-r="${k}"]`); await p.waitForTimeout(60); ok(await p.isVisible("#rg") && !/undefined/.test(await p.innerText("#rg")), `${k}: ${await p.textContent("#rgTit")}`); await p.click("#rgX"); }
+  await p.context().close();
 });
 prova("registri: i flag si vedono interi a ogni larghezza", async () => {
   const p = await pagina(), male = []; for (const l of [280, 320, 375, 520, 740, 861, 1000, 1181, 1280, 1366, 1440, 1920]) { await p.setViewportSize({width: l, height: 800}); await p.waitForTimeout(80); if (await p.evaluate(() => { const f = document.querySelector("#regs .fl"), r = f.getBoundingClientRect(); return f.scrollWidth > f.clientWidth || [...f.querySelectorAll("i")].some(i => i.getBoundingClientRect().right > r.right - 2 || i.scrollWidth > i.clientWidth + 1); })) male.push(l); }
