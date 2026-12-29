@@ -1151,6 +1151,20 @@ prova("i tuoi programmi stanno nelle impostazioni, e l'editor ha tutto il posto"
   }
 });
 
+prova("Scrivi in Assembly dal tasto in alto: da ogni tab, su computer e telefono", async () => {
+  for (const [larga, alta, tel] of [[1440, 900], [880, 700], [800, 900, 1], [600, 800, 1], [430, 800, 1], [390, 760, 1], [375, 730, 1], [320, 568, 1], [740, 360, 1]]) for (const scala of tel ? [2, 3] : [1]) {
+    const p = await pagina({larga, alta, deviceScaleFactor: scala, ...(tel ? {hasTouch: true, isMobile: true} : {})}), vedi = q => p.isVisible(q), tocca = q => tel ? p.tap(q) : p.click(q), aperto = q => p.getAttribute(q, "aria-expanded");
+    const m = await p.evaluate(() => ["h1 .logo", "#asmApri", "#impApri", "#gdApri"].map(q => { const b = document.querySelector(q).getBoundingClientRect(); return [b.left, b.right, b.width]; }));
+    ok(m.every((b, i) => b[0] >= 0 && b[1] <= larga && (!i || b[0] >= m[i - 1][1] + 4)) && m.slice(1).every(b => b[2] >= (alta < 500 ? 40 : 44)), `${larga} x ${alta}, ${scala}x: titolo e tre tasti in fila, senza toccarsi`);
+    if (scala === 3) { await p.context().close(); continue; }
+    await tocca("#tabFw"); await tocca("#asmApri"); ok(await vedi("#mpTxt") && await aperto("#asmApri") === "true" && await aperto("#impApri") === "false", "dal tab Firmware si apre subito il foglio"); ok(await p.evaluate(() => { const b = imp.getBoundingClientRect(); return b.left === 0 && b.top === 0 && b.width === innerWidth && b.height === innerHeight; }), "a tutta la finestra");
+    await p.fill("#mpTxt", " ld a,9\n rst 0x38"); await tocca("#mpChiudi"); ok(!await vedi("#imp") && await vedi("#firmware") && await aperto("#asmApri") === "false", "la freccia torna dove eri");
+    await tocca("#tabEmu"); await tocca("#asmApri"); ok(await p.inputValue("#mpTxt") === " ld a,9\n rst 0x38", "riaperto: il testo c'è ancora");
+    if (!tel) { await p.keyboard.press("Escape"); ok(await vedi("#mpTxt") && (await p.locator("#imp").boundingBox()).width < larga - 100, "Esc lo rimpicciolisce"); await p.click("#impApri"); ok(await vedi("#vel") && !await vedi("#mpTxt") && await aperto("#impApri") === "true", "l'ingranaggio passa alle impostazioni"); await p.click("#asmApri"); ok(await vedi("#mpTxt"), "e il foglio torna all'editor"); await p.keyboard.press("Escape"); await p.click("#asmApri"); ok(!await vedi("#imp"), "premuto di nuovo, chiude"); await p.click("#asmApri"); }
+    await tocca("#mpProva"); await tocca("#mpVai"); ok(!await vedi("#imp") && await celle(p, 0x8000, 2) === "3E 09", "tradotto e in memoria");
+    await tocca("#impApri"); ok(await vedi("#vel") && !await vedi("#mpTxt"), "poi l'ingranaggio apre le impostazioni"); await p.evaluate(() => { cMiei.open = true; }); await tocca("#mpScrivi"); ok(tel || (await p.locator("#imp").boundingBox()).width < larga - 100, "dalle impostazioni si apre nel riquadro"); await tocca("#mpChiudi"); ok(await vedi("#vel"), "il tasto nelle impostazioni c'è ancora, e la freccia torna lì"); await p.context().close();
+  }
+});
 prova("aiuti in Assembly: ogni suggerimento porta a una riga giusta", async () => {
   const p = await pagina(); await apriMiei(p); await p.click("#mpScrivi");
   const r = await p.evaluate(() => { const male = [], nomi = [["giro", "la riga 1"]]; let righe = 0, brutte = 0;
