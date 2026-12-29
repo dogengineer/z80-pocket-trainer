@@ -457,6 +457,17 @@ In «Registri dello Z80» ogni riquadro si può toccare. La spiegazione dice il 
 
 Prove: tre nuove in `prova_interfaccia.js`, a cinque misure di schermo. Non verificato: iPhone vero.
 
+## 22. Il codice macchina accanto all'Assembly
+
+In «Scrivi in Assembly», accanto a ogni riga, compaiono i byte che finiranno in memoria, mentre si scrive.
+
+- **Tessere**: una per byte, con lo stesso colore della parola da cui viene (comando, numero, nome, testo). L'assemblatore ora dice da dove viene ogni byte.
+- **Computer**: la colonna sta a sinistra delle righe, con la cella del primo byte. **Telefono**: sta a destra, senza la cella, per lasciare posto al testo.
+- **Toccando le tessere** una frase dice che cos'è ogni byte e in che celle va. Spiega anche i numeri di due byte, che lo Z80 vuole con le metà scambiate.
+- **Tasto «Codice macchina»**: mostra o nasconde la colonna, e la scelta resta salvata.
+
+Prove: una nuova in `prova_interfaccia.js`, su cinque misure di schermo. Non verificato: iPhone vero.
+
 ## Rilanciare le prove
 
 ```

@@ -155,7 +155,8 @@
         else if (et && passo === 2 && mn !== "equ" && !primaDi2 && simboli[et] !== pc) { simboli[et] = pc; cambia = {riga: n + 1, et}; }
         if (!corpo) { if (passo === 2) info[n] = {ind: inizio, byte: []}; return; }
         try {
-          const byte = [];
+          const byte = [], tipi = [];   // tipi: da dove viene ogni byte. "c" comando, "n" "nn" "d" "e" operando, "t" testo; con «:» in fondo se e' scritto con un nome
+          const metti = (tipo, e, ...v) => { const nome = tipo !== "t" && /(^|[^\w$])[A-Za-z_.]/.test(String(e).replace(/(["']).*?\1/g, "")); for (const b of v) { byte.push(b); tipi.push(tipo + (nome ? ":" : "")); } };
           if (!args && /^(def[bwsm]|d[bws])$/.test(mn)) throw `dopo «${mn}» manca un numero o un nome`;   // z80asm qui dà errore: senza, la riga non farebbe niente e nessuno lo direbbe
           const strano = (args.match(/(["'])(.*?)\1/g) || []).join("").match(/[^\x00-\x7F]/u);
           avvisa(strano, `«${strano}» non è un carattere ASCII: ne resta un byte solo, che non è una lettera del display`);
@@ -168,20 +169,20 @@
           } else if (mn === "org") { pc = valuta(args, simboli, pc) & 0xFFFF; }
           else if (mn === "defb" || mn === "db" || mn === "defm") {
             for (const a of dividi(args)) {
-              if (a.length > 3 && "\"'".includes(a[0]) && a.indexOf(a[0], 1) === a.length - 1) { for (const ch of a.slice(1, -1)) byte.push(ch.charCodeAt(0) & 0xFF); continue; }
+              if (a.length > 3 && "\"'".includes(a[0]) && a.indexOf(a[0], 1) === a.length - 1) { for (const ch of a.slice(1, -1)) metti("t", "", ch.charCodeAt(0) & 0xFF); continue; }
               const v = valuta(a, simboli, pc, passo === 1 ? [] : null);
               if (passo === 2 && (v < -128 || v > 255)) throw `${nomina(a, v)} non sta in un byte (0-255)`;
-              byte.push(v & 0xFF);
+              metti(/^(["']).*\1$/.test(a) ? "t" : "n", a, v & 0xFF);
             }
           } else if (mn === "defw" || mn === "dw") {
-            for (const a of dividi(args)) { const v = valuta(a, simboli, pc, passo === 1 ? [] : null); avvisa(v < -32768 || v > 65535, `${nomina(a, v)} non sta in 16 bit (0-65535): restano solo i 16 bit bassi, ${v & 0xFFFF}`); byte.push(v & 0xFF, (v >> 8) & 0xFF); }
+            for (const a of dividi(args)) { const v = valuta(a, simboli, pc, passo === 1 ? [] : null); avvisa(v < -32768 || v > 65535, `${nomina(a, v)} non sta in 16 bit (0-65535): restano solo i 16 bit bassi, ${v & 0xFFFF}`); metti("nn", a, v & 0xFF, (v >> 8) & 0xFF); }
           } else if (mn === "defs" || mn === "ds") {
             const [q, f] = dividi(args);
             const nq = valuta(q, simboli, pc), vf = f === undefined ? 0 : valuta(f, simboli, pc, passo === 1 ? [] : null);
             if (nq < 0) throw "defs con un numero negativo: il codice prima è già oltre quell'indirizzo";
             if (nq > 65536) throw "defs più grande di tutta la memoria (65536 byte)";
             avvisa(vf < -128 || vf > 255, `${nomina(f || "0", vf)} non sta in un byte (0-255): restano solo gli 8 bit bassi, ${vf & 0xFF}`);
-            for (let k = 0; k < nq; k++) byte.push(vf & 0xFF);
+            for (let k = 0; k < nq; k++) metti("n", f || "0", vf & 0xFF);
           } else if (mn === "end") { /* niente */ }
           else {
             const ops = args.trim() ? dividi(args) : [];
@@ -191,17 +192,17 @@
             if (passo === 1) { pc += L; info[n] = {ind: inizio, L}; return; }
             let k = 0;
             for (const x of t.enc) {
-              if (typeof x === "number") { byte.push(x); continue; }
+              if (typeof x === "number") { metti("c", "", x); continue; }
               const op = t.val[k++], v = valuta(op.e, simboli, inizio);
-              if (x === "n") { if (v < -128 || v > 255) throw `${nomina(op.e, v)} non sta in un byte (0-255)`; byte.push(v & 0xFF); }
-              else if (x === "nn") { if (v < -32768 || v > 65535) throw `${op.e} non sta in 16 bit`; byte.push(v & 0xFF, (v >> 8) & 0xFF); }
-              else if (x === "d") { if (v < -128 || v > 127) throw `lo spostamento ${v} deve stare tra -128 e +127`; byte.push(v & 0xFF); }
-              else if (x === "e") { const dd = v - (inizio + L); if (dd < -128 || dd > 127) throw `il salto relativo arriva solo a 128 byte: qui servono ${dd}. Usa JP al posto di JR`; byte.push(dd & 0xFF); }
+              if (x === "n") { if (v < -128 || v > 255) throw `${nomina(op.e, v)} non sta in un byte (0-255)`; metti("n", op.e, v & 0xFF); }
+              else if (x === "nn") { if (v < -32768 || v > 65535) throw `${op.e} non sta in 16 bit`; metti("nn", op.e, v & 0xFF, (v >> 8) & 0xFF); }
+              else if (x === "d") { if (v < -128 || v > 127) throw `lo spostamento ${v} deve stare tra -128 e +127`; metti("d", op.e, v & 0xFF); }
+              else if (x === "e") { const dd = v - (inizio + L); if (dd < -128 || dd > 127) throw `il salto relativo arriva solo a 128 byte: qui servono ${dd}. Usa JP al posto di JR`; metti("e", op.e, dd & 0xFF); }
             }
           }
           if (passo === 2) {
             avvisa(byte.some((b, j) => bin.has((inizio + j) & 0xFFFF)), `questi byte vanno sopra altri già scritti in ${(inizio & 0xFFFF).toString(16).toUpperCase().padStart(4, "0")}h: controlla gli ORG`);
-            byte.forEach((b, j) => bin.set((inizio + j) & 0xFFFF, b)); info[n] = {ind: inizio, byte}; }
+            byte.forEach((b, j) => bin.set((inizio + j) & 0xFFFF, b)); info[n] = {ind: inizio, byte, tipi}; }
           pc += byte.length;
         } catch (e) { err(typeof e === "string" ? e : String(e.message || e)); if (passo === 1) pc += 0; }
       });

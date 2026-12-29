@@ -1109,6 +1109,23 @@ prova("programmi in Assembly: tradotti, spiegati riga per riga, errori con la ri
   await p.selectOption("#esSel", "0"); await p.click("#esCarica"); ok(await p.isVisible("#gFai"), "poi un esempio si carica come sempre"); await traduci(p, " rst 0x38"); ok(!await p.isVisible("#gFai") && await p.isVisible("#gVuoto") && !await p.isVisible("#didTend"), "e caricando un tuo programma la guida dell'esempio si chiude"); await p.context().close();
 });
 
+prova("codice macchina accanto all'Assembly mentre scrivi", async () => {
+  const TESTO = "giro:\n  ld a,0x42\n  ld (0x9000),a ; appunto\n  ld (ix+5),0x0A\n  jr giro\n  ld b\n\n  defb \"CIAO!!\"\n  rst 0x38";
+  for (const [larga, alta, tel, largo] of [[1440, 900], [1440, 900, 0, 1], [390, 760, 1], [320, 568, 1], [740, 360, 1]]) {
+    const p = await pagina({larga, alta, ...(tel ? {hasTouch: true, isMobile: true} : {})}); await apriMiei(p); await p.click("#mpScrivi"); if (largo) await p.click("#impPieno"); await p.fill("#mpTxt", TESTO);
+    const righe = await p.evaluate(() => [...mpMac.children].map(d => [...d.children].map(x => x.textContent).join(" ")));
+    ok(righe.join("|") === "8000|8000 3E 42|8002 32 00 90|8005 DD 36 05 0A|8009 18 F5||" + "|800B 43 49 41 +3|8011 FF", `${larga} x ${alta}${largo ? " a tutta finestra" : ""}: ${righe.join("|")}`);
+    ok(await p.evaluate(() => [2, 5, 8].map(n => [...mpMac.children[n - 1].querySelectorAll("i")].map(x => x.className).join()).join("|")) === "cc,cu|cc,cn|ct,ct,ct,piu", "ogni tessera ha il colore della sua parola");
+    const storte = () => p.evaluate(() => [...mpMac.children].filter((d, i) => { const a = d.getBoundingClientRect(), b = mpCol.children[i].getBoundingClientRect(); return Math.abs(a.top - b.top) > 1 || Math.abs(a.height - b.height) > .5; }).length);
+    ok(await storte() === 0 && await p.evaluate(() => { const m = mpMac.getBoundingClientRect(), f = document.querySelector(".mpfoglio").getBoundingClientRect(); return m.left >= f.left && m.right <= f.right + 1 && mpMac.scrollWidth <= mpMac.clientWidth && mpTxt.clientWidth >= 150 && [...mpEditor.querySelectorAll(".row .b")].every(b => b.scrollWidth <= b.clientWidth + 1); }), "tessere in riga col testo, tutto dentro al foglio");
+    await p.fill("#mpTxt", "  ld a,1\n".repeat(80) + "  rst 0x38"); for (const chi of ["mpTxt", "mpMac"]) { await p.evaluate(c => { document.getElementById(c).scrollTop = c === "mpTxt" ? 700 : 300; }, chi); await p.waitForTimeout(80); ok(await storte() === 0 && await p.evaluate(() => mpTxt.scrollTop > 200), `scorrendo ${chi} restano in riga`); }
+    await p.fill("#mpTxt", TESTO); await p.locator("#mpMac>div").nth(2).click(); ok(/^32 è il comando, 00 90 è 9000 .* da 8002 a 8004\.$/.test(await p.textContent("#mpDice")) && await p.evaluate(() => mpMac.children[2].classList.contains("ora")), await p.textContent("#mpDice"));
+    await p.locator("#mpMac>div").nth(4).click(); ok(/11 celle indietro/.test(await p.textContent("#mpDice")), "il salto è detto in celle");
+    await p.click("#mpMacchina"); ok(!await p.isVisible("#mpMac"), "si nasconde"); await p.reload(); await p.waitForFunction(() => window.schedaEmulata); await apriMiei(p); if (!await p.isVisible("#mpTxt")) await p.click("#mpScrivi"); ok(!await p.isVisible("#mpMac"), "resta nascosto riaprendo la pagina"); await p.click("#mpMacchina"); ok(await p.isVisible("#mpMac"), "e torna");
+    await p.click("#mpProva"); await p.fill("#mpTxt", " ld a,7\n rst 0x38"); await p.click("#mpProva"); await p.click("#mpVai"); ok(await celle(p, 0x8000, 3) === "3E 07 FF", "in memoria ci sono gli stessi numeri"); await p.context().close();
+  }
+});
+
 prova("i tuoi programmi stanno nelle impostazioni, e l'editor ha tutto il posto", async () => {
   for (const [larga, alta, tel] of [[1440, 900], [390, 760, 1], [320, 568, 1], [740, 360, 1]]) {
     const p = await pagina({larga, alta, ...(tel ? {hasTouch: true, isMobile: true} : {})}), vedi = q => p.isVisible(q), foglio = async () => (await p.locator("#mpTxt").boundingBox()).height;
