@@ -830,7 +830,7 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
 #mpTxt,#mpNum{font:16px/1.5 "Red Hat Mono",monospace;padding:10px 0;margin:0;border:0;border-radius:0;tab-size:8}
 #mpNum{flex:none;min-width:38px;box-sizing:border-box;padding-inline:8px;text-align:right;color:var(--mut);background:color-mix(in srgb,var(--ink) 5%,var(--card));overflow:hidden;user-select:none;-webkit-user-select:none}#mpNum .no{display:inline-block;margin:0 -8px;padding:0 8px;min-width:calc(100% + 16px);box-sizing:border-box;background:#c62828;color:#fff}
 #imp #mpTxt{flex:1;width:auto;height:100%;min-height:0;padding-inline:10px;resize:none;white-space:pre;overflow:auto;background:none;outline:0!important}
-#impScrivi .mpesito{order:1;flex:0 1 auto;min-height:0;max-height:42%;overflow-y:auto}#impScrivi .mpesito:not(:empty){min-height:92px}#impScrivi #mpProva{order:2;width:100%}#impScrivi:has(#mpVai) #mpProva{background:var(--card);border-color:var(--line);color:var(--ink)}
+#impScrivi .mpesito{order:1;flex:0 1 auto;min-height:0;max-height:42%;overflow-y:auto}#impScrivi .mpesito:not(:empty){min-height:92px}#impScrivi #mpProva{order:2;width:100%;display:flex;align-items:center;justify-content:center;gap:10px}#mpProva svg{flex:none;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#impScrivi:has(#mpVai) #mpProva{background:var(--card);border-color:var(--line);color:var(--ink)}
 /* aiuti mentre scrivi: che cosa fa la riga e che cosa ci puoi mettere. L'altezza è fissa, così il foglio non balla a ogni lettera */
 .mpora{display:flex;gap:10px;align-items:flex-start}.mpora p{flex:1;margin:0;font-size:15px;line-height:1.35}.mpora .b{flex:none;width:auto;min-height:44px}
 #mpAiuto{display:flex;flex-direction:column;gap:8px;--tinta:#1f9d62}#mpAiuto.male{--tinta:#e5484d}#mpAiuto .mpora{align-items:stretch}
@@ -879,7 +879,7 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
    L'editor prende lo schermo che la tastiera lascia libero (--vvh lo misura editorSuMisura); ::before copre la pagina anche dietro la tastiera, che su iPhone è trasparente */
 #imp.scrive{top:var(--vvt,0);bottom:auto;left:0;right:0;width:auto;height:var(--vvh,100dvh);max-height:none;border:0;border-radius:0}
 #imp.scrive .gdtesta{padding:4px 8px;gap:8px}#imp.scrive:has(#mpModulo[hidden]):has(#mpPezzi[hidden]) #impTit{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#imp.scrive #impChiudi{display:none}#imp.scrive .gdtesta>#mpChiudi{margin-right:auto}#imp.scrive .gdtesta>#mpIndietro{display:grid}#imp.scrive .gdtesta :is(#mpChiudi,#mpIndietro){border-color:transparent;background:none}
-#imp.scrive .gdtesta :is(#mpPronti,#mpProva){width:auto;padding:0 14px!important;border-radius:10px;font-size:16px;display:flex;align-items:center;gap:7px}#imp.scrive:has(#mpVai) #mpProva{background:none;border-color:var(--line);color:var(--ink)}#mpProva .lungo{display:none}#mpSug.tab .sug:first-child{border-color:var(--line)}#imp.scrive:has(:is(#mpModulo,#mpPezzi):not([hidden])) .gdtesta>:is(#mpPronti,#mpProva,#mpIndietro){display:none}
+#imp.scrive .gdtesta :is(#mpPronti,#mpProva){width:auto;padding:0 14px!important;border-radius:10px;font-size:16px;display:flex;align-items:center;gap:7px}#imp.scrive:has(#mpVai) #mpProva{background:none;border-color:var(--line);color:var(--ink)}#mpProva .lungo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#mpProva svg{width:27px;height:27px}#mpSug.tab .sug:first-child{border-color:var(--line)}#imp.scrive:has(:is(#mpModulo,#mpPezzi):not([hidden])) .gdtesta>:is(#mpPronti,#mpProva,#mpIndietro){display:none}
 #imp.scrive #impScrivi{gap:0;padding:0 0 env(safe-area-inset-bottom)}#impScrivi>:is(#mpPezzi,#mpModulo,.mpesito){margin:10px 12px!important}
 .mpfoglio{min-height:72px;border-width:0;border-radius:0}.mpfoglio:focus-within{box-shadow:none}:is(#mpTxt,#mpNum,#mpCol){line-height:23px!important;padding-block:6px!important}#mpCol div{height:23px}#mpNum{min-width:32px;padding-inline:6px}
 #mpAiuto{gap:0;flex:1 1 0!important;min-height:0;border-top:1px solid var(--line)}#mpAiuto:has(#mpSug:empty){flex:none!important}.mpora p{line-height:1.3}#mpDice{height:auto;min-height:36px;max-height:66px;padding:8px 12px;border-radius:0}#mpTitSug,#mpTutti{display:none}
@@ -897,7 +897,7 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
 #mpNum{background:none}#mpAiuto .mpora{padding:10px 14px 4px}#mpDice{min-height:0;max-height:60px;padding:0 0 0 11px;font-size:15px;background:none;border-left:3px solid var(--tinta)}#mpAiuto.male #mpDice{font-weight:600}
 #mpSug h4,#mpSug h4:first-child{padding:12px 14px 4px}.sug{position:relative;padding:5px 14px;min-height:48px;border-bottom:0}.sug+.sug::before{content:"";position:absolute;top:0;left:152px;right:0;border-top:1px solid var(--line)}.sug:active{background:color-mix(in srgb,var(--acc) 14%,var(--bg))}
 #imp.basso .sug{border-radius:12px;transition:transform .12s}#imp.basso .sug::before{display:none}#imp.basso .sug:active{transform:scale(.97)}#mpTutti{border-color:transparent;border-radius:12px;background:none;color:var(--mut)}
-#impScrivi #mpEditor>.row{border-top:1px solid var(--line);padding:4px 8px;gap:0}#impScrivi :is(#mpApri,#mpSalvaTesto){border-color:transparent;background:none;color:var(--mut)}#impScrivi>.mpesito:not(:empty){border-color:transparent;border-radius:16px;padding:14px 16px}#mpVai{border-radius:22px}
+#impScrivi #mpEditor>.row{border-top:1px solid var(--line);padding:4px 8px;gap:0}#impScrivi :is(#mpApri,#mpSalvaTesto){border-color:transparent;background:none;color:var(--mut)}#impScrivi>.mpesito:not(:empty){border-color:transparent;border-radius:16px;padding:14px 16px}#mpVai{border-radius:22px}#imp.scrive .gdtesta #mpProva{width:64px;padding:0!important;justify-content:center}
 /* pezzi pronti: un elenco unico, con la freccia a destra */
 #mpTorna{display:none}#mpElenco h3{margin:20px 4px 8px}.pezzo{margin:0;border-width:0 0 1px;border-radius:0;background:var(--card)}.pezzo[open]{border-color:var(--line)}#mpElenco h3+.pezzo{border-radius:16px 16px 0 0}#mpElenco .pezzo:is(:last-child,:has(+h3)){border-radius:0 0 16px 16px;border-bottom:0}#mpElenco h3+.pezzo:is(:last-child,:has(+h3)){border-radius:16px}
 #mpElenco .pezzo>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:12px 16px}#mpElenco summary::-webkit-details-marker{display:none}#mpElenco summary::after{content:"";flex:none;width:8px;height:8px;margin-right:3px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}#mpElenco .pezzo[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}.pzdentro{padding:0 16px 16px}.pzdentro :is(input,select,pre){background:var(--bg)}
@@ -965,7 +965,7 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
         <div class="row"><button class="b" id="mpApri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 18.5v-13h6l2 2.5h9v10.5z"/></svg>Apri un file</button><button class="b" id="mpSalvaTesto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg>Salva il testo</button></div>
         <div class="mpfoglio"><pre id="mpNum" aria-hidden="true"></pre><div class="mpcarta"><div id="mpCol" aria-hidden="true"></div><textarea id="mpTxt" aria-label="Il programma in Assembly" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off"></textarea></div></div>
         <div id="mpAiuto"><div class="mpora"><p id="mpDice"></p><button class="b" id="mpPronti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM4 14h7v6H4zM14 4h6v7h-6zM17 14v6M14 17h6"/></svg>Pezzi pronti</button></div><p id="mpTitSug"></p><button class="b" id="mpTutti" aria-label="Tutti i suggerimenti: chiude la tastiera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 11h16M4 16h7M15 16l3 3 3-3"/></svg>Tutti</button><div id="mpSug" role="group" aria-label="Suggerimenti: che cosa puoi scrivere qui"></div></div>
-        <button class="b p" id="mpProva">Traduci<span class="lungo"> e metti in memoria</span></button>
+        <button class="b p" id="mpProva" title="Traduci e metti in memoria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9H6.5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2M12 2.5v12m-3.5-3.5 3.5 3.5 3.5-3.5M4.5 12.5H2m2.5 4H2m20-4h-2.5m2.5 4h-2.5"/></svg><span class="lungo">Traduci e metti in memoria</span></button>
         <input type="file" id="mpFile" accept=".asm,.z80,.s,.txt,text/plain" hidden>
       </div>
       <div id="mpPezzi" hidden>
@@ -1813,7 +1813,7 @@ rst 38h        FF</pre>
   <ol>
     <li>Scrivi un ordine per riga, per esempio <code>ld a,0x42</code>. Vuol dire «metti 42 nel registro A». Dopo un punto e virgola puoi scrivere i tuoi appunti.</li>
     <li>Chiudi il programma con <code>rst 0x38</code>. È il numero FF: dice allo Z80 di tornare al monitor.</li>
-    <li>Premi <b>Traduci e metti in memoria</b>, che sul telefono si chiama solo <b>Traduci</b> e sta in alto a destra. La scheda riparte con il tuo programma dentro, dalla cella 8000. Quello che c'era prima in memoria si perde.</li>
+    <li>Premi <b>Traduci e metti in memoria</b>. Sul telefono è il tasto rosa in alto a destra, con la freccia che entra nel chip. La scheda riparte con il tuo programma dentro, dalla cella 8000. Quello che c'era prima in memoria si perde.</li>
     <li>Premi <b>Vai alla scheda</b>: il foglio si chiude e torni ai tasti.</li>
     <li>Quando sul display c'è <code>8000</code> dai un colpo a <kbd>RUN</kbd> per una sola istruzione, o tienilo premuto un secondo per farlo andare tutto.</li>
   </ol>
@@ -4700,7 +4700,7 @@ $("mpFile").addEventListener("change", async () => {
   const f = $("mpFile").files[0]; $("mpFile").value = ""; if (!f) return;
   const t = f.size < 200000 ? await f.text() : null;
   if (t === null || /\u0000|\uFFFD/.test(t)) { esitoMio(`<p>«${escL(f.name)}» non sembra un testo in Assembly: qui servono file .asm.</p>`, true); return; }
-  apriEditor(t); esitoMio(`<p>Ho aperto «${escL(f.name)}». Per provarlo premi «Traduci e metti in memoria».</p>`);
+  apriEditor(t); esitoMio(`<p>Ho aperto «${escL(f.name)}». Per provarlo premi ${telefono() ? "il tasto rosa in alto, con la freccia che entra nel chip" : "«Traduci e metti in memoria»"}.</p>`);
 });
 $("mpLista").addEventListener("click", e => {
   const b = e.target.closest("[data-fa]"); if (!b) return;
@@ -4803,7 +4803,7 @@ function spiegaRigaMia(q, S) {
   if (oltre && !e0(q.n) && codice && !/^(def[bwsm]|d[bws]|org)\b/i.test(codice)) return {t: `Lo Z80 non arriva fin qui: il programma finisce alla riga ${oltre}. Sposta questa riga più su.`, male: true};
   if (!codice) return {t: q.testo.trim() ? "È un appunto per te: lo Z80 non lo vede." : "Che cosa vuoi fare? Scrivi un comando o una parola, per esempio «somma»."};
   if (!corpo) return {t: `«${et[1]}» è il nome di questo punto del programma. Le altre righe possono saltare qui.`};
-  if (!T) return {t: "Il testo è molto lungo: lo controllo quando premi «Traduci e metti in memoria»."};
+  if (!T) return {t: `Il testo è molto lungo: lo controllo quando premi ${telefono() ? "il tasto rosa in alto" : "«Traduci e metti in memoria»"}.`};
   const e = T.err.find(x => x.riga === q.n);
   if (e) {
     const manca = /l'etichetta «(.+)» non esiste/.exec(e.msg), resto = q.testo.slice(q.prima.length), infondo = /^(\)(,a?)?)?\s*(;|$)/.test(resto);

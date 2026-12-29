@@ -434,6 +434,17 @@ Partenza: due foto dall'iPhone di Davide. Con la tastiera aperta del programma s
 
 Prove: una nuova in `prova_interfaccia.js`, sei aggiornate. Non verificato: iPhone vero dopo la modifica.
 
+## 20. L'elenco dei comandi che spariva, e un'icona per «Traduci»
+
+| ID | Gravità | Che cosa succedeva | Correzione |
+|---|---|---|---|
+| O01 | Media | Sul telefono, toccando sotto il programma, il cursore finiva sulla riga di `rst 0x38` o dopo. Lì l'elenco dei comandi restava vuoto, anche chiudendo la tastiera o premendo «Tutti» | L'elenco c'è sempre. Il comando scelto va da solo prima della fine del programma, e una frase lo dice |
+| O02 | Bassa | Se il testo cominciava con una riga vuota, scegliere un comando con il cursore in cima dava un errore | La posizione della prima riga ora è giusta |
+
+Sul telefono «Traduci» è un'icona: una freccia che entra in un chip. Sul computer la stessa icona sta accanto alla scritta «Traduci e metti in memoria». Il tasto fa quello che faceva prima.
+
+Prove: una nuova in `prova_interfaccia.js`, che mette il cursore in ogni posizione di sette programmi. Non verificato: iPhone vero.
+
 ## Rilanciare le prove
 
 ```

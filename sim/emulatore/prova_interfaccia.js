@@ -1176,7 +1176,7 @@ prova("guida: ogni tab e ogni tasto sono spiegati, con il nome giusto", async ()
   const r = await p.evaluate(() => {
     const pul = t => t.replace(/\s+/g, " ").trim(), gd = document.querySelector("#gd"), piatto = e => { const c = e.cloneNode(true); c.querySelectorAll("small,.pillola,.lnum,[aria-hidden]").forEach(x => x.remove()); return pul(c.textContent); };
     const nomi = new Set([...document.querySelectorAll("button,summary,label,option,h2,h3,#imp b,#cella dt")].filter(e => !gd.contains(e)).map(e => piatto(e).replace(/^\d+\. /, "")));
-    nomi.add("Traduci"); nomi.add(document.querySelector("#mpIndietro").getAttribute("aria-label"));      // i tasti dell'editor sul telefono
+    nomi.add(document.querySelector("#mpIndietro").getAttribute("aria-label"));      // i tasti dell'editor sul telefono
     nomi.add("Studia questo pezzo nella scheda Firmware"); nomi.add("Mostra tasti"); nomi.add("Vai alla scheda");      // compare toccando un riquadro della mappa: controllato sotto
     nomi.add("Come si assembla").add("Vedi il comando nella tabella").add("Come funziona, dall'inizio alla fine");      // compare sotto ogni riga scritta a mano: controllato nella sua prova
     nomi.add("Carica").add("Modifica").add("Scarica").add("Cancella");      // accanto a ogni programma salvato: controllati nella loro prova
