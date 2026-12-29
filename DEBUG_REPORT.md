@@ -464,6 +464,8 @@ In «Scrivi in Assembly», accanto a ogni riga, compaiono i byte che finiranno i
 - **Tessere**: una per byte, con lo stesso colore della parola da cui viene (comando, numero, nome, testo). L'assemblatore ora dice da dove viene ogni byte.
 - **Computer**: la colonna sta a sinistra delle righe, con la cella del primo byte. **Telefono**: sta a destra, senza la cella, per lasciare posto al testo.
 - **Toccando le tessere** una frase dice che cos'è ogni byte e in che celle va. Spiega anche i numeri di due byte, che lo Z80 vuole con le metà scambiate.
+- **Toccando «+3»** si apre una finestrella con tutti i byte della riga, ognuno con la sua cella e, se è un testo, la sua lettera.
+- **Gomma**: cancella tutto il foglio; la freccia curva, ora anche sul computer, lo rimette. Memoria e programmi salvati non cambiano.
 - **Tasto «Codice macchina»**: mostra o nasconde la colonna, e la scelta resta salvata.
 
 Prove: una nuova in `prova_interfaccia.js`, su cinque misure di schermo. Non verificato: iPhone vero.

@@ -1135,6 +1135,31 @@ prova("codice macchina accanto all'Assembly mentre scrivi", async () => {
   }
 });
 
+prova("la gomma cancella tutto il foglio, e la freccia lo rimette", async () => {
+  for (const [larga, alta, tel] of [[1440, 900], [900, 700], [390, 760, 1], [320, 568, 1], [740, 360, 1]]) {
+    const p = await pagina({larga, alta, ...(tel ? {hasTouch: true, isMobile: true} : {})}), testo = () => p.inputValue("#mpTxt"), T = "  ld a,5\n  rst 0x38"; await apriMiei(p); if (!await p.isVisible("#mpTxt")) await p.click("#mpScrivi");
+    await p.fill("#mpTxt", T); await p.click("#mpSalvaTesto"); await p.fill("#mpNome", "cinque"); await p.click("#mpOk"); if (!await p.isVisible("#mpTxt")) await p.click("#mpScrivi"); await p.click("#mpProva"); const mem = await celle(p, 0x8000, 3);
+    ok(await p.evaluate(() => { const r = mpGomma.getBoundingClientRect(), i = imp.getBoundingClientRect(); return r.width >= 40 && r.width <= 50 && r.right <= i.right && [...mpEditor.querySelectorAll(".row .b")].every(b => b.scrollWidth <= b.clientWidth + 1); }), `${larga} x ${alta}: piccola e dentro`);
+    await p.click("#mpGomma"); ok(await testo() === "" && await p.isDisabled("#mpGomma") && /foglio è vuoto/.test(await p.textContent("#mpDice")) && await p.locator("#mpMac i").count() === 0 && !await p.isVisible("#mpEsito"), "foglio vuoto, e lo dice");
+    ok(await celle(p, 0x8000, 3) === mem && await p.evaluate(() => JSON.parse(localStorage["z80pt-miei"])[0].src) === T, "memoria e programmi salvati non cambiano");
+    ok(await p.isVisible("#mpIndietro"), "la freccia si vede"); await p.click("#mpIndietro"); ok(await testo() === T && !await p.isDisabled("#mpGomma"), "la freccia rimette tutto");
+    if (!tel) { await p.click("#mpGomma"); await p.keyboard.press("Control+z"); ok(await testo() === T, "anche Ctrl Z"); }
+    await p.click("#mpGomma"); await p.fill("#mpTxt", "  nop"); await p.click("#mpSalvaTesto"); ok(await p.inputValue("#mpNome") !== "cinque", "salvando non propone il nome di prima"); await p.context().close();
+  }
+});
+
+prova("codice macchina: toccando «+3» si vedono tutti i byte", async () => {
+  for (const [larga, alta, tel] of [[1440, 900], [390, 760, 1], [390, 430, 1], [320, 568, 1], [740, 360, 1]]) {
+    const p = await pagina({larga, alta, ...(tel ? {hasTouch: true, isMobile: true} : {})}); await apriMiei(p); if (!await p.isVisible("#mpTxt")) await p.click("#mpScrivi"); const vedi = () => p.isVisible("#mpResto"), piu = n => p.locator("#mpMac .piu").nth(n);
+    await p.fill("#mpTxt", "  ld a,1\n  defb 0x4E,0x06,0x77,0x05,0x7E,0x00\n  defb \"CIAO!!\",0\n  rst 0x38"); await p.locator("#mpMac>div").nth(0).click(); ok(!await vedi(), `${larga} x ${alta}: una riga corta non apre niente`);
+    const dentro = () => p.evaluate(() => { const r = mpResto.getBoundingClientRect(), i = imp.getBoundingClientRect(), o = mpResto.querySelector("ol"); return r.left >= i.left && r.right <= i.right && r.top >= i.top && r.bottom <= i.bottom + 1 && r.height >= 100 && o.scrollWidth <= o.clientWidth; }), voci = () => p.evaluate(() => [...mpResto.querySelectorAll("li")].map(l => [...l.childNodes].map(x => x.textContent.trim()).filter(Boolean).join(" ")).join("|"));
+    await piu(0).click(); ok(await vedi() && await dentro() && await voci() === "4E 8002|06 8003|77 8004|05 8005|7E 8006|00 8007", await voci()); await p.click("#mpResto button");
+    await piu(1).click(); ok(await vedi() && await dentro() && /^43 C 8008\|49 I 8009\|.*\|00 800E$/.test(await voci()), await voci()); await piu(1).click(); ok(!await vedi(), "toccando di nuovo si chiude");
+    await piu(0).click(); await p.click("#mpResto button"); ok(!await vedi(), "la croce chiude"); await piu(0).click(); await p.keyboard.press("Escape"); ok(!await vedi() && await p.isVisible("#mpTxt"), "Esc chiude solo la finestrella"); await piu(0).click(); await p.locator("#mpNum").click({position: {x: 5, y: 10}}); ok(!await vedi(), "un tocco fuori chiude");
+    await p.fill("#mpTxt", "  ld a,1\n".repeat(30) + "  defs 3000\n  rst 0x38"); await p.evaluate(() => { mpTxt.scrollTop = 1e6; }); await p.waitForTimeout(100); await piu(0).click(); ok(await vedi() && await dentro() && /e altri 2488 byte/.test(await voci()), "in fondo al foglio, tremila byte: resta dentro e lo dice"); await p.context().close();
+  }
+});
+
 prova("i tuoi programmi stanno nelle impostazioni, e l'editor ha tutto il posto", async () => {
   for (const [larga, alta, tel] of [[1440, 900], [390, 760, 1], [320, 568, 1], [740, 360, 1]]) {
     const p = await pagina({larga, alta, ...(tel ? {hasTouch: true, isMobile: true} : {})}), vedi = q => p.isVisible(q), foglio = async () => (await p.locator("#mpTxt").boundingBox()).height;
@@ -1206,7 +1231,7 @@ prova("Scrivi in Assembly sul telefono: annulla, elenco senza tastiera, niente s
     ok(await p.evaluate(() => { const r = document.querySelector("#mpCol .ora").getBoundingClientRect(), f = document.querySelector(".mpfoglio").getBoundingClientRect(); return r.top >= f.top - 1 && r.bottom <= f.bottom + 1; }), "quando si apre la tastiera la riga che scrivi resta in vista");
     await p.click("#mpPronti"); ok(await p.textContent("#impTit") === "Pezzi pronti" && !await attivo(), "Pezzi pronti: il titolo lo dice"); await p.click("#mpChiudi"); ok(await p.isVisible("#mpTxt") && await p.textContent("#impTit") === "Scrivi in Assembly", "la freccia torna al foglio"); await p.context().close();
   }
-  const p = await pagina(); await apriMiei(p); await p.click("#mpScrivi"); ok(await p.evaluate(() => mpAiuto.contains(mpPronti) && impScrivi.contains(mpProva)) && !await p.isVisible("#mpIndietro") && await p.isVisible("#mpProva .lungo"), "sul computer i tasti restano dov'erano");
+  const p = await pagina(); await apriMiei(p); await p.click("#mpScrivi"); ok(await p.evaluate(() => mpAiuto.contains(mpPronti) && impScrivi.contains(mpProva)) && await p.isVisible("#mpIndietro") && await p.isVisible("#mpProva .lungo"), "sul computer i tasti restano dov'erano");
   await p.setViewportSize({width: 700, height: 900}); await p.waitForTimeout(100); ok(await p.evaluate(() => document.querySelector("#imp .gdtesta").contains(mpProva)), "stringendo la finestra vanno in alto"); await p.setViewportSize({width: 1440, height: 900}); await p.waitForTimeout(100); ok(await p.evaluate(() => mpAiuto.contains(mpPronti)), "allargandola tornano"); await p.context().close();
 });
 prova("Scrivi in Assembly sul telefono: aperta e chiusa la tastiera, l'elenco dei comandi c'è sempre", async () => {
@@ -1274,7 +1299,7 @@ prova("guida: ogni tab e ogni tasto sono spiegati, con il nome giusto", async ()
   const r = await p.evaluate(() => {
     const pul = t => t.replace(/\s+/g, " ").trim(), gd = document.querySelector("#gd"), piatto = e => { const c = e.cloneNode(true); c.querySelectorAll("small,.pillola,.lnum,[aria-hidden]").forEach(x => x.remove()); return pul(c.textContent); };
     const nomi = new Set([...document.querySelectorAll("button,summary,label,option,h2,h3,#imp b,#cella dt")].filter(e => !gd.contains(e)).map(e => piatto(e).replace(/^\d+\. /, "")));
-    nomi.add(document.querySelector("#mpIndietro").getAttribute("aria-label"));      // i tasti dell'editor sul telefono
+    nomi.add(document.querySelector("#mpIndietro").getAttribute("aria-label")); nomi.add(document.querySelector("#mpGomma").getAttribute("aria-label"));      // i tasti dell'editor sul telefono
     nomi.add("Studia questo pezzo nella scheda Firmware"); nomi.add("Mostra tasti"); nomi.add("Vai alla scheda");      // compare toccando un riquadro della mappa: controllato sotto
     nomi.add("Come si assembla").add("Vedi il comando nella tabella").add("Come funziona, dall'inizio alla fine");      // compare sotto ogni riga scritta a mano: controllato nella sua prova
     nomi.add("Carica").add("Modifica").add("Scarica").add("Cancella");      // accanto a ogni programma salvato: controllati nella loro prova
