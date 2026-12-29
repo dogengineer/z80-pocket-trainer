@@ -1821,7 +1821,7 @@ rst 38h        FF</pre>
   <p>Non serve sapere i comandi a memoria. Mentre scrivi, sotto il foglio trovi tre aiuti:</p>
   <ul>
     <li>Una frase dice che cosa fa la riga in cui sei, oppure che cosa manca per finirla. Se la riga è sbagliata la frase diventa rossa e spiega perché.</li>
-    <li>Sotto la frase ci sono i suggerimenti, cioè quello che puoi scrivere in quel punto. Toccane uno e si scrive da solo. Su una riga vuota ci sono una quarantina di comandi, divisi per lavoro: copiare, fare i conti, saltare, usare il display e così via. Quando una riga è finita, i suggerimenti sono per quella dopo: se ne tocchi uno la pagina va a capo da sola. Per primi trovi quelli che di solito vengono dopo la riga che hai scritto. Sul computer il tasto Tab sceglie il primo. Quando il suggerimento è <code>0x</code>, dopo scrivi tu le cifre del numero. Se il numero è tra parentesi, quando l'hai finito tocca <code>avanti</code>.</li>
+    <li>Sotto la frase ci sono i suggerimenti, cioè quello che puoi scrivere in quel punto. Toccane uno e si scrive da solo. Su una riga vuota ci sono una quarantina di comandi, divisi per lavoro: copiare, fare i conti, saltare, usare il display e così via. Quando una riga è finita, i suggerimenti sono per quella dopo: se ne tocchi uno la pagina va a capo da sola. Se invece sei sulla fine del programma, il comando che scegli va da solo prima di <code>rst 0x38</code>. Per primi trovi quelli che di solito vengono dopo la riga che hai scritto. Sul computer il tasto Tab sceglie il primo. Quando il suggerimento è <code>0x</code>, dopo scrivi tu le cifre del numero. Se il numero è tra parentesi, quando l'hai finito tocca <code>avanti</code>.</li>
     <li>Puoi anche scrivere in italiano che cosa vuoi fare, per esempio «somma», «confronta», «ripeti» o «aspetta un tasto»: i suggerimenti ti danno il comando giusto, che prende il posto delle tue parole.</li>
   </ul>
   <p>Ogni cosa ha il suo colore: i comandi sono rosa, i registri verdi, i numeri azzurri, i nomi dei punti gialli, i testi tra virgolette viola e gli appunti grigi. Se una parola non ha il colore che ti aspetti, forse è scritta male. La riga in cui sei ha lo sfondo più chiaro.</p>
@@ -4789,7 +4789,7 @@ function suggerimenti(prima, nomi, dopo = "") {
   return {da, j, qui, T, L: L.slice(0, 24), salto, nomi: T.some(k => k === "nn" || k === "e" && rel)};
 }
 const aiuto = {testo: null, T: null, R: null, sug: null, tradotto: false, detto: ""};
-function rigaCursore() { const t = $("mpTxt"), p = t.selectionStart, da = t.value.lastIndexOf("\n", p - 1) + 1, f = t.value.indexOf("\n", p), a = f < 0 ? t.value.length : f; return {n: t.value.slice(0, da).split("\n").length, da, a, prima: t.value.slice(da, p), testo: t.value.slice(da, a)}; }
+function rigaCursore() { const t = $("mpTxt"), p = t.selectionStart, da = p ? t.value.lastIndexOf("\n", p - 1) + 1 : 0, f = t.value.indexOf("\n", p), a = f < 0 ? t.value.length : f; return {n: t.value.slice(0, da).split("\n").length, da, a, prima: t.value.slice(da, p), testo: t.value.slice(da, a)}; }
 // la riga che chiude il programma, se quella dove sei viene dopo e nessun nome permette di saltarci. 0 = tutto bene
 const FINE_MIA = /^(?:([A-Za-z_.][\w.]*):)?\s*rst\s+(0x38|38h|56)$/i, codiceDi = r => Z80Asm.senzaCommento(r || "").trim();
 const senzaNome = r => codiceDi(r).replace(/^[A-Za-z_.][\w.]*:\s*/, "");
@@ -4799,7 +4799,7 @@ function spiegaRigaMia(q, S) {
   const {T} = aiuto, e0 = n => !T || T.err.some(x => x.riga === n), codice = Z80Asm.senzaCommento(q.testo).trim(), et = /^([A-Za-z_.][\w.]*):\s*(.*)$/.exec(codice), corpo = et ? et[2] : codice, m = /^(\S+)\s*(.*)$/.exec(corpo) || [];
   if (q.testo.startsWith(QUI)) return {t: "Questo è il posto per le tue righe. Scrivi al posto di «QUI», oppure scegli un pezzo pronto."};
   const oltre = dopoLaFine($("mpTxt").value, q.n);
-  if (!codice && !q.testo.trim() && oltre) return {t: `Il programma finisce alla riga ${oltre}. Per aggiungere qualcosa vai alla fine della riga ${oltre - 1 || 1} e premi Invio.`};
+  if (!codice && !q.testo.trim() && oltre) return {t: `Il programma finisce alla riga ${oltre}.`};
   if (oltre && !e0(q.n) && codice && !/^(def[bwsm]|d[bws]|org)\b/i.test(codice)) return {t: `Lo Z80 non arriva fin qui: il programma finisce alla riga ${oltre}. Sposta questa riga più su.`, male: true};
   if (!codice) return {t: q.testo.trim() ? "È un appunto per te: lo Z80 non lo vede." : "Che cosa vuoi fare? Scrivi un comando o una parola, per esempio «somma»."};
   if (!corpo) return {t: `«${et[1]}» è il nome di questo punto del programma. Le altre righe possono saltare qui.`};
@@ -4828,17 +4828,24 @@ function aiuta() {
   // rosse le righe sbagliate, tranne quella che stai scrivendo e quelle che aspettano un nome non ancora scritto
   const err = T ? T.err.filter(e => e.riga && e.riga !== q.n && !/non esiste$/.test(e.msg)).map(e => e.riga) : []; if (!aiuto.tradotto) numeraRighe(err);
   const quiMio = q.testo.startsWith(QUI), resto = q.testo.slice(q.prima.length), sopra = t.value.slice(0, q.da).split("\n").map(senzaNome).filter(Boolean).pop() || "";
-  const S = aiuto.sug = quiMio ? {...suggerimenti("  ", nomi, sopra), tutta: true} : t.selectionStart === t.selectionEnd ? suggerimenti(q.prima, nomi, sopra) : {L: []}; if (/^\w/.test(resto) && !S.vuota) S.L = [];      // in mezzo a una parola non si suggerisce
+  const S = aiuto.sug = quiMio ? {...suggerimenti("  ", nomi, sopra), tutta: true} : t.selectionStart === t.selectionEnd ? suggerimenti(q.prima, nomi, sopra) : {L: []}; if (!S.vuota && !/^\s*(\)|$)/.test(Z80Asm.senzaCommento(q.testo).slice(q.prima.length))) S.L = [];      // in mezzo a una parola non si suggerisce
   if (/^\)(,a?)?\s*$/.test(resto) && /[0-9a-f]$/i.test(q.prima)) S.L = [{ins: "avanti", che: "il numero è finito", salta: resto.trimEnd().length}];
   if (S.vuota && !quiMio && Z80Asm.senzaCommento(q.testo).trim() !== q.prima.trim()) S.L = [];
   if (S.vuota && !quiMio && dopoLaFine(t.value, q.n)) S.L = [];      // sotto la fine del programma non si aggiunge niente
   // la riga è finita e giusta: si propone che cosa mettere in quella dopo
   const mia = codiceDi(q.testo); if (!S.L.length && T && mia && !resto.trim() && t.selectionStart === t.selectionEnd && !T.err.some(e => e.riga === q.n) && !FINE_MIA.test(mia) && !dopoLaFine(t.value, q.n)) Object.assign(S, {L: perCominciare(senzaNome(q.testo), nomi), nuova: true, vuota: true});
+  // l'elenco non resta mai vuoto. Sulla fine del programma, o sotto, i comandi vanno prima di «rst 0x38»; in un appunto, o sul telefono
+  // con la tastiera chiusa (quindi non stai scrivendo), vanno nella riga dopo
+  if (!S.L.length && t.selectionStart === t.selectionEnd || !S.L.length && telefono() && document.activeElement !== t) {
+    const fine = dopoLaFine(t.value, q.n) || (FINE_MIA.test(mia) ? q.n : 0), giusta = T && !T.err.some(e => e.riga === q.n), appunto = q.prima.length > Z80Asm.senzaCommento(q.testo).length;
+    if (fine) { if (!mia || giusta || document.activeElement !== t) Object.assign(S, {L: perCominciare(t.value.split("\n").slice(0, fine - 1).map(senzaNome).filter(Boolean).pop() || "", nomi), prima: fine, vuota: true}); }
+    else if (giusta && appunto || telefono() && document.activeElement !== t) Object.assign(S, {L: perCominciare(senzaNome(q.testo), nomi), nuova: true, vuota: true});
+  }
   const d = aiuto.detto ? {t: aiuto.detto} : spiegaRigaMia(q, S), altri = !d.male && !aiuto.detto && err.length ? ` C'è un errore alla riga ${err[0]}.` : "";
-  $("mpDice").textContent = d.t + altri; $("mpAiuto").classList.toggle("male", !!d.male);
+  $("mpDice").textContent = d.t + (S.prima && !aiuto.detto ? ` Quello che scegli qui sotto va prima ${S.prima === q.n ? "di questa riga" : "della riga " + S.prima}.` : "") + altri; $("mpAiuto").classList.toggle("male", !!d.male);
   coloraFoglio(q.n, T && d.male);
   let g = ""; const h = S.L.map((x, i) => (x.g && x.g !== g ? `<h4>${g = x.g}</h4>` : "") + `<button type="button" class="sug" data-i="${i}"><code>${x.salta ? x.ins : Z80Asm.REG.has(x.ins.trim().replace(/,$/, "")) ? `<i class="cr">${x.ins.trim()}</i>` : colora(x.ins.trim())}</code><span>${escL(x.che)}</span></button>`).join("");
-  $("mpTitSug").textContent = !S.L.length ? "" : S.nuova ? "Nella riga dopo puoi mettere" : S.vuota ? "Che cosa puoi scrivere" : "Come puoi continuare";
+  $("mpTitSug").textContent = !S.L.length ? "" : S.prima ? "Prima della fine puoi mettere" : S.nuova ? "Nella riga dopo puoi mettere" : S.vuota ? "Che cosa puoi scrivere" : "Come puoi continuare";
   if ($("mpSug").dataset.h !== h) { $("mpSug").dataset.h = h; $("mpSug").innerHTML = h; $("mpSug").scrollLeft = $("mpSug").scrollTop = 0; }
   $("mpSug").classList.toggle("tab", S.L.length > 0 && !S.vuota); cursoreInVista();
 }
@@ -4897,6 +4904,7 @@ function scegliSuggerimento(i) {
   const S = aiuto.sug, x = S && S.L[i]; if (!x) return; const q = rigaCursore(), da = q.da + S.da;
   if (x.salta) { const c = q.da + q.prima.length + x.salta; if (!telefono()) $("mpTxt").focus({preventScroll: true}); $("mpTxt").setSelectionRange(c, c); aiuta(); return; }
   const dietro = x.dietro || 0;
+  if (S.prima) { const p = $("mpTxt").value.split("\n").slice(0, S.prima - 1).reduce((n, r) => n + r.length + 1, 0), v = (x.ins.endsWith(":") ? "" : "  ") + x.ins; scriviNelFoglio(p, p, v + "\n", p + v.length - dietro); return; }
   if (S.nuova) { const nome = x.ins.endsWith(":"), v = "\n" + (nome ? "" : /^\s*/.exec(q.testo)[0] || "  ") + x.ins; scriviNelFoglio(q.a, q.a, v, q.a + v.length - dietro); return; }
   if (x.ins.endsWith(":")) { scriviNelFoglio(q.da, S.tutta ? q.a : $("mpTxt").selectionEnd, x.ins); return; }
   if (S.tutta) { scriviNelFoglio(da, q.a, x.ins, da + x.ins.length - dietro); return; }
@@ -4905,7 +4913,7 @@ function scegliSuggerimento(i) {
 $("mpSug").addEventListener("mousedown", e => e.preventDefault());      // il foglio non perde il cursore, e sul telefono la tastiera resta aperta
 $("mpSug").addEventListener("click", e => { const b = e.target.closest(".sug"); if (b) scegliSuggerimento(Number(b.dataset.i)); });
 $("mpTxt").addEventListener("input", () => { segnaPasso(); aiuto.tradotto = false; if ($("mpEsito").innerHTML) esitoMio(""); aiuta(); });
-for (const x of ["keyup", "click", "focus", "select"]) $("mpTxt").addEventListener(x, () => { const t = $("mpTxt"), k = t.selectionStart + "," + t.selectionEnd; if (aiuto.k !== k) { aiuto.k = k; aiuto.detto = ""; } aiuta(); });
+for (const x of ["keyup", "click", "focus", "blur", "select"]) $("mpTxt").addEventListener(x, () => { const t = $("mpTxt"), k = t.selectionStart + "," + t.selectionEnd; if (aiuto.k !== k) { aiuto.k = k; aiuto.detto = ""; } aiuta(); });
 $("mpTxt").addEventListener("keydown", e => {
   const t = $("mpTxt"); if (e.isComposing || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
   if (e.key === "Tab" && $("mpSug").classList.contains("tab") && $("mpAiuto").offsetHeight) { e.preventDefault(); scegliSuggerimento(0); }
