@@ -34,6 +34,7 @@ jobs:
           cp sim/emulatore/index.html sim/emulatore/z80-emulator.js \
              sim/emulatore/scheda.js sim/emulatore/ponte.js sim/emulatore/assembler.js \
              sim/emulatore/circuito.js \
+             sim/emulatore/icona.svg sim/emulatore/icona-48.png sim/emulatore/icona-180.png \
              sim/emulatore/LICENZA-z80-emulator.txt sito/
           cp -r sim/emulatore/circuito sito/
       - uses: actions/configure-pages@v5
