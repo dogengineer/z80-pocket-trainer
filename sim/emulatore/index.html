@@ -958,9 +958,9 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
 h1 .logo{display:block;width:min(100%,520px);margin:0 auto;height:auto}.lombra{fill:light-dark(#8fa399,#2c6b4d)}.lluce{fill:light-dark(#0f5a3a,#fff)}
 .larco{animation:larco .9s steps(24) both}@keyframes larco{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}@media(prefers-reduced-motion:reduce){.larco{animation:none}}
 @media(max-width:860px){header h1 .logo{width:min(100%,260px);margin-block:1px 3px}}
-/* «Scrivi in Assembly» sempre in alto: è il tasto più importante, e porta i colori dell'arcobaleno del titolo */
-#asmApri{right:calc(max(16px,3vw) + 116px);--anello:linear-gradient(135deg,#e0115f,#ff7a1a 28%,#ffc400 50%,#16b5a0 74%,#2b7fff);border:2px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--anello) border-box;transition:box-shadow .18s,transform .18s}
-#asmApri svg{width:27px;height:27px}#asmApri:hover{color:var(--ink);border-color:transparent}#asmApri .r1{stroke:light-dark(#d30f56,#ff4f8b)}#asmApri .r2{stroke:light-dark(#c25400,#ffb02e)}#asmApri .r3{stroke:light-dark(#0c8258,#2fd39a)}
+/* «Scrivi in Assembly» sempre in alto: è il tasto più importante, e il suo anello ha le cinque strisce del titolo: stessi colori, stesso ordine, senza sfumature, lunghe uguali */
+#asmApri{right:calc(max(16px,3vw) + 116px);--anello:linear-gradient(#e0115f 9.5%,#ff7a1a 0 34.5%,#ffc400 0 65.5%,#16b5a0 0 90.5%,#2b7fff 0);border:2px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--anello) border-box;transition:box-shadow .18s,transform .18s}
+#asmApri svg{width:27px;height:27px}#asmApri:hover{color:var(--ink);border-color:transparent}#asmApri .r1{stroke:#e0115f}#asmApri .r2{stroke:#ffc400}#asmApri .r3{stroke:#16b5a0}
 @media(hover:hover){#asmApri:hover{box-shadow:0 0 0 4px color-mix(in srgb,#ff7a1a 22%,transparent)}}#asmApri:active{transform:scale(.94)}
 #asmApri[aria-expanded=true]{color:#fff;background:linear-gradient(#b80d4b,#b80d4b) padding-box,var(--anello) border-box}#asmApri[aria-expanded=true] :is(.r1,.r2,.r3){stroke:#fff}
 @media(prefers-reduced-motion:reduce){#asmApri{transition:none}}

@@ -1177,6 +1177,8 @@ prova("i tuoi programmi stanno nelle impostazioni, e l'editor ha tutto il posto"
 });
 
 prova("Scrivi in Assembly dal tasto in alto: da ogni tab, su computer e telefono", async () => {
+  const c = await pagina(), col = await c.evaluate(() => { const a = document.querySelector("#asmApri"), rgb = t => t.match(/rgb\([^)]*\)/g) || []; return {titolo: [...new Set([...document.querySelectorAll(".larco path")].map(x => getComputedStyle(x).fill))], anello: [...new Set(rgb(getComputedStyle(a).backgroundImage.split("linear-gradient").pop()))], righe: [...a.querySelectorAll(".r1,.r2,.r3")].map(x => getComputedStyle(x).stroke)}; });
+  ok(col.titolo.length === 5 && col.anello.join() === col.titolo.join() && col.righe.every(x => col.titolo.includes(x)), "l'anello ha gli stessi cinque colori del titolo, nello stesso ordine: " + col.anello.join(" ")); await c.context().close();
   for (const [larga, alta, tel] of [[1440, 900], [880, 700], [800, 900, 1], [600, 800, 1], [599, 800, 1], [470, 800, 1], [430, 800, 1], [390, 760, 1], [375, 730, 1], [352, 700, 1], [320, 568, 1], [740, 360, 1]]) for (const scala of tel ? [2, 3] : [1]) {
     const p = await pagina({larga, alta, deviceScaleFactor: scala, ...(tel ? {hasTouch: true, isMobile: true} : {})}), vedi = q => p.isVisible(q), tocca = q => tel ? p.tap(q) : p.click(q), aperto = q => p.getAttribute(q, "aria-expanded");
     const m = await p.evaluate(() => ["h1 .logo", "#asmApri", "#impApri", "#gdApri"].map(q => { const b = document.querySelector(q).getBoundingClientRect(); return [b.left, b.right, b.width]; }));
