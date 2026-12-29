@@ -473,9 +473,9 @@ Prove: una nuova in `prova_interfaccia.js`, su cinque misure di schermo. Non ver
 Accanto all'ingranaggio c'è un tasto con un foglio, dentro un anello con i colori del titolo. Apre l'editor da qualunque tab, subito a tutta la finestra. Il tasto nelle impostazioni resta.
 
 - **Chiudendo** si torna da dove si era partiti: alla scheda, oppure alle impostazioni.
-- **Telefono**: i tre tasti stanno a destra e il titolo a sinistra. In mezzo non c'era più posto.
+- **Telefono**: i tre tasti stanno a destra e il titolo a sinistra, grande quanto lo spazio che resta.
 
-Prove: una nuova in `prova_interfaccia.js`, su nove misure di schermo. Non verificato: iPhone vero.
+Prove: una nuova in `prova_interfaccia.js`, su dodici misure di schermo. Non verificato: iPhone vero.
 
 ## Rilanciare le prove
 

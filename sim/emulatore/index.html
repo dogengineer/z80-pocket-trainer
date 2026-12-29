@@ -957,11 +957,9 @@ h1 .logo{display:block;width:min(100%,520px);margin:0 auto;height:auto}.lombra{f
 @media(prefers-reduced-motion:reduce){#asmApri{transition:none}}
 @media(min-width:861px) and (max-width:960px){header h1 .logo{width:390px}}
 @media(max-width:860px){#impApri{right:58px}#asmApri{right:108px}}
-/* telefono dritto: tre tasti a destra e il titolo a sinistra, con quadretti ancora di misura intera */
-@media(max-width:599px){header{text-align:left;padding-inline:12px 160px}header p{margin:0}header h1 .logo{width:195px;margin:5px 0 4px}}
-@media(max-width:599px) and (min-resolution:2.5dppx){header h1 .logo{width:173.333px}}
-@media(min-width:390px) and (max-width:599px) and (min-resolution:2.5dppx){header h1 .logo{width:216.667px}}
-@media(max-width:365px){header h1 .logo{width:130px}header h1{padding-top:3px}}
+/* telefono dritto e finestra stretta: tre tasti a destra, e il titolo a sinistra prende tutto lo spazio che resta */
+@media(max-width:599px){header{text-align:left;padding-inline:10px 160px}header p{margin:0}header h1 .logo{width:min(100%,390px);margin:3px 0 4px}}
+@media(min-width:600px) and (max-width:860px) and (min-height:501px){header h1 .logo{width:min(100vw - 330px,390px)}}
 </style>
 </head>
 <body>
