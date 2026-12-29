@@ -1142,7 +1142,7 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
     </div>
   </div>
   <div class="card" id="cMem">
-    <h2>Memoria</h2>
+    <h2 id="memTit">Memoria RAM</h2>
     <label for="addr">Indirizzo (esadecimale)</label>
     <input id="addr" value="9000" maxlength="4">
     <pre id="mem"></pre>
@@ -1909,7 +1909,8 @@ rst 38h        FF</pre>
   <p>In <b>Registri dello Z80</b>, sotto i registri, c'è <b>Dentro lo Z80: PC, istruzione, bus</b>. Mostra cinque numeri: a che cella è arrivato lo Z80 (PC), il comando che sta eseguendo (IR), la cella che sta chiamando (bus indirizzi), il numero che sta passando (bus dati) e un foglietto dove tiene un indirizzo per un attimo (WZ). Due lineette vogliono dire che in quel momento non c'è niente. Se non ti serve, toccalo per chiuderlo.</p>
   <p>In giallo vedi quello che è appena cambiato, in azzurro quello che è stato letto. Dalla lista delle velocità lì accanto puoi farlo andare da solo, piano o a velocità vera. Se spegni <b>Mostra le fasi dentro ogni istruzione</b>, ogni passo è un'istruzione intera.</p>
   <h4>Guardare la memoria</h4>
-  <p>Nel riquadro <b>Memoria</b> scrivi un indirizzo, per esempio 9000, e vedi le celle da lì in poi. La prima riga comincia sempre da un indirizzo che finisce con 0: con 9005 vedi da 9000. I numeri sono in esadecimale: tocca una cella e si apre una finestrella con lo stesso valore scritto in altri modi: in decimale, cioè come contiamo noi, e in binario, cioè gli otto uno e zero che ci sono davvero nella memoria. Per esempio 3C vuol dire 60 e in binario è 0011 1100. Gli uno sono colorati, così si riconoscono subito. Se il programma cambia quella cella, la finestrella si aggiorna da sola. Per chiuderla tocca la ×, di nuovo la cella o un altro punto della pagina.</p>
+  <p>Nel riquadro <b>Memoria RAM</b> scrivi un indirizzo, per esempio 9000, e vedi le celle da lì in poi. La prima riga comincia sempre da un indirizzo che finisce con 0: con 9005 vedi da 9000. I numeri sono in esadecimale: tocca una cella e si apre una finestrella con lo stesso valore scritto in altri modi: in decimale, cioè come contiamo noi, e in binario, cioè gli otto uno e zero che ci sono davvero nella memoria. Per esempio 3C vuol dire 60 e in binario è 0011 1100. Gli uno sono colorati, così si riconoscono subito. Se il programma cambia quella cella, la finestrella si aggiorna da sola. Per chiuderla tocca la ×, di nuovo la cella o un altro punto della pagina.</p>
+  <p>La scheda ha due memorie, e il titolo del riquadro ti dice quale stai guardando. La RAM va da 8000 a FFFF: lì stanno i tuoi programmi e i tuoi numeri, puoi cambiarli quando vuoi, ma si perdono quando spegni la scheda. La EEPROM va da 0000 a 7FFF: contiene il monitor, cioè il programma che fa funzionare tasti e display, e resta scritta anche a scheda spenta. Se scrivi un indirizzo sotto 8000, per esempio 0000, il titolo diventa «Memoria EEPROM». Se nel riquadro si vede la fine di una e l'inizio dell'altra, il titolo le nomina tutte e due.</p>
   <p>Nella finestrella c'è anche <b>Testo</b>: i computer danno un numero a ogni lettera, con una tabella che si chiama ASCII, e qui leggi la lettera di quel numero. Per esempio 41 è la A maiuscola e 61 è la a minuscola. Se leggi «nessun carattere», a quel numero non corrisponde una lettera: succede spesso, perché quasi tutte le celle contengono ordini o numeri, non scritte. Per leggere una parola intera guarda a destra dei numeri: ci sono le stesse otto celle come testo, con un puntino dove non c'è una lettera. Se nelle celle da 9000 a 9003 metti 43, 49, 41 e 4F, lì leggi CIAO. Le lettere messe a caso che vedi all'inizio non vogliono dire niente: quando si accende, la memoria contiene numeri a caso.</p>
   <p><b>Registri dello Z80</b> mostra invece i cassetti interni dello Z80. Sul telefono quelli meno usati stanno in <b>Altri registri</b>: toccalo per aprirlo. Se il programma ne cambia uno, compare la scritta «cambiati».</p>
   <h4>Sapere a che cosa serve un registro</h4>
@@ -2590,6 +2591,9 @@ function disegna() {
       }).join("") + "</span>\n";
     }
     htmlSe($("mem"), t);
+    // il titolo dice quale memoria si vede: da 8000 in su la RAM, sotto la EEPROM
+    const inRam = [a, a + righeMemoria*8 - 1].map(c => (c & 0xFFFF) >= 0x8000);
+    testoSe($("memTit"), "Memoria " + (inRam[0] === inRam[1] ? (inRam[0] ? "RAM" : "EEPROM") : inRam[0] ? "RAM e EEPROM" : "EEPROM e RAM"));
   }
   aggiornaCella();
   accendi($("cPorta"), "cambio", did.on && did.cambiati.has("porta"));
@@ -3978,7 +3982,7 @@ function passiScrittura(e) {
           : `NEXT porta alla cella successiva, ${hx(a,4)}, e resti pronto a scrivere.`,
     `Premi ${hx(bs[0])[0]}: la cifra entra a destra. Premi ${hx(bs[0])[1]}: la prima scivola a sinistra e la nuova entra a destra. Ora la cella contiene ${hx(bs[0])}.`,
     bs.length > 1 && (bs.length === 2 ? "Per l'altro byte: NEXT (cella successiva) e poi le due cifre." : `Per gli altri ${bs.length - 1} byte: ogni volta NEXT (cella successiva) e poi le due cifre.`),
-    nuovo && `Il monitor salva subito ogni cifra nella RAM: lo vedi nel riquadro «Memoria».`,
+    nuovo && `Il monitor salva subito ogni cifra nella RAM: lo vedi nel riquadro «Memoria RAM».`,
     nuovo && `Hai sbagliato una cifra? Non serve cancellare: riscrivi le due cifre giuste, contano sempre le ultime due.`]);
   let datiDetti = false, rimando = " Da dove viene ogni numero, e perché questa riga serve, lo leggi nel riquadro dell'Assembly.";
   if (e.dati.length) {

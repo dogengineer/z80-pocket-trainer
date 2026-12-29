@@ -488,6 +488,15 @@ prova("registri: i flag si vedono interi a ogni larghezza", async () => {
   const p = await pagina(), male = []; for (const l of [280, 320, 375, 520, 740, 861, 1000, 1181, 1280, 1366, 1440, 1920]) { await p.setViewportSize({width: l, height: 800}); await p.waitForTimeout(80); if (await p.evaluate(() => { const f = document.querySelector("#regs .fl"), r = f.getBoundingClientRect(); return f.scrollWidth > f.clientWidth || [...f.querySelectorAll("i")].some(i => i.getBoundingClientRect().right > r.right - 2 || i.scrollWidth > i.clientWidth + 1); })) male.push(l); }
   ok(!male.length, "otto flag dentro il riquadro" + (male.length ? ", tranne a " + male.join(", ") + " px" : "")); await p.context().close();
 });
+prova("memoria: il titolo dice se è la RAM o la EEPROM", async () => {
+  for (const larga of [1440, 320]) {
+    const p = await pagina({larga, alta: 800});
+    for (const [ind, atteso] of [["8000", "RAM"], ["9000", "RAM"], ["0000", "EEPROM"], ["7000", "EEPROM"], ["7FF0", "EEPROM e RAM"], ["FFF0", "RAM e EEPROM"]]) {
+      await p.fill("#addr", ind); await p.waitForTimeout(100); const t = await p.textContent("#memTit"); ok(t === "Memoria " + atteso, `${larga} px, ${ind}: ${t}`);
+    }
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "niente scorrimento di lato");
+  }
+});
 prova("memoria: toccando una cella si legge in decimale e in binario", async () => {
   await Promise.all([[1440, 900], [390, 760], [320, 568], [740, 360]].map(async ([larga, alta]) => {
     const tel = larga < 1000, p = await pagina({larga, alta, ...(tel ? {hasTouch: true, isMobile: true} : {})}), scrivi = (a, v) => p.evaluate(([a, v]) => schedaEmulata.writeMemory(a, v), [a, v]);
