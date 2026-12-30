@@ -434,7 +434,7 @@ prova("memoria come sui display: stessi segmenti della scheda, ci sta a ogni lar
   const male = []; for (const l of [320, 375, 390, 740, 861, 1000, 1181, 1280, 1366, 1440, 1920]) { await p.setViewportSize({width: l, height: 800}); await p.waitForTimeout(80); if (await p.evaluate(() => mem.scrollWidth > mem.clientWidth || cMem.scrollWidth > cMem.clientWidth || cellaC.scrollWidth > cellaC.clientWidth)) male.push(l); }
   ok(!male.length, "la riga ci sta tutta" + (male.length ? ", tranne a " + male.join(", ") + " px" : ""));
   await p.reload(); await p.waitForTimeout(300); ok(await p.isChecked("#memSeg") && await p.locator("#mem svg").count() >= 64, "riaprendo la pagina resta acceso");
-  await p.uncheck("#memSeg"); await p.waitForTimeout(100); ok(await p.locator("#mem svg").count() === 0 && /testo/.test(await p.textContent("#memNota")), "spento torna il testo"); await p.context().close();
+  await p.uncheck("#memSeg"); await p.waitForTimeout(100); ok(await p.locator("#mem svg").count() === 0 && await p.locator("#mem .tx b").count() >= 64, "spento torna il testo"); await p.context().close();
 });
 prova("telefono: seguendo un esempio il passo da fare è sempre sotto il tastierino", async () => {
   for (const [larga, alta] of [[320, 568], [375, 730], [390, 844]]) for (const tasto of ["#esCarica", "#esMano"]) {

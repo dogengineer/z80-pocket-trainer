@@ -1180,7 +1180,6 @@ h1 .logo{display:block;width:min(100%,520px);margin:0 auto;height:auto}.lombra{f
     <label for="addr">Indirizzo (esadecimale)</label>
     <div class="memriga"><input id="addr" value="9000" maxlength="4"><label class="chk"><input type="checkbox" id="memSeg" autocomplete="off"> Come sui display</label></div>
     <pre id="mem"></pre>
-    <p class="hint" id="memNota"></p>
     <div class="cella" id="cella" role="group" aria-labelledby="cellaT" hidden><h3 id="cellaT"></h3><button class="chiudi" id="cellaX" aria-label="Chiudi la finestrella">×</button>
       <dl><dt>Esadecimale</dt><dd id="cellaH"></dd><dt>Decimale</dt><dd id="cellaD"></dd><dt>Binario</dt><dd id="cellaB"></dd><dt id="cellaCT">Testo</dt><dd id="cellaC"></dd></dl></div>
   </div>
@@ -2325,8 +2324,6 @@ new ResizeObserver(contaRighe).observe($("mem"));
 // l'interruttore «Come sui display»: spento la colonna di destra è testo ASCII, acceso sono cifre a segmenti
 function vistaMemoria() {
   const seg = comeDisplay(); apriCella(null); $("mem").classList.toggle("memdis", seg); contaRighe();
-  $("memNota").textContent = seg ? "A destra ogni cella è disegnata con i segmenti che accenderebbe su una cifra del display. Tocca un numero o un disegno per saperne di più."
-    : "A destra ci sono le stesse celle come testo. Tocca un numero per leggerlo anche in decimale e in binario.";
 }
 try { $("memSeg").checked = localStorage.getItem("z80pt-memseg") === "1"; } catch {}
 $("memSeg").addEventListener("change", () => { try { localStorage.setItem("z80pt-memseg", $("memSeg").checked ? "1" : "0"); } catch {} vistaMemoria(); });
