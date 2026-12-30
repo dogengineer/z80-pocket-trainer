@@ -487,7 +487,7 @@ Nel riquadro della memoria, accanto all'indirizzo, c'è l'interruttore «Come su
 - **Da FF00 a FF05** ci sono le sei cifre che il monitor sta mostrando.
 - La scelta resta salvata nel browser.
 
-Prove: una nuova in `prova_interfaccia.js`, che confronta i disegni con il display della scheda, su dodici misure di schermo. Non verificato: iPhone vero.
+Prove: una nuova in `prova_interfaccia.js`, che confronta i disegni con il display della scheda, su undici misure di schermo. Non verificato: iPhone vero.
 
 ## Rilanciare le prove
 
