@@ -489,6 +489,15 @@ Nel riquadro della memoria, accanto all'indirizzo, c'è l'interruttore «Come su
 
 Prove: una nuova in `prova_interfaccia.js`, che confronta i disegni con il display della scheda, su undici misure di schermo. Non verificato: iPhone vero.
 
+## 25. La guida segue chi preme subito RUN
+
+Con il display già su 8000 (appena caricato un esempio) il passo 1 chiedeva lo stesso di scrivere 8000. Chi premeva subito RUN faceva partire il programma, ma la guida restava al passo 1.
+
+- **Ora** se il display è già sulla cella chiesta e si preme il tasto del passo dopo, il passo vale come fatto. Vale anche durante la scritta iniziale e con i registri aperti sul PC giusto.
+- **Con RUN breve** la guida dice che si sta andando un'istruzione alla volta e fino a dove continuare. Da un'altra cella la guida resta ferma, come prima.
+
+Prove: una nuova in `prova_interfaccia.js`, su computer e telefono, con e senza modalità didattica. Non verificato: iPhone vero, scheda collegata.
+
 ## Rilanciare le prove
 
 ```

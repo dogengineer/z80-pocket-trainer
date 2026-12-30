@@ -699,7 +699,7 @@ header{position:relative}
 #impInd .hint{margin:6px 0 0}
 .imptxt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;font:600 15px "Red Hat Text",sans-serif;margin-top:6px}.imptxt b,#imp .hxsel b{font-weight:600}.imptxt>span{display:inline-flex;align-items:center;gap:6px}.imptxt .b{min-width:48px;padding:0 10px}#edDim{min-width:3.4em;text-align:center;font-family:"Red Hat Mono",monospace;font-size:14px}
 #imp .hxsel{flex-wrap:wrap;margin-top:8px;font:600 15px "Red Hat Text",sans-serif;color:var(--ink)}#imp .hxsel select{flex:1 1 220px;font-size:16px}
-.conpieno #imp,.asmgrande #imp{z-index:960}.gsalto{margin:0 0 8px;padding:8px 12px;border-radius:10px;background:var(--bg);border-left:4px solid var(--led,#16804f);font-size:15px}#gVuoto .hint{margin-top:0}.impqui{flex:none;display:inline-grid;place-items:center;min-width:44px;padding:0!important}.impqui svg{width:22px;height:22px}#fwInviaRiga code{font:600 15px "Red Hat Mono",monospace}#fwInviaRiga .b{min-height:38px;padding:0 12px;margin-left:6px;font-size:14px}
+.conpieno #imp,.asmgrande #imp{z-index:960}.gsalto{margin:10px 0 12px;padding:8px 12px;border-radius:10px;background:var(--bg);border-left:4px solid var(--led,#16804f);font-size:15px}#gVuoto .hint{margin-top:0}.impqui{flex:none;display:inline-grid;place-items:center;min-width:44px;padding:0!important}.impqui svg{width:22px;height:22px}#fwInviaRiga code{font:600 15px "Red Hat Mono",monospace}#fwInviaRiga .b{min-height:38px;padding:0 12px;margin-left:6px;font-size:14px}
 .didtend[hidden]{display:none}
 #gd{width:min(1080px,94vw);height:min(820px,90dvh);max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);overflow:hidden}
 .gdqui{scroll-margin-top:12px}
@@ -1889,7 +1889,7 @@ rst 38h        FF</pre>
     <li><b>Carica nella RAM</b>: il programma è già scritto, tu lo fai partire. Le sue righe sono in <b>Il tuo programma in Assembly step by step</b>.</li>
     <li><b>Lo scrivo io</b>: lo batti tu, un numero alla volta. In <b>Il tuo programma in Assembly step by step</b> compare ogni riga che scrivi, spiegata. Sotto la riga, <b>Come si assembla</b> dice da dove viene ogni numero che batti: il primo è il comando, gli altri sono la cella o il numero che gli serve. La prima volta che compare un registro trovi anche che cos'è. Con <b>Come si fa, dall'inizio</b> apri la lezione che lo spiega con calma. In cima c'è <b>Come funziona, dall'inizio alla fine</b>: prima scrivi i numeri da usare, o la frase, poi il programma, poi tieni premuto <kbd>RUN</kbd>. Solo allora lo Z80 esegue gli ordini. Il punto in cui sei è scritto in grassetto. I numeri vanno nella RAM, fuori dal programma: così per fare un altro conto cambi solo quelle celle, e il programma resta uguale. Per leggere meglio premi ⛶ accanto al titolo: il riquadro occupa tutta la finestra, con i tasti della scheda e il passo da fare lì accanto, così continui a scrivere. Sul telefono c'è anche <b>Nascondi tasti</b>: i tasti spariscono e la spiegazione ha più posto. Quando vuoi scrivere ancora premi <b>Mostra tasti</b>. Con ✕, o con <kbd>Esc</kbd>, torna piccolo.</li>
   </ul>
-  <p>Puoi muoverti tra i passi con <b>Indietro</b> e <b>Avanti</b>, o ripartire con <b>Ricomincia l'esempio</b>: riparte quello che stai seguendo, con gli stessi numeri. <b>Cambia esempio</b> riapre la lista. Per saperne di più apri <b>Spiegazione completa e programma riga per riga</b>. Lì trovi il programma intero: ogni riga dice in una frase che cosa fa. Toccala e si apre: leggi perché serve, il conto con i numeri dell'esempio e che cosa finisce in memoria. <b>Apri tutte le spiegazioni</b> le apre insieme. In fondo, <b>Guarda i segnali nello schema</b> e <b>Guarda il firmware usato</b> ti portano negli altri tab.</p>
+  <p>Puoi muoverti tra i passi con <b>Indietro</b> e <b>Avanti</b>, o ripartire con <b>Ricomincia l'esempio</b>: riparte quello che stai seguendo, con gli stessi numeri. Se un passo ti chiede di andare a una cella e il display è già lì, non serve riscriverla: premi il tasto del passo dopo, per esempio <kbd>RUN</kbd>, e la guida ti segue. Quando devi far partire il programma puoi tenere premuto <kbd>RUN</kbd>, oppure premerlo tante volte e avanzare di un'istruzione alla volta: negli esempi che fanno un conto la guida va avanti quando il programma arriva alla fine. <b>Cambia esempio</b> riapre la lista. Per saperne di più apri <b>Spiegazione completa e programma riga per riga</b>. Lì trovi il programma intero: ogni riga dice in una frase che cosa fa. Toccala e si apre: leggi perché serve, il conto con i numeri dell'esempio e che cosa finisce in memoria. <b>Apri tutte le spiegazioni</b> le apre insieme. In fondo, <b>Guarda i segnali nello schema</b> e <b>Guarda il firmware usato</b> ti portano negli altri tab.</p>
   <h4>Salvare i tuoi programmi</h4>
   <p>Quello che scrivi con i tasti sta nella RAM, la memoria che si svuota quando spegni. Qui vuol dire quando chiudi o ricarichi la pagina. Per tenerlo si usa <b>I tuoi programmi</b>, che sta nelle impostazioni:</p>
   <ol>
@@ -2186,13 +2186,14 @@ $("keys").innerHTML = TASTI.map(r => r.map(t =>
 const coda = [], tastiPremuti = [];
 let attivo = null, pausaFino = {t: 0, r: 0};
 const mostraTasto = (t, giu) => { const el = document.querySelector(`[data-k="${t}"]`); if (el) el.classList.toggle("down", giu); };
+const segnaPremuto = t => { gradinoGiaFatto(t); tastiPremuti.push(t); };
 const premi = (t, giu) => {
   if (giu) fineVetrina();
   else if (lgSim && lgSim.vera.premuti.has(t)) { premiSimulata(t, false); return; }   // si alza dove era stato premuto, anche se intanto è cambiata la vista
   if (giu && suSimulata()) { premiSimulata(t, giu); return; }
   if (lega.attivo || lega.occupato) { premiCollegato(t, giu); return; }
   if (giu && [attivo, ...coda].some(x => x && x.k === t && !x.su)) return;   // gia' premuto
-  if (giu) { tastiPremuti.push(t); coda.push({k: t, su: false}); mostraTasto(t, true); return; }
+  if (giu) { segnaPremuto(t); coda.push({k: t, su: false}); mostraTasto(t, true); return; }
   const c = [attivo, ...coda].filter(x => x && x.k === t && !x.su);
   if (c.length) c[c.length - 1].su = true;
 };
@@ -3515,7 +3516,7 @@ function premiCollegato(t, giu) {
 const lega = new PonteZ80.Collegamento({s,
   aPassi: () => did.on && !reale(),
   lunghezzaMonitor: () => lega.lungo(),
-  tastoVisto: c => { const n = nomeTasto(c); if (!n) return; tastiPremuti.push(n); mostraTasto(n, true); setTimeout(() => mostraTasto(n, false), 180); },
+  tastoVisto: c => { const n = nomeTasto(c); if (!n) return; segnaPremuto(n); mostraTasto(n, true); setTimeout(() => mostraTasto(n, false), 180); },
   ripartito: () => { const on = did.on; impostaDidattica(on); if (guida.es) guida.inizio = tastiPremuti.length; riallineaAssembly(); },
   domanda: fammiDomanda, chiudiDomanda: () => chiudiDomanda(), tastiPresi: x => segnaTasti(x),
   registro: scriviDebug, dove: a => window.doveNelMonitor ? doveNelMonitor(a) : "",
@@ -3951,6 +3952,16 @@ function avvisoScrittura(p, dopo) {
   if (k > j) return `Attento: ${hx(v)} è finito nella cella ${hx(cur,4)}, ma va in ${hx(a + k,4)}. Probabilmente il NEXT non è stato preso. Rimedia così: qui scrivi ${cifre(hx(bs[j]))}, poi premi NEXT e scrivi ${cifre(hx(v))}.`;
   return `Attento: nella cella ${hx(cur,4)} c'è ${hx(v)}, ma ci va ${hx(bs[j])}. Scrivi ${cifre(hx(bs[j]))}: contano le ultime due cifre.`;
 }
+// il passo chiede solo di andare a una cella, ma il display è già lì: chi preme il primo tasto del passo dopo l'ha già superato
+function gradinoGiaFatto(t) {
+  const p = guida.es && !guida.fatto && guida.passi[guida.n], q = p && guida.passi[guida.n + 1];
+  if (!q || p.mem || p.tasti[0] !== "ADDR" || p.tasti.length !== 5 || q.tasti[0] !== t) return;
+  const cella = p.tasti.slice(1).join(""), d = s.testoDisplay();
+  // RUN parte da quella cella anche mentre ci si scrive dentro, o se il display mostra i registri con il PC lì
+  // Appena accesa la scheda è già su 8000, anche se sul display passa ancora la scritta
+  const accende = cella === "8000" && window.macchinaStati && ["avvio", "scritta"].includes(macchinaStati.stato);
+  if (accende || schema(p.display).test(d) || t === "RUN" && (d === "PC." + cella || d.endsWith(".") && schema(p.display.replace(".", "") + ".").test(d))) vaiPasso(guida.n + 1, true), guida.inizio = tastiPremuti.length;
+}
 function controllaGuida() {
   const e = guida.es; if (!e || guida.fatto) return;
   const p = guida.passi[guida.n], t = p.tasti;
@@ -3961,7 +3972,12 @@ function controllaGuida() {
     if (!dopo.length || !p.mem.every(([a, bs]) => bs.every((b, j) => s.readMemory(a + j) === b && asm.celle.get(a + j) === b))) return;
   } else {
     const tastiOk = t.length <= dopo.length && t.every((k, i) => dopo[dopo.length - t.length + i] === k);
-    if (!tastiOk || !schema(p.display).test(s.testoDisplay())) return;
+    if (!tastiOk || !schema(p.display).test(s.testoDisplay())) {
+      // il passo chiede RUN tenuto, ma il programma sta andando un'istruzione alla volta: va bene lo stesso, e lo si dice
+      if (tastiOk && t.join() === "RUN" && /^PC\./.test(p.display) && /^PC\./.test(s.testoDisplay()) && $("gSalto").hidden) {
+        $("gSalto").textContent = `Stai andando un'istruzione alla volta: va bene lo stesso. Continua a premere RUN finché leggi ${p.display}${did.on ? "" : ", oppure tienilo premuto per arrivare subito alla fine"}.`; $("gSalto").hidden = false; }
+      return;
+    }
   }
   passoFatto();
 }

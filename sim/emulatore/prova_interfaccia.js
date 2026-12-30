@@ -359,6 +359,25 @@ prova("registri in tempo reale: display, riquadro e mappa, da soli e con la sche
   await premi("x"); await p.waitForTimeout(1500); await p.evaluate(() => schedaEmulata.writeMemory(0xFF24, 0x99)); await p.waitForFunction(() => collegamento.allarme, null, {timeout: 8000}).catch(() => {});
   const s4 = await st(); await p.waitForTimeout(1500); ok(s4.male && (await st()).b === s4.b, "se c'è una differenza si fermano e lo dicono"); await p.context().close();
 });
+prova("guida: con il display già su 8000 si preme subito RUN e la guida va avanti", async () => {
+  const chiave = async (p, t, ms = 110) => { await p.keyboard.down(t); await p.waitForTimeout(ms); await p.keyboard.up(t); await p.waitForTimeout(300); };
+  const n = p => p.evaluate(() => guidaEmulata.n), disp = p => p.evaluate(() => schedaEmulata.testoDisplay()), aspetta = (p, k) => p.waitForFunction(k => guidaEmulata.n === k, k, {timeout: 6000}).catch(() => {});
+  const apri = async (larga, es = "0") => { const p = await pagina({larga, alta: larga < 500 ? 760 : 900}); await p.selectOption("#esSel", es); await p.click("#esCarica"); await p.waitForFunction(() => /^8000/.test(schedaEmulata.testoDisplay()) && macchinaStati.stato === "ind", null, {timeout: 15000}); return p; };
+  for (const larga of [1440, 390]) for (const vel of ["0", null]) {
+    const p = await apri(larga); if (vel) await p.evaluate(v => { const e = document.querySelector("#didVel"); e.value = v; e.dispatchEvent(new Event("change")); }, vel); else await p.evaluate(() => document.querySelector("#didOn").click());
+    ok(await n(p) === 0, `${larga} px, ${vel ? "modalità didattica a mano" : "senza modalità didattica"}: appena caricato, passo 1`);
+    await chiave(p, "r"); await p.waitForTimeout(500); ok(await n(p) === 1 && (vel || await p.isVisible("#gSalto")), `un RUN breve: passo ${await n(p) + 1}, display ${await disp(p)}`);
+    if (larga < 500) ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "niente scorrimento di lato");
+    let k = 1; for (; k < 20 && await disp(p) !== "PC.8012"; k++) { await chiave(p, "r"); await p.waitForTimeout(300); }
+    await aspetta(p, 2); ok(await n(p) === 2 && !await p.isVisible("#gSalto"), `dopo ${k} RUN il programma è alla fine: passo ${await n(p) + 1}`);
+    for (const c of "z9000") await chiave(p, c); await aspetta(p, 3); ok(await n(p) === 3, "poi si legge il risultato e si continua"); await p.context().close();
+  }
+  let p = await apri(1440); await p.evaluate(() => document.querySelector("#didOn").click()); await chiave(p, "r", 1300); await aspetta(p, 2); ok(await n(p) === 2, "RUN tenuto premuto: si va dritti al risultato"); await p.context().close();
+  p = await apri(1440); await chiave(p, "z", 1300); ok(await disp(p) === "PC.8000", "registri aperti, PC 8000"); await chiave(p, "r"); await p.waitForTimeout(400); ok(await n(p) === 1, "RUN dai registri: vale lo stesso"); await p.context().close();
+  p = await apri(1440, "4"); await p.evaluate(() => document.querySelector("#didOn").click()); await chiave(p, "r", 1300); await aspetta(p, 2); ok(await n(p) >= 2, "contatore: RUN tenuto premuto e la guida segue"); await p.context().close();
+  p = await pagina(); await p.selectOption("#esSel", "0"); await p.click("#esCarica"); await p.waitForFunction(() => macchinaStati.stato === "scritta", null, {timeout: 9000}); await chiave(p, "r"); await p.waitForTimeout(400); ok(await n(p) === 1, "RUN mentre passa ancora la scritta iniziale"); await p.context().close();
+  p = await apri(1440); for (const c of "z8001") await chiave(p, c); await chiave(p, "r"); await p.waitForTimeout(500); ok(await n(p) === 0, "da un'altra cella la guida resta al passo 1"); await p.context().close();
+});
 prova("registri in tempo reale: velocità vera, modalità didattica da parte e la guida salta al risultato", async () => {
   const chiave = async (p, t, ms = 110) => { await p.keyboard.down(t); await p.waitForTimeout(ms); await p.keyboard.up(t); await p.waitForTimeout(280); };
   const pronto = p => p.waitForFunction(() => schedaEmulata.peek(0xFF56) === 1, null, {timeout: 15000}), passo = p => p.evaluate(() => [guidaEmulata.n, document.querySelector("#gSalto").hidden, document.querySelector("#gFai").textContent]);
