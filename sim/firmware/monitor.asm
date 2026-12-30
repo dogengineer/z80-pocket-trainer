@@ -88,6 +88,7 @@ VIVO:    equ 0xFF15      ; 1 = registri in tempo reale: i passi vanno da soli
 CONTO:   equ 0xFF16      ; quanto manca al prossimo passo (x 10 ms)
 VIVO_T:  equ 50          ; tempo tra un passo e l'altro: 50 x 10 ms = mezzo secondo
 RITMO:   equ 0xFF17      ; tempo scelto adesso con i tasti 0-9 (x 10 ms)
+FERMO:   equ 0xFF18      ; dove sono i disegni dell'ultimo RISULTATO: TASTO li rimette sul display (0 = nessuno)
 ; luminosita' del display: fuori dalla zona azzerata all'avvio, cosi'
 ; resta dopo un RESET (LUMIK = LUMI xor 5Ah dice se il valore e' buono)
 LUMI:    equ 0xFF40      ; livello 0-3
@@ -108,6 +109,7 @@ P_TPASSO: equ 0xFF5A     ; tasto gia' pronto per TASTO e LEGGI (FF = nessuno)
 P_ULT:   equ 0xFF5B      ; ultima risposta di LEGGI (per segnare il tasto una volta)
 P_DENTRO: equ 0xFF5C     ; 1 = sta eseguendo un passo per l'emulatore
 P_CODA:  equ 0xFF60      ; ultimi 16 tasti presi (posizione = P_SEQ and 0F)
+NUMERO:  equ 0xFF70      ; i disegni di RISULTATO: 6 cifre spente, "= ", il numero (FF70-FF83)
 ; registri salvati del programma
 S_PC:    equ 0xFF20
 S_AF:    equ 0xFF22
@@ -136,13 +138,21 @@ NREG:    equ 12              ; voci della tabella dei registri
 ; ---------------------------------------------------------------------------
 ; SERVIZI DEL MONITOR per i programmi dell'utente: indirizzi FISSI, si usano
 ; con CALL. Conservano BC, DE, HL, IX, IY; cambiano solo A e i flag.
+;   003Dh RISULTATO scrive "= " e il numero dei registri HL in decimale, per esempio "= 42":
+;                 A = 0  numero intero (0-65535)
+;                 A = 1  numero con segno: puo' essere sotto zero, allora scrive il meno
+;                 A = 2  numero con la virgola: HL = parte intera, D = resto, E = divisore
+;                        (la virgola e' il punto della cifra; al massimo 8 cifre dopo)
+;                 Se non sta in 6 cifre scorre una volta, poi resta fermo l'inizio.
+;                 Un tasto interrompe lo scorrimento.
 ;   0040h MOSTRA  display "HHHHAA": HL in 4 cifre esadecimali, A in 2
 ;   0043h PAUSA   aspetta A x 10 ms (A = 100 -> 1 secondo)
 ;   0046h TASTO   aspetta un tasto premuto e lasciato: A = codice 0-19
 ;   0049h LEGGI   A = tasto premuto in questo momento (0-19) o FF, senza aspettare
 ;   004Ch SEGM    mostra 6 byte di segmenti presi da (HL) (bit: DP A B C D E F G)
 ; ---------------------------------------------------------------------------
-         defs 0x40-$, 0x00
+         defs 0x3D-$, 0x00
+         jp s_risultato          ; 003Dh
          jp s_mostra             ; 0040h
          jp s_pausa              ; 0043h
          jp s_tasto              ; 0046h
@@ -499,6 +509,8 @@ pc_da_memoria:
          ret z
          ld hl,(INDIR)
          ld (S_PC),hl
+         ld hl,0                 ; programma nuovo: il risultato di prima non serve piu'
+         ld (FERMO),hl
          ret
 
 ; ammesso: CY=1 se HL e' nella RAM dei programmi (8000-FDFF) e fuori
@@ -940,6 +952,8 @@ s_mostra:
          push af
          call byte_hex
          call mostra
+         ld hl,0                 ; sul display c'e' altro: niente risultato da rimettere
+         ld (FERMO),hl
          pop af
          pop hl
          pop de
@@ -969,6 +983,12 @@ s_tasto: push bc
          pop af
          jr st_fine
 st_nostro:
+         push hl                 ; un passo alla volta il monitor scrive sopra al risultato:
+         ld hl,(FERMO)           ; mentre si aspetta il tasto va rimesso sul display
+         ld a,h
+         or a
+         call nz,s_segm
+         pop hl
          ld a,3
          ld (P_STATO),a
 st_attendi:
@@ -1036,9 +1056,166 @@ s_segm:  push bc
          push de
          push hl
          call testo
+         ld hl,0                 ; sul display c'e' altro: niente risultato da rimettere
+         ld (FERMO),hl
          pop hl
          pop de
          pop bc
+         ret
+
+; RISULTATO: prepara in NUMERO i disegni dell'uguale e delle cifre, poi li mostra
+s_risultato:
+         push af
+         push bc
+         push de
+         push hl
+         push de                 ; resto e divisore: servono dopo, per la virgola
+         push af                 ; il modo (0, 1 o 2) serve due volte
+         ex de,hl                ; il numero aspetta in DE
+         push de
+         ld hl,txt_ugual
+         ld de,NUMERO
+         ld bc,8
+         ldir                    ; 6 cifre spente e "= "; DE = dove va il prossimo disegno
+         pop hl                  ; HL = il numero
+         pop af
+         push af
+         dec a
+         jr nz,sr_intero         ; il segno conta solo con A = 1
+         bit 7,h
+         jr z,sr_intero          ; bit 7 a 0: il numero non e' sotto zero
+         ld a,0x01
+         ld (de),a               ; il meno e' il segmento G
+         inc de
+         xor a                   ; HL = 0 - HL: lo stesso numero senza il meno
+         sub l
+         ld l,a
+         sbc a,a
+         sub h
+         ld h,a
+sr_intero:
+         ld bc,10000             ; quante decine di migliaia ci stanno? E cosi' via
+         call sr_potenza
+         ld bc,1000
+         call sr_potenza
+         ld bc,100
+         call sr_potenza
+         ld bc,10
+         call sr_potenza
+         ld a,l                  ; quello che resta sono le unita'
+         call sr_scrivi
+         pop af
+         pop bc                  ; B = resto, C = divisore
+         cp 2
+         jr nz,sr_mostra         ; niente virgola
+         ld a,b
+         or a
+         jr z,sr_mostra          ; resto zero: il numero e' gia' intero
+         ld a,c
+         or a
+         jr z,sr_mostra          ; divisore zero: non c'e' niente da dividere
+         dec de
+         ld a,(de)
+         or 0x80                 ; il punto dell'ultima cifra fa da virgola
+         ld (de),a
+         inc de
+         ld a,8                  ; al massimo 8 cifre dopo la virgola
+sr_virgola:                      ; come a scuola: resto x 10, diviso il divisore
+         push af
+         ld l,b
+         ld h,0
+         add hl,hl               ; resto x 2
+         push de
+         ld d,h
+         ld e,l
+         add hl,hl
+         add hl,hl               ; resto x 8
+         add hl,de               ; resto x 10
+         pop de
+         ld b,0                  ; BC = divisore
+         call sr_quante
+         ld b,l                  ; il resto nuovo
+         call sr_scrivi
+         pop af
+         inc b
+         dec b
+         jr z,sr_mostra          ; resto zero: la divisione e' finita
+         dec a
+         jr nz,sr_virgola
+sr_mostra:                       ; DE = subito dopo l'ultima cifra
+         ld hl,-6
+         add hl,de
+         ex de,hl                ; DE = le ultime 6 cifre
+         ld hl,NUMERO+7
+         or a
+         sbc hl,de
+         jr c,sr_lungo
+         jr z,sr_lungo
+         ex de,hl                ; fino a 4 cifre: ci sta tutto, a destra
+         jr sr_ferma
+sr_lungo:                        ; da 5 cifre in su toglie lo spazio dopo l'uguale
+         ld hl,NUMERO+6
+         ld (hl),0
+         inc hl
+         ld (hl),0x09
+         ld a,l
+         cp e
+         jr z,sr_ferma           ; 5 cifre: ora ci sta
+         ld hl,NUMERO+2          ; HL = finestra di 6 cifre: il numero entra da destra
+sr_scorre:
+         call s_segm
+         ld b,40                 ; 40 x 10 ms = 0,4 secondi per passo
+sr_attesa:
+         call pausa10
+         push bc                 ; leggi_tasto usa BC e DE per se'
+         push de
+         call leggi_tasto
+         pop de
+         pop bc
+         inc a                   ; FF + 1 = 0: nessun tasto
+         jr nz,sr_inizio         ; un tasto: basta scorrere
+         djnz sr_attesa
+         ld a,l
+         cp e                    ; siamo alle ultime 6 cifre?
+         inc hl                  ; (INC HL non cambia i flag)
+         jr nz,sr_scorre
+sr_inizio:
+         ld hl,NUMERO+7          ; alla fine resta fermo l'inizio: "=" e 5 cifre
+sr_ferma:
+         call s_segm
+         ld (FERMO),hl           ; lo ricorda per TASTO
+         pop hl
+         pop de
+         pop bc
+         pop af
+         ret
+
+; sr_potenza: scrive quante volte BC sta in HL. Gli zeri davanti al numero non si scrivono
+sr_potenza:
+         call sr_quante
+         or a
+         jr nz,sr_scrivi
+         dec de                  ; e' zero: prima c'e' gia' una cifra?
+         ld a,(de)
+         inc de
+         cp 2                    ; 0 = spenta, 1 = il meno
+         ret c                   ; no: questo zero non serve
+         xor a
+; sr_scrivi: aggiunge al numero la cifra che c'e' in A
+sr_scrivi:
+         call cifra_seg
+         ld (de),a
+         inc de
+         ret
+; sr_quante: A = quante volte BC sta in HL, HL = quello che resta
+sr_quante:
+         ld a,0xFF
+sr_toglie:
+         inc a
+         or a                    ; CY = 0
+         sbc hl,bc
+         jr nc,sr_toglie
+         add hl,bc               ; una volta di troppo: la rimette
          ret
 
 ; ---------------------------------------------------------------------------
@@ -1360,6 +1537,7 @@ txt_luce: defb 0x0E,0x1C,0x00,0x00,0x00,0x00     ; "Lu    " (+ livello)
 txt_ritmo: defb 0x3E,0x4F,0x0E,0x00,0x00,0x00     ; "UEL  n"
 txt_fine: defb 0x47,0x10,0x15,0x4F,0x00,0x00     ; "FinE  "
 txt_halt: defb 0x37,0x77,0x0E,0x0F,0x00,0x00     ; "HALt  "
+txt_ugual: defb 0x00,0x00,0x00,0x00,0x00,0x00,0x09,0x00 ; 6 spazi e "= ", per RISULTATO
 ; scritta di presentazione: 6 spazi, "Z80 MAIErOn", 6 spazi
 txt_nome: defb 0x00,0x00,0x00,0x00,0x00,0x00
           defb 0x6D,0x7F,0x7E,0x00                    ; Z 8 0 spazio

@@ -22,6 +22,7 @@
  * Prova 20: registri in tempo reale (DATA nei registri)
  * Prova 21: NEXT tenuto premuto torna indietro
  * Prova 22: i tasti 0-9 scelgono la velocita' del tempo reale
+ * Prova 23: il servizio RISULTATO (003Dh): numeri in decimale, col meno, con la virgola, numeri lunghi che scorrono
  * Prova 15: RESET a meta' di un passo (il programma in RAM resta com'era) e passo su HALT
  */
 "use strict";
@@ -233,16 +234,17 @@ console.log("\nProva 5: esempi spiegati (ESEMPI dentro index.html)");
   };
   const m2 = (a) => hex(s.readMemory(a)) + hex(s.readMemory(a + 1));
   const conti = [
-    ["1_somma", null, "3C00", "PC.8012"], ["1_somma", [[0x9000,0xF0],[0x9001,0x20]], "1001"],
-    ["2_sottrazione", null, "FE01"], ["2_sottrazione", [[0x9000,0x30],[0x9001,0x12]], "1E00"],
-    ["3_moltiplicazione", null, "7800"], ["3_moltiplicazione", [[0x9000,0xFF],[0x9001,0xFF]], "01FE"],
-    ["3_moltiplicazione", [[0x9000,0x05],[0x9001,0x00]], "0000"],
-    ["4_divisione", null, "0E02"], ["4_divisione", [[0x9000,0x64],[0x9001,0x00]], "EEEE"],
+    ["1_somma", null, "3C00", "  = 60"], ["1_somma", [[0x9000,0xF0],[0x9001,0x20]], "1001", " = 272"],
+    ["2_sottrazione", null, "FE01", "  = -2"], ["2_sottrazione", [[0x9000,0x30],[0x9001,0x12]], "1E00", "  = 30"],
+    ["3_moltiplicazione", null, "7800", " = 120"], ["3_moltiplicazione", [[0x9000,0xFF],[0x9001,0xFF]], "01FE", "=65025"],
+    ["3_moltiplicazione", [[0x9000,0x05],[0x9001,0x00]], "0000", "   = 0"],
+    ["4_divisione", null, "0E02", "=14.285"], ["4_divisione", [[0x9000,0x64],[0x9001,0x00]], "EEEE", "PC.8033"],
   ];
   for (const [id, dati, atteso, disp] of conti) {
     carica(id, dati);
-    const ok = m2(0x9002) === atteso && (!disp || d() === disp) && d().startsWith("PC.");
-    verifica(ok, `${id} ${dati ? dati.map(([a, v]) => hex(v)).join(",") : "dati del pulsante"}: 9002-9003 = ${m2(0x9002)} (atteso ${atteso}), display "${d()}"`);
+    s.esegui(9); const visto = d(); if (!visto.startsWith("PC.")) premi("1");     // un numero lungo scorre, poi il risultato resta fino a un tasto
+    const ok = m2(0x9002) === atteso && visto === disp && d().startsWith("PC.");
+    verifica(ok, `${id} ${dati ? dati.map(([a, v]) => hex(v)).join(",") : "dati del pulsante"}: 9002-9003 = ${m2(0x9002)} (atteso ${atteso}), display "${visto}", poi "${d()}"`);
   }
 
   carica("5_contatore");
@@ -636,6 +638,43 @@ console.log("\nProva 22: i tasti 0-9 scelgono la velocita' del tempo reale");
     const r = s.peek(0xFF17); for (const k of "ABCDEF") premi(s, k); verifica(s.peek(0xFF17) === r && s.peek(0xFF15) === 1, "le lettere non fanno niente");
     premi(s, "ADDR"); for (const k of "9000") premi(s, k); verifica(/^9000/.test(s.testoDisplay()) && s.peek(0xFF17) === r, "nella memoria le cifre scrivono come sempre");
     s.reset(); s.esegui(4.5); verifica(s.peek(0xFF17) === 50 && PROG.every((b, i) => s.peek(0x8000 + i) === b), "RESET rimette la velocità di partenza"); }
+}
+
+console.log("\nProva 23: il servizio RISULTATO (003Dh)");
+{
+  const rom = fs.readFileSync(path.join(QUI, "..", "firmware", "monitor.bin"));
+  const s = new Scheda(Z80Lib); s.caricaEeprom(rom); s.accendi(); s.esegui(5);
+  // CALL 003D e poi HALT; con un tasto premuto si arriva subito al numero fermo
+  const chiama = (hl, a, de = 0, salta = true) => {
+    [0xCD, 0x3D, 0x00, 0x76].forEach((b, i) => s.poke(0x8000 + i, b));
+    const r = s.cpu.regs; r.halted = false; r.iff1 = r.iff2 = 0; r.pc = 0x8000; r.sp = 0xFE00; r.hl = hl; r.a = a; r.de = de; r.bc = 0x1234; r.ix = 0x5678; r.iy = 0x9ABC;
+    if (salta) s.premuti.add("1"); const visti = [], t0 = s.tStateCount;
+    while (!r.halted && s.tStateCount - t0 < 4e6 * 20) { s.cpu.step(); const x = s.testoDisplay(); if (s.cpu.regs.pc < 0x8000 && !salta && x !== visti[visti.length - 1] && s.peek(0xFF00) !== undefined) visti.push(x); }
+    s.premuti.clear();
+    return {fermo: s.testoDisplay(), visti, secondi: (s.tStateCount - t0) / 4e6, intatti: r.halted && r.hl === hl && r.de === de && r.bc === 0x1234 && r.a === a && r.ix === 0x5678 && r.iy === 0x9ABC && r.sp === 0xFE00};
+  };
+  // «= 42» a destra; da 5 cifre in su senza spazio, e se sono di più le prime 5 (il punto sta insieme alla sua cifra)
+  const atteso = x => { const c = x.match(/[-\d]\.?/g); return " ".repeat(Math.max(0, 4 - c.length)) + (c.length < 5 ? "= " : "=") + c.slice(0, 5).join(""); };
+  const divisione = (a, b) => { let x = String(Math.floor(a / b)), r = a % b; if (r) x += "."; for (let i = 0; r && i < 8; i++) { x += Math.floor(r * 10 / b); r = r * 10 % b; } return x; };
+  let no = [], n = 0;
+  const prova = (x, hl, a, de) => { n++; const q = chiama(hl, a, de); if (q.fermo !== atteso(x) || !q.intatti) no.push(`${x}: "${q.fermo}"${q.intatti ? "" : ", registri cambiati"}`); };
+  for (let v = 0; v < 65536; v += v < 1100 ? 1 : 97) prova(String(v), v, 0);
+  for (const v of [9999, 10000, 10001, 60000, 65025, 65535]) prova(String(v), v, 0);
+  verifica(!no.length, `numeri interi: ${n} provati ${no.slice(0, 3)}`); no = []; n = 0;
+  for (let v = -300; v <= 300; v++) prova(String(v), v & 0xFFFF, 1); prova("-32768", 0x8000, 1); prova("32767", 0x7FFF, 1);
+  verifica(!no.length, `numeri con segno: ${n} provati ${no.slice(0, 3)}`); no = []; n = 0;
+  for (let b = 1; b < 256; b++) for (const a of [0, 1, b - 1, b, 100, 200, 254, 255]) prova(divisione(a, b), Math.floor(a / b), 2, (a % b) << 8 | b);
+  verifica(!no.length, `divisioni con la virgola: ${n} provate ${no.slice(0, 3)}`);
+  verifica(chiama(7, 2, 0x0500).fermo === "   = 7", "divisore zero: non si blocca, mostra la parte intera");
+  const corto = chiama(42, 0, 0, false), lungo = chiama(14, 2, 0x0207, false);
+  const dopo = (v, x) => v.visti.includes(x);
+  // un'istruzione alla volta: il monitor scrive PC sopra al risultato, e mentre si aspetta il tasto il risultato torna
+  { const p = (t, d = .05) => { s.premuti.add(t); s.esegui(d); s.premuti.delete(t); s.esegui(.06); }, metti = b => { s.reset(); s.esegui(5); b.forEach((x, i) => s.poke(0x8000 + i, x)); p("ADDR"); for (const c of "8000") p(c); };
+    metti([0x21, 42, 0, 0x3E, 0, 0xCD, 0x3D, 0, 0xCD, 0x46, 0, 0xCD, 0x46, 0, 0xFF]); const v = []; for (let i = 0; i < 4; i++) { p("RUN"); v.push(s.testoDisplay()); } p("1"); v.push(s.testoDisplay());
+    verifica(v.join() === "PC.8003,PC.8005,PC.8008,  = 42,PC.800b", `un passo alla volta: ${v.join(" | ")}`);
+    metti([0xCD, 0x46, 0, 0xFF]); p("RUN"); verifica(s.testoDisplay() === "8000Cd" || !/=/.test(s.testoDisplay()), `in un programma nuovo il risultato di prima non torna: "${s.testoDisplay()}"`); }
+  verifica(corto.fermo === "  = 42" && corto.secondi < 0.1, `un numero corto compare subito: "${corto.fermo}"`);
+  verifica(dopo(lungo, "     =") && dopo(lungo, "571428") && lungo.fermo === "=14.285", `14.28571428 scorre per intero, poi resta l'inizio (${lungo.secondi.toFixed(1)} s)`);
 }
 
 console.log(falliti ? `\n${falliti} verifiche NON riuscite` : "\nTutte le verifiche riuscite.");

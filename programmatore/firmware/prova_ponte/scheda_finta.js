@@ -104,12 +104,15 @@ async function prova() {
   const avviaA = async () => { for (const k of ["ADDR", "8", "0", "0", "0"]) await premi(k); await calmo(); };
   // tutti gli esempi a passi, e lo stesso programma senza passi
   const PROVE = {"1_somma": [[0x9000, 0x1E], [0x9001, 0x1E]], "3_moltiplicazione": [[0x9000, 7], [0x9001, 9]], "4_divisione": [[0x9000, 100], [0x9001, 7]]};
+  const RISULTATI = {"1_somma": "  = 60", "3_moltiplicazione": "  = 63", "4_divisione": "=14.285"};
   for (const [nome, dati] of Object.entries(PROVE)) for (const modo of ["a passi", "a piena velocita'"]) {
     passi = modo === "a passi";
     const bin = new Uint8Array(fs.readFileSync(path.join(SIM, "esempi", nome + ".bin"))); s.sram.set(bin); for (const [a, v] of dati) s.sram[a & 0x7FFF] = v;
     await L.carica([[0x8000, bin], ...dati.map(([a, v]) => [a, Uint8Array.of(v)])]); await calmo(); await avviaA();
-    const n = L.confrontati, t0 = Date.now(); L.tasto(20); await aspetta(400); await calmo(30000);
-    ok(uguali() && vera.testoDisplay().startsWith("PC.") && (!passi || L.confrontati - n > 5), `${nome} ${modo}: "${vera.testoDisplay()}", ${L.confrontati - n} confronti in ${((Date.now() - t0) / 1000).toFixed(1)} s${L.allarme ? " " + JSON.stringify(L.allarme) : ""}`);
+    const n = L.confrontati, t0 = Date.now(); L.tasto(20); await aspetta(400);
+    for (const f = Date.now() + 30000; Date.now() < f && !L.allarme && !(s.peek(0xFF56) === 3 && (passi || vera.peek(0xFF56) === 3));) await aspetta(50);   // il risultato resta sul display finché non si preme un tasto
+    await aspetta(400); const fermo = vera.testoDisplay(), pari = uguali(); await premi("1"); await aspetta(600); await calmo(30000);
+    ok(pari && fermo === RISULTATI[nome] && uguali() && vera.testoDisplay().startsWith("PC.") && (!passi || L.confrontati - n > 5), `${nome} ${modo}: "${fermo}", poi "${vera.testoDisplay()}", ${L.confrontati - n} confronti in ${((Date.now() - t0) / 1000).toFixed(1)} s${L.allarme ? " " + JSON.stringify(L.allarme) : ""}`);
   }
   passi = true;                             // tasti dati al programma mentre va a passi, dalla scheda e dall'emulatore
   { const bin = new Uint8Array(fs.readFileSync(path.join(SIM, "esempi/6_tasti.bin"))); s.sram.set(bin); await L.carica([[0x8000, bin]]); await calmo(); await avviaA(); L.tasto(20); await aspetta(1200);

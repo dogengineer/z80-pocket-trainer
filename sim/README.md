@@ -143,6 +143,7 @@ BC, DE e HL.
 
 | Indirizzo | Nome | Cosa fa |
 |---|---|---|
+| `003Dh` | RISULTATO | scrive `=` e il numero di HL in decimale, per esempio `= 42`. Se non sta nelle 6 cifre scorre una volta, poi resta fermo l'inizio. A = 0 numero intero, 1 con segno, 2 con la virgola (D = resto, E = divisore, al massimo 8 cifre dopo la virgola) |
 | `0040h` | MOSTRA | display = HL (4 cifre) e A (2 cifre) in esadecimale |
 | `0043h` | PAUSA | aspetta A × 10 ms |
 | `0046h` | TASTO | aspetta un tasto e il suo rilascio; A = codice (0-F, 10h ADDR, 11h DATA, 12h NEXT, 13h RUN) |
