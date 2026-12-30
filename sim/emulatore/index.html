@@ -807,10 +807,10 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
 .scelte{margin:12px 0 0;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}.scelte .hint:first-child{margin-top:0!important}.scelte input{background:var(--card)}.scelte label{margin:0 0 6px}
 #imp .scelte .row{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;margin-top:8px}.scelte input[type=number]{text-align:center;font-weight:600;font-size:18px}
 /* interruttori: la scritta a sinistra, il pulsantino a destra */
-:is(#imp,#didTend) .chk{flex-direction:row-reverse;justify-content:space-between;gap:14px;font-weight:500;min-height:48px}
-:is(#imp,#didTend) .chk input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:48px;height:28px;min-height:28px!important;margin:0;padding:0;border:0;border-radius:99px;background:color-mix(in srgb,var(--ink) 28%,var(--card));cursor:pointer;transition:background .15s}
-:is(#imp,#didTend) .chk input::before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:transform .15s}
-:is(#imp,#didTend) .chk input:checked{background:var(--acc)}:is(#imp,#didTend) .chk input:checked::before{transform:translateX(20px)}
+:is(#imp,#didTend,#cMem) .chk{flex-direction:row-reverse;justify-content:space-between;gap:14px;font-weight:500;min-height:48px}
+:is(#imp,#didTend,#cMem) .chk input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:48px;height:28px;min-height:28px!important;margin:0;padding:0;border:0;border-radius:99px;background:color-mix(in srgb,var(--ink) 28%,var(--card));cursor:pointer;transition:background .15s}
+:is(#imp,#didTend,#cMem) .chk input::before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:transform .15s}
+:is(#imp,#didTend,#cMem) .chk input:checked{background:var(--acc)}:is(#imp,#didTend,#cMem) .chk input:checked::before{transform:translateX(20px)}
 #impFw h3{margin-bottom:4px}#impFw section:has(>.chk:last-child){padding-bottom:6px}#impFw section>:is(.chk,.imptxt)+.chk{border-top:1px solid var(--line)}.imptxt{font-weight:500;margin:0;padding:6px 0}.imptxt b,#imp .hxsel b{font-weight:500}#imp .hxsel{display:grid;gap:8px;margin-top:6px}#imp .hxsel select{width:100%}
 #cDid{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px}#cDid .chk{min-height:44px;color:var(--mut)}#cDid .hint{grid-column:1/-1;margin-top:4px!important}
 #imp .legaind{display:block;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}#imp .legaind input{display:block;width:100%;margin-top:6px}
@@ -882,6 +882,11 @@ body:not(.asmgrande) :is(#vistaEmu,#stati,#firmware,#debug) .pcb>.keys{grid-area
 /* memoria: numeri a sinistra, le stesse celle come testo a destra. La scritta si stringe quanto basta per farci stare 38 caratteri */
 #cMem{container-type:inline-size}#mem{font-size:clamp(10px,calc((100cqi - 20px)/23.7),14px)}#mem .tx{cursor:default;margin-left:.2em;padding-left:.5em;border-left:1px solid var(--line);border-radius:0;box-shadow:none!important}#mem .tx b{font-weight:600;cursor:pointer;border-radius:3px}#mem .tx .no{font-weight:400;color:var(--mut);opacity:.6}#mem .tx .qui{background:var(--acc);color:#fff;opacity:1}
 /* finestrella di una cella della memoria, con la punta verso la cella */
+.memriga{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}.memriga #addr{flex:1 1 0;min-width:4.5em}#cMem .memriga .chk{flex:none;gap:10px;min-height:44px}
+/* la colonna di destra come sui display: una striscia scura con le cifre a segmenti */
+#mem.memdis{font-size:clamp(7.5px,calc((100cqi - 20px)/25.6),14px)}#mem.memdis .tx{display:inline-block;height:1lh;vertical-align:top;padding:0 .2em;margin-left:.5em;border:0;background:#150707}#mem.memdis .tx b{display:inline-flex;align-items:center;justify-content:center;width:.87em;height:100%;vertical-align:top}
+.cifra{display:block;width:.76em;height:1.18em}.cifra path{fill:#3a1414}.cifra .on{fill:#ff2a2a}#mem .qui .cifra path{fill:#fff4}#mem .qui .cifra .on{fill:#fff}
+.cella dd .cifra{display:inline-block;box-sizing:content-box;width:13px;height:20px;margin-left:8px;padding:2px 3px;background:#150707;border-radius:4px;vertical-align:middle}
 .cella{position:absolute;z-index:5;box-sizing:border-box;width:276px;max-width:calc(100% - 18px);padding:4px 14px 6px;border-radius:14px;background:var(--card);border:1px solid var(--acc);box-shadow:0 10px 30px #0007;font-size:15px}.cella[hidden]{display:none}
 .cella::before{content:"";position:absolute;left:var(--punta,50%);top:-7px;width:12px;height:12px;margin-left:-6px;background:var(--card);border:solid var(--acc);border-width:1px 0 0 1px;transform:rotate(45deg)}.cella.sopra::before{top:auto;bottom:-7px;transform:rotate(225deg)}
 .cella h3{margin:0 36px 2px 0;font:700 16px/32px "Red Hat Display",sans-serif}.cella dl{display:grid;grid-template-columns:auto 1fr;margin:0;align-items:center}.cella :is(dt,dd){margin:0;padding:3px 0;border-top:1px solid var(--line);line-height:24px}.cella dt{color:var(--mut)}.cella dd{text-align:right;white-space:nowrap;font:600 18px/24px "Red Hat Mono",monospace}
@@ -1173,11 +1178,11 @@ h1 .logo{display:block;width:min(100%,520px);margin:0 auto;height:auto}.lombra{f
   <div class="card" id="cMem">
     <h2 id="memTit">Memoria RAM</h2>
     <label for="addr">Indirizzo (esadecimale)</label>
-    <input id="addr" value="9000" maxlength="4">
+    <div class="memriga"><input id="addr" value="9000" maxlength="4"><label class="chk"><input type="checkbox" id="memSeg" autocomplete="off"> Come sui display</label></div>
     <pre id="mem"></pre>
-    <p class="hint" id="memNota">A destra ci sono le stesse celle come testo. Tocca un numero per leggerlo anche in decimale e in binario.</p>
+    <p class="hint" id="memNota"></p>
     <div class="cella" id="cella" role="group" aria-labelledby="cellaT" hidden><h3 id="cellaT"></h3><button class="chiudi" id="cellaX" aria-label="Chiudi la finestrella">×</button>
-      <dl><dt>Esadecimale</dt><dd id="cellaH"></dd><dt>Decimale</dt><dd id="cellaD"></dd><dt>Binario</dt><dd id="cellaB"></dd><dt>Testo</dt><dd id="cellaC"></dd></dl></div>
+      <dl><dt>Esadecimale</dt><dd id="cellaH"></dd><dt>Decimale</dt><dd id="cellaD"></dd><dt>Binario</dt><dd id="cellaB"></dd><dt id="cellaCT">Testo</dt><dd id="cellaC"></dd></dl></div>
   </div>
 </section>
 <div id="rg" role="group" aria-labelledby="rgTit" hidden>
@@ -1950,6 +1955,19 @@ rst 38h        FF</pre>
   <p>Nel riquadro <b>Memoria RAM</b> scrivi un indirizzo, per esempio 9000, e vedi le celle da lì in poi. La prima riga comincia sempre da un indirizzo che finisce con 0: con 9005 vedi da 9000. I numeri sono in esadecimale: tocca una cella e si apre una finestrella con lo stesso valore scritto in altri modi: in decimale, cioè come contiamo noi, e in binario, cioè gli otto uno e zero che ci sono davvero nella memoria. Per esempio 3C vuol dire 60 e in binario è 0011 1100. Gli uno sono colorati, così si riconoscono subito. Se il programma cambia quella cella, la finestrella si aggiorna da sola. Per chiuderla tocca la ×, di nuovo la cella o un altro punto della pagina.</p>
   <p>La scheda ha due memorie, e il titolo del riquadro ti dice quale stai guardando. La RAM va da 8000 a FFFF: lì stanno i tuoi programmi e i tuoi numeri, puoi cambiarli quando vuoi, ma si perdono quando spegni la scheda. La EEPROM va da 0000 a 7FFF: contiene il monitor, cioè il programma che fa funzionare tasti e display, e resta scritta anche a scheda spenta. Se scrivi un indirizzo sotto 8000, per esempio 0000, il titolo diventa «Memoria EEPROM». Se nel riquadro si vede la fine di una e l'inizio dell'altra, il titolo le nomina tutte e due.</p>
   <p>Nella finestrella c'è anche <b>Testo</b>: i computer danno un numero a ogni lettera, con una tabella che si chiama ASCII, e qui leggi la lettera di quel numero. Per esempio 41 è la A maiuscola e 61 è la a minuscola. Se leggi «nessun carattere», a quel numero non corrisponde una lettera: succede spesso, perché quasi tutte le celle contengono ordini o numeri, non scritte. Per leggere una parola intera guarda a destra dei numeri: ci sono le stesse otto celle come testo, con un puntino dove non c'è una lettera. Se nelle celle da 9000 a 9003 metti 43, 49, 41 e 4F, lì leggi CIAO. Le lettere messe a caso che vedi all'inizio non vogliono dire niente: quando si accende, la memoria contiene numeri a caso.</p>
+  <h4>Vedere la memoria come sui display</h4>
+  <p>Nel riquadro <b>Memoria RAM</b>, accanto all'indirizzo, c'è l'interruttore <b>Come sui display</b>. All'inizio è spento, e a destra dei numeri leggi il testo. Se lo accendi, al posto del testo vedi tante piccole cifre rosse: sono i disegni che quei numeri farebbero sui display della scheda. Per tornare al testo spegnilo. La pagina si ricorda la tua scelta.</p>
+  <p>Una cifra del display è fatta di sette trattini, che si chiamano segmenti, più un punto. Un byte è fatto di otto bit, cioè otto uno o zero: ogni bit comanda un pezzo. Con 1 il pezzo si accende, con 0 resta spento. Per questo ogni numero ha il suo disegno.</p>
+  <p>Attenzione: il numero 05 non si vede come un 5. Il disegno del 5 è il numero 5B, perché è quello che accende i trattini giusti. Succede così anche nella scheda: è il monitor che, per ogni cifra da mostrare, cerca il disegno adatto e lo manda al display.</p>
+  <p>Per vedere una cosa vera:</p>
+  <ol>
+    <li>Accendi <b>Come sui display</b>.</li>
+    <li>Scrivi FF00 al posto dell'indirizzo.</li>
+    <li>Guarda le prime sei cifre della prima riga: sono le stesse che vedi sul display della scheda. Il monitor prepara lì i suoi disegni prima di mostrarli.</li>
+    <li>Premi qualche tasto della scheda: cambiano insieme al display.</li>
+  </ol>
+  <p>Se tocchi una cella, nella finestrella la riga <b>Testo</b> diventa <b>Display</b>: vedi il disegno più grande e le lettere dei segmenti accesi. Le lettere vanno dalla A alla G: A è il trattino in alto, poi si gira in senso orario con B, C, D, E e F, e G è quello in mezzo. Quasi tutte le celle contengono ordini o numeri, non disegni: lì vedrai segni strani, ed è normale.</p>
+  <p><button class="b" data-va="emu cMem">Fammi vedere la memoria</button></p>
   <p><b>Registri dello Z80</b> mostra invece i cassetti interni dello Z80. Sul telefono quelli meno usati stanno in <b>Altri registri</b>: toccalo per aprirlo. Se il programma ne cambia uno, compare la scritta «cambiati».</p>
   <h4>Sapere a che cosa serve un registro</h4>
   <p>Ogni registro ha un suo compito. Per scoprirlo, in <b>Registri dello Z80</b> tocca il registro che ti interessa, per esempio la A. Si apre una spiegazione: sul computer accanto ai registri, sul telefono dal basso.</p>
@@ -2268,12 +2286,17 @@ let righeMemoria = 8;
 // la finestrella del riquadro Memoria: la cella toccata, scritta in esadecimale, decimale, binario e testo
 // il carattere ASCII di un byte. Quelli che non si vedono sono detti a parole
 const carattere = v => v === 0x20 ? "spazio" : v === 0x0A || v === 0x0D ? "a capo" : v > 0x20 && v < 0x7F ? String.fromCharCode(v) : "nessun carattere";
-let cella = null;
+// un byte come lo mostra una cifra del display: bit 6..0 = segmenti A..G, bit 7 = punto. Sono sempre gli stessi 256 disegni: si preparano una volta
+const disegni256 = [], tratti = v => ORD.map((k, j) => (v >> (6 - j)) & 1 ? SEG[k] : "").join("") + (v & 0x80 ? "M51 78a5 5 0 1 0 10 0a5 5 0 1 0-10 0z" : "");
+const cifraDi = v => disegni256[v] ??= `<svg class="cifra" viewBox="10 4 53 82" aria-hidden="true"><path d="${tratti(~v & 0xFF)}"/><path class="on" d="${tratti(v)}"/></svg>`;
+const segmentiAccesi = v => { const l = [..."ABCDEFG"].filter((_, j) => (v >> (6 - j)) & 1).join(" "); return v & 0x80 ? (l ? l + " e punto" : "solo il punto") : l || "tutto spento"; };
+const comeDisplay = () => $("memSeg").checked;
 function aggiornaCella() {
   if (cella === null) return;
   const el = document.querySelector(`#mem [data-c="${cella}"]`); if (!el) { apriCella(null); return; }   // si guarda un'altra zona: quella cella non si vede più
   const v = s.readMemory(cella), bit = v.toString(2).padStart(8, "0");
-  const c = carattere(v); testoSe($("cellaC"), c); accendi($("cellaC"), "parole", c.length > 1);
+  const c = carattere(v), seg = comeDisplay(); testoSe($("cellaCT"), seg ? "Display" : "Testo");
+  htmlSe($("cellaC"), seg ? segmentiAccesi(v) + cifraDi(v) : escL(c)); accendi($("cellaC"), "parole", seg || c.length > 1);
   testoSe($("cellaT"), "Cella " + hx(cella, 4)); testoSe($("cellaH"), hx(v)); testoSe($("cellaD"), String(v)); htmlSe($("cellaB"), [...bit].map((b, i) => `${i === 4 ? " " : ""}<i${b === "1" ? ' class="on"' : ""}>${b}</i>`).join(""));
 }
 function apriCella(c) {
@@ -2297,7 +2320,17 @@ addEventListener("click", e => {
 });
 addEventListener("resize", () => { if (cella !== null) apriCella(cella); });
 addEventListener("keydown", e => { if (e.key === "Escape" && cella !== null && $("imp").hidden && !document.querySelector("dialog[open]") && !$("vistaEmu").hidden) { e.preventDefault(); e.stopImmediatePropagation(); apriCella(null); } }, true);   // Esc qui non fa RESET
-new ResizeObserver(() => { righeMemoria = matchMedia("(min-width:1181px)").matches ? Math.max(8, Math.floor(($("mem").clientHeight - 16) / parseFloat(getComputedStyle($("mem")).lineHeight))) : 8; }).observe($("mem"));
+function contaRighe() { righeMemoria = matchMedia("(min-width:1181px)").matches ? Math.max(8, Math.floor(($("mem").clientHeight - 16) / parseFloat(getComputedStyle($("mem")).lineHeight))) : 8; }
+new ResizeObserver(contaRighe).observe($("mem"));
+// l'interruttore «Come sui display»: spento la colonna di destra è testo ASCII, acceso sono cifre a segmenti
+function vistaMemoria() {
+  const seg = comeDisplay(); apriCella(null); $("mem").classList.toggle("memdis", seg); contaRighe();
+  $("memNota").textContent = seg ? "A destra ogni cella è disegnata con i segmenti che accenderebbe su una cifra del display. Tocca un numero o un disegno per saperne di più."
+    : "A destra ci sono le stesse celle come testo. Tocca un numero per leggerlo anche in decimale e in binario.";
+}
+try { $("memSeg").checked = localStorage.getItem("z80pt-memseg") === "1"; } catch {}
+$("memSeg").addEventListener("change", () => { try { localStorage.setItem("z80pt-memseg", $("memSeg").checked ? "1" : "0"); } catch {} vistaMemoria(); });
+vistaMemoria();
 // disegna() lavora 60 volte al secondo: si tocca la pagina solo dove qualcosa è cambiato. Così si consuma meno
 // batteria, e il testo dei riquadri si può selezionare e copiare
 const scritto = new WeakMap();
@@ -2617,7 +2650,7 @@ function disegna() {
   const ind = $("addr").value.trim(), a = parseInt(ind, 16) & 0xFFF0;
   if (!/^[0-9a-f]+$/i.test(ind)) htmlSe($("mem"), "Scrivi un indirizzo in esadecimale:\nsolo cifre da 0 a 9 e lettere da A a F.\nPer esempio 9000.");
   else {
-    let t = "";
+    let t = ""; const seg = comeDisplay();
     for (let l = 0; l < righeMemoria; l++) {
       const b = a + l*8;
       t += hx(b & 0xFFFF, 4) + "  " + Array.from({length:8}, (_, i) => {
@@ -2625,6 +2658,7 @@ function disegna() {
         return `<span data-c="${c}"${c === cella ? ' class="scelta"' : ""}>${did.on && did.memEvid.has(c) ? `<i>${v}</i>` : v}</span>`;
       }).join(" ") + ' <span class="tx">' + Array.from({length:8}, (_, i) => {
         const c = (b + i) & 0xFFFF, v = s.readMemory(c), si = v >= 0x20 && v < 0x7F;      // le stesse celle come testo: un punto dove non c'è un carattere
+        if (seg) return `<b data-t="${c}"${c === cella ? ' class="qui"' : ""}>${cifraDi(v)}</b>`;
         return `<b data-t="${c}" class="${si ? "" : "no"}${c === cella ? " qui" : ""}">${si ? escL(String.fromCharCode(v)) : "·"}</b>`;
       }).join("") + "</span>\n";
     }

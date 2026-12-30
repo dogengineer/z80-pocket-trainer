@@ -419,6 +419,23 @@ prova("memoria come testo: si legge una parola intera, e ci sta a ogni larghezza
   const male = []; for (const l of [320, 375, 390, 740, 861, 1000, 1181, 1280, 1366, 1440, 1920]) { await p.setViewportSize({width: l, height: 800}); await p.waitForTimeout(80); if (await p.evaluate(() => mem.scrollWidth > mem.clientWidth)) male.push(l); }
   ok(!male.length, "la riga ci sta tutta" + (male.length ? ", tranne a " + male.join(", ") + " px" : "")); await p.context().close();
 });
+prova("memoria come sui display: stessi segmenti della scheda, ci sta a ogni larghezza, e la scelta resta", async () => {
+  const p = await pagina(); await p.fill("#addr", "9000"); await p.waitForTimeout(100);
+  ok(!await p.isChecked("#memSeg") && await p.locator("#mem svg").count() === 0, "all'inizio è spento: si vede il testo");
+  await p.check("#memSeg"); await p.fill("#addr", "FF00"); await p.keyboard.press("Tab"); await p.waitForTimeout(150);
+  // i tratti accesi, letti dalla pagina: nel riquadro uno per cifra, sul display della scheda uno per segmento
+  const uguali = () => p.evaluate(() => [0, 1, 2, 3, 4, 5].map(i => { const d = document.querySelector(`#mem [data-t="${0xFF00 + i}"] .on`).getAttribute("d"), v = schedaEmulata.max.segmenti(i);
+    return ["a", "b", "c", "d", "e", "f", "g"].every((k, j) => d.includes(document.querySelector(`#s${i}${k}`).getAttribute("d")) === !!((v >> (6 - j)) & 1)) && d.includes("M51 78") === !!(v & 0x80); }).join());
+  ok(await uguali() === "true,true,true,true,true,true", "a FF00 ci sono le sei cifre del display"); const prima = await p.evaluate(() => schedaEmulata.testoDisplay());
+  await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press("n", {delay: 120}); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => schedaEmulata.testoDisplay()) !== prima && await uguali() === "true,true,true,true,true,true", "premuto NEXT cambiano insieme al display");
+  await p.fill("#addr", "9000"); const c = []; for (const v of [0x5B, 0x80, 0xFF, 0x00]) { await p.evaluate(v => schedaEmulata.writeMemory(0x9002, v), v); await p.waitForTimeout(80); if (!await p.isVisible("#cella")) await p.click('#mem [data-t="36866"]'); await p.waitForTimeout(80); c.push(await p.textContent("#cellaC")); }
+  ok(c.join("|") === "A C D F G|solo il punto|A B C D E F G e punto|tutto spento" && await p.textContent("#cellaCT") === "Display", "la finestrella dice i segmenti accesi: " + c.join("|"));
+  const male = []; for (const l of [280, 320, 375, 390, 740, 861, 1000, 1181, 1280, 1366, 1440, 1920]) { await p.setViewportSize({width: l, height: 800}); await p.waitForTimeout(80); if (await p.evaluate(() => mem.scrollWidth > mem.clientWidth || cMem.scrollWidth > cMem.clientWidth || cellaC.scrollWidth > cellaC.clientWidth)) male.push(l); }
+  ok(!male.length, "la riga ci sta tutta" + (male.length ? ", tranne a " + male.join(", ") + " px" : ""));
+  await p.reload(); await p.waitForTimeout(300); ok(await p.isChecked("#memSeg") && await p.locator("#mem svg").count() >= 64, "riaprendo la pagina resta acceso");
+  await p.uncheck("#memSeg"); await p.waitForTimeout(100); ok(await p.locator("#mem svg").count() === 0 && /testo/.test(await p.textContent("#memNota")), "spento torna il testo"); await p.context().close();
+});
 prova("telefono: seguendo un esempio il passo da fare è sempre sotto il tastierino", async () => {
   for (const [larga, alta] of [[320, 568], [375, 730], [390, 844]]) for (const tasto of ["#esCarica", "#esMano"]) {
     const p = await pagina({larga, alta, hasTouch: true, isMobile: true}); await p.click(tasto); await p.waitForTimeout(900); await p.click("#gTasti"); await p.waitForTimeout(1000);

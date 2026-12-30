@@ -479,6 +479,16 @@ Accanto all'ingranaggio c'è un tasto con un foglio, dentro un anello con i colo
 
 Prove: una nuova in `prova_interfaccia.js`, su dodici misure di schermo. Non verificato: iPhone vero.
 
+## 24. La memoria come sui display
+
+Nel riquadro della memoria, accanto all'indirizzo, c'è l'interruttore «Come sui display». Spento, come all'inizio, a destra dei numeri c'è il testo ASCII. Acceso, ogni cella è disegnata con i segmenti che accenderebbe su una cifra: bit 6 = A, fino a bit 0 = G, e bit 7 = punto.
+
+- **Finestrella**: la riga «Testo» diventa «Display», con il disegno e le lettere dei segmenti accesi.
+- **Da FF00 a FF05** ci sono le sei cifre che il monitor sta mostrando.
+- La scelta resta salvata nel browser.
+
+Prove: una nuova in `prova_interfaccia.js`, che confronta i disegni con il display della scheda, su dodici misure di schermo. Non verificato: iPhone vero.
+
 ## Rilanciare le prove
 
 ```
