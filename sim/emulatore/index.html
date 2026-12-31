@@ -1964,12 +1964,12 @@ rst 38h        FF</pre>
     <li>I puntini in alto a destra mostrano o nascondono i tasti della scheda. Quando il programma parte si nascondono da soli, per lasciare posto. Se lo schermo è basso, nascondi i tasti per leggere la spiegazione.</li>
     <li>La freccia in giù, in alto a sinistra, riduce l'esempio: torna la pagina normale, con tutti i tab. Il passo da fare resta scritto in un riquadro in basso. Toccalo per tornare all'esempio, che è rimasto dov'era.</li>
   </ul>
-  <p>Se scrivi un numero sbagliato, in basso leggi in rosso come rimediare.</p>
+  <p>Se scrivi un numero sbagliato, in basso leggi in rosso come rimediare. L'avviso arriva solo quando hai scritto tutte e due le cifre. Appena ricominci a scrivere si spegne.</p>
   <h4>Gli esempi</h4>
   <p>Nel tasto con l'ingranaggio, in <b>Esempi spiegati</b>, trovi sette programmi. In alcuni scegli tu i numeri o la frase. Poi hai due strade:</p>
   <ul>
     <li><b>Carica nella RAM</b>: il programma è già scritto, tu lo fai partire. Le sue righe sono in <b>Il tuo programma in Assembly step by step</b>.</li>
-    <li><b>Lo scrivo io</b>: lo batti tu, un numero alla volta. In <b>Il tuo programma in Assembly step by step</b> compare ogni riga che scrivi, spiegata. Sotto la riga, <b>Come si assembla</b> dice da dove viene ogni numero che batti: il primo è il comando, gli altri sono la cella o il numero che gli serve. La prima volta che compare un registro trovi anche che cos'è. Con <b>Come si fa, dall'inizio</b> apri la lezione che lo spiega con calma. In cima c'è <b>Come funziona, dall'inizio alla fine</b>: prima scrivi i numeri da usare, o la frase, poi il programma, poi tieni premuto <kbd>RUN</kbd>. Solo allora lo Z80 esegue gli ordini. Il punto in cui sei è scritto in grassetto. I numeri vanno nella RAM, fuori dal programma: così per fare un altro conto cambi solo quelle celle, e il programma resta uguale. Per leggere meglio premi ⛶ accanto al titolo: il riquadro occupa tutta la finestra, con i tasti della scheda e il passo da fare lì accanto, così continui a scrivere. Sul telefono c'è anche <b>Nascondi tasti</b>: i tasti spariscono e la spiegazione ha più posto. Quando vuoi scrivere ancora premi <b>Mostra tasti</b>. Con ✕, o con <kbd>Esc</kbd>, torna piccolo.</li>
+    <li><b>Lo scrivo io</b>: lo batti tu, un numero alla volta. Se un numero è sbagliato, un avviso giallo ti dice come correggerlo: compare solo dopo la seconda cifra, quando il numero è finito. In <b>Il tuo programma in Assembly step by step</b> compare ogni riga che scrivi, spiegata. Sotto la riga, <b>Come si assembla</b> dice da dove viene ogni numero che batti: il primo è il comando, gli altri sono la cella o il numero che gli serve. La prima volta che compare un registro trovi anche che cos'è. Con <b>Come si fa, dall'inizio</b> apri la lezione che lo spiega con calma. In cima c'è <b>Come funziona, dall'inizio alla fine</b>: prima scrivi i numeri da usare, o la frase, poi il programma, poi tieni premuto <kbd>RUN</kbd>. Solo allora lo Z80 esegue gli ordini. Il punto in cui sei è scritto in grassetto. I numeri vanno nella RAM, fuori dal programma: così per fare un altro conto cambi solo quelle celle, e il programma resta uguale. Per leggere meglio premi ⛶ accanto al titolo: il riquadro occupa tutta la finestra, con i tasti della scheda e il passo da fare lì accanto, così continui a scrivere. Sul telefono c'è anche <b>Nascondi tasti</b>: i tasti spariscono e la spiegazione ha più posto. Quando vuoi scrivere ancora premi <b>Mostra tasti</b>. Con ✕, o con <kbd>Esc</kbd>, torna piccolo.</li>
   </ul>
   <p>Puoi muoverti tra i passi con <b>Indietro</b> e <b>Avanti</b>, o ripartire con <b>Ricomincia l'esempio</b>: riparte quello che stai seguendo, con gli stessi numeri. All'ultimo passo <b>Avanti</b> diventa <b>Fine</b>: premilo e tutto torna come appena aperta la pagina. I passi e le righe del programma spariscono, la modalità didattica si spegne, la scheda si riaccende e torna il tasto <b>Scegli un esempio</b>. Anche la memoria riparte da capo: se vuoi rivedere il risultato, guardalo prima di premere <b>Fine</b>. Se un passo ti chiede di andare a una cella e il display è già lì, non serve riscriverla: premi il tasto del passo dopo, per esempio <kbd>RUN</kbd>, e la guida ti segue. Quando devi far partire il programma puoi tenere premuto <kbd>RUN</kbd>, oppure premerlo tante volte e avanzare di un'istruzione alla volta: negli esempi che fanno un conto la guida va avanti quando sul display compare il risultato. <b>Cambia esempio</b> riapre la lista. Per saperne di più apri <b>Spiegazione completa e programma riga per riga</b>. Lì trovi il programma intero: ogni riga dice in una frase che cosa fa. Toccala e si apre: leggi perché serve, il conto con i numeri dell'esempio e che cosa finisce in memoria. <b>Apri tutte le spiegazioni</b> le apre insieme. In fondo, <b>Guarda i segnali nello schema</b> e <b>Guarda il firmware usato</b> ti portano negli altri tab.</p>
   <h4>Il risultato sul display</h4>
@@ -4067,11 +4067,13 @@ function vaiPasso(n, auto = false) {
   $("gInd").disabled = guida.n === 0;
   $("gAv").textContent = guida.n === guida.passi.length - 1 ? "Fine" : "Avanti"; lezione.nuovoPasso();
 }
-// passo di scrittura: se un byte è finito nella cella sbagliata, lo dico subito e spiego come rimediare
-function avvisoScrittura(p, dopo) {
+// passo di scrittura: se un byte è finito nella cella sbagliata, lo dico subito e spiego come rimediare.
+// Solo a byte finito: contano le cifre che il monitor ha già salvato (asm.celle), non i tasti premuti, che arrivano un attimo prima
+function avvisoScrittura(p) {
   const [a, bs] = p.mem[0], d = s.testoDisplay(), m = /^([0-9A-F]{4})([0-9A-F]{2})\.$/.exec(d);
-  if (!m || dopo.length < 2 || !/^[0-9A-F]$/.test(dopo[dopo.length - 1]) || !/^[0-9A-F]$/.test(dopo[dopo.length - 2])) return "";
+  if (!m) return "";
   const cur = parseInt(m[1], 16), j = cur - a, v = parseInt(m[2], 16);
+  if (asm.celle.get(cur) !== v) return "";      // manca una cifra, o il display non è ancora aggiornato
   if (j < 0 || j >= bs.length || v === bs[j]) return "";
   const k = bs.indexOf(v, j + 1);
   if (k > j) return `Attento: ${hx(v)} è finito nella cella ${hx(cur,4)}, ma va in ${hx(a + k,4)}. Probabilmente il NEXT non è stato preso. Rimedia così: qui scrivi ${cifre(hx(bs[j]))}, poi premi NEXT e scrivi ${cifre(hx(v))}.`;
@@ -4092,7 +4094,7 @@ function controllaGuida() {
   const p = guida.passi[guida.n], t = p.tasti;
   const dopo = tastiPremuti.slice(guida.inizio);
   if (p.mem) {                 // passo di scrittura: conta cosa c'è in memoria, così si può correggere un errore
-    const avviso = avvisoScrittura(p, dopo); $("gAttento").hidden = !avviso; if (avviso) $("gAttento").innerHTML = testoElenco(avviso);
+    const avviso = avvisoScrittura(p); $("gAttento").hidden = !avviso; if (avviso) $("gAttento").innerHTML = testoElenco(avviso);
     // devono averli scritti i tasti: all'accensione la RAM ha byte a caso, e a volte sono già quelli giusti
     if (!dopo.length || !p.mem.every(([a, bs]) => bs.every((b, j) => s.readMemory(a + j) === b && asm.celle.get(a + j) === b))) return;
   } else {

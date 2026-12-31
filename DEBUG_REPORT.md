@@ -550,6 +550,15 @@ Sul computer, con «Scrivi in Assembly» a tutta la finestra:
 
 Prove: una nuova in `prova_interfaccia.js`, da 900 a 1920 px. Il riquadro piccolo e il telefono restano com'erano.
 
+## 31. L'avviso giallo solo a byte finito
+
+Con «Lo scrivo io», premendo la seconda cifra di un byte giusto l'avviso «Attento» compariva per un attimo.
+
+- **Perché**: la pagina contava i tasti premuti, ma il monitor salva la cifra qualche centesimo di secondo dopo. In quell'attimo le cifre risultavano due e in memoria ce n'era ancora una sola.
+- **Ora** contano le cifre che il monitor ha salvato davvero. L'avviso compare solo quando il byte è finito ed è sbagliato, e si spegne appena si ricomincia a scriverlo.
+
+Prova: una nuova in `prova_interfaccia.js`, che si accorge dell'avviso anche se dura un fotogramma solo.
+
 ## Rilanciare le prove
 
 ```

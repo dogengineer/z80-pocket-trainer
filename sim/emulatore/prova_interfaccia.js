@@ -869,6 +869,18 @@ prova("finestra media, due colonne: la Porta di uscita non diventa un riquadro v
   ok(alto < 250, "il riquadro resta alto quanto quello che contiene: " + Math.round(alto) + " px");
 });
 
+prova("«Lo scrivo io»: l'avviso arriva solo a byte finito, e solo se è sbagliato", async () => {
+  const p = await pagina(); await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(300);
+  // segna ogni comparsa dell'avviso, anche se dura un fotogramma solo
+  await p.evaluate(() => { document.activeElement.blur(); window.avvisi = []; const a = document.querySelector("#gAttento"); new MutationObserver(() => { if (!a.hidden) avvisi.push(a.textContent); }).observe(a, {attributes: true, childList: true}); });
+  const avvisi = () => p.evaluate(() => avvisi.splice(0)), acceso = () => p.isVisible("#gAttento");
+  await batti(p, "z9000x2"); await p.waitForTimeout(400); await batti(p, "5"); ok(!(await avvisi()).length, "25 giusto: l'avviso non compare mai");
+  await batti(p, "n1"); await p.waitForTimeout(400); ok(!(await avvisi()).length, "prima cifra del byte dopo: niente avviso");
+  await batti(p, "8"); await p.waitForTimeout(200); const v = await avvisi(); ok(await acceso() && v.length > 0 && v.every(x => /9001 c'è 18, ma ci va 17/.test(x)), "18 al posto di 17: avviso, e parla solo di 18");
+  await batti(p, "1"); await p.waitForTimeout(300); ok(!await acceso(), "ricominci a scrivere: l'avviso si spegne"); await avvisi();
+  await batti(p, "7"); await p.waitForTimeout(300); ok(!(await avvisi()).length && !await acceso(), "17 corretto: l'avviso non torna");
+});
+
 prova("«Lo scrivo io»: byte lasciato a metà e poi riscritto", async () => {
   const p = await pagina(), inizia = async () => { await p.selectOption("#esSel", "0"); await p.click("#esMano"); await p.waitForTimeout(300); await p.evaluate(() => document.activeElement.blur()); };
   const primo = async () => { const r = (await righeProg(p))[0]; return r.by.slice(0, 2) + (/male/.test(r.cl) ? " sbagliato" : ""); };
