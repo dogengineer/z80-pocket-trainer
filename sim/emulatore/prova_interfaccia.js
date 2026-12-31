@@ -399,7 +399,7 @@ prova("registri in tempo reale: velocità vera, modalità didattica da parte e l
   const p = await pagina(); await p.selectOption("#esSel", "0"); await p.click("#esCarica"); await pronto(p); for (const c of "z8000") await chiave(p, c); await chiave(p, "r"); await p.waitForTimeout(300); await chiave(p, "n"); await p.waitForTimeout(300); await chiave(p, "x"); await p.waitForTimeout(700);
   ok(await vivo(p), "ADDR 8000, RUN, NEXT, DATA: parte lo stesso"); await chiave(p, "x"); await p.waitForTimeout(300); ok(!await vivo(p) && (await passo(p))[1], "fermato a metà: la guida non salta");
   // numeri vecchi: il risultato del secondo giro non è quello, la guida resta dov'è
-  await p.evaluate(() => { for (let i = 0; i < 8; i++) document.querySelector("#gAv").click(); }); const n = (await passo(p))[0]; await chiave(p, "x"); await p.waitForFunction(() => !document.querySelector("#gAttento").hidden, null, {timeout: 30000}); await chiave(p, "1"); await p.waitForFunction(() => schedaEmulata.peek(0xFF15) === 0, null, {timeout: 20000}); await p.waitForTimeout(1500);
+  await p.evaluate(() => { while (guidaEmulata.n < guidaEmulata.passi.length - 1) document.querySelector("#gAv").click(); }); const n = (await passo(p))[0]; await chiave(p, "x"); await p.waitForFunction(() => !document.querySelector("#gAttento").hidden, null, {timeout: 30000}); await chiave(p, "1"); await p.waitForFunction(() => schedaEmulata.peek(0xFF15) === 0, null, {timeout: 20000}); await p.waitForTimeout(1500);
   ok((await passo(p))[0] === n && (await passo(p))[1], "se il risultato non è quello del passo, la guida non salta"); await p.context().close();
 });
 prova("registri in tempo reale: con RUN si torna alla modalità didattica dalla prima istruzione", async () => {
@@ -1350,7 +1350,7 @@ prova("guida: ogni tab e ogni tasto sono spiegati, con il nome giusto", async ()
     const pul = t => t.replace(/\s+/g, " ").trim(), gd = document.querySelector("#gd"), piatto = e => { const c = e.cloneNode(true); c.querySelectorAll("small,.pillola,.lnum,[aria-hidden]").forEach(x => x.remove()); return pul(c.textContent); };
     const nomi = new Set([...document.querySelectorAll("button,summary,label,option,h2,h3,#imp b,#cella dt")].filter(e => !gd.contains(e)).map(e => piatto(e).replace(/^\d+\. /, "")));
     nomi.add(document.querySelector("#mpIndietro").getAttribute("aria-label")); nomi.add(document.querySelector("#mpGomma").getAttribute("aria-label"));      // i tasti dell'editor sul telefono
-    nomi.add("Studia questo pezzo nella scheda Firmware"); nomi.add("Mostra tasti"); nomi.add("Vai alla scheda");      // compare toccando un riquadro della mappa: controllato sotto
+    nomi.add("Studia questo pezzo nella scheda Firmware"); nomi.add("Mostra tasti"); nomi.add("Fine"); nomi.add("Vai alla scheda");      // compare toccando un riquadro della mappa: controllato sotto
     nomi.add("Come si assembla").add("Vedi il comando nella tabella").add("Come funziona, dall'inizio alla fine");      // compare sotto ogni riga scritta a mano: controllato nella sua prova
     nomi.add("Carica").add("Modifica").add("Scarica").add("Cancella");      // accanto a ogni programma salvato: controllati nella loro prova
     const detti = new Set([...gd.querySelectorAll("section b")].map(e => pul(e.textContent)));
@@ -1367,6 +1367,28 @@ prova("guida: ogni tab e ogni tasto sono spiegati, con il nome giusto", async ()
   ok(!r.porte.length, `ogni «Fammi vedere» porta a un riquadro che c'è${r.porte.length ? ", tranne: " + r.porte : ""}`);
   await p.click("#tabStati"); await p.locator("#statiSvg [data-s]").last().click();
   ok(await p.getByText("Studia questo pezzo nella scheda Firmware").first().count() > 0, "tasto verso il Firmware nella mappa");
+});
+
+prova("«Fine» chiude l'esempio", async () => {
+  // [larghezza, esempio, scritto a mano, quando si preme Fine]
+  await Promise.all([[1440, 0, 0, "seguito"], [390, 0, 0, "subito"], [1440, 5, 0, "corre"], [1440, 0, 0, "corre"], [390, 6, 1, "subito"], [1440, 1, 0, "grande"]].map(async ([larga, es, mano, come]) => {
+    const p = await pagina({larga, alta: larga < 500 ? 760 : 900}), q = `${larga} px, esempio ${es + 1}, ${come}`; await p.selectOption("#esSel", String(es)); await p.click(mano ? "#esMano" : "#esCarica");
+    await p.waitForFunction(() => schedaEmulata.peek(0xFF56) === 1, null, {timeout: 15000});
+    const chiave = async (t, ms = 110) => { await p.keyboard.down(t); await p.waitForTimeout(ms); await p.keyboard.up(t); await p.waitForTimeout(280); };
+    if (come === "seguito" || come === "corre") { await p.evaluate(() => { const d = document.querySelector("#didOn"); if (d.checked) d.click(); }); await chiave("r", 1300); }
+    if (come === "seguito") { await p.waitForFunction(() => schedaEmulata.peek(0xFF56) === 3, null, {timeout: 15000}); await p.waitForTimeout(300); await chiave("1"); await p.waitForFunction(() => schedaEmulata.peek(0xFF56) === 1); }
+    if (come === "grande") await p.click("#asmPieno");
+    await p.evaluate(() => { while (guidaEmulata.n < guidaEmulata.passi.length - 1) document.querySelector("#gAv").click(); });
+    ok(await p.textContent("#gAv") === "Fine", q + ": all'ultimo passo il tasto si chiama «Fine»");
+    await p.evaluate(() => document.querySelector("#gAv").dispatchEvent(new MouseEvent("click", {bubbles: true, detail: 2}))); ok(await p.evaluate(() => !!guidaEmulata.es), q + ": il secondo clic di un doppio clic non chiude");
+    const bin = await p.evaluate(() => guidaEmulata.es.bin); await p.click("#gAv"); await p.waitForTimeout(600);
+    const r = await p.evaluate(() => ({es: guidaEmulata.es, chiuso: !document.querySelector("#tAsm").open, passo: document.querySelector("#gPasso").hidden, vuoto: document.querySelector("#gVuoto").offsetHeight > 0, titolo: document.querySelector("#gTitolo").textContent, did: document.querySelector("#didOn").checked || !document.querySelector("#didTend").hidden, asm: document.querySelector("#tAsm").classList.contains("pronto") || !document.querySelector("#asmPieno").hidden, grande: document.body.classList.contains("asmgrande"), mob: document.querySelector("#gMob").hidden}));
+    ok(!r.es && r.chiuso && r.passo && r.vuoto && r.titolo === "Guida passo passo" && !r.did && !r.asm && !r.grande && r.mob, `${q}: chiuso tutto ${JSON.stringify(r)}`);
+    ok(await p.evaluate(b => b.some((v, i) => schedaEmulata.peek(0x8000 + i) !== v), bin), q + ": anche la memoria riparte da capo");
+    ok(await p.evaluate(() => macchinaStati.stato) === "scritta" && await p.evaluate(() => scrollY < 5 || innerWidth < 500), q + ": la scheda si riaccende con la sua scritta");
+    await p.waitForFunction(() => schedaEmulata.peek(0xFF56) === 1, null, {timeout: 15000}); for (const c of "z9000") await chiave(c); ok(/^9000/.test(await p.evaluate(() => schedaEmulata.testoDisplay())), q + ": il monitor risponde ai tasti");
+    await p.click("#gVuoto button"); await p.click("#esCarica"); ok(await p.evaluate(() => guidaEmulata.n === 0 && !!guidaEmulata.es) && await p.isVisible("#gFai"), q + ": se ne può caricare un altro"); await p.context().close();
+  }));
 });
 
 prova("Ricomincia, spiegazione completa e «Apri tutte» seguono l'esempio giusto", async () => {

@@ -498,6 +498,16 @@ Con il display già su 8000 (appena caricato un esempio) il passo 1 chiedeva lo 
 
 Prove: una nuova in `prova_interfaccia.js`, su computer e telefono, con e senza modalità didattica. Non verificato: iPhone vero, scheda collegata.
 
+## 26. «Fine» chiude l'esempio
+
+All'ultimo passo della guida il tasto «Fine» cambiava solo una scritta, «Esempio finito»: l'esempio restava aperto. Era così per tutti gli esempi.
+
+- **Ora** tutto torna come appena aperta la pagina: si chiudono i passi, il riquadro dell'Assembly (anche a tutta la finestra) e la modalità didattica, la scheda si riaccende con la memoria da capo, e torna «Scegli un esempio».
+- Funziona anche se il programma sta ancora andando o aspetta un tasto. Con la scheda vera collegata la memoria resta quella della scheda, che riceve un RESET.
+- Il secondo clic di un doppio clic su «Avanti» non chiude l'esempio.
+
+Prove: una nuova in `prova_interfaccia.js`, su computer e telefono. Non verificato: iPhone vero, scheda collegata.
+
 ## Rilanciare le prove
 
 ```
