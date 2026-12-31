@@ -138,6 +138,25 @@ prova("telefono, esempio a tutto schermo: tasti a mano, indietro, veloce, fasi, 
   const c = await pagina({larga: 1440, intera: true}); await c.click("#esCarica"); await c.waitForTimeout(300); ok(!await c.isVisible("#lezAv") && await c.isVisible("#gFai") && await c.isVisible("#tabFw") && await c.evaluate(() => document.querySelector("#didFasi").checked), "sul computer resta tutto com'era");
 });
 
+prova("telefono, esempio a tutto schermo: contatore e scritta si fermano con «Avanti»", async () => {
+  await Promise.all(["4", "6"].map(async es => {
+    const p = await inTelefono(390, 730), v = () => statoLez(p); await p.selectOption("#esSel", es); await p.tap("#esCarica"); for (let k = 0; k < 20 && !/esegui questa riga/.test((await v()).sotto); k++) await avanti(p);
+    await p.tap("#lezVel"); await p.waitForFunction(() => /^Premi un tasto/.test(document.querySelector("#lezFai").textContent), null, {timeout: 25000}); await p.waitForTimeout(300);
+    const a = await v(); ok(a.tasti && a.sotto === "premo io il tasto per te" && !/^PC/.test(a.d), `esempio ${es}: corre, ma si legge di premere un tasto: ${a.fai}`);
+    await avanti(p); await p.waitForFunction(() => /^PC\./.test(schedaEmulata.testoDisplay()), null, {timeout: 5000}); ok(true, "«Avanti» lo preme e il programma si ferma"); }));
+});
+
+prova("telefono, esempio a tutto schermo: RUN lasciato in tempo, annullato, e niente avanzi nell'esempio dopo", async () => {
+  const p = await inTelefono(390, 730), scelto = q => p.evaluate(q => document.querySelector(q).value, q), aRun = async () => { await avanti(p); await p.waitForFunction(() => guidaEmulata.n === 1 && !document.querySelector("#lezAv").disabled, null, {timeout: 15000}); };
+  await p.selectOption("#esSel", "0"); await p.tap("#esCarica"); await aRun(); await p.tap("#lezAv"); await p.waitForTimeout(300); await p.tap("#lezInd"); await p.waitForTimeout(500);
+  ok(await premuti(p) === "" && !/run/.test((await v0()).d), "«indietro» mentre preme RUN: il tasto si alza subito e il programma non parte");
+  function v0() { return statoLez(p); }
+  await p.evaluate(() => document.querySelector("#gRic").click()); await aRun(); const t = Date.now(); await p.tap("#lezAv"); await p.waitForFunction(() => /esegui questa riga/.test(document.querySelector("#lezAv").textContent)); ok(Date.now() - t < 2500, `RUN si alza quando compare «run»: ${Date.now() - t} ms`);
+  await p.tap('#lezRit [data-fasi="1"]'); await p.evaluate(() => document.querySelector("#gRic").click()); await p.waitForTimeout(200); ok(!await p.isChecked("#didFasi"), "Ricomincia: di nuovo una riga alla volta");
+  await aRun(); await avanti(p); await p.waitForFunction(() => /esegui questa riga/.test(document.querySelector("#lezAv").textContent)); await p.tap("#lezVel"); await p.waitForTimeout(60);
+  await p.evaluate(() => { while (guidaEmulata.n < guidaEmulata.passi.length - 1) document.querySelector("#gAv").click(); document.querySelector("#gAv").click(); }); await p.waitForTimeout(300); ok(await scelto("#didVel") === "0" && await p.evaluate(() => !guidaEmulata.es), "«Fine» mentre corre: torna un passo alla volta");
+});
+
 prova("telefono: se scrivi un numero sbagliato, l'avviso si legge senza scorrere", async () => {
   for (const alta of [730, 600]) {
     const p = await pagina({larga: 375, alta, hasTouch: true, isMobile: true});
@@ -1386,6 +1405,7 @@ prova("pezzi pronti: la moneta", async () => {
   // ogni riga dei due pezzi nuovi ha il suo commento
   ok(await p.evaluate(() => ["Fai scorrere una frase", "Lancia una moneta"].every(t => ["si", "no"].every(q => conPezzo("", 1, TUTTI_PEZZI.find(P => P.t === t), {f: "CIAO, SONO  LO Z80", n: "25", q}).righe.every(r => /; .{8}/.test(r))))), "ogni riga è commentata");
   await p.evaluate(() => { const i = mpTxt.value.indexOf("ld a,r"); mpTxt.focus(); mpTxt.setSelectionRange(i, i); mpTxt.dispatchEvent(new Event("click")); }); ok(await p.textContent("#mpDice") === "Copia nel registro A il numero che c'è nel contatore R proprio adesso.", "l'appunto lungo si legge intero sotto il foglio: " + await p.textContent("#mpDice"));
+  const buono = await p.inputValue("#mpTxt"); await p.evaluate(() => { mpTxt.value = mpTxt.value.replace("jr z,mostra", "jr z,mostro"); mpTxt.dispatchEvent(new Event("input")); const i = mpTxt.value.indexOf("jr z,mostro"); mpTxt.setSelectionRange(i, i); mpTxt.dispatchEvent(new Event("click")); }); ok(/«mostro» non c'è ancora/.test(await p.textContent("#mpDice")), "se manca un nome lo dice, anche con l'appunto lungo: " + await p.textContent("#mpDice")); await p.fill("#mpTxt", buono);
   await p.click("#mpProva"); await p.click("#mpVai"); await p.evaluate(() => document.activeElement.blur()); await riparti(p); await tasto(p, "r", 1300);
   const scritta = () => p.evaluate(() => { const v = [0, 1, 2, 3, 4, 5].map(i => schedaEmulata.max.segmenti(i)).join(); return ["LANCIO", "TESTA", "CROCE"].find(w => disegniDi(w).join() === v) || v; });
   const E = []; let male = ""; for (let k = 0; k < 40; k++) { if (await scritta() !== "LANCIO") male = "prima del lancio: " + await scritta(); for (const _ of [0, 1]) { await p.keyboard.down("5"); await p.waitForTimeout(60 + Math.random() * 60); await p.keyboard.up("5"); await p.waitForTimeout(150); if (!_) E.push(await scritta()); } }

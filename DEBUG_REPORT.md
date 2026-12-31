@@ -559,6 +559,20 @@ Con «Lo scrivo io», premendo la seconda cifra di un byte giusto l'avviso «Att
 
 Prova: una nuova in `prova_interfaccia.js`, che si accorge dell'avviso anche se dura un fotogramma solo.
 
+## 32. Controllo delle novità del 31 dicembre
+
+Controllati «Fine», gli esempi a tutto schermo sul telefono, i due pezzi pronti nuovi, i tasti con il simbolo, l'editor largo e l'avviso giallo. Sette difetti, tutti corretti:
+
+- **M01** Sul telefono contatore e scritta non finivano mai con «Avanti»: mentre correvano spariva la frase «Premi un tasto». Ora si legge, e «Avanti» preme il tasto.
+- **M02** «Avanti» teneva premuto RUN per 4 secondi. Ora lo lascia appena compare «run», dopo poco più di uno.
+- **M03** Toccando «indietro» mentre RUN era premuto, il tasto restava giù e il programma partiva lo stesso.
+- **M04** Riducendo o chiudendo l'esempio mentre correva veloce, quello dopo partiva a velocità vera.
+- **M05** «Ricomincia l'esempio» non tornava a «Una riga alla volta».
+- **M06** Nell'editor, se una riga saltava a un nome che non c'è e aveva un appunto lungo, si leggeva l'appunto e non il problema.
+- **M07** Nei browser senza `::details-content` (iPhone prima di iOS 18.4) la linguetta «Programma» era tagliata e non scorreva. Provato togliendo quella regola in Chromium, non su un iPhone vero.
+
+Prove: due nuove in `prova_interfaccia.js` e una allungata; M07 è stato provato a mano. Non verificato: iPhone vero, scheda collegata.
+
 ## Rilanciare le prove
 
 ```

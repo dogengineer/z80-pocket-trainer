@@ -789,6 +789,8 @@ body.lezione[data-pan=prog] #vistaEmu #tAsm{padding:0;border:0;background:none;d
 body.lezione #tAsm::details-content{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
 body.lezione #tAsm :is(summary:not(#faseTit),#faseBarra,#asmGiro,#asmParole,#asmMano,#asmStato){display:none!important}
 body.lezione #tAsm .asmlst{flex:1 1 0;min-height:0;height:auto;max-height:none}
+/* i browser che non hanno ::details-content (iPhone prima di iOS 18.4): l'elenco ha un'altezza sua, se no sarebbe tagliato e non scorrerebbe */
+@supports not selector(::details-content){body.lezione #tAsm .asmlst{max-height:max(120px,calc(100dvh - 490px))}body.lezione[data-pan=prog] #vistaEmu #tAsm{overflow-y:auto}}
 body.lezione .asmlst .com code{font-size:13px}body.lezione .asmlst li:not(.qui,.ora,.com)>:is(.conto,.chi,.nel,.teo,details){display:none}
 body.lezione .asmlst .qui{border-left-width:5px}body.lezione #faseBox{padding:0 10px}body.lezione #faseTit{font-size:16px}body.lezione .fasetesto{font-size:15px}
 body.lezione #cRegs :is(#didTend,h2,.legenda+.hint),body.lezione #cMem h2{display:none}
@@ -1949,7 +1951,7 @@ rst 38h        FF</pre>
   <p>È il tab dove si lavora: al centro c'è la scheda, a destra scegli che cosa farle fare, a sinistra guardi dentro lo Z80. </p>
   <p>Sul telefono i riquadri sono uno sotto l'altro. Appena apri la pagina vedi solo quello che serve per cominciare: la scheda, un tasto per scegliere un esempio, i registri e la memoria. Quando carichi un esempio, si apre la sua schermata, spiegata qui sotto. Il riquadro dell'Assembly compare quando premi <b>Lo scrivo io</b> o quando il programma parte. In fondo trovi un riquadro chiuso, <b>Porta di uscita (74HCT273)</b>: toccalo per aprirlo. Le impostazioni sono nel tasto con l'ingranaggio, in alto a sinistra.</p>
   <h4>Gli esempi sul telefono</h4>
-  <p>Quando carichi un esempio, sul telefono si apre una schermata fatta apposta. In alto c'è il display, in basso c'è scritto che cosa fare adesso. Per andare avanti c'è un tasto solo, quello grande: <b>Avanti</b>. Ti serve solo quello, dall'inizio alla fine.</p>
+  <p>Quando carichi un esempio, sul telefono si apre una schermata fatta apposta. In alto c'è il display, in basso c'è scritto che cosa fare adesso. Per andare avanti c'è un tasto solo, quello grande: <b>Avanti</b>. Quasi sempre basta quello, dall'inizio alla fine.</p>
   <ol>
     <li>Se il passo chiede di premere dei tasti, <b>Avanti</b> li preme al posto tuo, uno dopo l'altro, e tu li vedi abbassarsi. Se preferisci premerli da solo, fallo: quello giusto ha un bordo rosa. Accanto leggi che cosa comparirà sul display.</li>
     <li>Quando il programma è partito, <b>Avanti</b> fa eseguire allo Z80 una riga. In basso leggi la prossima riga e che cosa farà. Sopra leggi che cosa è appena successo.</li>
@@ -1958,7 +1960,7 @@ rst 38h        FF</pre>
   <p>Ci sono anche questi tasti, se ti servono:</p>
   <ul>
     <li>La freccia a sinistra di <b>Avanti</b> torna indietro: di una riga se il programma sta andando, se no di un passo.</li>
-    <li>La doppia freccia a destra va veloce: il programma corre a velocità vera, finché finisce o aspetta un tasto. È comoda quando le righe si ripetono tante volte. Mentre corre, il tasto grande si chiama «Un passo alla volta»: toccalo e il programma rallenta di nuovo.</li>
+    <li>La doppia freccia a destra va veloce: il programma corre a velocità vera, finché finisce o aspetta un tasto. È comoda quando le righe si ripetono tante volte. Ti serve negli esempi del contatore e della scritta scorrevole: quei due programmi girano finché non premi un tasto. Quando è ora di fermarli lo leggi in basso, e <b>Avanti</b> preme il tasto per te. Negli altri esempi, mentre corre, il tasto grande si chiama «Un passo alla volta»: toccalo e il programma rallenta di nuovo.</li>
     <li>Con <b>Una riga alla volta</b> ogni tocco è un ordine intero. Con <b>Ogni piccola fase</b> vedi anche i pezzetti di ogni ordine: prima lo Z80 lo va a prendere in memoria, poi lo capisce, poi lo esegue.</li>
     <li>Le linguette sotto la scheda scelgono che cosa guardare: <b>Spiegazione</b> dice perché si fa quel passo, <b>Programma</b> mostra le righe in Assembly, <b>Registri</b> i cassetti dentro lo Z80 e <b>Memoria</b> le celle. In fondo a <b>Spiegazione</b> ci sono anche i tasti per ricominciare o cambiare esempio.</li>
     <li>I puntini in alto a destra mostrano o nascondono i tasti della scheda. Quando il programma parte si nascondono da soli, per lasciare posto. Se lo schermo è basso, nascondi i tasti per leggere la spiegazione.</li>
@@ -5253,7 +5255,7 @@ function chiudiGuida() {
 }
 // «Fine», all'ultimo passo: l'esempio si chiude e tutto torna come appena aperta la pagina, scheda compresa
 function finisciEsempio() {
-  lezione.chiudi(); $("didFasi").checked = true;
+  lezione.chiudi(); lezione.veloce = false; $("didFasi").checked = true; $("didVel").value = "0";
   if (document.body.classList.contains("asmgrande")) asmGrande(false);
   carica(); vuotaAssembly(); chiudiGuida();
   $("gSalto").hidden = $("gAttento").hidden = true; $("esDet").open = $("tAsm").open = false;
@@ -5493,8 +5495,8 @@ const FINE_MIA = /^(?:([A-Za-z_.][\w.]*):)?\s*rst\s+(0x38|38h|56)$/i, codiceDi =
 const senzaNome = r => codiceDi(r).replace(/^[A-Za-z_.][\w.]*:\s*/, "");
 function dopoLaFine(testo, n) { const R = testo.split("\n").slice(0, n).map(codiceDi); for (let i = n - 1; i >= 0; i--) { if (i < n - 1 && FINE_MIA.test(R[i])) return i + 1; if (/^[A-Za-z_.][\w.]*:/.test(R[i])) return 0; } return 0; }
 // la riga dove sei, detta a parole: che cosa fa, che cosa manca o che cosa non va
-// un appunto lungo nel foglio esce dal bordo: si legge intero qui sotto, al posto della frase già pronta
-const appuntoLungo = (q, d) => { const a = q.testo.slice(Z80Asm.senzaCommento(q.testo).length).replace(/^;\s*/, "").trim(); return d.male || a.length < 40 || q.testo.startsWith(QUI) ? d : {t: punto(maiusc(a))}; };
+// un appunto lungo nel foglio esce dal bordo: si legge intero qui sotto, al posto della frase già pronta. Se la riga non è a posto conta di più dire che cosa manca
+const appuntoLungo = (q, d) => { const a = q.testo.slice(Z80Asm.senzaCommento(q.testo).length).replace(/^;\s*/, "").trim(); return d.male || a.length < 40 || aiuto.T && aiuto.T.err.some(x => x.riga === q.n) || q.testo.startsWith(QUI) ? d : {t: punto(maiusc(a))}; };
 function spiegaRigaMia(q, S) {
   const {T} = aiuto, e0 = n => !T || T.err.some(x => x.riga === n), codice = Z80Asm.senzaCommento(q.testo).trim(), et = /^([A-Za-z_.][\w.]*):\s*(.*)$/.exec(codice), corpo = et ? et[2] : codice, m = /^(\S+)\s*(.*)$/.exec(corpo) || [];
   if (q.testo.startsWith(QUI)) return {t: "Questo è il posto per le tue righe. Scrivi al posto di «QUI», oppure scegli un pezzo pronto."};
@@ -9165,20 +9167,21 @@ const lezione = {aperta: false, su: false, vista: "", tasti: null, stato: "", ma
   L.tastiDi = p => p.tasti.length ? p.tasti : (p.fai.split("Consiglio")[0].match(/\b(ADDR|DATA|NEXT|RUN|[0-9A-F])\b/g) || []);
   const premuti = (p, t) => { if (guida.fatto) return t.length; const d = tastiPremuti.slice(guida.inizio); if (p.mem) { let k = 0; for (const x of d) if (x === t[k]) k++; return k; }
     for (let k = Math.min(t.length, d.length); k > 0; k--) if (t.slice(0, k).every((x, i) => d[d.length - k + i] === x)) return k; return 0; };
+  const daFermare = p => !p.tasti.length && /^Premi un tasto/.test(p.fai);
   const attesa = () => s.peek(0xFF56) === 3, cella = () => s.peek(0xFF08) | s.peek(0xFF09) << 8;
   // che cosa può succedere adesso: «riga» = lo Z80 è fermo a una riga del programma; «corre» = va da solo; «tasti» = tocca a chi usa la scheda
   const guarda = () => {
     if (guida.fatto) return guida.n === guida.passi.length - 1 ? "fine" : "fatto";
     const nelProg = utente(s.cpu.regs.pc) || !!did.servizio;
     if (did.on && !reale() && (did.fasi.length || nelProg && !attesa())) return $("didVel").value !== "0" ? "corre" : did.fasi.length || !did.servizio ? "riga" : "attimo";
-    if (did.on && reale() && nelProg && !vivoOn && !attesa()) return "corre";
-    if (did.on && reale() && window.macchinaStati && macchinaStati.stato === "esec" && !attesa()) return "corre";
+    // il programma non finisce da solo e il passo chiede un tasto per fermarlo: tocca a chi guarda, anche se intanto corre
+    if (did.on && reale() && !attesa() && (nelProg && !vivoOn || window.macchinaStati && macchinaStati.stato === "esec")) return daFermare(guida.passi[guida.n]) ? "tasti" : "corre";
     return L.tastiDi(guida.passi[guida.n]).length ? "tasti" : "attimo";
   };
   const mostra = v => { L.vista = v; document.body.dataset.pan = v; for (const b of $("lezTab").children) b.setAttribute("aria-selected", b.dataset.pan === v); if (v === "prog") { $("tAsm").open = true; rigaInVista(); } };
   for (const b of $("lezTab").children) b.addEventListener("click", () => mostra(b.dataset.pan));
-  L.apri = ripresa => { L.aperta = true; L.tasti = null; if (!ripresa) { L.stato = ""; L.mano++; L.veloce = false; mostra("guida"); L.fasi = false; } L.giro(); };
-  L.chiudi = () => { L.aperta = false; L.mano++; L.veloce = false; L.giro(); };
+  L.apri = ripresa => { L.aperta = true; L.tasti = null; if (!ripresa) { L.stato = ""; L.mano++; if (L.veloce) ritmo("0"); L.veloce = false; mostra("guida"); L.fasi = false; if (L.su) fasi(false); } L.giro(); };
+  L.chiudi = () => { L.aperta = false; L.mano++; L.giro(); };      // se sta correndo continua: a fine programma si torna comunque a un passo alla volta
   L.nuovoPasso = () => { if (L.vista === "guida") $("guida").scrollTop = 0; };
   $("lezEsci").addEventListener("click", () => { L.chiudi(); scrollTo({top: 0}); });
   $("lezTastiera").addEventListener("click", () => { L.tasti = !document.body.classList.contains("leztasti"); });
@@ -9192,7 +9195,7 @@ const lezione = {aperta: false, su: false, vista: "", tasti: null, stato: "", ma
     for (const t of T) {
       if (L.mano !== giro) return false;
       const n = tastiPremuti.length; premi(t, true);
-      if (t === "RUN") { const da = performance.now(); await attendi(1100); while (performance.now() - da < 4000 && s.peek(0xFF56) === 1) await attendi(60); } else await attendi(150);
+      if (t === "RUN") { const da = performance.now(); while (L.mano === giro && performance.now() - da < 4000 && !/^ *run/.test(s.testoDisplay())) await attendi(40); if (L.mano === giro) await attendi(150); } else await attendi(150);      // RUN si lascia quando compare «run», come dice il passo
       premi(t, false); await attendi(170);
       if (tastiPremuti.length > n + 1) return false;       // qualcuno sta premendo i tasti: comanda lui
     }
