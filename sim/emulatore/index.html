@@ -55,8 +55,8 @@ main{display:flex;flex-direction:column;align-items:stretch;gap:14px}main>sectio
 .legaconf td,.legaconf th{text-align:left;padding:4px 8px 4px 0;border-bottom:1px solid var(--line)}.legaconf th{font:600 13px "Red Hat Text",sans-serif;color:var(--mut)}
 .legaconf td mark{background:#c62828;color:#fff;border-radius:3px;padding:0 1px}.legaconf p{margin:8px 0 0;font-size:15px}
 #cLega>summary{gap:10px}#cLega>summary h3{flex:1}#ledScheda{background:none;border:0;padding:0;color:inherit;cursor:pointer}#ledScheda[hidden]{display:none}
-.dbtesta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dbtesta h2{margin:0}.dbcom{margin:10px 0}.dbcom .b:disabled{opacity:.45;cursor:default}
-@media(max-width:860px){.dbtesta h2{flex:1}.dbtesta .pillola{order:3}.dbcom{gap:8px}.dbcom .b{padding:0 12px;font-size:14px}#dbGuida .b.vedi{display:block;margin:6px 0 2px}}
+.dbtesta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dbtesta h2{margin:0}.dbcom{margin:10px 0}.dbcom .b:disabled{opacity:.45;cursor:default}.dbcom .dbic{position:relative;display:grid;place-items:center;width:48px;padding:0}.dbic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.dbic path:is(.fatto,.male),.dbic:is(.fatto,.male) path{display:none}.dbic.fatto .fatto,.dbic.male .male{display:inline!important;stroke-width:2.4}.dbic.fatto{color:light-dark(#08734f,#62d9a8)}.dbic.male{color:light-dark(#a31d16,#ffb3ae)}
+@media(max-width:860px){.dbtesta h2{flex:1}.dbtesta .pillola{order:3}.dbcom{gap:8px}.dbcom .b:not(.dbic){padding:0 12px;font-size:14px}#dbGuida .b.vedi{display:block;margin:6px 0 2px}}
 .dbterm{background:#101613;color:#d7e4dc;border-radius:10px;padding:12px 14px;height:min(56vh,560px);overflow:auto;font:15px/1.55 "Red Hat Mono",monospace;overflow-wrap:anywhere;white-space:pre-wrap}
 .dbterm div{padding-left:2ch;text-indent:-2ch}.dbterm .titolo{color:#8fc7ff;font-weight:700;margin-top:10px}.dbterm .ok{color:#6fe39a}.dbterm .male{color:#ff9a90}.dbterm .causa{color:#ffe27a;font-weight:700}.dbterm .cmd{color:#fff;font-weight:700;margin-top:6px}
 .dbriga{display:flex;gap:8px;align-items:center;margin-top:10px}.dbriga label{margin:0;font:700 20px "Red Hat Mono",monospace;color:var(--acc)}.dbriga input{flex:1;min-width:0;font:16px "Red Hat Mono",monospace;min-height:44px;margin:0}
@@ -1672,7 +1672,7 @@ rst 38h        FF</pre>
   <div class="statidx">
   <div class="card" id="dbCard">
     <div class="dbtesta"><h2>Terminale di debug</h2><span class="pillola" id="dbStato">non collegata</span><button class="b espandi" id="dbPieno">⛶</button></div>
-    <div class="row dbcom"><button class="b p" id="dbCerca">Diagnosi</button><button class="b" id="dbRam">Confronta la RAM</button><button class="b" id="dbCollega">Collega la scheda</button><button class="b" id="dbCopia">Copia</button><button class="b" id="dbPulisci">Pulisci</button></div>
+    <div class="row dbcom"><button class="b p" id="dbCerca">Diagnosi</button><button class="b" id="dbRam">Confronta la RAM</button><button class="b" id="dbCollega">Collega la scheda</button><button class="b dbic" id="dbCopia" title="Copia"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="icCopia" d="M9 8.5h9a1.5 1.5 0 0 1 1.5 1.5v9.5a1.5 1.5 0 0 1-1.5 1.5H9a1.5 1.5 0 0 1-1.5-1.5V10A1.5 1.5 0 0 1 9 8.5zM16 5V4.5A1.5 1.5 0 0 0 14.5 3h-9A1.5 1.5 0 0 0 4 4.5V15a1.5 1.5 0 0 0 1.5 1.5"/><path class="fatto" d="m5 12.5 4.5 4.5L19 7.5"/><path class="male" d="M6.5 6.5l11 11m0-11-11 11"/></svg><span class="soloaria" aria-live="polite">Copia</span></button><button class="b dbic" id="dbPulisci" title="Pulisci"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icGomma"/></svg><span class="soloaria">Pulisci</span></button></div>
     <ul class="dbesiti" id="dbEsiti" aria-label="Esito della diagnosi" hidden></ul>
     <div class="dbprova" id="dbProva" role="group" aria-live="polite" hidden></div>
     <div class="dbterm" id="dbTerm" role="log" tabindex="0" aria-label="Messaggi di debug"></div>
@@ -2194,7 +2194,7 @@ rst 38h        FF</pre>
   <ul>
     <li><b>Confronta la RAM</b> guarda se le due memorie contengono le stesse cose.</li>
     <li><b>Collega la scheda</b> ti porta al collegamento con quella vera.</li>
-    <li><b>Copia</b> copia i messaggi e <b>Pulisci</b> svuota il terminale.</li>
+    <li>I due tasti con il solo simbolo: <b>Copia</b>, i due fogli, copia i messaggi, così li puoi incollare dove vuoi. Se ci è riuscito, per un momento diventa una spunta verde; se il browser non lo permette, una croce rossa. <b>Pulisci</b>, la gomma, svuota il terminale.</li>
   </ul>
   <p>Per i dettagli apri <b>Guida: a che cosa serve e come si usa</b>, in fondo al tab.</p>
   <p><button class="b" data-va="debug dbGuasti">Fammi vedere i guasti finti</button></p>
@@ -3989,7 +3989,9 @@ new ResizeObserver(() => { $("dbTerm").scrollTop = $("dbTerm").scrollHeight; }).
 $("dbPulisci").addEventListener("click", () => { $("dbTerm").textContent = ""; });
 $("dbCopia").addEventListener("click", async () => {
   let ok = true; try { await navigator.clipboard.writeText([...$("dbTerm").children].map(d => d.textContent).join("\n")); } catch { ok = false; }
-  $("dbCopia").textContent = ok ? "Copiato" : "Copia non permessa"; setTimeout(() => { $("dbCopia").textContent = "Copia"; }, 1500);
+  // il simbolo diventa per un momento una spunta verde, o una croce rossa se il browser non lascia copiare
+  const b = $("dbCopia"), di = (t, c) => { b.title = b.querySelector("span").textContent = t; b.classList.toggle("fatto", c === "fatto"); b.classList.toggle("male", c === "male"); };
+  di(ok ? "Copiato" : "Copia non permessa", ok ? "fatto" : "male"); clearTimeout(b.torna); b.torna = setTimeout(di, 1500, "Copia");
 });
 for (const id of ["ledScheda", "lgDebug"]) $(id).addEventListener("click", () => mostraVista("debug"));
 function dbPieno(on) {

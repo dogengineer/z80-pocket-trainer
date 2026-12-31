@@ -1421,6 +1421,16 @@ prova("editor Assembly: nei tasti solo il simbolo, tranne «Traduci e metti in m
   }
 });
 
+prova("debug: «Copia» e «Pulisci» hanno solo il simbolo, e si vede se la copia è riuscita", async () => {
+  for (const larga of [1440, 390, 320]) for (const riesce of [true, false]) {
+    const p = await pagina({larga}); await p.click("#tabDebug"); await p.evaluate(si => { Object.defineProperty(navigator, "clipboard", {configurable: true, value: {writeText: async t => { if (!si) throw 0; window.copiato = t; }}}); document.execCommand = () => false; document.querySelector("#dbTerm").innerHTML = "<div>ciao</div>"; }, riesce);
+    const g = () => p.evaluate(() => ["dbCopia", "dbPulisci"].map(i => { const b = document.getElementById(i), r = b.getBoundingClientRect(); return {nome: b.textContent, titolo: b.title, scritta: b.querySelector("span").getBoundingClientRect().width > 2, segni: [...b.querySelectorAll("path,use")].filter(x => x.getBoundingClientRect().width > 0).map(x => x.getAttribute("class") || "simbolo").join(), dito: r.width >= 44 && r.height >= 44 && r.right <= innerWidth}; }));
+    const a = await g(); ok(a.every(x => !x.scritta && x.dito && x.segni === "simbolo" && x.nome === x.titolo), `${larga} px: solo il simbolo ` + a.map(x => x.nome));
+    await p.click("#dbCopia"); await p.waitForTimeout(150); const b = (await g())[0]; ok(b.segni === (riesce ? "fatto" : "male") && b.nome === (riesce ? "Copiato" : "Copia non permessa") && (!riesce || await p.evaluate(() => window.copiato.includes("ciao"))), "dopo il clic: " + b.nome);
+    await p.waitForTimeout(1600); ok((await g())[0].segni === "simbolo", "poi torna il simbolo"); await p.click("#dbPulisci"); ok(await p.textContent("#dbTerm") === "", "Pulisci svuota"); await p.context().close();
+  }
+});
+
 // La guida (tasto col punto interrogativo) deve restare al passo con la pagina: se questa prova fallisce dopo una modifica
 // all'emulatore, va aggiornato il testo nel <dialog id="gd"> di index.html
 prova("carica .bin o .asm: un programma di un byte solo, frase al singolare", async () => {

@@ -515,7 +515,9 @@ In «Scrivi in Assembly» i tasti hanno solo il simbolo, su computer e telefono.
 - **Il nome** compare fermandosi col mouse sul tasto, e resta per chi usa un lettore di schermo. La guida ha un elenco con tutti i simboli.
 - **«Torna al foglio»** non c'è più: dai pezzi pronti ci riporta la freccia in alto a sinistra.
 
-Prove: una nuova in `prova_interfaccia.js`, su quattro misure di schermo. Non verificato: iPhone vero.
+- **Nel tab Debug** hanno solo il simbolo anche «Copia» e «Pulisci». Dopo la copia compare per un momento una spunta verde, o una croce rossa se il browser non la permette.
+
+Prove: due nuove in `prova_interfaccia.js`, su più misure di schermo. Non verificato: iPhone vero.
 
 ## 28. Una frase che scorre e una moneta, tra i pezzi pronti
 
