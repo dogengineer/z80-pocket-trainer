@@ -764,6 +764,59 @@ input:not([type=checkbox],[type=radio],[type=range],[type=file]),select{min-heig
 .gmobt{flex:1}.gmobt b{display:block;font:600 12px "Red Hat Mono",monospace;color:var(--mut)}.gmobv{flex:none;font-size:12px;color:var(--mut);text-align:center}.gmobv code{display:block;font:600 16px "Red Hat Mono",monospace;background:#1a1a1a;color:#ff4a3d;padding:2px 7px;border-radius:6px;white-space:pre}
 }
 @media(max-width:350px){nav.tabs button{font-size:11px}}
+/* ===== telefono: l'esempio passo passo prende tutto lo schermo =====
+   dall'alto: barra con titolo e avanzamento, scheda, quattro linguette, riquadro scelto (scorre solo lui), e in basso che cosa fare con il tasto «Avanti» */
+.lezbarra,.leztab,.lezgiu{display:none}
+body.lezione{overflow:hidden}
+body.lezione main#vistaEmu{position:fixed;inset:0;z-index:900;max-width:none;margin:0;box-sizing:border-box;height:100dvh;bottom:auto;background:var(--bg);display:flex;flex-direction:column;gap:8px;padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
+.lezione #imp{z-index:960}
+.lezione .lezbarra{order:0;flex:none;display:flex;align-items:center;gap:8px}
+.lezbarra .b{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center}.lezbarra svg,.lezgiu svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.lezbarra .b[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
+.lezbarra>div{flex:1;min-width:0}.lezbarra b{display:block;font:700 16px/1.25 "Red Hat Display",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lezpunti{display:flex;gap:4px;margin-top:6px}.lezpunti i{flex:1;height:5px;border-radius:9px;background:var(--line);transition:background .3s}.lezpunti i.si{background:#1f9d62}.lezpunti i.ora{background:var(--acc)}.lezpunti.fitti{gap:0;border-radius:9px;overflow:hidden}.lezpunti.fitti i{border-radius:0}
+body.lezione #vistaEmu>.centro>.pcb{order:1;flex:none;width:100%;margin:0}
+body.lezione #vistaEmu .pcb .leds{display:none}
+body.lezione:not(.leztasti) #vistaEmu .pcb{grid-template:"top" auto/minmax(0,1fr)}body.lezione:not(.leztasti) #vistaEmu .pcb :is(.keys,.rst){display:none}body.lezione:not(.leztasti) #vistaEmu .pcb .disp{max-width:none;width:min(100%,290px);margin-inline:auto}
+body.lezione .pcb #indietro{display:none}
+.lezione .leztab{order:2;flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--ink) 8%,var(--bg))}
+.leztab button{appearance:none;border:0;background:none;color:var(--mut);font:600 14px "Red Hat Text",sans-serif;min-height:40px;padding:0 2px;border-radius:9px;cursor:pointer}.leztab button[aria-selected=true]{background:light-dark(#fff,#33423a);color:var(--ink);box-shadow:0 1px 4px #0003}
+body.lezione #vistaEmu>section>:not(.pcb){display:none!important}
+body.lezione[data-pan=guida] #vistaEmu #guida,body.lezione[data-pan=prog] #vistaEmu #tAsm,body.lezione[data-pan=reg] #vistaEmu #cRegs,body.lezione[data-pan=mem] #vistaEmu #cMem{display:block!important;order:3;flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0;border:1px solid var(--line);padding:14px}
+body.lezione #guida :is(#gTitolo,.gtesta,#gSalto,#gFai,.gvedi,#gTasti,#gAttento,#gMano){display:none!important}body.lezione #guida .gh:first-of-type{margin-top:0}
+body.lezione #guida :is(#gInd,#gAv){display:none}body.lezione #guida .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}body.lezione #guida .row .b{padding:4px 8px;font-size:15px;line-height:1.2;min-height:44px}
+body.lezione[data-pan=prog] #vistaEmu #tAsm{padding:0;border:0;background:none;display:flex!important;flex-direction:column;overflow:hidden}
+body.lezione #tAsm::details-content{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+body.lezione #tAsm :is(summary:not(#faseTit),#faseBarra,#asmGiro,#asmParole,#asmMano,#asmStato){display:none!important}
+body.lezione #tAsm .asmlst{flex:1 1 0;min-height:0;height:auto;max-height:none}
+body.lezione .asmlst .com code{font-size:13px}body.lezione .asmlst li:not(.qui,.ora,.com)>:is(.conto,.chi,.nel,.teo,details){display:none}
+body.lezione .asmlst .qui{border-left-width:5px}body.lezione #faseBox{padding:0 10px}body.lezione #faseTit{font-size:16px}body.lezione .fasetesto{font-size:15px}
+body.lezione #cRegs :is(#didTend,h2,.legenda+.hint),body.lezione #cMem h2{display:none}
+/* in basso: che cosa fare adesso, i tasti da premere e un solo tasto grande */
+.lezione .lezgiu{order:4;flex:0 1 auto;min-height:0;display:flex;flex-direction:column;margin:0 -10px;padding:10px 12px max(10px,env(safe-area-inset-bottom));background:var(--card);border-top:2px solid var(--acc);border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #0003}
+.lezsu{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:20px;font:600 12.5px "Red Hat Mono",monospace;color:var(--mut)}.lezsu .fatto{color:light-dark(#1f7a4d,#6fe39a)}
+.lezsu label{display:flex;align-items:center;gap:6px}
+.lezgiu>*{flex:none}.lezgiu .lezfai{flex:0 1 auto;min-height:1.4em}.lezfai{margin:3px 0 0;font:600 16.5px/1.32 "Red Hat Text",sans-serif;max-height:5.4em;overflow-y:auto}.lezfai.male{color:light-dark(#b3261e,#ff9b95);font-size:15px}.lezfai code{display:block;font:600 17px/1.4 "Red Hat Mono",monospace;color:light-dark(#0f5fb0,#9fd3ff)}.lezfai small{display:block;font:400 14.5px/1.35 "Red Hat Text",sans-serif;color:var(--ink)}
+.leztasto{display:flex;align-items:center;gap:8px;margin-top:8px}.leztasto[hidden]{display:none}.lezk{flex:1;display:flex;flex-wrap:wrap;gap:6px;max-height:70px;overflow-y:auto;padding:4px;margin:-4px}
+.lezk kbd{font:600 14px/26px "Red Hat Mono",monospace;min-width:26px;text-align:center;box-sizing:border-box;padding:0 6px;border-radius:7px;background:#e9f0ec;color:#17201c;border:1px solid #b9c5be}.lezk kbd.f{background:#ffe39a;border-color:#d9b655}
+.lezk kbd.si{opacity:.38}.lezk kbd.ora{outline:2.5px solid var(--acc);outline-offset:1px}
+.lezv{flex:none;text-align:right;font-size:12px;line-height:1.2;color:var(--mut)}.lezv code{display:block;margin-top:2px;font:600 16px "Red Hat Mono",monospace;background:#1a1a1a;color:#ff4a3d;padding:2px 7px;border-radius:6px;white-space:pre}
+.lezrit{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:8px;padding:3px;border-radius:11px;background:color-mix(in srgb,var(--ink) 8%,var(--card))}.lezrit[hidden]{display:none}.lezrit button{appearance:none;border:0;background:none;color:var(--mut);font:600 13.5px "Red Hat Text",sans-serif;min-height:36px;border-radius:8px;cursor:pointer}.lezrit button[aria-pressed=true]{background:light-dark(#fff,#33423a);color:var(--ink);box-shadow:0 1px 4px #0003}
+.lezav{display:flex;gap:8px;margin-top:10px}.lezav .b{min-height:52px;border-radius:14px}.lezav #lezInd,.lezav #lezVel{flex:none;width:52px;padding:0;display:grid;place-items:center}.lezav [hidden]{display:none!important}
+#lezAv{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--acc);border-color:var(--acc);color:#fff;padding:4px 10px;font:700 18px/1.15 "Red Hat Display",sans-serif}#lezAv small{font:500 12.5px/1.2 "Red Hat Text",sans-serif}#lezAv:active:not(:disabled){transform:scale(.98)}#lezAv:disabled{background:color-mix(in srgb,var(--acc) 45%,var(--card));border-color:transparent;cursor:default}
+/* il tasto della scheda da premere adesso */
+body.lezione .key.tocca{outline:3px solid var(--acc);outline-offset:2px;animation:tocca 1.3s ease-in-out infinite}@keyframes tocca{50%{outline-offset:4px;box-shadow:0 0 16px 3px var(--acc)}}
+@media(prefers-reduced-motion:reduce){body.lezione .key.tocca{animation:none}}
+@media(max-height:640px){body.lezione #vistaEmu .key{min-height:36px}body.lezione main#vistaEmu{gap:6px}body.lezione .leztab button{min-height:34px}.lezav .b{min-height:46px}.lezav{margin-top:8px}}
+/* schermo basso: con i tasti in vista resta solo che cosa fare; nascondendo i tasti torna la spiegazione */
+@media(max-height:640px) and (max-width:479px){body.lezione.leztasti .leztab,body.lezione.leztasti[data-pan] main#vistaEmu>section>:not(.pcb):is(#guida,#tAsm,#cRegs,#cMem){display:none!important}body.lezione.leztasti .lezgiu{margin-top:auto}}
+@media(max-width:350px){.leztab button{font-size:12px}}
+/* telefono di lato: la scheda a sinistra, il resto a destra */
+@media(max-height:500px) and (min-width:480px){body.lezione main#vistaEmu{display:grid;grid-template:"pcb bar" auto "pcb tab" auto "pcb pan" minmax(0,1fr) "giu giu" auto/minmax(0,46%) minmax(0,1fr);gap:5px 10px}
+body.lezione #vistaEmu>.centro>.pcb{grid-area:pcb;align-self:start;width:100%!important;display:grid;gap:5px!important;padding:6px!important;grid-template:"top rst" auto "keys keys" auto/minmax(0,1fr) auto!important}body.lezione #vistaEmu .pcb .disp{max-width:150px!important;padding:4px!important}body.lezione #vistaEmu .pcb>.keys{gap:4px!important}body.lezione #vistaEmu .key{min-height:29px}body.lezione #vistaEmu .key.r{min-height:36px}
+body.lezione:not(.leztasti) #vistaEmu>.centro>.pcb{grid-template:"top" auto/minmax(0,1fr)!important}body.lezione:not(.leztasti) #vistaEmu .pcb .disp{max-width:none!important}
+.lezione .lezbarra{grid-area:bar}.lezbarra .b{width:38px;height:38px;min-height:38px}.lezione .leztab{grid-area:tab}.leztab button{min-height:30px!important}body.lezione[data-pan] #vistaEmu>section>:is(#guida,#tAsm,#cRegs,#cMem){grid-area:pan}
+.lezione .lezgiu{grid-area:giu;display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,38%);gap:0 12px;padding:6px 12px max(6px,env(safe-area-inset-bottom));align-items:center}.lezsu{grid-area:1/1}.lezfai{grid-area:2/1;font-size:15px;max-height:2.7em}.leztasto{grid-area:3/1;margin-top:4px}.lezrit{grid-area:1/2;margin:0}.lezrit button{min-height:30px}.lezav{grid-area:2/2/4/3;margin:4px 0 0}.lezav .b{min-height:42px}}
 /* scheda compatta: display e RESET sulla stessa riga, comandi in colonna accanto alle cifre come i tasti di una calcolatrice */
 @media(max-width:860px),(max-height:500px) and (max-width:1000px){
 :is(#vistaEmu,#stati,#firmware,#debug) .pcb{box-sizing:border-box;padding:8px;display:grid;gap:8px;grid-template:"top rst" auto "keys keys" auto/minmax(0,1fr) auto;align-content:start;align-items:center}
@@ -1248,8 +1301,13 @@ h1 .logo{display:block;width:min(100%,520px);margin:0 auto;height:auto}.lombra{f
     <div id="faseCasa" hidden><details class="fasebox" id="faseBox" hidden><summary id="faseTit"></summary><div class="fasenum" id="faseNum"></div><div class="fasetesto" id="faseTesto"></div></details></div>
   </details>
 </section>
+<div class="lezbarra" id="lezBarra"><button class="b" id="lezEsci" aria-label="Riduci l'esempio" title="Riduci l'esempio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div><b id="lezTit"></b><div class="lezpunti" id="lezPunti" aria-hidden="true"></div></div><button class="b" id="lezTastiera" aria-label="Mostra o nascondi i tasti della scheda" title="Mostra o nascondi i tasti della scheda" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h.01M12 5h.01M19 5h.01M5 12h.01M12 12h.01M19 12h.01M5 19h.01M12 19h.01M19 19h.01" stroke-width="4"/></svg></button></div>
+<div class="leztab" id="lezTab" role="tablist" aria-label="Che cosa guardare"><button role="tab" data-pan="guida" aria-selected="true">Spiegazione</button><button role="tab" data-pan="prog" aria-selected="false">Programma</button><button role="tab" data-pan="reg" aria-selected="false">Registri</button><button role="tab" data-pan="mem" aria-selected="false">Memoria</button></div>
+<div class="lezgiu" id="lezGiu"><div class="lezsu"><span id="lezNum"></span><span class="fatto" id="lezStato"></span></div><p class="lezfai" id="lezFai" aria-live="polite"></p><div class="leztasto" id="lezTasto"><div class="lezk" id="lezK"></div><div class="lezv">vedrai<code id="lezVedi"></code></div></div>
+<div class="lezrit" id="lezRit" role="group" aria-label="Quanto è lungo un passo"><button data-fasi="" aria-pressed="true">Una riga alla volta</button><button data-fasi="1" aria-pressed="false">Ogni piccola fase</button></div>
+<div class="lezav"><button class="b" id="lezInd" aria-label="Torna indietro di un passo" title="Torna indietro di un passo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="b" id="lezAv"><span></span><small></small></button><button class="b" id="lezVel" aria-label="Vai veloce" title="Vai veloce, senza fermarti a ogni riga"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 7 6-7 6zM13 6l7 6-7 6z"/></svg></button></div></div>
 </main>
-<button class="gmob" id="gMob" hidden aria-label="Torna al passo della guida"><span class="gmobt"><b id="gMobNum"></b><span id="gMobFai"></span></span><span class="gmobv">vedrai<code id="gMobVedi"></code></span></button>
+<button class="gmob" id="gMob" hidden aria-label="Riapri l'esempio a tutto schermo"><span class="gmobt"><b id="gMobNum"></b><span id="gMobFai"></span></span><span class="gmobv">vedrai<code id="gMobVedi"></code></span></button>
 <section class="statiwrap" id="stati" hidden>
   <div class="statidx" id="statiScheda">
     <div class="card"><h2>Ultime transizioni</h2><ol class="storia" id="statiStoria"></ol></div>
@@ -1759,7 +1817,7 @@ rst 38h        FF</pre>
   <ol>
     <li>Premi il tasto con l'ingranaggio, in alto, e cerca <b>Esempi spiegati</b>. Ci arrivi anche con <b>Scegli un esempio</b>, nel riquadro <b>Guida passo passo</b>.</li>
     <li>Scegli <b>Somma di due numeri</b> e premi <b>Carica nella RAM</b>. Le impostazioni si chiudono da sole.</li>
-    <li>Segui il riquadro con il bordo colorato: ti dice quale tasto premere e che cosa vedrai. Quando fai la cosa giusta va avanti da solo.</li>
+    <li>Segui il riquadro con il bordo colorato: ti dice quale tasto premere e che cosa vedrai. Quando fai la cosa giusta va avanti da solo. Sul telefono è ancora più semplice: l'esempio prende tutto lo schermo, e per andare avanti basta toccare il tasto grande in basso, <b>Avanti</b>.</li>
   </ol>
   <p><button class="b" data-va="imp tEs">Fammi vedere gli esempi</button></p>
   <h4>A che cosa servono i tab in alto</h4>
@@ -1883,8 +1941,24 @@ rst 38h        FF</pre>
 <section data-nome="Tab Emulatore">
   <h3 tabindex="-1">Tab Emulatore</h3>
   <p>È il tab dove si lavora: al centro c'è la scheda, a destra scegli che cosa farle fare, a sinistra guardi dentro lo Z80. </p>
-  <p>Sul telefono i riquadri sono uno sotto l'altro. Appena apri la pagina vedi solo quello che serve per cominciare: la scheda, un tasto per scegliere un esempio, i registri e la memoria. Quando carichi un esempio, al posto di quel tasto compaiono i passi da seguire. Il riquadro dell'Assembly compare quando premi <b>Lo scrivo io</b> o quando il programma parte. In fondo trovi un riquadro chiuso, <b>Porta di uscita (74HCT273)</b>: toccalo per aprirlo. Le impostazioni sono nel tasto con l'ingranaggio, in alto a sinistra.</p>
-  <p>Sempre sul telefono, quando segui un esempio e vai ai tasti della scheda, il passo da fare resta sempre scritto in un riquadro in basso, sotto il tastierino, con quello che vedrai sul display. Se tieni il telefono di lato, compare solo quando la guida non si vede. Se sbagli un numero, lì leggi come rimediare. Tocca il riquadro per tornare alla spiegazione completa. Mentre scrivi la pagina non si muove: va alla guida da sola solo quando hai finito il passo e ti fermi un momento.</p>
+  <p>Sul telefono i riquadri sono uno sotto l'altro. Appena apri la pagina vedi solo quello che serve per cominciare: la scheda, un tasto per scegliere un esempio, i registri e la memoria. Quando carichi un esempio, si apre la sua schermata, spiegata qui sotto. Il riquadro dell'Assembly compare quando premi <b>Lo scrivo io</b> o quando il programma parte. In fondo trovi un riquadro chiuso, <b>Porta di uscita (74HCT273)</b>: toccalo per aprirlo. Le impostazioni sono nel tasto con l'ingranaggio, in alto a sinistra.</p>
+  <h4>Gli esempi sul telefono</h4>
+  <p>Quando carichi un esempio, sul telefono si apre una schermata fatta apposta. In alto c'è il display, in basso c'è scritto che cosa fare adesso. Per andare avanti c'è un tasto solo, quello grande: <b>Avanti</b>. Ti serve solo quello, dall'inizio alla fine.</p>
+  <ol>
+    <li>Se il passo chiede di premere dei tasti, <b>Avanti</b> li preme al posto tuo, uno dopo l'altro, e tu li vedi abbassarsi. Se preferisci premerli da solo, fallo: quello giusto ha un bordo rosa. Accanto leggi che cosa comparirà sul display.</li>
+    <li>Quando il programma è partito, <b>Avanti</b> fa eseguire allo Z80 una riga. In basso leggi la prossima riga e che cosa farà. Sopra leggi che cosa è appena successo.</li>
+    <li>Alla fine il tasto diventa <b>Fine</b>: chiude l'esempio, e tutto torna come appena aperta la pagina.</li>
+  </ol>
+  <p>Ci sono anche questi tasti, se ti servono:</p>
+  <ul>
+    <li>La freccia a sinistra di <b>Avanti</b> torna indietro: di una riga se il programma sta andando, se no di un passo.</li>
+    <li>La doppia freccia a destra va veloce: il programma corre a velocità vera, finché finisce o aspetta un tasto. È comoda quando le righe si ripetono tante volte. Mentre corre, il tasto grande si chiama «Un passo alla volta»: toccalo e il programma rallenta di nuovo.</li>
+    <li>Con <b>Una riga alla volta</b> ogni tocco è un ordine intero. Con <b>Ogni piccola fase</b> vedi anche i pezzetti di ogni ordine: prima lo Z80 lo va a prendere in memoria, poi lo capisce, poi lo esegue.</li>
+    <li>Le linguette sotto la scheda scelgono che cosa guardare: <b>Spiegazione</b> dice perché si fa quel passo, <b>Programma</b> mostra le righe in Assembly, <b>Registri</b> i cassetti dentro lo Z80 e <b>Memoria</b> le celle. In fondo a <b>Spiegazione</b> ci sono anche i tasti per ricominciare o cambiare esempio.</li>
+    <li>I puntini in alto a destra mostrano o nascondono i tasti della scheda. Quando il programma parte si nascondono da soli, per lasciare posto. Se lo schermo è basso, nascondi i tasti per leggere la spiegazione.</li>
+    <li>La freccia in giù, in alto a sinistra, riduce l'esempio: torna la pagina normale, con tutti i tab. Il passo da fare resta scritto in un riquadro in basso. Toccalo per tornare all'esempio, che è rimasto dov'era.</li>
+  </ul>
+  <p>Se scrivi un numero sbagliato, in basso leggi in rosso come rimediare.</p>
   <h4>Gli esempi</h4>
   <p>Nel tasto con l'ingranaggio, in <b>Esempi spiegati</b>, trovi sette programmi. In alcuni scegli tu i numeri o la frase. Poi hai due strade:</p>
   <ul>
@@ -2205,7 +2279,7 @@ const $ = id => document.getElementById(id);
 const hx = (v, n=2) => v.toString(16).toUpperCase().padStart(n, "0");
 // sul telefono la pagina è in colonna: scorro da solo fino alla zona da guardare
 const telefono = () => matchMedia("(max-width:860px)").matches;
-const vaiA = el => { if (telefono()) setTimeout(() => el.scrollIntoView({behavior: "smooth", block: "start"}), 50); };
+const vaiA = el => { if (telefono() && !document.body.classList.contains("lezione")) setTimeout(() => el.scrollIntoView({behavior: "smooth", block: "start"}), 50); };
 let inPausa = false, ultimo = performance.now(), binFile = null, credito = 0, cambiatiLenti = new Set();
 let progEeprom = "mon";      // che cosa c'è in EEPROM: "mon" il monitor, "mio" il codice dell'editor, "bin" un file .bin
 let fwMio = null, dopoCarica = () => {}, fwMostrata = () => {};   // scheda Firmware: monitor modificato
@@ -3532,7 +3606,7 @@ function giro(ora) {
   } else if (!inPausa && did.on && !reale()) { avanzaFasi(ora); eseguiDidattico(dt * (Number(v) || 1)); }
   else if (!inPausa && did.on && vivoOn) eseguiVivo(dt);
   else if (!inPausa) s.esegui(dt * Number(v));
-  disegna(); controllaGuida(); if (vivoFine && s.peek(0xFF56) === 1) { vivoFine = false; saltaAlRisultato(); } tastoAtteso(); seguiAssembly();
+  disegna(); controllaGuida(); if (vivoFine && s.peek(0xFF56) === 1) { vivoFine = false; saltaAlRisultato(); } tastoAtteso(); seguiAssembly(); lezione.giro(ora);
   requestAnimationFrame(giro);
 }
 // --- collegamento con la scheda vera (ponte.js): tasti nei due sensi, passi insieme, confronto a ogni passo
@@ -3983,7 +4057,7 @@ function vaiPasso(n, auto = false) {
   $("gVedi").textContent = p.display.replace(/\*/g, "·");
   $("gOk").hidden = true; $("guida").classList.remove("fatto");
   $("gInd").disabled = guida.n === 0;
-  $("gAv").textContent = guida.n === guida.passi.length - 1 ? "Fine" : "Avanti";
+  $("gAv").textContent = guida.n === guida.passi.length - 1 ? "Fine" : "Avanti"; lezione.nuovoPasso();
 }
 // passo di scrittura: se un byte è finito nella cella sbagliata, lo dico subito e spiego come rimediare
 function avvisoScrittura(p, dopo) {
@@ -5074,7 +5148,8 @@ function caricaEsempio(manuale, e = personalizza(ESEMPI[$("esSel").value])) {
   chiudiImpostazioni(); if ($("vistaEmu").hidden) mostraVista("emu");   // si torna alla scheda, con la guida dell'esempio
   preparaAssembly(e, manuale);
   vaiPasso(0);
-  if (matchMedia("(max-width:1180px)").matches) $("guida").scrollIntoView({behavior: "smooth", block: "nearest"});
+  lezione.apri();
+  if (matchMedia("(max-width:1180px)").matches && !telefono()) $("guida").scrollIntoView({behavior: "smooth", block: "nearest"});
 }
 // --- i tuoi programmi: si salvano le celle scritte con i tasti, o un testo in Assembly. Restano in questo browser
 const K_MIEI = "z80pt-miei", K_ULTIMO = "z80pt-ultimo", K_TESTO = "z80pt-mio-testo", RAM_FINE = 0xFDFF;
@@ -5168,6 +5243,7 @@ function chiudiGuida() {
 }
 // «Fine», all'ultimo passo: l'esempio si chiude e tutto torna come appena aperta la pagina, scheda compresa
 function finisciEsempio() {
+  lezione.chiudi(); $("didFasi").checked = true;
   if (document.body.classList.contains("asmgrande")) asmGrande(false);
   carica(); vuotaAssembly(); chiudiGuida();
   $("gSalto").hidden = $("gAttento").hidden = true; $("esDet").open = $("tAsm").open = false;
@@ -9070,17 +9146,114 @@ for (const x of ["asmLst", "asmMano"]) $(x).addEventListener("click", e => {    
 $("esTutte").addEventListener("click", () => tutteAperte(chiuse()));
 $("gRic").addEventListener("click", () => caricaEsempio(guida.manuale, guida.es));   // proprio questo, anche se intanto nella lista ne hai scelto un altro
 $("gInd").addEventListener("click", () => vaiPasso(guida.n - 1));
-$("gTasti").addEventListener("click", () => $("disp").closest(".pcb").scrollIntoView({behavior: "smooth", block: "start"}));
-// telefono: mentre usi i tasti il passo da fare (o l'avviso di un errore) resta scritto in basso, sotto il tastierino, anche se la guida si vede già: Davide lo vuole sempre lì.
-// Col telefono di lato c'è poco posto: compare solo se il passo è fuori dallo schermo. Toccandolo si torna alla guida
+// --- telefono: l'esempio passo passo a tutto schermo. Un solo tasto grande, «Avanti», fa sempre la cosa giusta: preme i tasti della scheda
+// al posto tuo, oppure fa eseguire allo Z80 la riga dopo. Chi vuole preme i tasti da solo: quello giusto è illuminato
+const lezione = {aperta: false, su: false, vista: "", tasti: null, stato: "", mano: 0, premo: 0, veloce: false, fasi: false, prima: ""};
 {
-  const vede = new Map(), leggi = () => ["gFai", "gOk", "gAttento"].every(id => $(id).hidden || vede.get($(id))), aggiorna = () => { $("gMob").hidden = !(telefono() && !$("vistaEmu").hidden && !$("gPasso").hidden && vede.get($("keys")) && (innerHeight > 500 || !leggi()) && !document.body.classList.contains("asmgrande")); };
-  const io = new IntersectionObserver(v => { for (const x of v) vede.set(x.target, x.isIntersecting && x.intersectionRatio > (x.target === $("keys") ? .5 : .9)); aggiorna(); }, {rootMargin: "-52px 0px -70px", threshold: [0, .5, .55, .95]});
-  for (const id of ["keys", "gFai", "gOk", "gAttento"]) io.observe($(id));
-  const copia = () => { $("gMobNum").textContent = $("gNum").textContent; const fai = !$("gOk").hidden ? "Fatto ✓" : !$("gAttento").hidden ? $("gAttento").textContent : $("gFai").textContent; if ($("gMobFai").textContent !== fai) $("gMobFai").textContent = fai; $("gMobVedi").textContent = $("gVedi").textContent; aggiorna(); };
+  const L = lezione, nomi = new Set(["ADDR", "DATA", "NEXT", "RUN"]), attendi = ms => new Promise(si => setTimeout(si, ms));
+  // i tasti che chiede il passo. Nei passi di scrittura e in quelli con «un tasto qualsiasi» stanno solo nella frase
+  L.tastiDi = p => p.tasti.length ? p.tasti : (p.fai.split("Consiglio")[0].match(/\b(ADDR|DATA|NEXT|RUN|[0-9A-F])\b/g) || []);
+  const premuti = (p, t) => { if (guida.fatto) return t.length; const d = tastiPremuti.slice(guida.inizio); if (p.mem) { let k = 0; for (const x of d) if (x === t[k]) k++; return k; }
+    for (let k = Math.min(t.length, d.length); k > 0; k--) if (t.slice(0, k).every((x, i) => d[d.length - k + i] === x)) return k; return 0; };
+  const attesa = () => s.peek(0xFF56) === 3, cella = () => s.peek(0xFF08) | s.peek(0xFF09) << 8;
+  // che cosa può succedere adesso: «riga» = lo Z80 è fermo a una riga del programma; «corre» = va da solo; «tasti» = tocca a chi usa la scheda
+  const guarda = () => {
+    if (guida.fatto) return guida.n === guida.passi.length - 1 ? "fine" : "fatto";
+    const nelProg = utente(s.cpu.regs.pc) || !!did.servizio;
+    if (did.on && !reale() && (did.fasi.length || nelProg && !attesa())) return $("didVel").value !== "0" ? "corre" : did.fasi.length || !did.servizio ? "riga" : "attimo";
+    if (did.on && reale() && nelProg && !vivoOn && !attesa()) return "corre";
+    if (did.on && reale() && window.macchinaStati && macchinaStati.stato === "esec" && !attesa()) return "corre";
+    return L.tastiDi(guida.passi[guida.n]).length ? "tasti" : "attimo";
+  };
+  const mostra = v => { L.vista = v; document.body.dataset.pan = v; for (const b of $("lezTab").children) b.setAttribute("aria-selected", b.dataset.pan === v); if (v === "prog") { $("tAsm").open = true; rigaInVista(); } };
+  for (const b of $("lezTab").children) b.addEventListener("click", () => mostra(b.dataset.pan));
+  L.apri = ripresa => { L.aperta = true; L.tasti = null; if (!ripresa) { L.stato = ""; L.mano++; L.veloce = false; mostra("guida"); L.fasi = false; } L.giro(); };
+  L.chiudi = () => { L.aperta = false; L.mano++; L.veloce = false; L.giro(); };
+  L.nuovoPasso = () => { if (L.vista === "guida") $("guida").scrollTop = 0; };
+  $("lezEsci").addEventListener("click", () => { L.chiudi(); scrollTo({top: 0}); });
+  $("lezTastiera").addEventListener("click", () => { L.tasti = !document.body.classList.contains("leztasti"); });
+  for (const b of $("lezRit").children) b.addEventListener("click", () => { L.fasi = !!b.dataset.fasi; fasi(L.fasi); });
+  const fasi = si => { if ($("didFasi").checked !== si) $("didFasi").click(); };      // fuori da questa schermata le fasi si vedono sempre, come sul computer
+  const ritmo = v => { $("didVel").value = v; $("didVel").dispatchEvent(new Event("change")); };
+  $("lezVel").addEventListener("click", () => { L.veloce = true; ritmo("reale"); });
+  $("lezInd").addEventListener("click", () => { L.mano++; if (guarda() === "riga" && foto.length) unPassoIndietro(); else vaiPasso(guida.n - 1); });
+  // preme i tasti uno dopo l'altro, abbastanza piano da vederli abbassarsi. Si ferma se intanto si tocca qualcosa d'altro
+  const batti = async (T, giro) => {
+    for (const t of T) {
+      if (L.mano !== giro) return false;
+      const n = tastiPremuti.length; premi(t, true);
+      if (t === "RUN") { const da = performance.now(); await attendi(1100); while (performance.now() - da < 4000 && s.peek(0xFF56) === 1) await attendi(60); } else await attendi(150);
+      premi(t, false); await attendi(170);
+      if (tastiPremuti.length > n + 1) return false;       // qualcuno sta premendo i tasti: comanda lui
+    }
+    return true;
+  };
+  // la strada più sicura per fare il passo: se il display non è dove il passo se lo aspetta, prima ci si torna
+  const strada = p => {
+    const T = L.tastiDi(p), iniziato = tastiPremuti.length > guida.inizio;
+    if (p.mem) { if (T[0] === "ADDR" || !iniziato && cella() === p.mem[0][0] - 1 && s.peek(0xFF0A) === 1) return T;
+      return p.mem.flatMap(([a, bs]) => ["ADDR", ...hx(a, 4), "DATA", ...bs.flatMap((b, i) => [...(i ? ["NEXT"] : []), ...hx(b)])]); }
+    const m = /^([0-9A-F]{4})\.[0-9A-F]{2}$/i.exec(p.display);
+    if (T.join() === "NEXT" && m && (cella() !== (parseInt(m[1], 16) - 1 & 0xFFFF) || s.peek(0xFF0A) === 2)) return ["ADDR", ...m[1].toUpperCase()];
+    if (T.join() === "RUN" && guida.n && guida.passi[guida.n - 1].tasti.length === 5 && !/^PC\./.test(s.testoDisplay()) && cella() !== parseInt(guida.passi[guida.n - 1].tasti.slice(1).join(""), 16)) return [...guida.passi[guida.n - 1].tasti, "RUN"];
+    return T;
+  };
+  const premendo = () => !!L.premo && L.premo === L.mano;      // un tocco su «indietro» o su un'altra cosa ferma la mano
+  const faiPasso = async () => {
+    const p = guida.passi[guida.n], giro = ++L.mano; L.premo = giro;
+    const finito = await batti(strada(p), giro);
+    // arrivati al risultato per un'altra strada: il passo vale lo stesso
+    if (finito) for (let i = 0; i < 8 && L.mano === giro && guida.passi[guida.n] === p && !guida.fatto; i++) { await attendi(100); if (!p.mem && /^[0-9A-F]{4}\.[0-9A-F]{2}$/i.test(p.display) && schema(p.display).test(s.testoDisplay())) passoFatto(); }
+    if (L.mano === giro) L.premo = 0;
+  };
+  $("lezAv").addEventListener("click", e => {
+    const k = guarda();
+    if (k === "fine") { if (e.detail < 2) finisciEsempio(); }
+    else if (k === "fatto") vaiPasso(guida.n + 1);
+    else if (k === "riga") $("didPasso").click();
+    else if (k === "corre") { L.veloce = false; ritmo("0"); }
+    else if (k === "tasti" && !premendo()) faiPasso();
+  });
+  const frase = x => x[0].toUpperCase() + x.slice(1) + (/[.!?]$/.test(x) ? "" : ".");
+  const scritta = (el, x) => { if (el.textContent !== x) el.textContent = x; };
+  L.giro = () => {
+    const su = L.aperta && !!guida.es && telefono() && !$("vistaEmu").hidden && !document.body.classList.contains("asmgrande");
+    if (su !== L.su) { L.su = su; document.body.classList.toggle("lezione", su); if (guida.es) fasi(su ? L.fasi : true); L.prima = ""; for (const x of document.querySelectorAll(".key.tocca")) x.classList.remove("tocca"); }
+    if (!guida.es) return;
+    // finito di correre: dal prossimo RUN si torna un passo alla volta
+    if (L.veloce && s.peek(0xFF56) === 1 && !utente(s.cpu.regs.pc)) { L.veloce = false; if ($("didVel").value === "reale") ritmo("0"); }
+    if (!su) return;
+    const k = guarda(), p = guida.passi[guida.n], T = L.tastiDi(p), n = k === "tasti" ? premuti(p, T) : 0, gira = k === "riga" || k === "corre" || k === "attimo" && !!did.servizio;
+    if (k === "riga" && L.stato !== "riga") mostra("prog"); else if (L.stato && L.vista === "prog" && L.stato !== k && ["tasti", "fine"].includes(k) && !guida.manuale) mostra("guida");
+    if (k !== L.stato && k !== "fatto") { L.stato = k; L.tasti = null; }
+    document.body.classList.toggle("leztasti", L.tasti ?? !gira);
+    const pc = s.cpu.regs.pc, dove = k === "riga" && did.fasi.length ? did.pcIstr : pc, avviso = !$("gAttento").hidden, chiave = [k, guida.n, n, dove, did.fasi.length, avviso && $("gAttento").textContent, premendo(), L.tasti, foto.length > 0, $("didFasi").checked, guida.es.id, guida.passi.length].join("|");
+    if (chiave === L.prima) return; L.prima = chiave;
+    scritta($("lezTit"), guida.es.titolo.replace(/ \(.*\)$/, "")); $("lezTastiera").setAttribute("aria-pressed", document.body.classList.contains("leztasti"));
+    $("lezPunti").classList.toggle("fitti", guida.passi.length > 24); $("lezPunti").innerHTML = guida.passi.map((_, i) => `<i class="${i < guida.n || guida.fatto && i === guida.n ? "si" : i === guida.n ? "ora" : ""}"></i>`).join("");
+    scritta($("lezNum"), k === "fine" ? "Esempio finito" : `Passo ${guida.n + 1} di ${guida.passi.length}` + (k !== "riga" ? "" : did.fasi.length ? ": riga in corso" : ": prossima riga")); scritta($("lezStato"), k === "fatto" ? "Fatto ✓" : gira && k !== "riga" ? "il programma va" : "");
+    const F = $("lezFai"); F.classList.toggle("male", avviso);
+    if (avviso) F.innerHTML = $("gAttento").innerHTML;
+    else if (k === "riga") { const d = descrivi(dove), r = rigaListato(dove), c = r ? r[3] : d.ist; F.innerHTML = `<code>${escL(conH(c))}</code><small>${did.fasi.length ? `${did.fasi.length === 1 ? "Manca una fase" : `Mancano ${did.fasi.length} fasi`} per finire questa riga.` : escL(frase(conRegistro(parlaSemplice(c))))}</small>`; }
+    else scritta(F, k === "fine" ? "Bravo, hai fatto tutto l'esempio." : k === "corre" ? L.veloce ? "Il programma sta andando a velocità vera. Guarda il display." : "Il programma sta andando da solo. Guarda il display." : k === "attimo" && did.servizio ? "Un attimo: il monitor sta aiutando il programma." : p.fai.split(" Consiglio:")[0]);
+    $("lezTasto").hidden = !["tasti", "fatto"].includes(k) || avviso && T.length > 8; scritta($("lezVedi"), p.display.replace(/\*/g, "·"));
+    $("lezK").innerHTML = T.map((x, i) => `<kbd class="${nomi.has(x) ? "f" : ""}${k === "fatto" || i < n ? " si" : i === n ? " ora" : ""}">${x}${x === "RUN" ? " 1 secondo" : ""}</kbd>`).join("");
+    const ora = $("lezK").querySelector(".ora"); if (ora) $("lezK").scrollTop = ora.offsetTop - $("lezK").offsetTop - 34;
+    for (const el of $("keys").children) el.classList.toggle("tocca", k === "tasti" && !premendo() && !avviso && el.dataset.k === T[n]);
+    $("lezRit").hidden = k !== "riga"; for (const b of $("lezRit").children) b.setAttribute("aria-pressed", $("didFasi").checked === !!b.dataset.fasi);
+    $("lezVel").hidden = k !== "riga" || lega.attivo; $("lezInd").disabled = k === "riga" ? !foto.length : guida.n === 0; $("lezInd").hidden = k === "corre" || k === "fine";
+    const [a, b] = k === "fine" ? ["Fine", "chiude l'esempio"] : k === "fatto" ? ["Avanti", "al prossimo passo"] : k === "riga" ? ["Avanti", did.fasi.length || $("didFasi").checked ? "la prossima fase" : "esegui questa riga"] : k === "corre" ? ["Un passo alla volta", "rallenta il programma"] : k === "attimo" ? ["Aspetta…", ""] : premendo() ? ["Guarda i tasti…", "li sto premendo io"] : ["Avanti", T.length > 1 ? "premo io i tasti per te" : "premo io il tasto per te"];
+    scritta($("lezAv").children[0], a); scritta($("lezAv").children[1], b); $("lezAv").disabled = k === "attimo" || k === "tasti" && premendo();
+  };
+}
+
+$("gTasti").addEventListener("click", () => $("disp").closest(".pcb").scrollIntoView({behavior: "smooth", block: "start"}));
+// telefono, esempio ridotto: il passo da fare resta scritto in basso, sotto il tastierino (Davide lo vuole sempre lì). Toccandolo si torna alla schermata dell'esempio
+{
+  const copia = () => { $("gMob").hidden = !telefono() || !guida.es || lezione.su || $("vistaEmu").hidden; $("gMobNum").textContent = $("gNum").textContent; const fai = !$("gOk").hidden ? "Fatto ✓" : !$("gAttento").hidden ? $("gAttento").textContent : $("gFai").textContent; if ($("gMobFai").textContent !== fai) $("gMobFai").textContent = fai; $("gMobVedi").textContent = $("gVedi").textContent; };
   new MutationObserver(copia).observe($("gPasso"), {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden"]});
-  new MutationObserver(aggiorna).observe(document.body, {attributes: true, attributeFilter: ["class"]});
-  $("gMob").addEventListener("click", () => $("guida").scrollIntoView({behavior: "smooth", block: "start"}));
+  new MutationObserver(copia).observe(document.body, {attributes: true, attributeFilter: ["class"]}); new MutationObserver(copia).observe($("vistaEmu"), {attributes: true, attributeFilter: ["hidden"]});
+  addEventListener("resize", copia); $("gMob").addEventListener("click", () => lezione.apri(true));
 }
 $("gAv").addEventListener("click", e => {
   if (guida.n < guida.passi.length - 1) vaiPasso(guida.n + 1);

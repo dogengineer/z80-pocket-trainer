@@ -18,7 +18,7 @@ const PROVE = [], prova = (nome, f) => PROVE.push([nome, f]);
 let errori = 0, browser, indirizzo;
 const ok = (vero, testo) => { console.log(`  ${vero ? "OK  " : "ERRORE"} ${testo}`); if (!vero) errori++; };
 // una pagina nuova con la memoria del browser vuota (o con i valori dati); gli errori della pagina fanno fallire la prova
-async function pagina({larga = 1440, alta = 900, salvati = {}, prima = null, ...altro} = {}) {
+async function pagina({larga = 1440, alta = 900, salvati = {}, prima = null, intera = false, ...altro} = {}) {
   const c = await browser.newContext({viewport: {width: larga, height: alta}, ...altro}), p = await c.newPage();
   p.on("pageerror", e => ok(false, "eccezione nella pagina: " + (e.stack || e.message)));
   p.on("console", m => { if (m.type() === "error") ok(false, "errore in console: " + m.text()); });
@@ -28,7 +28,10 @@ async function pagina({larga = 1440, alta = 900, salvati = {}, prima = null, ...
   // «Esempi spiegati» sta nelle impostazioni: chi tocca una sua casella prima le apre, come farebbe una persona
   for (const m of ["click", "tap", "selectOption", "fill"]) { const fai = p[m].bind(p); p[m] = async (q, ...x) => {
     if (/^#es(Sel|N1|N2|Testo|Carica|Mano)$/.test(q) && !await p.isVisible(q)) { if (!await p.isVisible("#imp")) await p.evaluate(() => document.querySelector("#impApri").click()); await p.evaluate(() => document.querySelector("#impTabEmu").click()); if (await p.isVisible("#mpChiudi")) await p.evaluate(() => document.querySelector("#mpChiudi").click()); }
-    return fai(q, ...x); }; }
+    const r = await fai(q, ...x);
+    // sul telefono l'esempio si apre a tutto schermo: le prove della pagina normale lo riducono subito (con «intera» resta aperto)
+    if (!intera && /^#es(Carica|Mano)$/.test(q) && await p.evaluate(() => document.body.classList.contains("lezione"))) await p.evaluate(() => document.querySelector("#lezEsci").click());
+    return r; }; }
   return p;
 }
 const premuti = p => p.evaluate(() => [...schedaEmulata.premuti].join());
@@ -95,8 +98,44 @@ prova("telefono: tab sempre in vista, scheda compatta, passo della guida in bass
     ok(await siLegge("#gFai"), `${nome}: ai tasti, il passo da fare si legge`);
     await p.evaluate(() => document.querySelector(".pcb").scrollIntoView()); await p.waitForTimeout(500); await p.setViewportSize({width: larga, height: Math.round(await p.evaluate(() => document.querySelector("#keys").getBoundingClientRect().bottom)) + 30}); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector(".pcb").scrollIntoView()); await p.waitForTimeout(500);
     ok(await p.isVisible("#gMob"), `${nome}: se lo schermo è basso, il passo compare in basso`);
-    await p.click("#gMob"); await p.waitForTimeout(900); ok(!await p.isVisible("#gMob") && await siLegge("#gFai"), `${nome}: toccandolo si torna alla guida`);
+    await p.click("#gMob"); await p.waitForTimeout(500); ok(!await p.isVisible("#gMob") && await p.isVisible("#lezAv") && await p.evaluate(() => document.querySelector("#lezFai").textContent === document.querySelector("#gFai").textContent), `${nome}: toccandolo si torna all'esempio a tutto schermo`);
   }
+});
+
+// --- l'esempio a tutto schermo sul telefono: un solo tasto, «Avanti»
+const inTelefono = (larga, alta) => pagina({larga, alta, hasTouch: true, isMobile: true, intera: true});
+const statoLez = p => p.evaluate(() => { const q = x => document.querySelector(x), r = x => q(x).getBoundingClientRect(), pan = ["#guida", "#tAsm", "#cRegs", "#cMem"].filter(x => q(x).offsetParent || r(x).height > 0);
+  const a = r("#lezAv"), g = r("#lezGiu"), pcb = r(".pcb");
+  return {es: !!guidaEmulata.es, n: guidaEmulata.n, d: schedaEmulata.testoDisplay(), su: document.body.classList.contains("lezione"), tasti: q("#keys").offsetHeight > 0, fermo: q("#lezAv").disabled, avanti: q("#lezAv span").textContent, sotto: q("#lezAv small").textContent, fai: q("#lezFai").textContent, pan: pan.join(),
+    dentro: a.bottom <= innerHeight && a.top > 0 && a.height >= 40 && q("#lezFai").clientHeight >= 18, copre: g.top < pcb.bottom - 1 && innerHeight > 500, sborda: document.documentElement.scrollWidth - innerWidth, y: scrollY}; });
+const avanti = async p => { await p.waitForFunction(() => !guidaEmulata.es || !document.querySelector("#lezAv").disabled, null, {timeout: 20000}); await p.tap("#lezAv"); await p.waitForTimeout(200); };
+
+for (const [larga, alta] of [[320, 568], [375, 629], [390, 730], [812, 340]]) prova(`telefono, esempio a tutto schermo: con «Avanti» si arriva in fondo a ${larga} x ${alta}`, async () => {
+  await Promise.all([["0", "#esCarica"], ["5", "#esCarica"], ["0", "#esMano"]].map(async ([es, modo]) => {
+    const p = await inTelefono(larga, alta), male = [], visti = new Set(); await p.selectOption("#esSel", es); await p.tap(modo); let k = 0, v;
+    for (; k < 110; k++) { await p.waitForFunction(() => !guidaEmulata.es || !document.querySelector("#lezAv").disabled, null, {timeout: 20000}); v = await statoLez(p);
+      if (!v.dentro || v.copre || v.sborda > 0 || v.y) male.push(JSON.stringify(v)); visti.add(v.sotto); if (v.avanti === "Fine" || !v.es) break; await avanti(p); }
+    ok(v.avanti === "Fine" && v.n === await p.evaluate(() => guidaEmulata.passi.length - 1), `esempio ${es}, ${modo}: in fondo con ${k} tocchi, display ${v.d}`);
+    ok(!male.length, `il tasto e il passo sono sempre in vista${male.length ? ", tranne " + male[0] : ""}`);
+    ok(["premo io i tasti per te", "esegui questa riga"].every(x => visti.has(x)), "prima preme i tasti, poi esegue una riga alla volta");
+    await p.waitForTimeout(700); await p.tap("#lezAv"); await p.waitForTimeout(400); ok(await p.evaluate(() => !guidaEmulata.es && !document.body.classList.contains("lezione") && document.querySelector("#didFasi").checked), "«Fine» torna alla pagina di partenza");
+  }));
+});
+
+prova("telefono, esempio a tutto schermo: tasti a mano, indietro, veloce, fasi, linguette e riduci", async () => {
+  const p = await inTelefono(375, 730), tocca = () => p.evaluate(() => [...document.querySelectorAll(".key.tocca")].map(x => x.dataset.k).join()); await p.selectOption("#esSel", "0"); await p.tap("#esCarica"); await p.waitForFunction(() => schedaEmulata.peek(0xFF56) === 1, null, {timeout: 15000});
+  const luci = []; for (const k of ["ADDR", "8", "0", "0", "0"]) { luci.push(await tocca()); await p.tap(`.key[data-k="${k}"]`); await p.waitForTimeout(330); } ok(luci.join(" ") === "ADDR 8 0 0 0", "il tasto da premere è illuminato: " + luci.join(" "));
+  await p.waitForFunction(() => guidaEmulata.n === 1); await p.waitForTimeout(100); ok(await tocca() === "RUN", "poi tocca a RUN"); await avanti(p); await p.waitForFunction(() => /esegui questa riga/.test(document.querySelector("#lezAv").textContent));
+  let v = await statoLez(p); ok(v.pan === "#tAsm" && !v.tasti && /^ld a,\(9000h\)/.test(v.fai), "parte il programma: si vede il programma, i tasti si nascondono, e c'è la prima riga");
+  await avanti(p); ok(/^ld b,a/.test((await statoLez(p)).fai) && /Fatto/.test(await p.textContent("#faseTit")), "«Avanti» esegue una riga intera"); await p.tap("#lezInd"); await p.waitForTimeout(200); ok(/^ld a,/.test((await statoLez(p)).fai), "la freccia torna alla riga di prima");
+  await p.tap('#lezRit [data-fasi="1"]'); await avanti(p); await avanti(p); ok(/^ld a,.*Manca/.test((await statoLez(p)).fai) && /fase 2 di/.test(await p.textContent("#faseNum")), "con «Ogni piccola fase» ogni tocco è una fase");
+  await p.tap('#lezRit [data-fasi=""]'); await p.waitForTimeout(100); for (const [k, id] of [["reg", "#cRegs"], ["mem", "#cMem"], ["guida", "#guida"], ["prog", "#tAsm"]]) { await p.tap(`#lezTab [data-pan=${k}]`); ok((await statoLez(p)).pan === id, `linguetta ${k}: si vede solo ${id}`); }
+  await p.tap("#lezEsci"); await p.waitForTimeout(200); ok(!(await statoLez(p)).su && await p.isVisible("#tabFw") && await p.isVisible("#gMob"), "ridotto: torna la pagina, con il passo in basso"); await p.click("#tabFw"); ok(!await p.isVisible("#gMob"), "negli altri tab non copre niente"); await p.click("#tabEmu"); await p.tap("#gMob"); await p.waitForTimeout(200); ok((await statoLez(p)).su, "un tocco e si riapre");
+  await p.tap("#lezVel"); await p.waitForFunction(() => schedaEmulata.testoDisplay() === "  = 60", null, {timeout: 15000}); ok(true, "«Vai veloce» arriva al risultato"); await p.waitForFunction(() => guidaEmulata.n === 2 && !guidaEmulata.fatto); await avanti(p); await p.waitForFunction(() => guidaEmulata.n === 3, null, {timeout: 15000}); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => document.querySelector("#didVel").value) === "0" && (await statoLez(p)).pan === "#guida", "finito il programma si torna a un passo alla volta, sulla spiegazione");
+  // fuori strada: il display è altrove, ma «Avanti» ritrova la cella giusta
+  await avanti(p); await p.waitForFunction(() => guidaEmulata.n === 4 && !guidaEmulata.fatto, null, {timeout: 15000}); for (const k of ["ADDR", "8", "0", "0", "5"]) { await p.tap(`.key[data-k="${k}"]`); await p.waitForTimeout(300); } await avanti(p); await p.waitForFunction(() => guidaEmulata.n === 5, null, {timeout: 8000}).catch(() => {}); ok((await statoLez(p)).n === 5 && (await statoLez(p)).d === "9001.17", "chi si è spostato con i tasti non resta bloccato");
+  const c = await pagina({larga: 1440, intera: true}); await c.click("#esCarica"); await c.waitForTimeout(300); ok(!await c.isVisible("#lezAv") && await c.isVisible("#gFai") && await c.isVisible("#tabFw") && await c.evaluate(() => document.querySelector("#didFasi").checked), "sul computer resta tutto com'era");
 });
 
 prova("telefono: se scrivi un numero sbagliato, l'avviso si legge senza scorrere", async () => {

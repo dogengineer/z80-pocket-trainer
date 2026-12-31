@@ -528,6 +528,17 @@ In «Pezzi pronti» c'è «Fai scorrere una frase»: fino a 100 caratteri, tre v
 
 Prove: due nuove in `prova_interfaccia.js`. Una confronta con la frase tutto quello che passa sul display, l'altra fa 40 lanci. Non verificato: iPhone vero, scheda vera.
 
+## 29. Gli esempi sul telefono a tutto schermo
+
+Seguire un esempio sul telefono era macchinoso: il passo era scritto in due posti, la pagina saltava di 1500 px quando il programma partiva, e per andare avanti c'erano tre comandi diversi in punti diversi.
+
+- **Ora** l'esempio si apre in una schermata sola, che non scorre: display in alto, e in basso che cosa fare con un unico tasto, «Avanti». Preme i tasti della scheda al posto di chi guarda, oppure fa eseguire la prossima riga del programma.
+- Chi vuole preme i tasti da solo: quello giusto è illuminato. Se il display è altrove, «Avanti» torna prima alla cella giusta.
+- Quattro linguette scelgono che cosa guardare: spiegazione, programma, registri, memoria. La freccia in alto riduce l'esempio e torna la pagina di prima.
+- La versione per computer non cambia.
+
+Prove: cinque nuove in `prova_interfaccia.js`: interi esempi solo con «Avanti» a quattro misure di schermo, e tutti i comandi uno per uno. Non verificato: iPhone vero, scheda collegata.
+
 ## Rilanciare le prove
 
 ```
