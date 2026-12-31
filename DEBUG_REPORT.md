@@ -541,6 +541,15 @@ Seguire un esempio sul telefono era macchinoso: il passo era scritto in due post
 
 Prove: cinque nuove in `prova_interfaccia.js`: interi esempi solo con «Avanti» a quattro misure di schermo, e tutti i comandi uno per uno. Non verificato: iPhone vero, scheda collegata.
 
+## 30. Più spazio al foglio dell'editor
+
+Sul computer, con «Scrivi in Assembly» a tutta la finestra:
+
+- **La frase** che spiega la riga è in alto, accanto ai tasti, insieme a «Pezzi pronti».
+- **I suggerimenti** stanno in una colonna sola a destra. Il foglio prende tutto il resto, e non cambia misura quando arriva la risposta di «Traduci».
+
+Prove: una nuova in `prova_interfaccia.js`, da 900 a 1920 px. Il riquadro piccolo e il telefono restano com'erano.
+
 ## Rilanciare le prove
 
 ```

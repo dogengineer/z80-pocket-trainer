@@ -462,9 +462,9 @@ prova("editor Assembly: righe numerate, errori in rosso e tasti sempre in vista"
 });
 prova("editor Assembly a tutta la finestra, solo sul computer", async () => {
   for (const [larga, alta] of [[1440, 900], [900, 600]]) {
-    const p = await pagina({larga, alta}), m = () => p.evaluate(() => { const r = imp.getBoundingClientRect(), q = x => document.querySelector(x).getBoundingClientRect(); return {tutta: r.left === 0 && r.top === 0 && Math.round(r.width) === document.documentElement.clientWidth && Math.round(r.height) === innerHeight, foglio: Math.round(q("#mpTxt").width), dentro: q("#mpProva").bottom <= innerHeight, accanto: q("#mpEsito").left >= q(".mpfoglio").right}; });
+    const p = await pagina({larga, alta}), m = () => p.evaluate(() => { const r = imp.getBoundingClientRect(), q = x => document.querySelector(x).getBoundingClientRect(); return {tutta: r.left === 0 && r.top === 0 && Math.round(r.width) === document.documentElement.clientWidth && Math.round(r.height) === innerHeight, foglio: Math.round(q("#mpTxt").width), area: q("#mpTxt").width * q("#mpTxt").height, dentro: q("#mpProva").bottom <= innerHeight, accanto: q("#mpEsito").left >= q(".mpfoglio").right}; });
     await p.click("#impApri"); ok(!await p.isVisible("#impPieno"), `${larga} px: nelle altre impostazioni il tasto non c'è`); await p.click("#cMiei summary"); await p.click("#mpScrivi"); const a = await m(); await p.click("#impPieno"); const b = await m();
-    ok(!a.tutta && b.tutta && b.foglio > a.foglio + 150 && b.dentro, `si allarga: foglio da ${a.foglio} a ${b.foglio} px`);
+    ok(!a.tutta && b.tutta && b.foglio > a.foglio && b.area > a.area * 1.5 && b.dentro, `si allarga: foglio da ${a.foglio} a ${b.foglio} px, area ${(b.area / a.area).toFixed(1)} volte`);
     await p.fill("#mpTxt", " pippo"); await p.click("#mpProva"); const e = await m(); ok(e.accanto && e.dentro && e.tutta, "gli errori stanno accanto al foglio"); await p.click("#mpSalvaTesto"); ok(await p.isVisible("#mpNome") && !await p.isVisible("#mpTxt"), "si può dare il nome"); await p.click("#mpNo");
     await p.focus("#mpTxt"); await p.keyboard.press("Escape"); ok(!(await m()).tutta && await p.isVisible("#mpTxt") && await p.inputValue("#mpTxt") === " pippo", "Esc lo rimpicciolisce, il testo resta"); await p.click("#impPieno"); await p.click("#impPieno"); ok(!(await m()).tutta, "anche il tasto lo riporta com'era");
     await p.click("#impPieno"); await p.click("#mpChiudi"); ok(!(await m().catch(() => ({}))).tutta && await p.isVisible("#vel"), "Chiudi l'editor: le impostazioni sono di nuovo piccole"); await p.context().close();
@@ -1429,6 +1429,17 @@ prova("debug: «Copia» e «Pulisci» hanno solo il simbolo, e si vede se la cop
     await p.click("#dbCopia"); await p.waitForTimeout(150); const b = (await g())[0]; ok(b.segni === (riesce ? "fatto" : "male") && b.nome === (riesce ? "Copiato" : "Copia non permessa") && (!riesce || await p.evaluate(() => window.copiato.includes("ciao"))), "dopo il clic: " + b.nome);
     await p.waitForTimeout(1600); ok((await g())[0].segni === "simbolo", "poi torna il simbolo"); await p.click("#dbPulisci"); ok(await p.textContent("#dbTerm") === "", "Pulisci svuota"); await p.context().close();
   }
+});
+
+prova("editor a tutta la finestra: la frase accanto ai tasti, i suggerimenti in una colonna, il resto al foglio", async () => {
+  await Promise.all([[1920, 950], [1472, 711], [1101, 700], [900, 700]].map(async ([larga, alta]) => {
+    const p = await pagina({larga, alta}); await p.click("#asmApri"); await p.fill("#mpTxt", "su:\n  ld hl,dati\n  jr su\ndati: defb 1"); await p.locator("#mpMac>div").nth(1).click(); await p.waitForTimeout(200);
+    const g = () => p.evaluate(() => { const q = x => document.querySelector(x).getBoundingClientRect(), d = q("#mpDice"), t = q("#mpPronti"), f = q(".mpfoglio"), S = document.querySelector("#mpSug"), sin = new Set([...S.querySelectorAll(".sug")].map(x => Math.round(x.getBoundingClientRect().left)));
+      return {accanto: d.top === t.top && d.bottom === t.bottom && d.left > t.right && d.right <= innerWidth && Math.abs(t.top - q("#mpApri").top) < 1, tutta: mpDice.scrollHeight <= mpDice.clientHeight, colonne: sin.size, scorre: S.scrollHeight > S.clientHeight && S.scrollWidth <= S.clientWidth, foglio: Math.round(f.width), parte: f.width / innerWidth, sotto: f.top > d.bottom && q("#mpProva").top > f.bottom && q("#mpProva").bottom <= innerHeight}; });
+    const a = await g(); ok(a.accanto && a.tutta && /scambiate/.test(await p.textContent("#mpDice")), `${larga} px: la frase è accanto ai tasti e si legge tutta`); ok(a.colonne === 1 && a.scorre, "una colonna sola, che scorre"); ok(a.parte > .64 && a.sotto, `il foglio è largo ${a.foglio} px`);
+    await p.click("#mpProva"); await p.waitForTimeout(150); const b = await g(); ok(b.foglio === a.foglio && b.accanto && await p.evaluate(() => mpEsito.getBoundingClientRect().left >= document.querySelector(".mpfoglio").getBoundingClientRect().right && mpEsito.getBoundingClientRect().right <= innerWidth), "la risposta prende il posto dei suggerimenti e il foglio non si muove");
+    await p.click("#mpPronti"); ok(await p.isVisible("#mpElenco") && !await p.isVisible("#mpTxt"), "i pezzi pronti si aprono"); await p.click("#mpChiudi"); await p.click("#mpSalvaTesto"); ok(await p.isVisible("#mpNome") && !await p.isVisible("#mpTxt"), "e si può salvare"); await p.context().close();
+  }));
 });
 
 // La guida (tasto col punto interrogativo) deve restare al passo con la pagina: se questa prova fallisce dopo una modifica
