@@ -1187,7 +1187,7 @@ prova("la gomma cancella tutto il foglio, e la freccia lo rimette", async () => 
   for (const [larga, alta, tel] of [[1440, 900], [900, 700], [390, 760, 1], [320, 568, 1], [740, 360, 1]]) {
     const p = await pagina({larga, alta, ...(tel ? {hasTouch: true, isMobile: true} : {})}), testo = () => p.inputValue("#mpTxt"), T = "  ld a,5\n  rst 0x38"; await apriMiei(p); if (!await p.isVisible("#mpTxt")) await p.click("#mpScrivi");
     await p.fill("#mpTxt", T); await p.click("#mpSalvaTesto"); await p.fill("#mpNome", "cinque"); await p.click("#mpOk"); if (!await p.isVisible("#mpTxt")) await p.click("#mpScrivi"); await p.click("#mpProva"); const mem = await celle(p, 0x8000, 3);
-    ok(await p.evaluate(() => { const r = mpGomma.getBoundingClientRect(), i = imp.getBoundingClientRect(); return r.width >= 40 && r.width <= 50 && r.right <= i.right && [...mpEditor.querySelectorAll(".row .b")].every(b => b.scrollWidth <= b.clientWidth + 1); }), `${larga} x ${alta}: piccola e dentro`);
+    ok(await p.evaluate(() => { const r = mpGomma.getBoundingClientRect(), i = imp.getBoundingClientRect(); return r.width >= 44 && Math.abs(r.width - mpApri.getBoundingClientRect().width) < 1 && r.right <= i.right && [...mpEditor.querySelectorAll(".row .b")].every(b => b.scrollWidth <= b.clientWidth + 1); }), `${larga} x ${alta}: grande come gli altri tasti, e dentro`);
     await p.click("#mpGomma"); ok(await testo() === "" && await p.isDisabled("#mpGomma") && /foglio è vuoto/.test(await p.textContent("#mpDice")) && await p.locator("#mpMac i").count() === 0 && !await p.isVisible("#mpEsito"), "foglio vuoto, e lo dice");
     ok(await celle(p, 0x8000, 3) === mem && await p.evaluate(() => JSON.parse(localStorage["z80pt-miei"])[0].src) === T, "memoria e programmi salvati non cambiano");
     ok(await p.isVisible("#mpIndietro"), "la freccia si vede"); await p.click("#mpIndietro"); ok(await testo() === T && !await p.isDisabled("#mpGomma"), "la freccia rimette tutto");
@@ -1335,6 +1335,22 @@ prova("da numeri ad Assembly e ritorno: gli stessi byte per ogni comando", async
   ok(!r.male.length, `${r.n} comandi${r.male.length ? ", sbagliati: " + r.male.slice(0, 8) : ""}`); ok(!r.caso.length, "40 pezzi di memoria a caso" + (r.caso[0] || "")); await p.context().close();
 });
 
+prova("editor Assembly: nei tasti solo il simbolo, tranne «Traduci e metti in memoria»", async () => {
+  for (const [larga, alta] of [[1440, 900], [700, 900], [390, 760], [320, 568]]) {
+    const tel = larga < 861, p = await pagina({larga, alta}); await p.click("#asmApri"); await p.waitForTimeout(300);
+    // si contano le lettere che si vedono davvero: quelle per i lettori di schermo stanno in un punto di 1 px
+    const guarda = q => p.evaluate(q => q.map(i => { const b = document.getElementById(i), r = b.getBoundingClientRect(), s = b.querySelector("svg").getBoundingClientRect(), w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); let t = ""; while (w.nextNode()) if (w.currentNode.parentElement.getBoundingClientRect().width > 2) t += w.currentNode.data;
+      return {i, t: t.trim(), nome: b.getAttribute("aria-label") || b.textContent.trim(), aiuto: b.title, centro: Math.abs(s.left + s.right - r.left - r.right) < 3 && Math.abs(s.top + s.bottom - r.top - r.bottom) < 3, dito: r.width >= 44 && r.height >= 44 && r.left >= 0 && r.right <= innerWidth}; }), q);
+    const bene = L => L.filter(x => x.t || !x.nome || !x.aiuto || !x.centro || !x.dito).map(x => JSON.stringify(x)).join();
+    const a = bene(await guarda(["mpApri", "mpSalvaTesto", "mpMacchina", "mpGomma", "mpPronti"])); ok(!a, `${larga} px: solo simboli, al centro, con il nome per chi non li vede ${a}`);
+    ok((await guarda(["mpProva"]))[0].t === (tel ? "" : "Traduci e metti in memoria"), tel ? "Traduci resta l'icona rosa" : "Traduci tiene la scritta");
+    await p.click("#mpPronti"); ok(await p.getAttribute("#mpChiudi", "title") === "Torna al foglio", "dai pezzi pronti la freccia in alto si chiama «Torna al foglio»");
+    await p.click("#mpChiudi"); ok(await p.isVisible("#mpTxt") && await p.getAttribute("#mpChiudi", "title") === "Chiudi l'editor", "riporta al foglio e poi torna a chiudere l'editor");
+    if (tel) { await p.setViewportSize({width: larga, height: 430}); await p.focus("#mpTxt"); await p.waitForTimeout(300); if (await p.isVisible("#mpTutti")) { const b = bene(await guarda(["mpTutti"])); ok(!b, "con la tastiera aperta anche i suggerimenti " + b); } }
+    await p.context().close();
+  }
+});
+
 // La guida (tasto col punto interrogativo) deve restare al passo con la pagina: se questa prova fallisce dopo una modifica
 // all'emulatore, va aggiornato il testo nel <dialog id="gd"> di index.html
 prova("carica .bin o .asm: un programma di un byte solo, frase al singolare", async () => {
@@ -1349,7 +1365,7 @@ prova("guida: ogni tab e ogni tasto sono spiegati, con il nome giusto", async ()
   const r = await p.evaluate(() => {
     const pul = t => t.replace(/\s+/g, " ").trim(), gd = document.querySelector("#gd"), piatto = e => { const c = e.cloneNode(true); c.querySelectorAll("small,.pillola,.lnum,[aria-hidden]").forEach(x => x.remove()); return pul(c.textContent); };
     const nomi = new Set([...document.querySelectorAll("button,summary,label,option,h2,h3,#imp b,#cella dt")].filter(e => !gd.contains(e)).map(e => piatto(e).replace(/^\d+\. /, "")));
-    nomi.add(document.querySelector("#mpIndietro").getAttribute("aria-label")); nomi.add(document.querySelector("#mpGomma").getAttribute("aria-label"));      // i tasti dell'editor sul telefono
+    nomi.add(document.querySelector("#mpIndietro").getAttribute("aria-label")); nomi.add(document.querySelector("#mpGomma").getAttribute("aria-label")); nomi.add(document.querySelector("#mpTutti").getAttribute("aria-label"));      // i tasti dell'editor sul telefono
     nomi.add("Studia questo pezzo nella scheda Firmware"); nomi.add("Mostra tasti"); nomi.add("Fine"); nomi.add("Vai alla scheda");      // compare toccando un riquadro della mappa: controllato sotto
     nomi.add("Come si assembla").add("Vedi il comando nella tabella").add("Come funziona, dall'inizio alla fine");      // compare sotto ogni riga scritta a mano: controllato nella sua prova
     nomi.add("Carica").add("Modifica").add("Scarica").add("Cancella");      // accanto a ogni programma salvato: controllati nella loro prova

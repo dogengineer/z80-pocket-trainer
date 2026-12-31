@@ -508,6 +508,15 @@ All'ultimo passo della guida il tasto «Fine» cambiava solo una scritta, «Esem
 
 Prove: una nuova in `prova_interfaccia.js`, su computer e telefono. Non verificato: iPhone vero, scheda collegata.
 
+## 27. Nei tasti dell'editor solo il simbolo
+
+In «Scrivi in Assembly» i tasti hanno solo il simbolo, su computer e telefono. «Traduci e metti in memoria» tiene la scritta sul computer; sul telefono era già un'icona.
+
+- **Il nome** compare fermandosi col mouse sul tasto, e resta per chi usa un lettore di schermo. La guida ha un elenco con tutti i simboli.
+- **«Torna al foglio»** non c'è più: dai pezzi pronti ci riporta la freccia in alto a sinistra.
+
+Prove: una nuova in `prova_interfaccia.js`, su quattro misure di schermo. Non verificato: iPhone vero.
+
 ## Rilanciare le prove
 
 ```
