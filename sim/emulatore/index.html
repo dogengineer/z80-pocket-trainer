@@ -1958,11 +1958,27 @@ rst 38h        FF</pre>
   <p>Con <b>Pezzi pronti</b> aggiungi più righe in una volta, già giuste:</p>
   <ol>
     <li>Metti il cursore alla fine della riga dopo cui vuoi aggiungerle.</li>
-    <li>Premi <b>Pezzi pronti</b> e tocca quello che ti serve, per esempio <b>Aspetta un po'</b>, <b>Scrivi una parola</b> o <b>Ripeti tante volte</b>.</li>
+    <li>Premi <b>Pezzi pronti</b> e tocca quello che ti serve, per esempio <b>Aspetta un po'</b>, <b>Scrivi una parola</b>, <b>Fai scorrere una frase</b>, <b>Lancia una moneta</b> o <b>Ripeti tante volte</b>.</li>
     <li>Scrivi i tuoi numeri. Sotto vedi subito le righe che verranno scritte, e quali registri usano.</li>
     <li>Premi <b>Metti nel programma</b>. Se invece hai cambiato idea premi la freccia in alto a sinistra: torni al foglio, e il programma resta com'era.</li>
   </ol>
   <p>Alcuni pezzi lasciano un posto per te, segnato con <code>; QUI</code>: quel posto è già selezionato, quindi basta che cominci a scrivere. Puoi anche metterci un altro pezzo. Se il cursore è dopo la fine del programma, il pezzo va da solo prima di <code>rst 0x38</code>, altrimenti lo Z80 non ci arriverebbe. Hai messo il pezzo sbagliato? Tocca la freccia curva in alto per tornare indietro. Sul computer vanno bene anche i tasti Ctrl e Z.</p>
+  <p>Il display ha solo sei cifre. Se quello che vuoi scrivere è più lungo, usa <b>Fai scorrere una frase</b>: la frase entra da destra ed esce a sinistra, come su un'insegna luminosa.</p>
+  <ol>
+    <li>Scrivi la frase, fino a 100 caratteri. Subito sotto la vedi scorrere come farà sul display. Se c'è un segno che il display non sa disegnare, la pagina ti dice quale.</li>
+    <li>Scegli la <b>Velocità</b>: veloce, normale o lenta.</li>
+    <li>In <b>Quando la frase è finita</b> scegli che cosa succede dopo. Può ricominciare finché non premi un tasto, oppure passare una volta sola e lasciar andare avanti il programma.</li>
+    <li>Premi <b>Metti nel programma</b>, poi <b>Traduci e metti in memoria</b>, e fai partire il programma come sempre.</li>
+  </ol>
+  <p>Mentre la frase scorre, un tasto qualsiasi della scheda la ferma e il programma va avanti con la riga dopo. In fondo al programma trovi una riga <code>defb</code> per ogni parola: sono i disegni delle lettere, già pronti per il display. Accanto a ogni riga del pezzo un appunto spiega, con parole semplici, che cosa fa. Se l'appunto è lungo ed esce dal foglio, tocca la riga: lo leggi intero nella frase sotto il foglio. Per cambiare la frase conviene togliere il pezzo e metterlo di nuovo, perché cambiano sia i disegni sia il conto degli spostamenti. Alcune lettere, come la K, la M e la W, sul display si possono fare solo in modo approssimato.</p>
+  <p>Con <b>Lancia una moneta</b> lo Z80 gioca a testa o croce:</p>
+  <ol>
+    <li>In <b>Dopo il lancio</b> scegli se vuoi poter lanciare di nuovo o se il programma deve andare avanti dopo un lancio solo.</li>
+    <li>Premi <b>Metti nel programma</b>, poi <b>Traduci e metti in memoria</b>, e fai partire il programma. Sul display compare <code>LANCIO</code>.</li>
+    <li>Premi un tasto qualsiasi e lascialo: esce <code>TESTA</code> o <code>CROCE</code>.</li>
+    <li>Premi un altro tasto per tornare a <code>LANCIO</code>. Con <kbd>0</kbd> invece finisci. Se hai scelto un lancio solo, qualsiasi tasto fa andare avanti il programma.</li>
+  </ol>
+  <p>Come fa a scegliere a caso? Dentro lo Z80 c'è un contatore, il registro R, che aumenta a ogni comando letto: centinaia di migliaia di volte al secondo. Il programma guarda che numero c'è nell'istante in cui lasci il tasto. Se è pari esce testa, se è dispari esce croce. Va così veloce che nessuno può scegliere il momento giusto.</p>
   <p>Le righe sono numerate. Se una riga è sbagliata il suo numero diventa rosso appena passi a un'altra: tornaci sopra e la frase sotto il foglio ti dice perché. Quando premi <b>Traduci e metti in memoria</b> la pagina controlla tutto. Se c'è un errore te li elenca: tocca un errore e arrivi alla sua riga. In memoria non cambia niente finché non è tutto giusto. Attento ai numeri: <code>0x10</code> è esadecimale e vale sedici, <code>10</code> è decimale e vale dieci.</p>
   <p>Le righe, spiegate una per una, compaiono in <b>Il tuo programma in Assembly step by step</b>. Sul telefono lo vedi quando il programma parte con la <b>Modalità didattica</b> accesa.</p>
   <p>Il testo resta nell'editor anche se chiudi la pagina. Per tenerne più di uno premi <b>Salva il testo</b> e dagli un nome. Per correggere il programma premi di nuovo il tasto con il foglio: ritrovi tutto com'era. La freccia in alto a sinistra, <b>Chiudi l'editor</b>, ti riporta dove eri prima: alla scheda, oppure alle impostazioni se eri partito da lì. Il testo non si perde. Per partire da una cella diversa da 8000 scrivi per esempio <code>org 0x9000</code>: i tuoi programmi possono stare da 8000 a FDFF.</p>
@@ -5391,6 +5407,8 @@ const FINE_MIA = /^(?:([A-Za-z_.][\w.]*):)?\s*rst\s+(0x38|38h|56)$/i, codiceDi =
 const senzaNome = r => codiceDi(r).replace(/^[A-Za-z_.][\w.]*:\s*/, "");
 function dopoLaFine(testo, n) { const R = testo.split("\n").slice(0, n).map(codiceDi); for (let i = n - 1; i >= 0; i--) { if (i < n - 1 && FINE_MIA.test(R[i])) return i + 1; if (/^[A-Za-z_.][\w.]*:/.test(R[i])) return 0; } return 0; }
 // la riga dove sei, detta a parole: che cosa fa, che cosa manca o che cosa non va
+// un appunto lungo nel foglio esce dal bordo: si legge intero qui sotto, al posto della frase già pronta
+const appuntoLungo = (q, d) => { const a = q.testo.slice(Z80Asm.senzaCommento(q.testo).length).replace(/^;\s*/, "").trim(); return d.male || a.length < 40 || q.testo.startsWith(QUI) ? d : {t: punto(maiusc(a))}; };
 function spiegaRigaMia(q, S) {
   const {T} = aiuto, e0 = n => !T || T.err.some(x => x.riga === n), codice = Z80Asm.senzaCommento(q.testo).trim(), et = /^([A-Za-z_.][\w.]*):\s*(.*)$/.exec(codice), corpo = et ? et[2] : codice, m = /^(\S+)\s*(.*)$/.exec(corpo) || [];
   if (q.testo.startsWith(QUI)) return {t: "Questo è il posto per le tue righe. Scrivi al posto di «QUI», oppure scegli un pezzo pronto."};
@@ -5437,7 +5455,7 @@ function aiuta() {
     if (fine) { if (!mia || giusta || document.activeElement !== t) Object.assign(S, {L: perCominciare(t.value.split("\n").slice(0, fine - 1).map(senzaNome).filter(Boolean).pop() || "", nomi), prima: fine, vuota: true}); }
     else if (giusta && appunto || telefono() && document.activeElement !== t) Object.assign(S, {L: perCominciare(senzaNome(q.testo), nomi), nuova: true, vuota: true});
   }
-  const d = aiuto.detto ? {t: aiuto.detto} : spiegaRigaMia(q, S), altri = !d.male && !aiuto.detto && err.length ? ` C'è un errore alla riga ${err[0]}.` : "";
+  const d = aiuto.detto ? {t: aiuto.detto} : appuntoLungo(q, spiegaRigaMia(q, S)), altri = !d.male && !aiuto.detto && err.length ? ` C'è un errore alla riga ${err[0]}.` : "";
   $("mpDice").textContent = d.t + (S.prima && !aiuto.detto ? ` Quello che scegli qui sotto va prima ${S.prima === q.n ? "di questa riga" : "della riga " + S.prima}.` : "") + altri; $("mpAiuto").classList.toggle("male", !!d.male);
   coloraFoglio(q.n, T && d.male); codiceMacchina(q.n, T && d.male);
   let g = ""; const h = S.L.map((x, i) => (x.g && x.g !== g ? `<h4>${g = x.g}</h4>` : "") + `<button type="button" class="sug" data-i="${i}"><code>${x.salta ? x.ins : Z80Asm.REG.has(x.ins.trim().replace(/,$/, "")) ? `<i class="cr">${x.ins.trim()}</i>` : colora(x.ins.trim())}</code><span>${escL(x.che)}</span></button>`).join("");
@@ -5528,6 +5546,26 @@ const PEZZI = [["Sul display", [
     fa: v => [`  ld hl,0x${hx(v.x, 4)} ; le prime quattro cifre`, `  ld a,${sByte(v.y)} ; le ultime due`, "  call 0x0040 ; scrivi sul display", "  call 0x0046 ; aspetta un tasto"]},
   {t: "Scrivi una parola", che: "Mostra una parola di sei lettere al massimo e aspetta che premi un tasto. I disegni delle lettere vanno in fondo al programma.", bada: "Usa i registri HL e il registro A.", campi: [["w", "La parola", "parola", "CIAO"]],
     fa: (v, nome) => { const p = nome("parola"); return [`  ld hl,${p} ; dove cominciano i disegni`, "  call 0x004C ; accendi i disegni", "  call 0x0046 ; aspetta un tasto"]; }, dati: (v, nome) => [`${nome("parola")}: defb ${disegniDi(v.w).map(sByte).join(",")} ; ${v.w}`]},
+  {t: "Fai scorrere una frase", che: "La frase entra da destra ed esce a sinistra, come su un'insegna luminosa. Un tasto qualsiasi la ferma, e il programma va avanti con la riga dopo.", bada: "Usa i registri HL, B, C e A.", campi: [["f", "La frase (fino a 100 caratteri)", "frase", "CIAO, SONO LO Z80"], ["n", "Velocità", "scelta", "25", {15: "veloce", 25: "normale", 40: "lenta"}], ["q", "Quando la frase è finita", "scelta", "si", {si: "ricomincia, finché premi un tasto", no: "va avanti con il programma"}]],
+    fa: (v, nome) => { const [f, i, s, a, t, x] = ["frase", "inizio", "scorri", "attesa", "tasto", "avanti"].map(nome), gira = v.q === "si";
+      return ["; Fai scorrere una frase. Il display ha solo sei cifre, quindi mostriamo sei lettere alla volta.", "; Ogni volta ci spostiamo avanti di una lettera: all'occhio sembra che la frase cammini verso sinistra.",
+        ...(gira ? [i + ": ; da qui si riparte ogni volta che la frase è finita"] : []), `  ld hl,${f} ; nei registri HL c'è il punto della frase da cui guardiamo: si parte dall'inizio`, `  ld c,${v.f.length + 6} ; nel registro C c'è quante volte dobbiamo spostarci prima che la frase sia passata tutta`,
+        s + ": ; da qui si ripete per ogni spostamento", "  call 0x004C ; il monitor accende sul display sei lettere, a partire dal punto indicato da HL", `  ld b,${v.n} ; le lettere restano ferme ${v.n} centesimi di secondo: nel registro B contiamo quanti ne mancano`,
+        a + ": ; da qui si ripete per ogni centesimo di secondo", "  ld a,1 ; nel registro A diciamo quanto aspettare: un centesimo di secondo", "  call 0x0043 ; il monitor aspetta quel tempo", "  call 0x0049 ; il monitor guarda se stai premendo un tasto e mette la risposta nel registro A",
+        "  cp 0xFF ; la risposta FF vuol dire «nessun tasto»: confrontiamo per sapere se è quella", `  jr nz,${t} ; se la risposta è diversa da FF hai premuto un tasto: smettiamo di scorrere`, `  djnz ${a} ; togli 1 dal registro B; se non è arrivato a zero, aspetta un altro centesimo`,
+        "  inc hl ; spostati avanti di una lettera", "  dec c ; uno spostamento è fatto: togli 1 dal registro C", `  jr nz,${s} ; se il registro C non è arrivato a zero la frase non è finita: mostra le sei lettere dopo`,
+        gira ? `  jr ${i} ; la frase è passata tutta: ricomincia dall'inizio` : `  jr ${x} ; la frase è passata tutta: salta la riga del tasto e vai avanti con il programma`,
+        t + ": ; si arriva qui solo se hai premuto un tasto", "  call 0x0046 ; aspetta che lo lasci, così non vale anche per le righe dopo", ...(gira ? [] : [x + ": ; da qui continua il resto del programma"])]; },
+    // cinque cifre spente prima e sei dopo: la frase entra dal bordo destro ed esce tutta. Una riga per parola, così si legge
+    dati: (v, nome) => { const riga = t => "defb " + disegniFrase(t).map(sByte).join(","); return ["; Le lettere della frase, già trasformate in disegni: ogni numero dice quali trattini di una cifra accendere", `${nome("frase")}: ${riga(" ".repeat(5))} ; cinque cifre spente: così la prima lettera entra dal bordo destro`, ...v.f.match(/ +|[^ ]{1,8} ?/g).map(t => `  ${riga(t)} ; ${t.trim() ? `i disegni di «${t.trim()}»${t.endsWith(" ") ? " e dello spazio dopo" : ""}` : "altri spazi, cioè cifre spente"}`), `  ${riga(" ".repeat(6))} ; sei cifre spente: così anche l'ultima lettera esce a sinistra`]; }},
+  {t: "Lancia una moneta", che: "Sul display compare LANCIO. Premi un tasto e la moneta cade: esce TESTA o CROCE, a caso.", bada: "Usa i registri HL e il registro A.", campi: [["q", "Dopo il lancio", "scelta", "si", {si: "si rilancia, e con il tasto 0 si finisce", no: "va avanti con il programma"}]],
+    fa: (v, nome) => { const [l, w, t, c, m] = ["lancio", "lancia", "testa", "croce", "mostra"].map(nome), ancora = v.q === "si";
+      return ["; Lancia una moneta. Per scegliere a caso lo Z80 usa il registro R, un contatore che ha dentro.", "; Il contatore aumenta da solo a ogni comando letto, centinaia di migliaia di volte al secondo. Dopo 127 riparte da 0.", "; Guardiamo che numero c'è quando lasci il tasto: va così veloce che nessuno può scegliere il momento giusto.", "; Se il numero è pari esce TESTA, se è dispari esce CROCE.",
+        ...(ancora ? [l + ": ; da qui comincia ogni lancio"] : []), `  ld hl,${w} ; nei registri HL mettiamo dove sono i disegni della parola LANCIO`, "  call 0x004C ; il monitor li accende sul display: la moneta è pronta", "  call 0x0046 ; aspetta che tu prema un tasto e lo lasci: è il momento del lancio",
+        "  ld a,r ; copia nel registro A il numero che c'è nel contatore R proprio adesso", "  and 1 ; di quel numero tieni solo l'ultimo bit: è 0 se il numero è pari, 1 se è dispari", `  ld hl,${t} ; per ora scegliamo TESTA: nei registri HL va il posto dei suoi disegni`, `  jr z,${m} ; se il bit era 0 il numero è pari: TESTA va bene, salta a mostrarla`, `  ld hl,${c} ; se siamo arrivati qui il numero è dispari: al posto di TESTA scegliamo CROCE`,
+        m + ": ; qui la scelta è fatta", "  call 0x004C ; il monitor accende sul display la parola scelta", "  call 0x0046 ; la parola resta lì finché premi un tasto; il suo numero va nel registro A",
+        ...(ancora ? ["  or a ; guarda se nel registro A c'è zero, cioè se hai premuto il tasto 0", `  jr nz,${l} ; se era un altro tasto, lancia di nuovo; se era 0, vai avanti e finisci`] : [])]; },
+    dati: (v, nome) => ["; Le tre parole, già trasformate in disegni: ogni numero dice quali trattini di una cifra accendere", ...[["lancia", "LANCIO"], ["testa", "TESTA"], ["croce", "CROCE"]].map(([n, w]) => `${nome(n)}: defb ${disegniDi(w).map(sByte).join(",")} ; i disegni di ${w}${w.length < 6 ? ", più una cifra spenta" : ""}`)]},
   {t: "Mostra i registri HL e A", che: "Scrive sul display i numeri che ci sono in quel momento: i registri HL nelle prime quattro cifre, il registro A nelle ultime due.", campi: [], fa: () => ["  call 0x0040 ; scrivi i registri HL e A sul display"]},
   {t: "Mostra un risultato in decimale", che: "Scrive il segno = e il numero dei registri HL come lo scriviamo noi, e lo lascia lì finché premi un tasto.", bada: "Il numero deve essere già nei registri HL. Usa il registro A.", campi: [], fa: () => ["  ld a,0 ; è un numero intero", "  call 0x003D ; scrivi il numero dei registri HL in decimale", "  call 0x0046 ; aspetta un tasto"]},
   {t: "Conta da zero in su", che: "Conta sul display, mezzo secondo per numero. Il display conta in esadecimale: dopo il 9 viene la A, e 10 vuol dire sedici.", bada: "Usa i registri HL e il registro A.", campi: [["n", "Fino a (in decimale, da 1 a 254)", "dec", 9, 1, 254]],
@@ -5548,7 +5586,9 @@ const PEZZI = [["Sul display", [
   {t: "Scrivi in una cella", che: "Copia in una cella della memoria il numero che c'è nel registro A.", campi: [["x", "Quale cella", "cella", "9000"]], fa: v => [`  ld (0x${hx(v.x, 4)}),a ; scrivi nella cella ${hx(v.x, 4)}`]}]],
 ["Finire", [{t: "Chiudi il programma", che: "Torna al monitor. Ci vuole sempre alla fine, tranne nei programmi che girano per sempre.", campi: [], fa: () => ["  rst 0x38 ; fine: torna al monitor"]}]]];
 const TUTTI_PEZZI = PEZZI.flatMap(g => g[1]);
-const disegniDi = t => { const c = [...asciiFrase(t)]; while (c.length < 6) c.push(0x20); return [...segmentiFrase(ESEMPI.find(e => e.id === "7_scritta"), c)].slice(0, 6); };
+const disegniFrase = t => segmentiFrase(ESEMPI.find(e => e.id === "7_scritta"), asciiFrase(t)), disegniDi = t => disegniFrase(t.padEnd(6)).slice(0, 6);
+// le virgolette, gli apostrofi e i puntini che la tastiera del telefono scrive da sola diventano quelli semplici
+const fraseSemplice = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[‘’]/g, "'").replace(/[“”«»]/g, '"').replace(/[–—]/g, "-").replace(/…/g, "...").replace(/\s/g, " ");
 // legge i campi di un pezzo: i valori, oppure una frase che dice che cosa correggere
 function valoriPezzo(P, casa) {
   const v = {};
@@ -5557,6 +5597,7 @@ function valoriPezzo(P, casa) {
     if (tipo === "scelta") v[k] = x;
     else if (tipo === "dec") { if (!/^\d+$/.test(x) || Number(x) < min || Number(x) > max) return `Scrivi un numero da ${min} a ${max}.`; v[k] = Number(x); }
     else if (tipo === "parola") { if (!x) return "Scrivi una parola."; const c = semplice(x); if (!/^[ -~]{1,6}$/.test(c)) return "Usa al massimo sei lettere o cifre."; v[k] = x.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+    else if (tipo === "frase") { const f = fraseSemplice(x), no = [...f].find(c => c !== " " && !(/^[!-~]$/.test(c) && disegniFrase(c)[0])); if (!f) return "Scrivi una frase."; if (no) return `Il display non sa disegnare «${no}». Toglilo, o scrivilo a parole.`; if (f.length > FRASE_MAX) return `La frase è troppo lunga: al massimo ${FRASE_MAX} caratteri.`; v[k] = f; }
     else { const n = tipo === "hex2" ? 2 : 4; if (!new RegExp(`^[0-9a-f]{${n}}$`, "i").test(x)) return `Scrivi ${n === 2 ? "due" : "quattro"} cifre, da 0 a 9 e da A a F.`; v[k] = parseInt(x, 16); if (tipo === "cella" && (v[k] < 0x8000 || v[k] > RAM_FINE)) return "Scegli una cella da 8000 a FDFF: è la memoria dei tuoi programmi."; }
   }
   return v;
@@ -5574,13 +5615,21 @@ function conPezzo(testo, n, P, v) {
   else if (da + righe.length === R.length) R.push("");
   const q = righe.findIndex(r => r.startsWith(QUI)); return {testo: R.join("\n"), prima: da + 1, ultima: da + righe.length, cursore: da + (q < 0 ? righe.length : q + 1), qui: q >= 0, righe: [...righe, ...D]};
 }
-Object.assign(window, {suggerimenti, cheFa, COMANDI, A_PAROLE, TUTTI_PEZZI, valoriPezzo, conPezzo, FINE_MIA, codiceDi, mettiInMemoria});      // per le prove
+Object.assign(window, {disegniDi, suggerimenti, cheFa, COMANDI, A_PAROLE, TUTTI_PEZZI, valoriPezzo, conPezzo, FINE_MIA, codiceDi, mettiInMemoria});      // per le prove
 $("mpElenco").innerHTML = PEZZI.map(([g, L]) => `<h3>${g}</h3>` + L.map(P => { const i = TUTTI_PEZZI.indexOf(P);
-  return `<details class="pezzo" name="pezzi" data-p="${i}"><summary>${escL(P.t)}</summary><div class="pzdentro"><p>${escL(P.che)}</p>${P.campi.map(([k, l, tipo, def, min, max]) => `<label>${escL(l)}${tipo === "scelta" ? `<select data-k="${k}">${Object.entries(min).map(([a, b]) => `<option value="${a}">${b}</option>`).join("")}</select>` : `<input data-k="${k}" value="${def}" autocomplete="off" spellcheck="false" ${tipo === "dec" ? `inputmode="numeric" maxlength="3"` : tipo === "parola" ? `maxlength="6"` : `autocapitalize="characters" maxlength="${tipo === "hex2" ? 2 : 4}"`}>`}</label>`).join("")}${P.campi.some(c => c[2] === "parola") ? `<div class="anteprima"></div>` : ""}<pre aria-label="Le righe che verranno scritte"></pre><p class="bada"></p><button type="button" class="b p">Metti nel programma</button></div></details>`; }).join("")).join("");
+  return `<details class="pezzo" name="pezzi" data-p="${i}"><summary>${escL(P.t)}</summary><div class="pzdentro"><p>${escL(P.che)}</p>${P.campi.map(([k, l, tipo, def, min, max]) => `<label>${escL(l)}${tipo === "scelta" ? `<select data-k="${k}">${Object.entries(min).map(([a, b]) => `<option value="${a}"${a === def ? " selected" : ""}>${b}</option>`).join("")}</select>` : `<input data-k="${k}" value="${def}" autocomplete="off" spellcheck="false" ${tipo === "dec" ? `inputmode="numeric" maxlength="3"` : tipo === "parola" ? `maxlength="6"` : tipo === "frase" ? `maxlength="${FRASE_MAX}"` : `autocapitalize="characters" maxlength="${tipo === "hex2" ? 2 : 4}"`}>`}</label>`).join("")}${P.campi.some(c => c[2] === "parola" || c[2] === "frase") ? `<div class="anteprima"></div>` : ""}<pre aria-label="Le righe che verranno scritte"></pre><p class="bada"></p><button type="button" class="b p">Metti nel programma</button></div></details>`; }).join("")).join("");
+// l'anteprima della frase scorre davvero, alla velocità scelta. A chi non vuole movimenti si mostra tutta, ferma
+let scorreAnteprima = 0;
+function anteprimaFrase(d, a, v) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { a.innerHTML = disegniFrase(v.f).map(x => cifraSvg(x)).join(""); return; }
+  const S = [0, 0, 0, 0, 0, ...disegniFrase(v.f), 0, 0, 0, 0, 0, 0]; let i = 0;
+  const mostra = () => { a.innerHTML = S.slice(i, i + 6).map(x => cifraSvg(x)).join(""); i = (i + 1) % (v.f.length + 6); };
+  mostra(); scorreAnteprima = setInterval(() => d.open && a.offsetHeight ? mostra() : clearInterval(scorreAnteprima), v.n * 10);
+}
 function mostraPezzo(d) {
   const P = TUTTI_PEZZI[d.dataset.p], v = valoriPezzo(P, d), male = typeof v === "string", a = d.querySelector(".anteprima");
   d.querySelector("pre").innerHTML = male ? "" : conPezzo($("mpTxt").value, rigaCursore().n, P, v).righe.map(r => colora(r.replace(/^ {2}/, ""))).join("\n"); d.querySelector("pre").hidden = male;
-  const b = d.querySelector(".bada"); b.textContent = male ? v : P.bada ? P.bada + " Quello che c'era dentro si perde." : ""; b.classList.toggle("no", male); d.querySelector(".b").disabled = male; if (a) a.innerHTML = male ? "" : disegniDi(v.w).map(x => cifraSvg(x)).join("");
+  const b = d.querySelector(".bada"); b.textContent = male ? v : P.bada ? P.bada + " Quello che c'era dentro si perde." : ""; b.classList.toggle("no", male); d.querySelector(".b").disabled = male; clearInterval(scorreAnteprima); if (a) { a.hidden = male; if (male) a.innerHTML = ""; else if (v.f) anteprimaFrase(d, a, v); else a.innerHTML = disegniDi(v.w).map(x => cifraSvg(x)).join(""); }
   return male ? null : v;
 }
 $("mpElenco").addEventListener("toggle", e => { if (e.target.open) { mostraPezzo(e.target); e.target.scrollIntoView({block: "nearest"}); } }, true);

@@ -517,6 +517,17 @@ In «Scrivi in Assembly» i tasti hanno solo il simbolo, su computer e telefono.
 
 Prove: una nuova in `prova_interfaccia.js`, su quattro misure di schermo. Non verificato: iPhone vero.
 
+## 28. Una frase che scorre e una moneta, tra i pezzi pronti
+
+In «Pezzi pronti» c'è «Fai scorrere una frase»: fino a 100 caratteri, tre velocità, e la scelta se ricominciare o passare una volta sola. Un tasto la ferma sempre.
+
+- **Anteprima**: la frase scorre già nel riquadro, alla velocità scelta. Se un segno non si può disegnare, la pagina dice quale.
+- **Nel programma** i disegni delle lettere stanno in fondo, una riga per parola. Il monitor non cambia.
+- **«Lancia una moneta»**: esce TESTA o CROCE secondo l'ultimo bit del registro R, letto quando si lascia il tasto. Il giro con cui il monitor aspetta il tasto legge 81 comandi, un numero dispari: a ogni giro R passa da pari a dispari e viceversa. Se un giorno quel giro cambia, bisogna ricontare.
+- Ogni riga dei due pezzi ha il suo commento. Un commento lungo esce dal foglio: toccando la riga si legge intero nella frase sotto.
+
+Prove: due nuove in `prova_interfaccia.js`. Una confronta con la frase tutto quello che passa sul display, l'altra fa 40 lanci. Non verificato: iPhone vero, scheda vera.
+
 ## Rilanciare le prove
 
 ```
