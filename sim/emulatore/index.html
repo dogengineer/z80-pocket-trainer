@@ -1040,6 +1040,10 @@ h1 .logo{display:block;width:min(100%,520px);margin:0 auto;height:auto}.lombra{f
 /* il nome sotto il titolo: stessi quadretti, tratto sottile. --q è il lato di un quadretto, scelto perché cada su punti interi dello schermo */
 .firma{--q:2px;display:block;width:calc(85*var(--q));height:calc(7*var(--q));margin:12px auto 6px}
 @media(max-width:860px){.firma{--q:1.5px;margin-block:7px 3px}}@media(max-width:860px) and (min-resolution:2.5dppx){.firma{--q:calc(4px/3)}}@media(max-width:599px){.firma{margin-inline:0}}
+/* la scena di casa: la storia, poi chi è chi, con una freccia dalla scena allo Z80 */
+#rgScena{border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line));border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--acc) 7%,var(--card))}#rgStoria{margin:0;padding:14px 14px 12px;font-size:16.5px;line-height:1.55}
+#rgScena h3{margin:0;padding:8px 14px 2px;font:700 14px/1.3 "Red Hat Display",sans-serif;color:var(--mut);background:var(--bg);border-top:1px solid color-mix(in srgb,var(--acc) 35%,var(--line))}#rgChiE{margin:0;padding:0 14px 6px;background:var(--bg)}
+#rgChiE div{display:grid;grid-template-columns:minmax(0,5fr) 14px minmax(0,6fr);gap:10px;padding:8px 0;font-size:15px;line-height:1.4}#rgChiE div+div{border-top:1px solid var(--line)}#rgChiE div::before{content:"";grid-area:1/2;width:7px;height:7px;margin-top:6px;border:solid var(--acc);border-width:2px 2px 0 0;transform:rotate(45deg)}#rgChiE dt{grid-area:1/1;color:var(--mut)}#rgChiE dd{grid-area:1/3;margin:0;font-weight:600}#rgChiE code{font:600 .95em "Red Hat Mono",monospace}
 </style>
 </head>
 <body>
@@ -1251,6 +1255,7 @@ h1 .logo{display:block;width:min(100%,520px);margin:0 auto;height:auto}.lombra{f
   <div class="rgtesta"><span id="rgSigla" aria-hidden="true"></span><div><h2 id="rgTit" tabindex="-1"></h2><p id="rgSotto"></p></div><button id="rgX" type="button" aria-label="Chiudi la spiegazione">×</button></div>
   <div id="rgCorpo">
     <div id="rgOra"><p id="rgChi"></p><div id="rgNum"></div><dl id="rgAltri"></dl></div>
+    <h3>Una scena di casa</h3><div id="rgScena"><p id="rgStoria"></p><h3>Chi è chi</h3><dl id="rgChiE"></dl></div>
     <h3>A che cosa serve</h3><div id="rgServe"></div>
     <h3 id="rgSpieT">Che cosa dice ogni spia</h3><ul id="rgSpie"></ul>
     <h3 id="rgUsaT">Come si usa</h3><ul id="rgUsa"></ul>
@@ -2095,7 +2100,9 @@ rst 38h        FF</pre>
   <p>Ogni registro ha un suo compito. Per scoprirlo, in <b>Registri dello Z80</b> tocca il registro che ti interessa, per esempio la A. Si apre una spiegazione: sul computer accanto ai registri, sul telefono dal basso.</p>
   <ol>
     <li>In cima leggi il numero che c'è dentro in questo momento, anche in decimale e in binario. Se il numero cambia, lo vedi cambiare anche lì. I registri grandi, come HL, sono divisi nelle loro due metà. Se il numero può essere l'indirizzo di una cella, vedi anche che cosa c'è in quella cella.</li>
-    <li><b>A che cosa serve</b> spiega il suo compito con parole semplici.</li>
+    <li><b>Una scena di casa</b> racconta il compito del registro con mamma Luisa, che fa sempre la parte dello Z80.</li>
+    <li><b>Chi è chi</b> collega la scena allo Z80: a sinistra quello che c'è nella storia, a destra il suo nome vero.</li>
+    <li><b>A che cosa serve</b> spiega il compito del registro con i termini giusti.</li>
     <li><b>Come si usa</b> mostra qualche istruzione in Assembly, e sotto che cosa fa.</li>
     <li><b>Da sapere</b> raccoglie gli errori più facili da fare e quello che cambia su questa scheda.</li>
     <li><b>Guarda anche</b> ti porta ai registri che lavorano insieme a quello.</li>
@@ -2113,7 +2120,7 @@ rst 38h        FF</pre>
   <p>Il lavoro del monitor non si conta. I due numeri ripartono da zero con <kbd>RESET</kbd>, quando fai ripartire un programma arrivato alla fine, oppure quando premi <b>Azzera i contatori</b>. Così puoi misurare solo il pezzo che ti interessa: azzera, fai i passi, leggi.</p>
   <h4>I flag ombra e le interruzioni</h4>
   <p>I registri con l'apostrofo, come A', sono la seconda serie di registri. Sotto trovi le otto spie del registro F', una per una, nel riquadro «flag'». Le lettere colorate sono le spie accese, quelle grigie sono spente. Le spie X e Y ci sono per completezza: ai programmi non servono.</p>
-  <p>I, IM, IFF1 e IFF2 riguardano le interruzioni, cioè i segnali che fanno lasciare allo Z80 quello che sta facendo per occuparsi d'altro. Su questa scheda quei segnali non sono usati, quindi di solito li vedi fermi. Sul telefono sono in <b>Altri registri</b>.</p>
+  <p>I, IM, IFF1 e IFF2 riguardano le interruzioni, cioè i momenti in cui una periferica, un apparecchio collegato allo Z80, chiede attenzione. È come il postino che suona il campanello: mamma Luisa smette di lavare i piatti, apre, ritira la posta e poi riprende. Su questa scheda quei segnali non sono usati, quindi di solito li vedi fermi. Sul telefono sono in <b>Altri registri</b>.</p>
   <h4>Perché il PC sul display è diverso da quello nel riquadro</h4>
   <p>Lo Z80 ha una sola serie di registri, ma i programmi che la usano sono due. Lavorano a turno, mai insieme:</p>
   <ul>
@@ -2478,10 +2485,74 @@ let cicloDisegnato = null, luceDisegnata = -1;
 const SALVATI = ["PC", "AF", "BC", "DE", "HL", "SP", "IX", "IY", "AF'", "BC'", "DE'", "HL'"];
 // --- la spiegazione di un registro: si apre toccandolo, e mostra anche il numero che contiene in questo momento
 // t = titolo, sigla = riga sotto il titolo, serve = a che cosa serve, usa = [Assembly, che cosa fa], sapere = cose utili, vedi = registri vicini
+// la scena di casa con cui comincia ogni spiegazione, e chi è chi: [nella scena, nello Z80]. Mamma Luisa è sempre lo Z80
+const LUISA = ["Mamma Luisa", "lo Z80"];
+const SCENE = {
+  A: ["Mamma Luisa fa i conti della spesa con la calcolatrice. Scrive 3, aggiunge 2 e sul display legge 5. Il 3 non c'è più: al suo posto c'è il risultato.",
+    [LUISA, ["Il display della calcolatrice", "il registro A"], ["Il numero da aggiungere", "un altro registro, una cella o un numero scritto nel programma"]]],
+  F: ["In cucina mamma Luisa ha un quadretto con otto lucine. Dopo ogni conto le aggiorna: una si accende se è venuto zero, un'altra se il numero era troppo grande. Più tardi, per decidere che cosa fare, non rifà il conto: guarda le lucine.",
+    [LUISA, ["Il quadretto", "il registro F"], ["Le otto lucine", "le spie, in inglese flag"], ["Decidere guardando le lucine", "un salto con una condizione, come <code>jr z</code>"]]],
+  B: ["Mamma Luisa deve mescolare la crema cinque volte. Per non perdere il conto mette cinque fagioli sul tavolo e ne toglie uno a ogni giro. Quando i fagioli sono finiti, smette.",
+    [LUISA, ["I fagioli sul tavolo", "il numero nel registro B"], ["Un giro di cucchiaio", "le istruzioni da ripetere"], ["Togliere un fagiolo e guardare se ce ne sono ancora", "l'istruzione <code>djnz</code>"]]],
+  C: ["Mamma Luisa deve consegnare un biglietto a una vicina. Su un foglietto si è scritta il numero della porta a cui bussare. Lo guarda, trova la porta giusta e consegna.",
+    [LUISA, ["Il foglietto", "il registro C"], ["La porta", "la porta di uscita, da cui passano i numeri per le periferiche"], ["Il biglietto", "il numero nel registro A"], ["La vicina", "una periferica, cioè un apparecchio collegato allo Z80"]]],
+  D: ["Mamma Luisa prepara una torta. Ha già pesato lo zucchero, ma le servirà solo più tardi: lo versa in una ciotola e la mette da parte. Così la bilancia è libera per la farina.",
+    [LUISA, ["La ciotola", "il registro D"], ["Lo zucchero", "il numero da tenere per dopo"], ["La bilancia", "il registro A, dove si fanno i conti"]]],
+  E: ["Accanto alla prima ciotola mamma Luisa ne ha un'altra uguale. Di solito ci mette un altro ingrediente. Se però una cosa non ci sta in una ciotola sola, la divide in tutte e due.",
+    [LUISA, ["La seconda ciotola", "il registro E"], ["La prima ciotola", "il registro D"], ["Le due ciotole usate insieme", "la coppia DE, per i numeri grandi"]]],
+  H: ["Mamma Luisa va a trovare un'amica. Sul biglietto c'è l'indirizzo: la via e il numero civico. Per prima cosa guarda la via, che le dice in quale zona andare.",
+    [LUISA, ["La via", "il registro H, le prime due cifre dell'indirizzo"], ["Il numero civico", "il registro L, le ultime due cifre"], ["La casa dell'amica", "una cella della memoria"]]],
+  L: ["Mamma Luisa è già nella via giusta. Adesso le serve il numero civico per trovare la casa. Se poi vuole andare dai vicini, la via resta la stessa e cambia solo il civico.",
+    [LUISA, ["Il numero civico", "il registro L, le ultime due cifre dell'indirizzo"], ["La via", "il registro H, le prime due cifre"], ["La casa", "una cella della memoria"]]],
+  AF: ["Mamma Luisa sta facendo i conti quando le serve il tavolo. Prende il foglio con il risultato e il quadretto delle lucine, e li mette via insieme. Più tardi li riprende tutti e due e continua come se niente fosse.",
+    [LUISA, ["Il foglio con il risultato", "il registro A"], ["Il quadretto delle lucine", "il registro F"], ["Metterli via e riprenderli", "<code>push af</code> e <code>pop af</code>"]]],
+  BC: ["Mamma Luisa deve riempire trecento vasetti di marmellata. Il suo contatore arriva solo a 255. Allora ne mette due uno accanto all'altro e li usa come se fossero un contatore solo, molto più grande.",
+    [LUISA, ["I due contatori vicini", "i registri B e C"], ["Il contatore grande", "la coppia BC"], ["I vasetti", "le cose da contare, per esempio le celle da copiare"]]],
+  DE: ["Mamma Luisa sposta i libri da uno scaffale a un altro. Ha due foglietti: uno dice da quale scaffale prendere, l'altro dice dove mettere. Dopo ogni libro passa al posto successivo su tutti e due.",
+    [LUISA, ["Il foglietto «metti qui»", "i registri DE"], ["Il foglietto «prendi da qui»", "i registri HL"], ["I libri", "i numeri da copiare"], ["I posti sugli scaffali", "le celle della memoria"]]],
+  HL: ["Mamma Luisa cerca le chiavi in una cassettiera. Punta il dito su un cassetto, lo apre e guarda che cosa c'è dentro. Se le chiavi non ci sono, sposta il dito sul cassetto dopo.",
+    [LUISA, ["Il dito", "i registri HL"], ["Il cassetto", "una cella della memoria"], ["Quello che c'è dentro", "il numero scritto nella cella"], ["Spostare il dito di uno", "l'istruzione <code>inc hl</code>"]]],
+  IX: ["Mamma Luisa apre il ricettario e mette una molletta dove comincia la ricetta della torta. Sa che due righe più sotto ci sono le uova e cinque righe più sotto il tempo di cottura. Conta le righe dalla molletta, senza mai spostarla.",
+    [LUISA, ["La molletta", "il registro IX"], ["La ricetta", "una tabella, cioè una fila di celle vicine"], ["Cinque righe più sotto", "il +5 di <code>(ix+5)</code>"]]],
+  IY: ["Mamma Luisa vuole copiare una ricetta su un quaderno nuovo. Una molletta è già sul ricettario, e ne mette una seconda sul quaderno. Così non perde il segno né dove legge né dove scrive.",
+    [LUISA, ["La molletta sul quaderno", "il registro IY"], ["La molletta sul ricettario", "il registro IX"], ["Il ricettario e il quaderno", "due tabelle nella memoria"]]],
+  SP: ["Mamma Luisa lava i piatti e li appoggia uno sopra l'altro. Quando gliene serve uno prende quello in cima, cioè l'ultimo che ha appoggiato. Se tirasse fuori quello in fondo, cadrebbe tutto.",
+    [LUISA, ["La pila di piatti", "la pila, in inglese stack: una zona della memoria"], ["Il punto dove è arrivata la cima", "il registro SP"], ["Appoggiare un piatto", "l'istruzione <code>push</code>"], ["Prendere quello in cima", "l'istruzione <code>pop</code>"]]],
+  PC: ["Mamma Luisa cucina seguendo una ricetta e tiene un segnalino accanto alla riga da fare. Letta una riga, lo sposta su quella dopo. Se la ricetta dice «torna al punto 3», mette il segnalino sul punto 3.",
+    [LUISA, ["La ricetta", "il programma"], ["Una riga della ricetta", "un'istruzione"], ["Il segnalino", "il registro PC"], ["«Torna al punto 3»", "un salto, come <code>jp</code>"]]],
+  I: ["Mamma Luisa sta lavando i piatti. Il postino suona il campanello: lei smette di lavare, apre la porta, ritira la posta e poi riprende da dove era rimasta. In un armadio tiene i fogli con scritto che cosa fare per ogni visita, e un biglietto le ricorda quale armadio aprire.",
+    [LUISA, ["Lavare i piatti", "il programma che sta eseguendo"], ["Il postino", "una periferica, cioè un apparecchio collegato, per esempio una tastiera"], ["Il campanello", "il segnale INT, con cui la periferica chiede attenzione"], ["Smettere, aprire e poi riprendere", "l'interruzione"], ["L'armadio con i fogli", "una tabella in memoria"], ["Il biglietto che dice quale armadio", "il registro I"]]],
+  IM: ["Il postino suona e mamma Luisa va ad aprire. Può comportarsi in tre modi. Può farsi dire da lui che cosa fare. Può fare sempre la stessa cosa. Oppure può cercare il foglio giusto nell'armadio.",
+    [LUISA, ["Il postino", "una periferica, cioè un apparecchio collegato"], ["Farsi dire che cosa fare", "il modo 0"], ["Fare sempre la stessa cosa", "il modo 1"], ["Cercare il foglio nell'armadio", "il modo 2, che usa il registro I"]]],
+  IFF1: ["Mamma Luisa deve contare le gocce di una medicina e non vuole essere disturbata. Stacca il campanello: il postino può premere quanto vuole, lei non lo sente. Quando ha finito, lo riattacca.",
+    [LUISA, ["Il postino", "una periferica, cioè un apparecchio collegato"], ["Il campanello", "il segnale INT"], ["L'interruttore del campanello", "IFF1: 1 attaccato, 0 staccato"], ["Riattaccarlo e staccarlo", "le istruzioni <code>ei</code> e <code>di</code>"]]],
+  IFF2: ["Qualcuno bussa forte alla porta: è urgente. Mamma Luisa stacca il campanello, per non essere disturbata mentre se ne occupa. Su un foglietto però c'è scritto se prima era attaccato. Finita l'urgenza, guarda il foglietto e lo rimette com'era.",
+    [LUISA, ["Bussare forte", "il segnale NMI, che non si può ignorare"], ["L'interruttore del campanello", "IFF1"], ["Il foglietto", "IFF2"], ["Rimetterlo com'era", "l'istruzione <code>retn</code>"]]],
+  R: ["Sul davanzale mamma Luisa ha una fila di piantine. Ogni volta che legge una riga della ricetta ne bagna una, poi la volta dopo quella accanto. Così nessuna si secca, e lei non deve fermarsi apposta.",
+    [LUISA, ["Le piantine", "i pezzi di una RAM dinamica, una memoria che si cancella se nessuno la rilegge"], ["Bagnarne una", "il rinfresco, in inglese refresh"], ["Il numero della piantina da bagnare", "il registro R"]]],
+  ombra: ["Mamma Luisa ha due tavoli uguali. Sta facendo i conti su uno quando arriva una visita: lascia tutto lì e si sposta sull'altro. Quando la visita è finita torna al primo tavolo, e trova ogni cosa come l'aveva lasciata.",
+    [LUISA, ["Il tavolo che sta usando", "i registri normali"], ["L'altro tavolo", "i registri ombra"], ["Cambiare tavolo", "le istruzioni <code>ex af,af'</code> ed <code>exx</code>"]]],
+  IR: ["Mamma Luisa legge una riga della ricetta, «rompi due uova», e la tiene a mente mentre la fa. Finita quella, legge la riga dopo e si dimentica della prima.",
+    [LUISA, ["La riga della ricetta", "un'istruzione del programma"], ["Quello che tiene a mente", "il registro istruzione, IR"]]],
+  WZ: ["Al telefono dettano a mamma Luisa un indirizzo in due volte, prima una metà e poi l'altra. Lei lo scrive su un foglietto. Esce di casa solo quando è completo.",
+    [LUISA, ["Il foglietto", "il registro WZ"], ["Le due metà dell'indirizzo", "i due byte scritti dopo il comando"], ["Uscire di casa", "andare alla cella con quell'indirizzo"]]],
+  BA: ["Mamma Luisa è davanti a una cassettiera enorme, con 65536 cassetti numerati. Dice ad alta voce un numero, e si apre solo quel cassetto.",
+    [LUISA, ["I cassetti", "le celle della memoria"], ["Il numero detto ad alta voce", "l'indirizzo della cella"], ["La voce", "le 16 linee del bus indirizzi"]]],
+  BD: ["Tra la cucina e la sala c'è una finestrella. Ci passa un piatto alla volta: pieno verso la sala, oppure vuoto verso la cucina. Mai nei due sensi insieme.",
+    [["Mamma Luisa in cucina", "lo Z80"], ["La sala", "la memoria"], ["La finestrella", "le 8 linee del bus dati"], ["Il piatto", "un byte"]]],
+  ULT: ["Il figlio entra in cucina e chiede: «Che cosa hai appena fatto?». Mamma Luisa risponde: «Ho rotto le uova». Adesso si capisce perché nella ciotola ci sono le uova.",
+    [LUISA, ["«Ho rotto le uova»", "l'ultima istruzione"], ["La ciotola che è cambiata", "il registro o la cella che ha un numero nuovo"]]],
+  PROS: ["Prima di andare avanti, mamma Luisa legge la riga dopo della ricetta: «aggiungi la farina». Non l'ha ancora fatto, ma sa già che cosa succederà.",
+    [LUISA, ["La riga ancora da fare", "la prossima istruzione"], ["Il segnalino sulla riga", "il registro PC"]]],
+  CLK: ["In cucina c'è un orologio che fa tic tac. Per rompere un uovo mamma Luisa impiega 4 tic, per pesare la farina 13. Sommando tutti i tic si sa quanto è lunga la ricetta.",
+    [LUISA, ["Il tic dell'orologio", "un colpo di clock"], ["Rompere un uovo, pesare la farina", "due istruzioni, una breve e una più lunga"], ["La somma dei tic", "questo numero"]]],
+  NIS: ["A ogni cosa fatta mamma Luisa disegna una crocetta su un foglio. Se la ricetta dice di girare la crema dieci volte, le crocette sono dieci, anche se la riga è una sola.",
+    [LUISA, ["Una cosa fatta", "un'istruzione eseguita"], ["Il numero di crocette", "questo numero"]]]
+};
 const REG_SPIEGA = {
   A: {t: "Il cassetto dei conti", sigla: "Registro A, accumulatore", vedi: "F B HL A'",
     serve: ["È il registro più usato dello Z80. Quasi tutti i conti e i confronti tra due numeri si fanno qui.",
-      "Funziona come il display di una calcolatrice: metti un numero nel registro A, dici che cosa aggiungere o togliere, e il risultato resta nel registro A, al posto del numero di prima."],
+      "Metti un numero nel registro A, dici che cosa aggiungere o togliere, e il risultato resta nel registro A, al posto del numero di prima."],
     usa: [["ld a,0x42", "Mette il numero 42 nel registro A."], ["add a,b", "Aggiunge il numero del registro B. Il risultato resta nel registro A."], ["cp 0x0A", "Confronta il registro A con 0A. Il numero non cambia: la risposta si legge nelle spie del registro F."], ["ld (0x9000),a", "Copia il registro A nella cella 9000 della memoria."]],
     sapere: ["Se ti serve ancora il numero di prima, copialo in un altro registro o in memoria prima di fare il conto.", "I lavori già pronti nel monitor usano il registro A per parlare con te. Con <code>call 0x0043</code> ci metti quanto aspettare, con <code>call 0x0046</code> ci trovi il tasto premuto."]},
   F: {t: "Le spie dell'ultimo conto", sigla: "Registro F, i flag", vedi: "A AF F'",
@@ -2491,12 +2562,12 @@ const REG_SPIEGA = {
     sapere: ["Non tutte le istruzioni cambiano le spie. Le copie fatte con <code>ld</code>, per esempio, quasi mai: puoi copiare un numero e guardare le spie subito dopo.", "Non c'è un comando per scrivere direttamente nel registro F. Lo si mette da parte insieme al registro A, con <code>push af</code>."]},
   B: {t: "Il contatore dei giri", sigla: "Registro B", vedi: "C BC B'",
     serve: ["Tiene un numero qualsiasi, ma ha una specialità: contare quante volte ripetere un lavoro.",
-      "Ci scrivi quanti giri vuoi. Alla fine di ogni giro l'istruzione <code>djnz</code> toglie 1 al registro B e ricomincia, finché arriva a 0. È come fare il conto alla rovescia."],
+      "Ci scrivi quanti giri vuoi. Alla fine di ogni giro l'istruzione <code>djnz</code> toglie 1 al registro B e ricomincia, finché arriva a 0."],
     usa: [["ld b,0x05", "Prepara cinque giri."], ["djnz giro", "Toglie 1 al registro B. Se non è arrivato a 0, torna al punto chiamato «giro»."], ["ld b,a", "Copia nel registro B il numero del registro A, per tenerlo da parte."]],
     sapere: ["Se dentro il giro usi il registro B per altro, perdi il conto. Mettilo da parte con <code>push bc</code> e riprendilo con <code>pop bc</code>.", "Se parti da 0 i giri non sono zero ma 256: lo Z80 prima toglie 1, e solo dopo guarda se è arrivato a 0."]},
   C: {t: "L'aiutante, e il numero della porta", sigla: "Registro C", vedi: "B BC C'",
     serve: ["Tiene un numero qualsiasi, per esempio un secondo contatore o un valore che ti servirà tra poco.",
-      "Ha anche un compito suo: può dire quale porta usare. Una porta è il punto da cui lo Z80 parla con i pezzi fuori dalla memoria, come i tasti e il display."],
+      "Ha anche un compito suo: può dire quale porta usare. Una porta è il punto da cui lo Z80 parla con le periferiche, cioè gli apparecchi collegati, come i tasti e il display."],
     usa: [["ld c,0x03", "Mette 3 nel registro C."], ["dec c", "Toglie 1 al registro C. Quando arriva a 0 si accende la spia Z."], ["out (c),a", "Manda il numero del registro A alla porta indicata dal registro C."]],
     sapere: ["Non confonderlo con la spia C, che ha lo stesso nome ma sta nel registro F. In <code>jr c,…</code> la lettera c è la spia, non questo registro.", "Per i tasti e il display non devi usare le porte: ci pensano i lavori già pronti nel monitor."]},
   D: {t: "Un cassetto libero", sigla: "Registro D", vedi: "E DE D'",
@@ -2535,8 +2606,8 @@ const REG_SPIEGA = {
     usa: [["ld de,0x9100", "Mette 9100 nei registri DE."], ["ld (de),a", "Copia il registro A nella cella indicata dai registri DE."], ["add hl,de", "Aggiunge il numero dei registri DE a quello dei registri HL."], ["ex de,hl", "Scambia i due numeri: quello di DE va in HL e quello di HL va in DE."]],
     sapere: ["Con l'indirizzo in DE puoi copiare solo da o verso il registro A. Per gli altri registri serve l'indirizzo in HL."]},
   HL: {t: "Il dito che indica una cella", sigla: "Registri H e L insieme", vedi: "H L DE IX",
-    serve: ["È la coppia più usata per lavorare con la memoria. Dentro c'è il numero di una cella, come un dito puntato su un cassetto.",
-      "Per passare al cassetto dopo basta aggiungere 1. Così si legge una fila di numeri, uno alla volta, con le stesse righe di programma."],
+    serve: ["È la coppia più usata per lavorare con la memoria. Dentro c'è il numero della cella su cui lavorare.",
+      "Per passare alla cella dopo basta aggiungere 1. Così si legge una fila di numeri, uno alla volta, con le stesse righe di programma."],
     usa: [["ld hl,0x9000", "Punta il dito sulla cella 9000."], ["ld a,(hl)", "Copia nel registro A il numero che c'è in quella cella."], ["inc hl", "Passa alla cella dopo."], ["add hl,de", "Fa una somma con numeri grandi. Il risultato resta nei registri HL."]],
     sapere: ["Le parentesi cambiano tutto. <code>hl</code> è il numero della cella, <code>(hl)</code> è quello che c'è dentro la cella.", "<code>call 0x0040</code> scrive sul display il numero dei registri HL e, nelle ultime due cifre, quello del registro A."]},
   IX: {t: "L'inizio di una tabella", sigla: "Registro IX, registro indice", vedi: "IY HL",
@@ -2550,18 +2621,18 @@ const REG_SPIEGA = {
     usa: [["ld iy,0x9100", "La seconda tabella comincia dalla cella 9100."], ["ld (iy+3),a", "Copia il registro A nella cella 9103."], ["ld a,(iy-1)", "Copia nel registro A il numero della cella 90FF, quella subito prima."]],
     sapere: ["Come con il registro IX, si va fino a 127 posti avanti e 128 indietro, e le istruzioni sono un po' più lente."]},
   SP: {t: "La cima della pila", sigla: "Registro SP, stack pointer", vedi: "PC AF HL",
-    serve: ["In una zona della memoria lo Z80 tiene una pila, come una pila di piatti: l'ultimo che appoggi è il primo che riprendi. Il registro SP dice in quale cella è arrivata la cima.",
+    serve: ["In una zona della memoria lo Z80 tiene una pila di numeri: l'ultimo che ci mette è il primo che riprende. Il registro SP dice in quale cella è arrivata la cima.",
       "La pila serve a ricordare le cose per un po'. Quando il programma chiama un sottoprogramma con <code>call</code>, lo Z80 ci scrive il punto a cui tornare. Con <code>push</code> ci metti tu i registri che non vuoi perdere."],
     usa: [["push hl", "Appoggia sulla pila il numero dei registri HL. Il registro SP scende di 2."], ["pop hl", "Riprende il numero in cima. Il registro SP risale di 2."], ["call 0x0046", "Scrive sulla pila il punto a cui tornare, poi va a 0046."], ["ret", "Riprende quel punto dalla pila e torna lì."]],
     sapere: ["La pila cresce all'indietro: più cose ci metti, più il numero nel registro SP diventa piccolo. Su questa scheda quella del tuo programma parte da FE00.", "A ogni <code>push</code> deve corrispondere un <code>pop</code>. Se ne dimentichi uno, <code>ret</code> legge il numero sbagliato e il programma finisce chissà dove."]},
   PC: {t: "Il segnalibro del programma", sigla: "Registro PC, program counter", vedi: "SP HL",
-    serve: ["Dice in quale cella si trova la prossima istruzione. È il segnalibro che permette allo Z80 di non perdere il punto.",
-      "Lo Z80 legge l'istruzione, sposta il segnalibro dopo di lei e la esegue. Poi ricomincia. Quando un'istruzione salta, cambia proprio il numero nel registro PC."],
+    serve: ["Dice in quale cella si trova la prossima istruzione. Così lo Z80 non perde il punto.",
+      "Lo Z80 legge l'istruzione, aggiorna il registro PC perché indichi quella dopo e la esegue. Poi ricomincia. Quando un'istruzione salta, cambia proprio il numero nel registro PC."],
     usa: [["jp 0x8000", "Mette 8000 nel registro PC: il programma continua da lì."], ["jr z,fine", "Sposta il segnalibro solo se la spia Z è accesa."], ["call 0x0043", "Mette da parte sulla pila il punto a cui tornare, poi va a 0043."]],
     sapere: ["Non puoi scriverci con <code>ld</code>: si cambia solo saltando, chiamando un sottoprogramma o tornando indietro.", "I tuoi programmi partono dalla cella 8000. Se vedi un numero più piccolo di 8000, sta lavorando un programma della EEPROM, di solito il monitor."]},
   I: {t: "L'indirizzo per le interruzioni", sigla: "Registro I, interrupt", vedi: "IM IFF1 IFF2",
-    serve: ["Un'interruzione è come un campanello: un pezzo esterno suona, lo Z80 lascia quello che sta facendo, si occupa della chiamata e poi riprende.",
-      "In uno dei modi di rispondere, il modo 2, il registro I tiene la prima metà dell'indirizzo di una tabella. Lì lo Z80 trova dove andare quando suona il campanello."],
+    serve: ["Aiuta lo Z80 a rispondere a un'interruzione. Funziona solo nel modo 2, uno dei tre modi di rispondere.",
+      "Il registro I tiene la prima metà dell'indirizzo della tabella, la periferica manda l'altra metà. Insieme indicano un punto preciso della tabella: lì c'è scritto a quale cella andare per occuparsi di quella periferica."],
     usa: [["ld a,0x90", "Prepara il numero nel registro A: nel registro I si può scrivere solo passando da lì."], ["ld i,a", "Lo copia nel registro I."], ["im 2", "Sceglie il modo di rispondere che usa il registro I."]],
     sapere: ["Su questa scheda il segnale delle interruzioni non è usato, quindi il registro I non ti serve. Di solito lo vedi fermo a 00."]},
   R: {t: "Il contatore che non sta mai fermo", sigla: "Registro R, refresh", vedi: "I PC",
@@ -2569,21 +2640,21 @@ const REG_SPIEGA = {
       "Serviva per un tipo di memoria, la RAM dinamica, che dimentica tutto se nessuno la rilegge spesso. Il registro R teneva il conto delle parti da rinfrescare."],
     usa: [["ld a,r", "Copia il registro R nel registro A. Cambia così in fretta che va bene per avere un numero quasi a caso, per esempio per un dado."]],
     sapere: ["La memoria di questa scheda non ha bisogno di essere rinfrescata. Lo Z80 lo fa lo stesso, e non dà fastidio.", "Conta da 00 a 7F e poi ricomincia. Il primo degli otto bit non cambia mai da solo."]},
-  ombra: {serve: ["I registri con l'apostrofo si chiamano registri ombra. Sono un secondo gruppo di cassetti, uguale al primo, che resta chiuso mentre lavori."],
+  ombra: {serve: ["I registri con l'apostrofo si chiamano registri ombra. Sono una seconda serie, uguale alla prima, che resta ferma mentre il programma usa l'altra."],
     sapere: ["Non puoi usarli direttamente: nessuna istruzione fa conti con un registro ombra. Prima devi fare lo scambio.", "Lo scambio non cancella niente. Se lo ripeti, tutto torna com'era.", "Quando il tuo programma si ferma, il monitor mette da parte anche questi. Sul display hanno due punti nel nome, per esempio <code>A.F.</code>"]},
   IR: {t: "L'istruzione che sta eseguendo", sigla: "IR, registro istruzione", vedi: "PC WZ",
-    serve: ["Lo Z80 legge un numero dalla memoria e lo mette qui per capire che cosa deve fare. È il foglietto con l'ordine da eseguire.", "Se per esempio c'è 3E, l'ordine è «metti nel registro A il numero che segue»."], usa: [],
+    serve: ["Lo Z80 legge un numero dalla memoria e lo mette qui per capire che cosa deve fare.", "Se per esempio c'è 3E, l'ordine è «metti nel registro A il numero che segue»."], usa: [],
     sapere: ["È un registro interno: nessuna istruzione può leggerlo o cambiarlo. Lo vedi solo perché questa è una simulazione."]},
   WZ: {t: "Il foglietto degli indirizzi", sigla: "WZ, registro temporaneo", vedi: "IR PC",
     serve: ["Lo Z80 legge un indirizzo in due volte, un byte alla volta. Intanto ha bisogno di un posto dove appoggiarlo, ed è questo.", "Per esempio con <code>ld a,(0x9000)</code> prima arriva 00, poi 90. Quando ci sono tutti e due, lo Z80 può andare alla cella 9000."], usa: [],
     sapere: ["È un registro interno: i programmi non possono usarlo direttamente. Due lineette vogliono dire che adesso non serve."]},
   IM: {t: "Come rispondere al campanello", sigla: "IM, modo di interruzione", vedi: "IFF1 IFF2 I",
-    serve: ["Un'interruzione è come un campanello: un pezzo esterno suona e lo Z80 lascia quello che sta facendo per rispondere. IM dice in che modo risponde. I modi sono tre: 0, 1 e 2.",
-      "Nel modo 0 è il pezzo che ha suonato a dare l'istruzione da eseguire. Nel modo 1 lo Z80 va sempre alla cella 0038. Nel modo 2 cerca l'indirizzo in una tabella, con l'aiuto del registro I."],
+    serve: ["Dice in che modo lo Z80 risponde a un'interruzione, cioè a una periferica che chiede attenzione. I modi sono tre: 0, 1 e 2.",
+      "Nel modo 0 è la periferica a dare l'istruzione da eseguire. Nel modo 1 lo Z80 va sempre alla cella 0038. Nel modo 2 cerca l'indirizzo in una tabella, con l'aiuto del registro I."],
     usa: [["im 1", "Sceglie il modo 1, il più semplice."], ["im 2", "Sceglie il modo 2, quello che usa il registro I."]],
-    sapere: ["Dopo un RESET vale 0.", "Su questa scheda nessuno suona il campanello, quindi non cambia niente. Nella cella 0038, comunque, c'è già il pezzo di monitor che chiude i tuoi programmi."]},
+    sapere: ["Dopo un RESET vale 0.", "Su questa scheda nessuna periferica chiede interruzioni, quindi non cambia niente. Nella cella 0038, comunque, c'è già il pezzo di monitor che chiude i tuoi programmi."]},
   IFF1: {t: "Il campanello è acceso?", sigla: "IFF1, interruttore delle interruzioni", vedi: "IFF2 IM I",
-    serve: ["È un interruttore, con due sole posizioni. Se vale 1 lo Z80 risponde quando un pezzo esterno chiede un'interruzione. Se vale 0 fa finta di non sentire.", "Si spegne quando il programma sta facendo qualcosa di delicato e non vuole essere disturbato."],
+    serve: ["È un interruttore, con due sole posizioni. Se vale 1 lo Z80 risponde quando una periferica chiede un'interruzione. Se vale 0 la ignora.", "Si spegne quando il programma sta facendo qualcosa di delicato e non vuole essere disturbato."],
     usa: [["ei", "Accende l'interruttore: IFF1 e IFF2 diventano 1."], ["di", "Lo spegne: IFF1 e IFF2 diventano 0."]],
     sapere: ["Il monitor lo spegne appena accendi la scheda, quindi di solito vedi 0.", "Su questa scheda il segnale delle interruzioni non è usato. Puoi provare <code>ei</code> e vedere il numero diventare 1, ma non succede altro."]},
   IFF2: {t: "La copia dell'interruttore", sigla: "IFF2, copia di IFF1", vedi: "IFF1 IM I",
@@ -2597,13 +2668,13 @@ const REG_SPIEGA = {
     serve: ["È l'istruzione che si trova nella cella indicata dal registro PC. Lo Z80 la eseguirà al prossimo passo.", "Prima di premere RUN leggila e prova a indovinare quale registro cambierà. È un buon modo per imparare."], usa: [],
     sapere: ["Se l'istruzione è un salto, quella dopo può trovarsi in tutt'altra cella.", "Se vedi un'istruzione che non hai scritto, il programma è andato oltre la sua fine: manca il byte FF, oppure un salto porta nel posto sbagliato."]},
   CLK: {t: "Quanto tempo ci vuole", sigla: "Colpi di clock del tuo programma", vedi: "NIS ULT R",
-    serve: ["Il clock è il battito che fa andare avanti lo Z80, come un metronomo. Su questa scheda batte 4 milioni di volte al secondo.", "Ogni istruzione dura un certo numero di colpi: <code>ld a,b</code> ne vuole 4, <code>ld a,(0x9000)</code> ne vuole 13. Qui trovi la somma, cioè quanto è lungo il lavoro del tuo programma."], usa: [],
+    serve: ["Il clock è il battito che fa andare avanti lo Z80. Su questa scheda batte 4 milioni di volte al secondo.", "Ogni istruzione dura un certo numero di colpi: <code>ld a,b</code> ne vuole 4, <code>ld a,(0x9000)</code> ne vuole 13. Qui trovi la somma, cioè quanto è lungo il lavoro del tuo programma."], usa: [],
     sapere: ["Serve a confrontare due modi di fare la stessa cosa: vince quello con meno colpi.", "Quando chiami un lavoro del monitor, per esempio <code>call 0x0043</code>, si conta la chiamata ma non il lavoro del monitor.", "Riparte da zero con RESET, con «Azzera i contatori» e quando fai ripartire un programma arrivato alla fine."]},
   NIS: {t: "Quante istruzioni ha fatto", sigla: "Istruzioni eseguite dal tuo programma", vedi: "CLK ULT PROS",
     serve: ["Aumenta di 1 ogni volta che lo Z80 finisce un'istruzione del tuo programma.", "Non è il numero di righe che hai scritto. Se un giro si ripete dieci volte, le sue istruzioni si contano dieci volte."], usa: [],
     sapere: ["Le istruzioni che lavorano su una fila di celle, come <code>ldir</code>, valgono una sola istruzione, anche se copiano tante celle. I colpi di clock invece si contano tutti.", "Anche l'ultimo <code>rst 0x38</code>, il byte FF che chiude il programma, è un'istruzione e viene contato."]},
   BA: {t: "La cella che sta chiamando", sigla: "Bus indirizzi", vedi: "BD PC",
-    serve: ["Non è un registro: sono 16 linee che escono dallo Z80. Su queste linee lo Z80 scrive il numero della cella che vuole leggere o cambiare.", "È come dire ad alta voce il numero di un cassetto, così si apre solo quello."], usa: [],
+    serve: ["Non è un registro: sono 16 linee che escono dallo Z80. Su queste linee lo Z80 scrive il numero della cella che vuole leggere o cambiare.", "Risponde solo la cella con quel numero. Tutte le altre restano ferme."], usa: [],
     sapere: ["Con 16 linee si possono chiamare 65536 celle, da 0000 a FFFF."]},
   BD: {t: "Il numero che sta passando", sigla: "Bus dati", vedi: "BA IR",
     serve: ["Non è un registro: sono 8 linee che collegano lo Z80 alla memoria. Ci passa il numero letto dalla cella, oppure quello da scriverci.", "Il numero viaggia nei due sensi, ma uno alla volta."], usa: [],
@@ -2668,6 +2739,7 @@ function apriRegistro(n, g, fuoco) {
   if (!n) { if (fuoco && prima) { const e = document.querySelector(`#${prima.g} [data-r="${prima.n}"],#regs2 [data-r="${prima.n}"]`); if (e) e.focus({preventScroll: true}); } return; }
   const R = schedaRegistro(n), F = nudo(n) === "F", codice = c => c.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   $("rgSigla").textContent = {BA: "A0-15", BD: "D0-7", ULT: "ult.", PROS: "dopo", CLK: "clock", NIS: "n°"}[n] || n; $("rgSigla").classList.toggle("lunga", /^(B[AD]|ULT|PROS|CLK|IFF.)$/.test(n)); $("rgTit").textContent = R.t; $("rgSotto").textContent = R.sigla;
+  const [storia, parti] = SCENE[ombra(n) ? "ombra" : n]; $("rgStoria").textContent = storia; $("rgChiE").innerHTML = parti.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
   $("rgServe").innerHTML = R.serve.map(t => `<p>${t}</p>`).join("");
   $("rgSpie").hidden = $("rgSpieT").hidden = !F; $("rgUsa").hidden = $("rgUsaT").hidden = !R.usa.length;
   $("rgUsa").innerHTML = R.usa.map(([c, t]) => `<li><code>${codice(c)}</code><span>${t}</span></li>`).join("");

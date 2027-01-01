@@ -544,7 +544,7 @@ prova("registri: toccandone uno si apre la sua spiegazione, su computer e telefo
       await p.locator(`#${g} [data-r="${n}"]`)[tel ? "tap" : "click"](); await p.waitForTimeout(40);
       const v = await p.evaluate(() => { const f = document.querySelector("#rg"), r = f.getBoundingClientRect(), c = document.querySelector("#rgCorpo"), s = document.querySelector("#cRegs .scelto");
         return {si: !f.hidden, sigla: document.querySelector("#rgSigla").textContent, testo: c.innerText, dentro: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight + 17, lato: c.scrollWidth > c.clientWidth || document.documentElement.scrollWidth > innerWidth, scelto: !!s, tit: f.querySelector("h2").scrollWidth > f.querySelector("h2").clientWidth}; });
-      if (!v.si || g !== "tempo" && v.sigla !== n.replace("flag", "F") || !v.dentro || v.lato || v.tit || !v.scelto || !/A che cosa serve/.test(v.testo) || g !== "tempo" && !/Come si usa/.test(v.testo) || /undefined|null|NaN/.test(v.testo)) male.push(`${g} ${n} ${JSON.stringify({...v, testo: v.testo.length})}`);
+      if (!v.si || g !== "tempo" && v.sigla !== n.replace("flag", "F") || !v.dentro || v.lato || v.tit || !v.scelto || !/Una scena di casa[^]*[Mm]amma Luisa[^]*Chi è chi[^]*lo Z80[^]*A che cosa serve/.test(v.testo) || g !== "tempo" && !/Come si usa/.test(v.testo) || /undefined|null|NaN/.test(v.testo)) male.push(`${g} ${n} ${JSON.stringify({...v, testo: v.testo.length})}`);
       await p.click("#rgX");
     }
     ok(quali.length === 43 && !male.length, `${nome}: ${quali.length} riquadri, ognuno con la sua spiegazione intera ${male.slice(0, 3).join(" | ")}`);
