@@ -573,7 +573,7 @@ Controllati «Fine», gli esempi a tutto schermo sul telefono, i due pezzi pront
 
 Prove: due nuove in `prova_interfaccia.js` e una allungata; M07 è stato provato a mano. Non verificato: iPhone vero, scheda collegata.
 
-## 33. Registri spiegati con una scena di casa
+## 33. Registri spiegati con una scena di casa («Canovaccio»)
 
 Ogni spiegazione comincia con una scena in cui mamma Luisa fa la parte dello Z80, poi «Chi è chi» collega la scena ai termini tecnici. I testi sono in `SCENE`, accanto a `REG_SPIEGA`, in `index.html`: un registro nuovo ha bisogno di una voce in tutti e due. Al posto di «pezzo esterno» ora c'è «periferica».
 
