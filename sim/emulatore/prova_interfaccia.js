@@ -584,11 +584,15 @@ prova("registri: interruzioni, flag ombra, contatori, ultima e prossima istruzio
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll("#cRegs [data-r]")].every(d => d.scrollWidth <= d.clientWidth + 1)), "niente testo tagliato"); await p.context().close();
   }));
 });
-prova("registri: nelle scene di casa non ci sono parole tecniche", async () => {
-  const f = fs.readFileSync(path.join(__dirname, "index.html"), "utf8"), i = f.indexOf("const SCENE = {"), SCENE = new Function("LUISA", f.slice(i, f.indexOf("\n};", i) + 3) + " return SCENE;")([]);
-  const V = /Z80|registr|\bbit\b|byte|memoria|\bcell[ae]\b|periferic|istruzion|programm|\bspi[ae]\b|flag|segnal[ei]|circuit|\b(255|256|65535|65536)\b/i;
-  const male = Object.entries(SCENE).filter(([, [s]]) => V.test(s) || !/mamma Luisa/i.test(s)).map(([k, [s]]) => `${k}: ${(V.exec(s) || ["manca mamma Luisa"])[0]}`), n = Object.keys(SCENE).length;
-  ok(n === 30 && !male.length, `${n} scene, tutte con cose vere di casa ${male.join(" | ")}`);
+prova("registri: le scene di casa non hanno parole tecniche, e chi fa lo stesso lavoro ha la stessa scena", async () => {
+  const f = fs.readFileSync(path.join(__dirname, "index.html"), "utf8"), prendi = nome => { const i = f.indexOf(`const ${nome} = {`); return new Function("LUISA", f.slice(i, f.indexOf("\n};", i) + 3) + ` return ${nome};`)([]); };
+  const S = prendi("SCENE"), O = prendi("SCENE_OMBRA"), V = /Z80|registr|\bbit\b|byte|memoria|\bcell[ae]\b|periferic|istruzion|programm|\bspi[ae]\b|flag|segnal[ei]|circuit|\b(255|256|65535|65536)\b/i;
+  const male = [...Object.entries(S), ...Object.entries(O).map(([k, v]) => [k + "'", v])].filter(([, [s]]) => V.test(s)).map(([k, [s]]) => `${k}: ${V.exec(s)[0]}`).concat(Object.keys(S).filter(k => !/mamma Luisa/i.test(S[k][0])).map(k => k + ": manca mamma Luisa"));
+  ok(Object.keys(S).length === 29 && Object.keys(O).length === 12 && !male.length, `${Object.keys(S).length} scene e ${Object.keys(O).length} aggiunte per i registri ombra, tutte con cose vere di casa ${male.join(" | ")}`);
+  ok([["B", "C"], ["D", "E"], ["H", "L"], ["H", "HL"], ["IX", "IY"], ["ULT", "PROS"]].every(([a, b]) => S[a][0] === S[b][0]), "stessa scena per B e C, D ed E, H con L e HL, IX e IY, ultima e prossima istruzione");
+  const p = await pagina(), storia = async n => { await p.click(`#regsProg [data-r="${n}"]`); await p.waitForTimeout(60); const t = await p.evaluate(() => [...document.querySelectorAll("#rgStoria p")].map(x => x.textContent)); await p.click("#rgX"); return t; }, diversi = [];
+  for (const n of ["AF", "BC", "DE", "HL"]) { const a = await storia(n), b = await storia(n + "'"); if (a.length !== 1 || b.length !== 2 || a[0] !== b[0]) diversi.push(n); }
+  ok(!diversi.length, "ogni registro ombra comincia con la scena del suo registro" + diversi.join(" ")); await p.context().close();
 });
 prova("registri: con la modalità didattica si spiegano anche i numeri dentro lo Z80", async () => {
   const p = await pagina(); await p.click("#esCarica"); await p.waitForTimeout(300); if (await p.isVisible("#impChiudi")) await p.click("#impChiudi");

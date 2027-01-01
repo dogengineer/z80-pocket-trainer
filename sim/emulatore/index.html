@@ -1041,7 +1041,7 @@ h1 .logo{display:block;width:min(100%,520px);margin:0 auto;height:auto}.lombra{f
 .firma{--q:2px;display:block;width:calc(85*var(--q));height:calc(7*var(--q));margin:12px auto 6px}
 @media(max-width:860px){.firma{--q:1.5px;margin-block:7px 3px}}@media(max-width:860px) and (min-resolution:2.5dppx){.firma{--q:calc(4px/3)}}@media(max-width:599px){.firma{margin-inline:0}}
 /* la scena di casa: la storia, poi chi è chi, con una freccia dalla scena allo Z80 */
-#rgScena{border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line));border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--acc) 7%,var(--card))}#rgStoria{margin:0;padding:14px 14px 12px;font-size:16.5px;line-height:1.55}
+#rgScena{border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line));border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--acc) 7%,var(--card))}#rgStoria p{margin:0}#rgStoria p+p{margin-top:8px}#rgStoria{padding:14px 14px 12px;font-size:16.5px;line-height:1.55}
 #rgScena h3{margin:0;padding:8px 14px 2px;font:700 14px/1.3 "Red Hat Display",sans-serif;color:var(--mut);background:var(--bg);border-top:1px solid color-mix(in srgb,var(--acc) 35%,var(--line))}#rgChiE{margin:0;padding:0 14px 6px;background:var(--bg)}
 #rgChiE div{display:grid;grid-template-columns:minmax(0,5fr) 14px minmax(0,6fr);gap:10px;padding:8px 0;font-size:15px;line-height:1.4}#rgChiE div+div{border-top:1px solid var(--line)}#rgChiE div::before{content:"";grid-area:1/2;width:7px;height:7px;margin-top:6px;border:solid var(--acc);border-width:2px 2px 0 0;transform:rotate(45deg)}#rgChiE dt{grid-area:1/1;color:var(--mut)}#rgChiE dd{grid-area:1/3;margin:0;font-weight:600}#rgChiE code{font:600 .95em "Red Hat Mono",monospace}
 </style>
@@ -1255,7 +1255,7 @@ h1 .logo{display:block;width:min(100%,520px);margin:0 auto;height:auto}.lombra{f
   <div class="rgtesta"><span id="rgSigla" aria-hidden="true"></span><div><h2 id="rgTit" tabindex="-1"></h2><p id="rgSotto"></p></div><button id="rgX" type="button" aria-label="Chiudi la spiegazione">×</button></div>
   <div id="rgCorpo">
     <div id="rgOra"><p id="rgChi"></p><div id="rgNum"></div><dl id="rgAltri"></dl></div>
-    <h3>Una scena di casa</h3><div id="rgScena"><p id="rgStoria"></p><h3>Chi è chi</h3><dl id="rgChiE"></dl></div>
+    <h3>Una scena di casa</h3><div id="rgScena"><div id="rgStoria"></div><h3>Chi è chi</h3><dl id="rgChiE"></dl></div>
     <h3>A che cosa serve</h3><div id="rgServe"></div>
     <h3 id="rgSpieT">Che cosa dice ogni spia</h3><ul id="rgSpie"></ul>
     <h3 id="rgUsaT">Come si usa</h3><ul id="rgUsa"></ul>
@@ -2100,7 +2100,7 @@ rst 38h        FF</pre>
   <p>Ogni registro ha un suo compito. Per scoprirlo, in <b>Registri dello Z80</b> tocca il registro che ti interessa, per esempio la A. Si apre una spiegazione: sul computer accanto ai registri, sul telefono dal basso.</p>
   <ol>
     <li>In cima leggi il numero che c'è dentro in questo momento, anche in decimale e in binario. Se il numero cambia, lo vedi cambiare anche lì. I registri grandi, come HL, sono divisi nelle loro due metà. Se il numero può essere l'indirizzo di una cella, vedi anche che cosa c'è in quella cella.</li>
-    <li><b>Una scena di casa</b> racconta il compito del registro con mamma Luisa, che fa sempre la parte dello Z80.</li>
+    <li><b>Una scena di casa</b> racconta il compito del registro con mamma Luisa, che fa sempre la parte dello Z80. I registri che fanno lo stesso lavoro hanno la stessa scena. I registri ombra riprendono quella del loro registro, con una frase in più.</li>
     <li><b>Chi è chi</b> collega la scena allo Z80: a sinistra quello che c'è nella storia, a destra il suo nome vero.</li>
     <li><b>A che cosa serve</b> spiega il compito del registro con i termini giusti.</li>
     <li><b>Come si usa</b> mostra qualche istruzione in Assembly, e sotto che cosa fa.</li>
@@ -2486,69 +2486,78 @@ const SALVATI = ["PC", "AF", "BC", "DE", "HL", "SP", "IX", "IY", "AF'", "BC'", "
 // --- la spiegazione di un registro: si apre toccandolo, e mostra anche il numero che contiene in questo momento
 // t = titolo, sigla = riga sotto il titolo, serve = a che cosa serve, usa = [Assembly, che cosa fa], sapere = cose utili, vedi = registri vicini
 // la scena di casa con cui comincia ogni spiegazione, e chi è chi: [nella scena, nello Z80]. Mamma Luisa è sempre lo Z80.
-// Nella scena ci sono solo cose vere, che possono capitare in casa: le parole tecniche cominciano da «Chi è chi»
+// Nella scena ci sono solo cose vere, che possono capitare in casa: le parole tecniche cominciano da «Chi è chi».
+// Registri con lo stesso compito hanno la stessa scena: cambia solo la riga che parla di loro
 const LUISA = ["Mamma Luisa", "lo Z80"];
 const SCENE = {
-  A: ["Mamma Luisa fa i conti della spesa con la calcolatrice. Scrive 3, aggiunge 2 e sul display legge 5. Il 3 non c'è più: al suo posto c'è il risultato.",
-    [LUISA, ["Il display della calcolatrice", "il registro A"], ["Il 2 da aggiungere", "un numero che sta in un altro registro, in una cella o nel programma"]]],
+  A: ["A fine mese mamma Luisa fa i conti di casa con la calcolatrice. Scrive i 50 euro della luce, aggiunge i 30 del gas e sul display legge 80. Il 50 non c'è più: al suo posto c'è il risultato.",
+    [LUISA, ["Il display della calcolatrice", "il registro A"], ["I 30 euro da aggiungere", "un numero che sta in un altro registro, in una cella o nel programma"]]],
   F: ["A fine mese mamma Luisa fa i conti di casa. Su un foglio attaccato al frigorifero segna con una crocetta com'è andata: «siamo in pari» oppure «abbiamo speso troppo». Qualche giorno dopo deve decidere se comprare le scarpe nuove. Non rifà i conti: guarda le crocette.",
     [LUISA, ["Il foglio sul frigorifero", "il registro F"], ["Le crocette", "le spie, in inglese flag"], ["«Siamo in pari»", "la spia Z: il risultato è zero"], ["«Abbiamo speso troppo»", "la spia C: è stato tolto più di quello che c'era"], ["Decidere guardando le crocette", "un salto con una condizione, come <code>jr z</code>"]]],
   B: ["Mamma Luisa deve infornare cinque teglie di biscotti. Sulla lavagnetta scrive 5. Ogni volta che ne sforna una, cancella il numero e scrive quello più piccolo di uno: 4, 3, 2, 1. Quando arriva a 0 spegne il forno.",
-    [LUISA, ["Il numero sulla lavagnetta", "il numero nel registro B"], ["Infornare una teglia", "le istruzioni da ripetere"], ["Scrivere uno di meno e guardare se è 0", "l'istruzione <code>djnz</code>"]]],
-  C: ["Mamma Luisa ha preparato le lasagne anche per la signora Pina, che abita nello stesso palazzo. Su un foglietto si è scritta il numero della porta: 3. Sale le scale, trova la porta numero 3 e consegna le lasagne.",
-    [LUISA, ["Il foglietto con il 3", "il registro C"], ["La porta numero 3", "una porta di uscita dello Z80"], ["Le lasagne", "il numero nel registro A"], ["La signora Pina", "una periferica, cioè un apparecchio collegato allo Z80"]]],
-  D: ["Mamma Luisa prepara una torta. Ha già pesato lo zucchero, ma le servirà solo più tardi: lo versa in una ciotola e la mette da parte. Così la bilancia è libera per pesare la farina.",
-    [LUISA, ["La ciotola", "il registro D"], ["Lo zucchero", "il numero da tenere per dopo"], ["La bilancia", "il registro A, dove si fanno i conti"]]],
-  E: ["Mamma Luisa ha due ciotole uguali. Quando fa la torta ne usa una per lo zucchero e l'altra per la farina. Quando invece prepara la macedonia per tutta la famiglia, una ciotola sola non basta: la divide in tutte e due.",
-    [LUISA, ["La seconda ciotola", "il registro E"], ["La prima ciotola", "il registro D"], ["Le due ciotole usate insieme", "la coppia DE, per i numeri grandi"]]],
-  H: ["Mamma Luisa va a trovare un'amica. Su un foglietto ha scritto l'indirizzo: la via e il numero civico. Per prima cosa guarda la via, così sa da che parte andare.",
-    [LUISA, ["La via", "il registro H, le prime due cifre dell'indirizzo"], ["Il numero civico", "il registro L, le ultime due cifre"], ["La casa dell'amica", "una cella della memoria"]]],
-  L: ["Mamma Luisa va a trovare un'amica ed è già arrivata nella via giusta. Adesso guarda il numero civico, per trovare la casa. Se poi vuole salutare anche la famiglia accanto, la via resta la stessa e cambia solo il numero.",
+    [LUISA, ["Il numero sulla lavagnetta", "il numero nel registro B"], ["Infornare una teglia", "le istruzioni da ripetere"], ["Scrivere uno di meno e guardare se è 0", "l'istruzione <code>djnz</code>, che fa tutte e due le cose"]]],
+  C: ["Mamma Luisa deve infornare cinque teglie di biscotti. Sulla lavagnetta scrive 5. Ogni volta che ne sforna una, cancella il numero e scrive quello più piccolo di uno: 4, 3, 2, 1. Quando arriva a 0 spegne il forno.",
+    [LUISA, ["Il numero sulla lavagnetta", "il numero nel registro C"], ["Infornare una teglia", "le istruzioni da ripetere"], ["Scrivere uno di meno", "l'istruzione <code>dec c</code>"], ["Guardare se è 0", "l'istruzione <code>jr nz</code>"]]],
+  D: ["Mamma Luisa prepara una torta. Pesa lo zucchero e lo versa in una ciotola. Poi pesa la farina e la versa in un'altra ciotola. Le serviranno tra poco: intanto le tiene da parte, e la bilancia è libera per pesare il burro.",
+    [LUISA, ["La ciotola con lo zucchero", "il registro D"], ["La ciotola con la farina", "il registro E"], ["La bilancia", "il registro A, dove si fanno i conti"]]],
+  E: ["Mamma Luisa prepara una torta. Pesa lo zucchero e lo versa in una ciotola. Poi pesa la farina e la versa in un'altra ciotola. Le serviranno tra poco: intanto le tiene da parte, e la bilancia è libera per pesare il burro.",
+    [LUISA, ["La ciotola con la farina", "il registro E"], ["La ciotola con lo zucchero", "il registro D"], ["La bilancia", "il registro A, dove si fanno i conti"]]],
+  H: ["Mamma Luisa consegna gli inviti per la festa, una casa dopo l'altra. Su un foglietto ha scritto dove andare: la via e il numero civico. Consegnato un invito, cancella il numero civico e scrive quello della casa accanto.",
+    [LUISA, ["La via", "il registro H, le prime due cifre dell'indirizzo"], ["Il numero civico", "il registro L, le ultime due cifre"], ["La casa", "una cella della memoria"]]],
+  L: ["Mamma Luisa consegna gli inviti per la festa, una casa dopo l'altra. Su un foglietto ha scritto dove andare: la via e il numero civico. Consegnato un invito, cancella il numero civico e scrive quello della casa accanto.",
     [LUISA, ["Il numero civico", "il registro L, le ultime due cifre dell'indirizzo"], ["La via", "il registro H, le prime due cifre"], ["La casa", "una cella della memoria"]]],
-  AF: ["Mamma Luisa sta facendo i conti di casa sul tavolo della cucina, ma è ora di apparecchiare. Mette in un cassetto il foglio con il totale e, insieme, quello dove ha segnato con le crocette com'è andato il mese. Dopo cena li riprende tutti e due e continua da dove era rimasta.",
-    [LUISA, ["Il foglio con il totale", "il registro A"], ["Il foglio con le crocette", "il registro F"], ["Il cassetto", "la pila, una zona della memoria"], ["Metterli via insieme", "l'istruzione <code>push af</code>"], ["Riprenderli", "l'istruzione <code>pop af</code>"]]],
-  BC: ["Mamma Luisa conta le uova del suo pollaio. Ne mette sei in una scatola, la chiude e ne comincia un'altra. Alla fine ha 4 scatole piene e 2 uova fuori dalle scatole. In tutto sono 26.",
-    [LUISA, ["Le scatole piene", "il registro B. Qui però una scatola vale 256, non 6"], ["Le uova rimaste fuori", "il registro C, da 0 a 255"], ["Il totale", "il numero della coppia BC"]]],
-  DE: ["Mamma Luisa copia le ricette della nonna su un quaderno nuovo. Tiene un dito sulla riga che sta leggendo e la penna sulla riga dove sta scrivendo. Copiata una riga, passa a quella dopo su tutti e due i quaderni.",
-    [LUISA, ["La riga dove c'è la penna", "la cella indicata dai registri DE"], ["La riga dove c'è il dito", "la cella indicata dai registri HL"], ["Quello che copia", "i numeri nelle celle"]]],
-  HL: ["Mamma Luisa cerca il numero dell'idraulico nella rubrica. Mette il dito su una riga e legge il nome. Se non è quello giusto, scende con il dito alla riga dopo e legge di nuovo.",
-    [LUISA, ["Il dito", "i registri HL"], ["Una riga della rubrica", "una cella della memoria"], ["Quello che c'è scritto nella riga", "il numero dentro la cella"], ["Scendere di una riga", "l'istruzione <code>inc hl</code>"]]],
-  IX: ["Mamma Luisa spiega alla nuova vicina dove sono i negozi, e parte sempre dal panificio. La farmacia è due porte dopo il panificio. Il fruttivendolo è cinque porte dopo. L'edicola è una porta prima.",
-    [LUISA, ["Il panificio", "la cella indicata dal registro IX"], ["I negozi uno accanto all'altro", "una tabella, cioè una fila di celle vicine"], ["Cinque porte dopo", "il +5 di <code>(ix+5)</code>"], ["Una porta prima", "il -1 di <code>(ix-1)</code>"]]],
-  IY: ["Mamma Luisa spiega alla nuova vicina due vie del paese. Nella prima parte sempre dal panificio, nella seconda dalla chiesa: la scuola, per esempio, è tre porte dopo la chiesa. Con un punto di partenza per ogni via, la vicina non si confonde.",
-    [LUISA, ["La chiesa", "la cella indicata dal registro IY"], ["Il panificio", "la cella indicata dal registro IX"], ["Le due vie", "due tabelle nella memoria"], ["Tre porte dopo la chiesa", "<code>(iy+3)</code>"]]],
+  AF: ["Mamma Luisa sta facendo i conti di casa sul tavolo della cucina, ma è ora di apparecchiare. Mette in un cassetto la calcolatrice, con il totale sul display, e il foglio dove ha segnato con le crocette com'è andato il mese. Dopo cena li riprende tutti e due e continua da dove era rimasta.",
+    [LUISA, ["La calcolatrice con il totale", "il registro A"], ["Il foglio con le crocette", "il registro F"], ["Metterli via insieme", "l'istruzione <code>push af</code>"], ["Riprenderli", "l'istruzione <code>pop af</code>"]]],
+  BC: ["Mamma Luisa deve decorare 300 biscotti per la festa del paese. Sulla lavagnetta scrive 300. Ogni volta che ne decora uno, cancella il numero e scrive quello più piccolo di uno: 299, 298, 297. Quando arriva a 0 ha finito.",
+    [LUISA, ["Il numero sulla lavagnetta", "il numero nei registri BC. Un registro solo arriva a 255: per scrivere 300 ne servono due"], ["I biscotti", "le cose da contare, per esempio le celle da copiare"], ["Arrivare a 0", "il lavoro è finito"]]],
+  DE: ["Mamma Luisa deve consegnare un invito per la festa, ma prima deve ritirarlo dalla cugina, che lo ha scritto. Ha due foglietti, ognuno con un indirizzo: la via e il numero civico. Il primo le dice dove prendere l'invito, il secondo dove portarlo.",
+    [LUISA, ["Il foglietto che dice dove portare", "i registri DE"], ["Il foglietto che dice dove prendere", "i registri HL"], ["Le due case", "due celle della memoria"], ["L'invito", "il numero da copiare"]]],
+  HL: ["Mamma Luisa consegna gli inviti per la festa, una casa dopo l'altra. Su un foglietto ha scritto dove andare: la via e il numero civico. Consegnato un invito, cancella il numero civico e scrive quello della casa accanto.",
+    [LUISA, ["Il foglietto con l'indirizzo", "i registri HL: la via è il registro H, il numero civico il registro L"], ["La casa", "una cella della memoria"], ["Lasciare l'invito", "scrivere un numero in quella cella, con <code>ld (hl),a</code>"], ["Passare alla casa accanto", "l'istruzione <code>inc hl</code>"]]],
+  IX: ["Mamma Luisa spiega alla nuova vicina due vie del paese. Nella prima parte sempre dal panificio: la farmacia è cinque porte dopo, l'edicola una porta prima. Nella seconda parte sempre dalla chiesa: la scuola è tre porte dopo.",
+    [LUISA, ["Il panificio", "la cella indicata dal registro IX"], ["La prima via, con i suoi negozi", "una tabella, cioè una fila di celle vicine"], ["La farmacia, cinque porte dopo", "<code>(ix+5)</code>"], ["L'edicola, una porta prima", "<code>(ix-1)</code>"]]],
+  IY: ["Mamma Luisa spiega alla nuova vicina due vie del paese. Nella prima parte sempre dal panificio: la farmacia è cinque porte dopo, l'edicola una porta prima. Nella seconda parte sempre dalla chiesa: la scuola è tre porte dopo.",
+    [LUISA, ["La chiesa", "la cella indicata dal registro IY"], ["La seconda via", "un'altra tabella, cioè un'altra fila di celle vicine"], ["La scuola, tre porte dopo", "<code>(iy+3)</code>"]]],
   SP: ["Mamma Luisa lava i piatti e li appoggia uno sopra l'altro. Quando gliene serve uno prende quello in cima, cioè l'ultimo che ha appoggiato. Se tirasse fuori quello in fondo, cadrebbero tutti.",
     [LUISA, ["La pila di piatti", "la pila, in inglese stack: una zona della memoria"], ["Il punto dove è arrivata la cima", "il registro SP"], ["Appoggiare un piatto", "l'istruzione <code>push</code>"], ["Prendere quello in cima", "l'istruzione <code>pop</code>"]]],
-  PC: ["Mamma Luisa cucina seguendo una ricetta. Per non perdere il segno tiene una matita sotto la riga da fare. Letta la riga, sposta la matita su quella dopo. Se la ricetta dice «ripeti dal punto 3», riporta la matita al punto 3.",
+  PC: ["Mamma Luisa prepara la torta seguendo la ricetta. Per non perdere il segno tiene una matita sotto la riga da fare. Letta la riga, sposta la matita su quella dopo. Se la ricetta dice «ripeti dal punto 3», riporta la matita al punto 3.",
     [LUISA, ["La ricetta", "il programma"], ["Una riga della ricetta", "un'istruzione"], ["La matita che tiene il segno", "il registro PC"], ["«Ripeti dal punto 3»", "un salto, come <code>jp</code>"]]],
   I: ["Mamma Luisa sta lavando i piatti quando il postino suona il campanello. Smette di lavare, apre la porta e ritira la posta: è una bolletta. Nel mobile dell'ingresso ha un cassetto per ogni tipo di posta. Apre quello delle bollette, dove un appunto le ricorda che cosa farne. Sistema la bolletta e torna ai piatti, da dove era rimasta.",
     [LUISA, ["Lavare i piatti", "il programma che sta eseguendo"], ["Il postino", "una periferica, cioè un apparecchio collegato, per esempio una tastiera"], ["Il campanello", "il segnale INT, con cui la periferica chiede attenzione"], ["Smettere, sistemare la posta e riprendere", "l'interruzione"], ["Il mobile dell'ingresso", "una tabella in memoria. Il registro I dice dove si trova"], ["La bolletta, che fa capire quale cassetto aprire", "il numero mandato dalla periferica"], ["L'appunto nel cassetto", "l'indirizzo della cella a cui andare"]]],
-  IM: ["Suona il postino e mamma Luisa va ad aprire. Può regolarsi in tre modi. Può chiedere a lui che cosa fare. Può appoggiare tutto sul tavolo, qualunque cosa arrivi. Oppure può guardare che cosa è arrivato e metterlo nel cassetto giusto.",
-    [LUISA, ["Il postino", "una periferica, cioè un apparecchio collegato"], ["Chiedere a lui che cosa fare", "il modo 0"], ["Appoggiare sempre tutto sul tavolo", "il modo 1"], ["Scegliere il cassetto giusto", "il modo 2, che usa il registro I"]]],
+  IM: ["Mamma Luisa sta lavando i piatti quando il postino suona il campanello. Smette di lavare, apre la porta e ritira la posta. A questo punto può regolarsi in tre modi. Può chiedere al postino che cosa farne. Può appoggiare tutto sul tavolo, qualunque cosa sia. Oppure può guardare che cosa è arrivato e metterlo nel cassetto giusto.",
+    [LUISA, ["Il postino", "una periferica, cioè un apparecchio collegato"], ["Chiedere al postino", "il modo 0"], ["Appoggiare sempre tutto sul tavolo", "il modo 1"], ["Scegliere il cassetto giusto", "il modo 2, che usa il registro I"]]],
   IFF1: ["Mamma Luisa ha appena addormentato il nipotino. Per non svegliarlo stacca il campanello: il postino può suonare, ma in casa non si sente niente. Quando il bambino si sveglia, lo riattacca.",
     [LUISA, ["Il postino", "una periferica, cioè un apparecchio collegato"], ["Il campanello attaccato", "IFF1 vale 1"], ["Il campanello staccato", "IFF1 vale 0"], ["Staccarlo", "l'istruzione <code>di</code>"], ["Riattaccarlo", "l'istruzione <code>ei</code>"]]],
-  IFF2: ["La vicina bussa forte alla porta: si è tagliata un dito. Mamma Luisa la fa entrare e stacca il campanello, così nessuno le disturba mentre la medica. Si ricorda però com'era prima. Se era attaccato, alla fine lo riattacca. Se lo aveva già staccato, per far dormire il nipotino, lo lascia staccato.",
+  IFF2: ["Mamma Luisa ha staccato il campanello per non svegliare il nipotino. A un certo punto la vicina bussa forte alla porta: si è tagliata un dito. Mamma Luisa la medica e intanto lascia il campanello staccato, così nessuno le disturba. Alla fine lo rimette com'era prima: staccato, perché il bambino dorme ancora.",
     [LUISA, ["Bussare forte", "il segnale NMI, che non si può ignorare"], ["Il campanello", "IFF1"], ["Ricordarsi com'era prima", "IFF2"], ["Rimetterlo com'era", "l'istruzione <code>retn</code>"]]],
   R: ["Mamma Luisa ha una fila di vasi sul balcone. Ogni volta che esce a stendere i panni ne bagna uno, e la volta dopo bagna quello accanto. Arrivata in fondo alla fila, ricomincia dal primo. Così nessuna pianta si secca.",
     [LUISA, ["I vasi", "i pezzi di una RAM dinamica, una memoria che si cancella se nessuno la rilegge"], ["Uscire a stendere", "cominciare a leggere un'istruzione"], ["Bagnare un vaso", "il rinfresco, in inglese refresh"], ["Il vaso a cui è arrivata", "il numero nel registro R"]]],
-  ombra: ["Mamma Luisa sta cucendo sul tavolo della cucina quando arriva un'amica per il caffè. Lascia tutto com'è e la fa sedere al tavolo del salotto. Quando l'amica va via, torna in cucina e trova il cucito come l'aveva lasciato.",
-    [LUISA, ["Il tavolo che sta usando", "i registri normali"], ["L'altro tavolo", "i registri ombra"], ["Passare da un tavolo all'altro", "le istruzioni <code>ex af,af'</code> ed <code>exx</code>"]]],
-  IR: ["Mamma Luisa legge una riga della ricetta, «rompi due uova», e la tiene a mente mentre la fa. Poi legge la riga dopo, e alla prima non pensa più.",
+  IR: ["Mamma Luisa prepara la torta seguendo la ricetta. Legge una riga, «rompi due uova», e la tiene a mente mentre la fa. Poi legge la riga dopo, e alla prima non pensa più.",
     [LUISA, ["La riga della ricetta", "un'istruzione del programma"], ["Quello che tiene a mente", "il registro istruzione, IR"]]],
-  WZ: ["Un'amica ha cambiato casa e detta il nuovo indirizzo a mamma Luisa per telefono: prima il numero civico, poi la via. Lei scrive tutto su un foglietto. Solo quando l'indirizzo è completo può andare a trovarla.",
+  WZ: ["Mamma Luisa consegna gli inviti per la festa. Un'amica ha cambiato casa e le detta il nuovo indirizzo al telefono: prima il numero civico, poi la via. Lei scrive tutto su un foglietto. Solo quando l'indirizzo è completo può andare a portarle l'invito.",
     [LUISA, ["Il foglietto", "il registro WZ"], ["Il numero civico e la via", "i due byte dell'indirizzo, letti uno alla volta"], ["Andare a trovare l'amica", "andare alla cella con quell'indirizzo"]]],
-  BA: ["Mamma Luisa va a trovare la sorella, che abita in un grande palazzo. Al citofono preme il numero 12. Suona solo nell'appartamento 12, e tutti gli altri restano tranquilli.",
+  BA: ["Mamma Luisa consegna gli inviti per la festa. Uno è per la sorella, che abita in un grande palazzo. Al citofono preme il numero 12. Suona solo nell'appartamento 12, e tutti gli altri restano tranquilli.",
     [LUISA, ["Gli appartamenti", "le celle della memoria"], ["Il numero 12", "l'indirizzo della cella"], ["Il citofono", "le 16 linee del bus indirizzi"]]],
   BD: ["Tra la cucina e la sala di mamma Luisa c'è una finestrella per i piatti. Ne passa uno alla volta: pieno quando va in sala, vuoto quando torna in cucina.",
     [["Mamma Luisa in cucina", "lo Z80"], ["La sala", "la memoria"], ["La finestrella", "le 8 linee del bus dati"], ["Un piatto", "un byte"]]],
-  ULT: ["Il figlio di mamma Luisa entra in cucina e vede una ciotola con le uova. «Che cosa hai fatto?», chiede. «Ho appena rotto le uova per la torta», risponde lei.",
-    [LUISA, ["«Ho appena rotto le uova»", "l'ultima istruzione"], ["La ciotola con le uova", "il registro o la cella che ha un numero nuovo"]]],
-  PROS: ["Mamma Luisa ha rotto le uova. Prima di andare avanti legge la riga dopo della ricetta: «aggiungi la farina». Così sa già che cosa dovrà fare.",
-    [LUISA, ["La riga ancora da fare", "la prossima istruzione"], ["La matita che tiene il segno", "il registro PC"]]],
+  ULT: ["Mamma Luisa prepara la torta seguendo la ricetta. Tiene una matita sotto la riga da fare, per non perdere il segno. Ha appena rotto le uova e ha spostato la matita sulla riga dopo, che dice: «aggiungi la farina».",
+    [LUISA, ["Rompere le uova, appena fatto", "l'ultima istruzione"], ["«Aggiungi la farina», ancora da fare", "la prossima istruzione"]]],
+  PROS: ["Mamma Luisa prepara la torta seguendo la ricetta. Tiene una matita sotto la riga da fare, per non perdere il segno. Ha appena rotto le uova e ha spostato la matita sulla riga dopo, che dice: «aggiungi la farina».",
+    [LUISA, ["«Aggiungi la farina», ancora da fare", "la prossima istruzione"], ["Rompere le uova, appena fatto", "l'ultima istruzione"], ["La matita che tiene il segno", "il registro PC"]]],
   CLK: ["Mamma Luisa vuole sapere quanto tempo ci vuole per il pranzo. Per tagliare le verdure impiega 4 minuti, per cuocere la pasta 13. In tutto sono 17 minuti.",
     [LUISA, ["Un minuto", "un colpo di clock"], ["Tagliare le verdure", "un'istruzione breve, come <code>ld a,b</code>"], ["Cuocere la pasta", "un'istruzione più lunga, come <code>ld a,(0x9000)</code>"], ["I minuti in tutto", "questo numero"]]],
-  NIS: ["Mamma Luisa prepara le frittelle per la festa. Nella ricetta c'è scritto una volta sola «friggi una frittella», ma lei lo fa dieci volte. Ogni volta segna una crocetta su un foglio: alla fine le crocette sono dieci.",
-    [LUISA, ["La riga «friggi una frittella»", "un'istruzione del programma"], ["Friggerne una", "eseguire l'istruzione una volta"], ["Il numero di crocette", "questo numero"]]]
+  NIS: ["Mamma Luisa deve infornare cinque teglie di biscotti. Nella ricetta c'è scritto una volta sola «inforna una teglia», ma lei lo fa cinque volte. Ogni volta segna una lineetta su un foglio: alla fine le lineette sono cinque.",
+    [LUISA, ["La riga «inforna una teglia»", "un'istruzione del programma"], ["Infornarne una", "eseguire l'istruzione una volta"], ["Il numero di lineette", "questo numero"]]]
+};
+// i registri ombra riprendono la scena del loro registro: [che cosa si aggiunge, l'oggetto in uso, quello messo da parte]
+const SCENE_OMBRA = {
+  A: ["Sullo scaffale ha una seconda calcolatrice uguale, con un altro conto lasciato a metà. Quando vuole continuare quello, scambia le due calcolatrici.", "La calcolatrice in uso", "La calcolatrice sullo scaffale"],
+  F: ["Sullo scaffale ha un secondo foglio uguale, con le crocette di un altro conto. Quando le serve quello, scambia i due fogli.", "Il foglio sul frigorifero", "Il foglio sullo scaffale"],
+  AF: ["Sullo scaffale ha una seconda calcolatrice e un secondo foglio uguali, per un altro conto. Quando vuole continuare quello, li scambia con i primi.", "La calcolatrice e il foglio in uso", "La calcolatrice e il foglio sullo scaffale"],
+  B: ["Sullo scaffale ha una seconda lavagnetta uguale, con segnato un altro conto. Quando le serve quello, scambia le due lavagnette.", "La lavagnetta in uso", "La lavagnetta sullo scaffale"], C: ["Sullo scaffale ha una seconda lavagnetta uguale, con segnato un altro conto. Quando le serve quello, scambia le due lavagnette.", "La lavagnetta in uso", "La lavagnetta sullo scaffale"], BC: ["Sullo scaffale ha una seconda lavagnetta uguale, con segnato un altro conto. Quando le serve quello, scambia le due lavagnette.", "La lavagnetta in uso", "La lavagnetta sullo scaffale"],
+  D: ["Sullo scaffale ha altre due ciotole uguali, già pronte per un altro dolce. Quando passa a quello, scambia le ciotole.", "La ciotola con lo zucchero", "La stessa ciotola, per l'altro dolce"], E: ["Sullo scaffale ha altre due ciotole uguali, già pronte per un altro dolce. Quando passa a quello, scambia le ciotole.", "La ciotola con la farina", "La stessa ciotola, per l'altro dolce"],
+  DE: ["In borsa ha altri due foglietti uguali, per un altro giro. Quando passa a quel giro, scambia i foglietti.", "Il foglietto che dice dove portare", "Lo stesso foglietto, per l'altro giro"],
+  H: ["In borsa ha un secondo foglietto uguale, con un altro indirizzo. Quando le serve quello, scambia i due foglietti.", "La via sul foglietto in uso", "La via sul foglietto in borsa"], L: ["In borsa ha un secondo foglietto uguale, con un altro indirizzo. Quando le serve quello, scambia i due foglietti.", "Il numero civico sul foglietto in uso", "Il numero civico sul foglietto in borsa"], HL: ["In borsa ha un secondo foglietto uguale, con un altro indirizzo. Quando le serve quello, scambia i due foglietti.", "Il foglietto in uso", "Il foglietto in borsa"]
 };
 const REG_SPIEGA = {
   A: {t: "Il cassetto dei conti", sigla: "Registro A, accumulatore", vedi: "F B HL A'",
@@ -2566,7 +2575,7 @@ const REG_SPIEGA = {
       "Ci scrivi quanti giri vuoi. Alla fine di ogni giro l'istruzione <code>djnz</code> toglie 1 al registro B e ricomincia, finché arriva a 0."],
     usa: [["ld b,0x05", "Prepara cinque giri."], ["djnz giro", "Toglie 1 al registro B. Se non è arrivato a 0, torna al punto chiamato «giro»."], ["ld b,a", "Copia nel registro B il numero del registro A, per tenerlo da parte."]],
     sapere: ["Se dentro il giro usi il registro B per altro, perdi il conto. Mettilo da parte con <code>push bc</code> e riprendilo con <code>pop bc</code>.", "Se parti da 0 i giri non sono zero ma 256: lo Z80 prima toglie 1, e solo dopo guarda se è arrivato a 0."]},
-  C: {t: "L'aiutante, e il numero della porta", sigla: "Registro C", vedi: "B BC C'",
+  C: {t: "Un altro contatore, e il numero della porta", sigla: "Registro C", vedi: "B BC C'",
     serve: ["Tiene un numero qualsiasi, per esempio un secondo contatore o un valore che ti servirà tra poco.",
       "Ha anche un compito suo: può dire quale porta usare. Una porta è il punto da cui lo Z80 parla con le periferiche, cioè gli apparecchi collegati, come i tasti e il display."],
     usa: [["ld c,0x03", "Mette 3 nel registro C."], ["dec c", "Toglie 1 al registro C. Quando arriva a 0 si accende la spia Z."], ["out (c),a", "Manda il numero del registro A alla porta indicata dal registro C."]],
@@ -2606,10 +2615,10 @@ const REG_SPIEGA = {
       "Quando si copia un pezzo di memoria, HL dice da dove prendere e DE dice dove mettere."],
     usa: [["ld de,0x9100", "Mette 9100 nei registri DE."], ["ld (de),a", "Copia il registro A nella cella indicata dai registri DE."], ["add hl,de", "Aggiunge il numero dei registri DE a quello dei registri HL."], ["ex de,hl", "Scambia i due numeri: quello di DE va in HL e quello di HL va in DE."]],
     sapere: ["Con l'indirizzo in DE puoi copiare solo da o verso il registro A. Per gli altri registri serve l'indirizzo in HL."]},
-  HL: {t: "Il dito che indica una cella", sigla: "Registri H e L insieme", vedi: "H L DE IX",
+  HL: {t: "L'indirizzo di una cella", sigla: "Registri H e L insieme", vedi: "H L DE IX",
     serve: ["È la coppia più usata per lavorare con la memoria. Dentro c'è il numero della cella su cui lavorare.",
       "Per passare alla cella dopo basta aggiungere 1. Così si legge una fila di numeri, uno alla volta, con le stesse righe di programma."],
-    usa: [["ld hl,0x9000", "Punta il dito sulla cella 9000."], ["ld a,(hl)", "Copia nel registro A il numero che c'è in quella cella."], ["inc hl", "Passa alla cella dopo."], ["add hl,de", "Fa una somma con numeri grandi. Il risultato resta nei registri HL."]],
+    usa: [["ld hl,0x9000", "Da adesso HL indica la cella 9000."], ["ld a,(hl)", "Copia nel registro A il numero che c'è in quella cella."], ["inc hl", "Passa alla cella dopo."], ["add hl,de", "Fa una somma con numeri grandi. Il risultato resta nei registri HL."]],
     sapere: ["Le parentesi cambiano tutto. <code>hl</code> è il numero della cella, <code>(hl)</code> è quello che c'è dentro la cella.", "<code>call 0x0040</code> scrive sul display il numero dei registri HL e, nelle ultime due cifre, quello del registro A."]},
   IX: {t: "L'inizio di una tabella", sigla: "Registro IX, registro indice", vedi: "IY HL",
     serve: ["Indica una cella, come HL, ma in più sa contare i posti: puoi chiedere «la cella che sta 5 posti dopo» senza cambiare il numero nel registro IX.",
@@ -2697,6 +2706,11 @@ function schedaRegistro(n) {
     serve: [...O.serve, `Con un comando solo lo Z80 scambia i due gruppi: ${due ? `i numeri di ${b} finiscono in ${n}` : `il numero del registro ${b} finisce nel registro ${n}`}, e viceversa. È un modo velocissimo di mettere tutto da parte senza usare la memoria.`],
     usa: [[scambio, af ? "Scambia il registro A e le spie con le loro copie ombra." : "Scambia in un colpo solo BC, DE e HL con le loro copie ombra."], [af ? "exx" : "ex af,af'", af ? "Fa lo stesso scambio per BC, DE e HL." : "Fa lo stesso scambio per il registro A e le spie."]], sapere: O.sapere};
 }
+function scenaRegistro(n) {
+  const b = nudo(n), [storia, parti] = SCENE[b]; if (!ombra(n)) return [[storia], parti];
+  const [poi, uso, parte] = SCENE_OMBRA[b], due = b.length === 2;
+  return [[storia, poi], [LUISA, [uso, due ? `i registri ${b}` : `il registro ${b}`], [parte, due ? `i registri ombra ${n}` : `il registro ombra ${n}`], ["Scambiare", `l'istruzione <code>${/[AF]/.test(b) ? "ex af,af'" : "exx"}</code>`]]];
+}
 let regAperto = null;      // {n: nome, g: il gruppo in cui l'hai toccato}
 const regScelto = (x, g) => {      // si colora anche la coppia di cui fa parte, o le sue due metà
   if (!regAperto || regAperto.g !== g) return ""; const n = x.replace("flag", "F"), m = regAperto.n;
@@ -2740,7 +2754,7 @@ function apriRegistro(n, g, fuoco) {
   if (!n) { if (fuoco && prima) { const e = document.querySelector(`#${prima.g} [data-r="${prima.n}"],#regs2 [data-r="${prima.n}"]`); if (e) e.focus({preventScroll: true}); } return; }
   const R = schedaRegistro(n), F = nudo(n) === "F", codice = c => c.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   $("rgSigla").textContent = {BA: "A0-15", BD: "D0-7", ULT: "ult.", PROS: "dopo", CLK: "clock", NIS: "n°"}[n] || n; $("rgSigla").classList.toggle("lunga", /^(B[AD]|ULT|PROS|CLK|IFF.)$/.test(n)); $("rgTit").textContent = R.t; $("rgSotto").textContent = R.sigla;
-  const [storia, parti] = SCENE[ombra(n) ? "ombra" : n]; $("rgStoria").textContent = storia; $("rgChiE").innerHTML = parti.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
+  const [storia, parti] = scenaRegistro(n); $("rgStoria").innerHTML = storia.map(t => `<p>${t}</p>`).join(""); $("rgChiE").innerHTML = parti.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
   $("rgServe").innerHTML = R.serve.map(t => `<p>${t}</p>`).join("");
   $("rgSpie").hidden = $("rgSpieT").hidden = !F; $("rgUsa").hidden = $("rgUsaT").hidden = !R.usa.length;
   $("rgUsa").innerHTML = R.usa.map(([c, t]) => `<li><code>${codice(c)}</code><span>${t}</span></li>`).join("");
