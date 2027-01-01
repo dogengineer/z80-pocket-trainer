@@ -584,6 +584,12 @@ prova("registri: interruzioni, flag ombra, contatori, ultima e prossima istruzio
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll("#cRegs [data-r]")].every(d => d.scrollWidth <= d.clientWidth + 1)), "niente testo tagliato"); await p.context().close();
   }));
 });
+prova("registri: nelle scene di casa non ci sono parole tecniche", async () => {
+  const f = fs.readFileSync(path.join(__dirname, "index.html"), "utf8"), i = f.indexOf("const SCENE = {"), SCENE = new Function("LUISA", f.slice(i, f.indexOf("\n};", i) + 3) + " return SCENE;")([]);
+  const V = /Z80|registr|\bbit\b|byte|memoria|\bcell[ae]\b|periferic|istruzion|programm|\bspi[ae]\b|flag|segnal[ei]|circuit|\b(255|256|65535|65536)\b/i;
+  const male = Object.entries(SCENE).filter(([, [s]]) => V.test(s) || !/mamma Luisa/i.test(s)).map(([k, [s]]) => `${k}: ${(V.exec(s) || ["manca mamma Luisa"])[0]}`), n = Object.keys(SCENE).length;
+  ok(n === 30 && !male.length, `${n} scene, tutte con cose vere di casa ${male.join(" | ")}`);
+});
 prova("registri: con la modalità didattica si spiegano anche i numeri dentro lo Z80", async () => {
   const p = await pagina(); await p.click("#esCarica"); await p.waitForTimeout(300); if (await p.isVisible("#impChiudi")) await p.click("#impChiudi");
   await p.evaluate(() => { for (let i = 0; i < 40 && document.querySelector("#intBox").hidden; i++) document.querySelector("#didPasso").click(); });
